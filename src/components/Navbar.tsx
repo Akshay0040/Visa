@@ -1,6 +1,8 @@
 import React from "react";
 import { Image, StyleSheet, View, Text } from "react-native";
 import { TouchableRipple } from "react-native-paper";
+import { ScaleFont } from "../common/ScaleFonts";
+import { Fonts } from "../common/Fonts";
 
 type NavbarProps = {
   username?: string;
@@ -40,36 +42,37 @@ export default function Navbar({ username = "A" }: NavbarProps) {
 const styles = StyleSheet.create({
   container: {
     width: "100%",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: ScaleFont(16),
+    paddingVertical: ScaleFont(12),
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
   logo: {
-    width: 134,
-    height: 28,
+    width: ScaleFont(134),
+    height: ScaleFont(28),
   },
   rightGroup: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: ScaleFont(12),
   },
   flag: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: ScaleFont(24),
+    height: ScaleFont(24),
+    borderRadius: ScaleFont(12),
   },
   profileButton: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: "#ffffffA0",
+    width: ScaleFont(28),
+    height: ScaleFont(28),
+    borderRadius: ScaleFont(14),
+    backgroundColor: "#fff",
     alignItems: "center",
     justifyContent: "center",
   },
   profileText: {
-    color: "#333",
-    fontWeight: "700",
+    color: "#0087FA",
+    fontSize: ScaleFont(16),
+    fontFamily: Fonts.PoppinsMedium,
   },
 });

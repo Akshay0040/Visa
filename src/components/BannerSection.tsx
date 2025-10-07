@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View, Dimensions, TouchableOpacity } from 'react-native';
 import Navbar from './Navbar';
 import TabSelector from './TabSelector';
@@ -8,105 +8,146 @@ import Svg, {
   Stop,
   Rect,
   Text as SvgText,
+  Image as SvgImage,
 } from 'react-native-svg';
+import { ScaleFont } from '../common/ScaleFonts';
+import { Fonts } from '../common/Fonts';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 export default function BannerSection() {
+  const [contentHeight, setContentHeight] = useState(0);
+
   return (
     <View style={styles.container}>
-      {/* Radial gradient background with proper radius */}
-      <View style={styles.gradientContainer}>
-        <Svg height={height * 0.42} width={width}>
-          <Defs>
-            {/* Diagonal gradient: bottom-left → top-right */}
-            <LinearGradient id="grad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <Stop offset="0%" stopColor="#D536F6" stopOpacity="0.3" />
+      {/* Dynamic gradient background */}
+      <View style={[styles.gradientContainer, { height: contentHeight }]}>
+        <Svg height={contentHeight} width={width} >
+          <Defs >
+            <LinearGradient id="grad" x1="0%" y1="100%" x2="100%" y2="0%" >
+              <Stop offset="0%" stopColor="#D536F6" stopOpacity="0.2" />
               <Stop offset="35%" stopColor="#75ECF3" stopOpacity="0.4" />
               <Stop offset="150%" stopColor="#D536F6" stopOpacity="0.2" />
             </LinearGradient>
+
+            <LinearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <Stop offset="0%" stopColor="#D536F6" stopOpacity="0.3" />
+              <Stop offset="100%" stopColor="#75ECF3" stopOpacity="0.2" />
+            </LinearGradient>
           </Defs>
 
+          {/* Background */}
           <Rect
-            x="0"
-            y="0"
+            x={0}
+            y={0}
             width={width}
-            height={height * 0.45}
-            fill="url(#grad)"
+            height={contentHeight}
             rx={30}
+            fill="url(#grad)"
+            
+          />
+
+          {/* Thin curved border */}
+          <Rect
+            x={1} // inset slightly
+            y={1} // inset slightly
+            width={width - 2}
+            height={contentHeight - 2}
+            rx={29} // slightly smaller to match inset
+            fill="none"
+            stroke="url(#borderGrad)"
+            strokeWidth={1} // thin border
           />
         </Svg>
       </View>
 
-      <Navbar />
-      <TabSelector />
+      {/* Content wrapper */}
+      <View
+        style={styles.contentWrapper}
+        onLayout={event => {
+          const { height } = event.nativeEvent.layout;
+          setContentHeight(height + ScaleFont(20)); // extra padding
+        }}
+      >
+        <Navbar />
+        <TabSelector />
 
-      <View style={styles.centerCta}>
-        <TouchableOpacity activeOpacity={0.8} onPress={() => {}}>
-          <View
-            style={[styles.inspireBorderWrapper, { width: 150, height: 40 }]}
-          >
-            <Svg height={36} width={140}>
-              <Defs>
-                <LinearGradient
-                  id="inspireBorderGrad"
-                  x1="0%"
-                  y1="0%"
-                  x2="100%"
-                  y2="0%"
+        <View style={styles.centerCta}>
+          <TouchableOpacity activeOpacity={0.8} onPress={() => { }}>
+            <View
+              style={[styles.inspireBorderWrapper, { width: 150, height: 40 }]}
+            >
+              <Svg height={36} width={140}>
+                <Defs>
+                  <LinearGradient
+                    id="inspireBorderGrad"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
+                    <Stop offset="0%" stopColor="#D536F6" />
+                    <Stop offset="100%" stopColor="#0AB1BA" />
+                  </LinearGradient>
+                  <LinearGradient
+                    id="inspireTextGrad"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
+                    <Stop offset="0%" stopColor="#D536F6" />
+                    <Stop offset="100%" stopColor="#0AB1BA" />
+                  </LinearGradient>
+                </Defs>
+
+                {/* White background */}
+                <Rect
+                  x={1}
+                  y={1}
+                  width={138}
+                  height={34}
+                  rx={18}
+                  fill="#FFFFFF"
+                />
+
+                {/* Gradient border */}
+                <Rect
+                  x={0.5}
+                  y={0.5}
+                  width={139}
+                  height={35}
+                  rx={18}
+                  strokeWidth={1.5}
+                  stroke="url(#inspireBorderGrad)"
+                  fill="none"
+                />
+
+                {/* Icon/Image on the left */}
+                <SvgImage
+                  x={15}
+                  y={10}
+                  width={16}
+                  height={16}
+                  href={require('../assets/inspireMe.png')} // Replace with your image path
+                />
+
+                {/* Gradient text - shifted right to accommodate icon */}
+                <SvgText
+                  x="55%"
+                  y="50%"
+                  textAnchor="middle"
+                  alignmentBaseline="central"
+                  fill="url(#inspireTextGrad)"
+                  fontSize={ScaleFont(12)}
+                  fontFamily={Fonts.PoppinsMedium}
                 >
-                  <Stop offset="0%" stopColor="#D536F6" />
-                  <Stop offset="100%" stopColor="#75ECF3" />
-                </LinearGradient>
-                <LinearGradient
-                  id="inspireTextGrad"
-                  x1="0%"
-                  y1="0%"
-                  x2="100%"
-                  y2="0%"
-                >
-                  <Stop offset="0%" stopColor="#D536F6" />
-                  <Stop offset="100%" stopColor="#75ECF3" />
-                </LinearGradient>
-              </Defs>
-
-              {/* White background */}
-              <Rect
-                x={1}
-                y={1}
-                width={138}
-                height={34}
-                rx={18}
-                fill="#FFFFFF"
-              />
-
-              {/* Gradient border */}
-              <Rect
-                x={0.5}
-                y={0.5}
-                width={139}
-                height={35}
-                rx={18}
-                strokeWidth={1.5}
-                stroke="url(#inspireBorderGrad)"
-                fill="none"
-              />
-
-              {/* Gradient text */}
-              <SvgText
-                x="50%"
-                y="50%"
-                textAnchor="middle"
-                alignmentBaseline="central"
-                fill="url(#inspireTextGrad)"
-                fontSize="10"
-                fontWeight="500"
-              >
-                Inspire me
-              </SvgText>
-            </Svg>
-          </View>
-        </TouchableOpacity>
+                  Inspire me
+                </SvgText>
+              </Svg>
+            </View>
+          </TouchableOpacity>
+        </View>
       </View>
     </View>
   );
@@ -115,9 +156,9 @@ export default function BannerSection() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 40,
-    paddingBottom: 10,
-    paddingHorizontal: 15,
+    paddingTop: ScaleFont(40),
+    paddingHorizontal: ScaleFont(12),
+   
   },
   gradientContainer: {
     position: 'absolute',
@@ -125,16 +166,21 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     overflow: 'hidden',
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
+    borderBottomLeftRadius: ScaleFont(26),
+    borderBottomRightRadius: ScaleFont(26),
+    zIndex: 0,
+    
+  },
+  contentWrapper: {
+    zIndex: 1,
   },
   centerCta: {
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: ScaleFont(16),
   },
   inspireBorderWrapper: {
-    height: 40,
-    width: 180,
-    borderRadius: 24,
+    // height: ScaleFont(40),
+    // width: ScaleFont(180),
+    borderRadius: ScaleFont(24),
   },
 });

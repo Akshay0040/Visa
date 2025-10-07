@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
 import {
   Image,
+  ImageSourcePropType,
   StyleSheet,
   Text,
   TextInput,
   View,
   TouchableOpacity,
 } from 'react-native';
-import { Card, Button } from 'react-native-paper';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import { Card } from 'react-native-paper';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { ScaleFont } from '../common/ScaleFonts';
+import { Fonts } from '../common/Fonts';
 
 type TabKey = 'destination' | 'visa' | 'date';
 
@@ -25,7 +28,7 @@ export default function TabSelector() {
           icon={require('../assets/destination.png')}
         />
         <TabButton
-          title="Visa type"
+          title="Visa mode"
           active={active === 'visa'}
           onPress={() => setActive('visa')}
           icon={require('../assets/visaType.png')}
@@ -38,7 +41,7 @@ export default function TabSelector() {
         />
       </View>
 
-      {active === 'destination' ? (
+      {active === 'destination' && (
         <Card style={styles.searchCard}>
           <View style={styles.searchRow}>
             <TextInput
@@ -54,64 +57,42 @@ export default function TabSelector() {
             </TouchableOpacity>
           </View>
         </Card>
-      ) : null}
+      )}
 
-      {active === 'visa' ? (
-        <View style={styles.visaChipsWrap}>
-          {/* Single-line chips matching the design */}
-          <TouchableOpacity style={styles.visaChip} onPress={() => {}}>
-            <View style={styles.visaChipLeft}>
-              <Image
-                source={require('../assets/evisa.png')}
-                style={styles.visaChipIcon}
-              />
-              <Text style={styles.visaChipText}>e-Visa</Text>
-            </View>
-            <Icon name="chevron-right" size={20} color="#3F6B96" />
-            {/* <Image source={require('../assets/icons/arrow_right.png')} style={styles.visaChipArrow} /> */}
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.visaChip} onPress={() => {}}>
-            <View style={styles.visaChipLeft}>
-              <Image
-                source={require('../assets/voa.png')}
-                style={styles.visaChipIcon}
-              />
-              <Text style={styles.visaChipText}>Visa on Arrival</Text>
-            </View>
-            <Icon name="chevron-right" size={20} color="#3F6B96" />
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.visaChip} onPress={() => {}}>
-            <View style={styles.visaChipLeft}>
-              <Image
-                source={require('../assets/sticker.png')}
-                style={styles.visaChipIcon}
-              />
-              <Text style={styles.visaChipText}>Sticker Visa</Text>
-            </View>
-            <Icon name="chevron-right" size={20} color="#3F6B96" />
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.visaChip} onPress={() => {}}>
-            <View style={styles.visaChipLeft}>
-              <Image
-                source={require('../assets/others.png')}
-                style={styles.visaChipIcon}
-              />
-              <Text style={styles.visaChipText}>Others</Text>
-            </View>
-            <Icon name="chevron-right" size={20} color="#3F6B96" />
-          </TouchableOpacity>
+      {active === 'visa' && (
+        <View style={styles.visaChipsContainer}>
+          <Text style={styles.visaChipsHeading}>
+            Find destinations by how their visas are issued.
+          </Text>
+          <View style={styles.visaChipsWrap}>
+            {[
+              { icon: require('../assets/evisa.png'), label: 'e-Visa' },
+              { icon: require('../assets/voa.png'), label: 'Visa on Arrival' },
+              { icon: require('../assets/sticker.png'), label: 'Sticker Visa' },
+              { icon: require('../assets/others.png'), label: 'Others' },
+            ].map((item, index) => (
+              <TouchableOpacity
+                key={index}
+                style={styles.visaChip}
+                onPress={() => {}}
+              >
+                <View style={styles.visaChipLeft}>
+                  <Image source={item.icon} style={styles.visaChipIcon} />
+                  <Text style={styles.visaChipText}>{item.label}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={12} color="#003669" />
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
-      ) : null}
+      )}
 
-      {active === 'date' ? (
+      {active === 'date' && (
         <View>
           <Card style={styles.dateFieldCard}>
             <View style={styles.dateFieldRow}>
               <Text style={styles.dateFieldPlaceholder}>
-                Select travel date
+                Select travel date or range below
               </Text>
               <Image
                 source={require('../assets/calendar.png')}
@@ -121,50 +102,43 @@ export default function TabSelector() {
           </Card>
 
           <View style={styles.dateOptionsRow}>
-            <TouchableOpacity style={styles.dateChip} onPress={() => {}}>
-              <View style={styles.dateChipLeft}>
-                <Image
-                  source={require('../assets/instant.png')}
-                  style={styles.dateChipIcon}
-                />
-                <Text style={styles.dateChipText}>Instant</Text>
-              </View>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.dateChip} onPress={() => {}}>
-              <View style={styles.dateChipLeft}>
-                <Image
-                  source={require('../assets/week.png')}
-                  style={styles.dateChipIcon}
-                />
-                <Text style={styles.dateChipText}>By next week</Text>
-              </View>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.dateChip} onPress={() => {}}>
-              <View style={styles.dateChipLeft}>
-                <Image
-                  source={require('../assets/month.png')}
-                  style={styles.dateChipIcon}
-                />
-                <Text style={styles.dateChipText}>Within a month</Text>
-              </View>
-            </TouchableOpacity>
+            {[
+              { icon: require('../assets/instant.png'), label: 'Right away' },
+              { icon: require('../assets/week.png'), label: 'Next few days' },
+              { icon: require('../assets/month.png'), label: 'This month' },
+            ].map((item, index) => (
+              <TouchableOpacity
+                key={index}
+                style={styles.dateChip}
+                onPress={() => {}}
+              >
+                <View style={styles.dateChipLeft}>
+                  <Image source={item.icon} style={styles.dateChipIcon} />
+                  <Text style={styles.dateChipText}>{item.label}</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
           </View>
         </View>
-      ) : null}
+      )}
     </View>
   );
 }
-function TabButton({
+
+// ---------------- TabButton Component ----------------
+interface TabButtonProps {
+  title: string;
+  icon: ImageSourcePropType;
+  active: boolean;
+  onPress: () => void;
+}
+
+const TabButton: React.FC<TabButtonProps> = ({
   title,
   icon,
   active,
   onPress,
-}: {
-  title: string;
-  icon: any;
-  active: boolean;
-  onPress: () => void;
-}) {
+}) => {
   return (
     <View style={styles.tabContainer}>
       <TouchableOpacity
@@ -176,13 +150,14 @@ function TabButton({
       <Text style={styles.tabTitle}>{title}</Text>
     </View>
   );
-}
+};
 
+// ---------------- Styles ----------------
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    paddingHorizontal: 16,
-    marginTop: 30,
+    paddingHorizontal: ScaleFont(16),
+    marginTop: ScaleFont(30),
   },
   tabsRow: {
     flexDirection: 'row',
@@ -191,15 +166,15 @@ const styles = StyleSheet.create({
   tabContainer: {
     flex: 1,
     alignItems: 'center',
-    rowGap: 8,
+    rowGap: ScaleFont(8),
   },
   tabButton: {
-    width: 60,
-    height: 60,
-    padding: 8,
-    borderRadius: 10,
+    width: ScaleFont(60),
+    height: ScaleFont(60),
+    padding: ScaleFont(8),
+    borderRadius: ScaleFont(10),
     backgroundColor: '#DDE9FF',
-    borderWidth: 1,
+    borderWidth: ScaleFont(1),
     borderColor: '#fff',
     justifyContent: 'center',
     alignItems: 'center',
@@ -208,133 +183,143 @@ const styles = StyleSheet.create({
     borderColor: '#0087FA',
   },
   tabIcon: {
-    width: 56,
-    height: 56,
-    marginBottom: 4,
+    width: ScaleFont(56),
+    height: ScaleFont(56),
+    marginBottom: ScaleFont(4),
   },
   tabTitle: {
-    fontSize: 12,
+    fontSize: ScaleFont(12),
     color: '#003669',
     textAlign: 'center',
-    fontWeight: 400,
+    fontFamily: Fonts.PoppinsRegular,
   },
   searchCard: {
-    marginTop: 40,
-    marginBottom: 26,
-    borderRadius: 16,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
+    marginVertical: ScaleFont(20),
+    borderRadius: ScaleFont(14),
+    paddingVertical: ScaleFont(6),
+    paddingHorizontal: ScaleFont(10),
     backgroundColor: '#fff',
+    borderWidth: ScaleFont(1),
+    borderColor: '#F2F2F8',
   },
   searchRow: {
     flexDirection: 'row',
-    alignItems: 'center', // vertically center items
+    alignItems: 'center',
   },
   searchInput: {
     flex: 1,
-    height: 40,
+    height: ScaleFont(40),
     color: '#3F6B96',
-    fontSize: 14,
-    fontWeight: 400,
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsRegular,
+    paddingVertical: 0,
+    includeFontPadding: false,
   },
   searchIcon: {
-    width: 20,
-    height: 20,
+    width: ScaleFont(16),
+    height: ScaleFont(16),
   },
-  placeholderBox: {
-    marginTop: 12,
-    alignItems: 'center',
-    paddingVertical: 16,
+  visaChipsContainer: {
+    marginTop: ScaleFont(20),
   },
-  placeholderText: {
-    color: '#3F6B96',
+  visaChipsHeading: {
+    textAlign: 'center',
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#003669',
   },
-  // Visa chips
   visaChipsWrap: {
-    marginTop: 20,
-    flexDirection: 'row', // horizontal row
-    flexWrap: 'wrap', // allow multiple rows
-    justifyContent: 'center', // space between two chips
-    gap: 12, // vertical gap between rows
-    marginBottom: 8
+    marginTop: ScaleFont(15),
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: ScaleFont(12),
   },
   visaChip: {
-    // width: '48%', // two chips per row
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#ffffff',
-    borderRadius: 12,
-    paddingVertical: 6,
-    paddingHorizontal: 14,
-  },
-  dateChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
+    borderRadius: ScaleFont(10),
+    paddingVertical: ScaleFont(8),
+    paddingHorizontal: ScaleFont(14),
+    columnGap: ScaleFont(12),
+    borderWidth: ScaleFont(1),
+    borderColor: '#F2F2F8',
   },
   visaChipLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    columnGap: 10,
-  },
-  dateChipLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    columnGap: 10,
+    columnGap: ScaleFont(5),
   },
   visaChipIcon: {
-    width: 16,
-    height: 16,
-  },
-  dateChipIcon: {
-    width: 16,
-    height: 16,
+    width: ScaleFont(16),
+    height: ScaleFont(16),
   },
   visaChipText: {
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsRegular,
     color: '#003669',
-    fontSize: 12,
-    fontWeight: 400,
   },
-  dateChipText: {
-    color: '#003669',
-    fontSize: 12,
-    fontWeight: 400,
-  },
-  visaChipArrow: {
-    width: 16,
-    height: 16,
-  },
-  // Date tab
   dateFieldCard: {
-    marginTop: 20,
-    borderRadius: 12,
-    backgroundColor: '#ffffff',
+    marginTop: ScaleFont(20),
+    borderRadius: ScaleFont(14),
+    backgroundColor: '#fff',
+    borderWidth: ScaleFont(1),
+    borderColor: '#F2F2F8',
   },
   dateFieldRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 12,
-    paddingHorizontal: 14,
+    paddingVertical: ScaleFont(12),
+    paddingHorizontal: ScaleFont(14),
+    minHeight: ScaleFont(40),
   },
   dateFieldPlaceholder: {
-    color: '#3F6B96',
-    fontSize: 14,
-    fontWeight: 400,
+    color: '#B5B5B5',
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsRegular,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   dateFieldIcon: {
-    width: 20,
-    height: 20,
+    width: ScaleFont(20),
+    height: ScaleFont(20),
   },
   dateOptionsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 14,
-    columnGap: 8,
+    marginTop: ScaleFont(14),
+    columnGap: ScaleFont(8),
+  },
+  dateChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    borderRadius: ScaleFont(10),
+    paddingHorizontal: ScaleFont(4),
+    paddingVertical: ScaleFont(10),
+    alignSelf: 'flex-start',
+    borderWidth: ScaleFont(1),
+    borderColor: '#F2F2F8',
+  },
+  dateChipLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: ScaleFont(2),
+  },
+  dateChipIcon: {
+    width: ScaleFont(16),
+    height: ScaleFont(16),
+    resizeMode: 'contain',
+  },
+  dateChipText: {
+    fontSize: ScaleFont(12),
+    color: '#003669',
+    fontFamily: Fonts.PoppinsRegular,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    lineHeight: ScaleFont(16),
   },
 });
