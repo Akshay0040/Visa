@@ -1,0 +1,33 @@
+{
+  "howToApply": [
+    { "icon": "../assets/instant.png", "title": "Check eligibility", "description": "Enter your destination or nationality to view available visas" },
+    { "icon": "../assets/visaType.png", "title": "Choose from your visa options", "description": "Compare durations, entry types and processing speeds for your trip." },
+    { "icon": "../assets/sticker.png", "title": "Complete application", "description": "Fill in details, upload documents and make your payment online." },
+    { "icon": "../assets/week.png", "title": "Receive updates", "description": "Track your visa status in real time and receive it by email" }
+  ],
+  "whyChooseMusafir": [
+    { "icon": "../assets/evisa.png", "title": "Instant Visa Discovery", "description": "Find the right visas in seconds based on your nationality, residency and destination." },
+    { "icon": "../assets/fast.png", "title": "Quick & Trusted Processing", "description": "Apply with confidence. Most visas are processed faster through our verified channels." },
+    { "icon": "../assets/others.png", "title": "Online with guided embassy steps", "description": "Apply online and track your status. If an in person visit is required we help you prepare and book." },
+    { "icon": "../assets/secure.png", "title": "Transparent Pricing", "description": "See all fees upfront. No hidden costs or last-minute add-ons." }
+  ],
+  "faq": [
+    { "question": "How do I know which visa I need?", "answer": "To determine which visa you need, consider the purpose of your visit such as tourism, work, study, or immigration. Check the official website of the country you plan to visit, as visa types and requirements vary. Your nationality, length of stay, and planned activities will also influence the visa category. Consulting with the embassy or a licensed immigration advisor can provide clarity and ensure you apply for the correct visa." },
+    { "question": "How long does it take to get a visa?", "answer": "It depends on your destination and visa type." },
+    { "question": "What documents do I need?", "answer": "Requirements vary by destination; you'll see a checklist during application." },
+    { "question": "Is my information secure?", "answer": "Yes, we use top-level encryption to protect your data." },
+    { "question": "Can I track my application?", "answer": "Yes, you can track status in real time and by email." },
+    { "question": "Do you offer customer support?", "answer": "Yes, our visa experts are available to help." }
+  ],
+  "footer": {
+    "musafirLogo": "../assets/logo.png",
+    "jettLogo": "../assets/jettLogo.png",
+    "text": "musafir.com",
+    "links": [
+      { "label": "Privacy Policy", "url": "#" },
+      { "label": "Terms of Service", "url": "#" }
+    ]
+  }
+}
+
+
