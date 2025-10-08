@@ -11,6 +11,7 @@ import {
   SafeAreaProvider,
 } from 'react-native-safe-area-context';
 import HomeScreen from './src/screens/DashBoard';
+import AppNavigator from "./src/navigations/AppNavigator";
 
 function App() {
   // Detect system theme (dark/light)
@@ -25,7 +26,8 @@ function App() {
           backgroundColor: '#FFFFFF', // 👈 White background
         }}
       >
-        <HomeScreen />
+        {/* <HomeScreen /> */}
+        <AppNavigator />
       </View>
     </SafeAreaProvider>
   );

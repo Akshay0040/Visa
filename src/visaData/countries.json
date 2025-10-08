@@ -1,0 +1,32 @@
+[
+    {
+        "name": "India",
+        "code": "IN",
+        "flag": "https://flagcdn.com/w320/in.png"
+    },
+    {
+        "name": "United States of America",
+        "code": "US",
+        "flag": "https://flagcdn.com/w320/us.png"
+    },
+    {
+        "name": "Germany",
+        "code": "DE",
+        "flag": "https://flagcdn.com/w320/de.png"
+    },
+    {
+        "name": "France",
+        "code": "FR",
+        "flag": "https://flagcdn.com/w320/fr.png"
+    },
+    {
+        "name": "Japan",
+        "code": "JP",
+        "flag": "https://flagcdn.com/w320/jp.png"
+    },
+    {
+        "name": "United Arab Emirates",
+        "code": "AE",
+        "flag": "https://flagcdn.com/w320/ae.png"
+    }
+]
