@@ -1,26 +1,58 @@
-import React from "react";
+// AppNavigator.tsx
+import React, { useEffect, useState } from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import OnBoardingScreen from "../screens/OnBoardingScreen";
 import DashBoard from "../screens/DashBoard";
+import { getUserData } from "../utils/onBoardStorage"; // ✅ import your AsyncStorage helper
+import { ActivityIndicator, View } from "react-native";
 
 export type RootStackParamList = {
-    OnBoardingScreen: undefined;
+    OnBoarding: undefined;
     DashBoard: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const AppNavigator = () => {
+    const [initialRoute, setInitialRoute] = useState<string | null>(null);
+
+    useEffect(() => {
+        const checkOnboardingStatus = async () => {
+            try {
+                const data = await getUserData();
+                if (data.nationality && data.residency) {
+                    // ✅ User has already completed onboarding
+                    setInitialRoute("DashBoard");
+                } else {
+                    // 🆕 New user — go to onboarding
+                    setInitialRoute("OnBoarding");
+                }
+            } catch (error) {
+                console.error("Error checking onboarding:", error);
+                setInitialRoute("OnBoarding"); // fallback
+            }
+        };
+
+        checkOnboardingStatus();
+    }, []);
+
+    if (!initialRoute) {
+        // While loading AsyncStorage
+        return (
+            <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+                <ActivityIndicator size="large" color="#007BFF" />
+            </View>
+        );
+    }
+
     return (
         <NavigationContainer>
             <Stack.Navigator
-                initialRouteName="OnBoardingScreen"
-                screenOptions={{
-                    headerShown: false, // Hide headers for a full-screen design
-                }}
+                initialRouteName={initialRoute as keyof RootStackParamList}
+                screenOptions={{ headerShown: false }}
             >
-                <Stack.Screen name="OnBoardingScreen" component={OnBoardingScreen} options={{ presentation: "transparentModal" }} />
+                <Stack.Screen name="OnBoarding" component={OnBoardingScreen} />
                 <Stack.Screen name="DashBoard" component={DashBoard} />
             </Stack.Navigator>
         </NavigationContainer>
