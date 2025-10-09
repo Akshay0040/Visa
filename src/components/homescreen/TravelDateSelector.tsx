@@ -59,7 +59,7 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
     <Modal visible={isVisible} transparent={true} animationType="slide" >
       <View style={styles.overlay}>
         <View style={styles.modalContent}>
-          <Text style={styles.headerTitle}>Select travel date or range</Text>
+          <Text style={styles.headerTitle}>Select travel date</Text>
           {/* Header */}
           <View style={styles.closeWrapper}>
             <TouchableOpacity

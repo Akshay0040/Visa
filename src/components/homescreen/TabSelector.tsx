@@ -4,18 +4,46 @@ import {
   ImageSourcePropType,
   StyleSheet,
   Text,
-  TextInput,
   View,
   TouchableOpacity,
 } from 'react-native';
 import { Card } from 'react-native-paper';
-import Ionicons from 'react-native-vector-icons/Ionicons';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import TravelDateSelector from './TravelDateSelector';
 import ApiService from '../../services/ApiService';
+import SearchDestinationModal from "../homescreen/SearchDestinationModal";
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 type TabKey = 'destination' | 'visa' | 'date';
+
+export type Destination = {
+  id: string;
+  name: string;
+  flag: string;
+  code: string;
+  currency: string;
+  continent: string;
+  nationality: string;
+  residency: string;
+  popularCities: string[]; // <-- This is fine
+  acronyms: string[];      // <-- Also fine
+};
+interface VisaMode {
+  code: string;
+  name: string;
+  description?: string;
+}
+
+type Props = {
+  visible: boolean;
+  title?: string;
+  destinations: Destination[];
+  onClose: () => void;
+  onSelect: (destination: Destination) => void;
+};
+
+
 
 export default function TabSelector() {
   const [active, setActive] = useState<TabKey>('destination');
@@ -23,20 +51,62 @@ export default function TabSelector() {
   const [selectedTravelDate, setSelectedTravelDate] = useState('');
   const [visaModes, setVisaModes] = useState<{ Code: string; Name: string; Description: string; }[]>([]);
   const [loading, setLoading] = useState(false);
+  const [showDestinationModal, setShowDestinationModal] = useState(false);
+  const [selectedCountry, setSelectedCountry] = useState<string>("");
+  const [countries, setCountries] = useState<Destination[]>([]);
 
+
+  // ✅ Extract countries array safely
+  // const countries = countryData?.response || [];
+
+  useEffect(() => {
+    const fetchCountries = async () => {
+      setLoading(true);
+      try {
+
+        const result: any = await ApiService.request("countries/all?language=en-US", "", 'GET');
+        if (result?.response && Array.isArray(result.response)) {
+          const mappedCountries = result.response.map((item: any) => ({
+            id: item.id || item.isoCode || Math.random().toString(), // fallback
+            name: item.residency || "",                               // display name
+            flag: item.flag || "", // optional CDN path
+            code: item.isoCode || "",
+            currency: item.currencyCode || "",
+            continent: item.continent || "",
+            nationality: item.nationality || "",
+            residency: item.residency || "",
+            popularCities: item.popularCities || [], // if exists
+            acronyms: item.acronyms || [],           // if exists
+          }));
+
+          setCountries(mappedCountries);
+          console.log("Mapped countries:", mappedCountries);
+        } else {
+          console.warn("No countries found in API response:", result);
+        }
+      } catch (error) {
+        console.log("❌ Error fetching countries:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCountries();
+  }, []);
 
   useEffect(() => {
     const fetchVisaModes = async () => {
       setLoading(true);
 
-      const payload = {
-        language: 'en-US',
-      };
-
       try {
-        const result: any = await ApiService.request("endurl", payload, 'GET');
-        if (result?.response?.VisaModes) {
-          setVisaModes(result.response.VisaModes);
+        const result: any = await ApiService.request("visa/visamodes?language=en-US", "", 'GET');
+        if (result?.response) {
+          const formattedVisaModes = result.response.map((item: VisaMode) => ({
+            Code: item.code,   // uppercase key to match your UI
+            Name: item.name,
+            Description: item.description,
+          }));
+          setVisaModes(formattedVisaModes);
         }
       } catch (error) {
         console.log('Error fetching VisaModes:', error);
@@ -44,15 +114,48 @@ export default function TabSelector() {
         setLoading(false);
       }
     };
-
     fetchVisaModes();
   }, []);
+  //new Add
+  const handleDateClick = (label: any) => {
+    const today = new Date();
+    let startDate = today;
+    let endDate = today;
 
+    switch (label) {
+      case 'Right away':
+        endDate = new Date(today);
+        endDate.setDate(today.getDate() + 1); // today + 1 day
+        break;
+      case 'Next few days':
+        endDate = new Date(today);
+        endDate.setDate(today.getDate() + 7); // today + 7 days
+        break;
+      case 'This month':
+        endDate = new Date(today);
+        endDate.setDate(today.getDate() + 30); // today + 30 days
+        break;
+      default:
+        break;
+    }
 
+    console.log(`${label} → Start: ${startDate.toDateString()}, End: ${endDate.toDateString()}`);
+  };
 
+  const getVisaIcon = (code: string) => {
+    switch (code) {
+      case 'EVIS':
+        return require('../../assets/evisa.png');
+      case 'ETA':
+        return require('../../assets/voa.png');
+      default:
+        return require('../../assets/others.png');
+    }
+  };
 
   return (
     <View style={styles.container}>
+      {/* -------- Tabs -------- */}
       <View style={styles.tabsRow}>
         <TabButton
           title="Destination"
@@ -74,52 +177,44 @@ export default function TabSelector() {
         />
       </View>
 
+      {/* -------- Destination Tab -------- */}
       {active === 'destination' && (
-        <Card style={styles.searchCard}>
-          <View style={styles.searchRow}>
-            <TextInput
-              placeholder="Search for country"
-              placeholderTextColor="#3F6B96"
-              style={styles.searchInput}
-            />
-            <TouchableOpacity onPress={() => { }}>
-              <Image
-                source={require('../../assets/search.png')}
-                style={styles.searchIcon}
-              />
-            </TouchableOpacity>
-          </View>
-        </Card>
+        <>
+          <Card style={styles.searchCard}>
+            <View style={styles.searchRow}>
+              <TouchableOpacity
+                style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}
+                onPress={() => setShowDestinationModal(true)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.searchInput}>
+                  {selectedCountry || "Search for country"}
+                </Text>
+                <Image
+                  source={require('../../assets/search.png')}
+                  style={styles.searchIcon}
+                />
+              </TouchableOpacity>
+
+            </View>
+          </Card>
+
+          {/* ✅ Integrated with countries.response */}
+          <SearchDestinationModal
+            visible={showDestinationModal}
+            destinations={countries}
+            onClose={() => setShowDestinationModal(false)}
+            onSelect={(country) => {
+              setSelectedCountry(country.name);
+              setShowDestinationModal(false);
+            }}
+          />
+
+        </>
       )}
 
+      {/* -------- Visa Mode Tab -------- */}
       {active === 'visa' && (
-        <View style={styles.visaChipsContainer}>
-          <Text style={styles.visaChipsHeading}>
-            Find destinations by how their visas are issued.
-          </Text>
-          <View style={styles.visaChipsWrap}>
-            {[
-              { icon: require('../../assets/evisa.png'), label: 'e-Visa' },
-              { icon: require('../../assets/voa.png'), label: 'Visa on Arrival' },
-              { icon: require('../../assets/sticker.png'), label: 'Sticker Visa' },
-              { icon: require('../../assets/others.png'), label: 'Others' },
-            ].map((item, index) => (
-              <TouchableOpacity
-                key={index}
-                style={styles.visaChip}
-                onPress={() => { }}
-              >
-                <View style={styles.visaChipLeft}>
-                  <Image source={item.icon} style={styles.visaChipIcon} />
-                  <Text style={styles.visaChipText}>{item.label}</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={12} color="#003669" />
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-      )}
-      {/* {active === 'visa' && (
         <View style={styles.visaChipsContainer}>
           <Text style={styles.visaChipsHeading}>
             Find destinations by how their visas are issued.
@@ -130,32 +225,27 @@ export default function TabSelector() {
             ) : (
               visaModes.map((item, index) => (
                 <TouchableOpacity
-                  key={index}
+                  key={index + item.Code}
                   style={styles.visaChip}
                   onPress={() => { console.log(item); }}
                 >
                   <View style={styles.visaChipLeft}>
                     <Image
-                      source={
-                        item.Code === 'EVIS'
-                          ? require('../assets/evisa.png')
-                          : item.Code === 'ETA'
-                            ? require('../assets/voa.png')
-                            : require('../assets/others.png')
-                      }
+                      source={getVisaIcon(item.Code)}
                       style={styles.visaChipIcon}
                     />
+
                     <Text style={styles.visaChipText}>{item.Name}</Text>
+                    <MaterialIcons name="chevron-right" size={18} color="#003669" />
                   </View>
-                  <Ionicons name="chevron-forward" size={12} color="#003669" />
                 </TouchableOpacity>
               ))
             )}
           </View>
         </View>
-      )} */}
+      )}
 
-
+      {/* -------- Travel Date Tab -------- */}
       {active === 'date' && (
         <View>
           <TouchableOpacity onPress={() => setIsCalendarVisible(true)}>
@@ -163,8 +253,8 @@ export default function TabSelector() {
               <View style={styles.dateFieldRow}>
                 <Text style={styles.dateFieldPlaceholder}>
                   {selectedTravelDate
-                    ? `Selected: ${selectedTravelDate}`
-                    : 'Select travel date or range below'}
+                    ? `${selectedTravelDate}`
+                    : 'Select travel date'}
                 </Text>
                 <Image
                   source={require('../../assets/calendar.png')}
@@ -174,7 +264,6 @@ export default function TabSelector() {
             </Card>
           </TouchableOpacity>
 
-
           <View style={styles.dateOptionsRow}>
             {[
               { icon: require('../../assets/instant.png'), label: 'Right away' },
@@ -182,9 +271,9 @@ export default function TabSelector() {
               { icon: require('../../assets/month.png'), label: 'This month' },
             ].map((item, index) => (
               <TouchableOpacity
-                key={index}
+                key={index + item.label}
                 style={styles.dateChip}
-                onPress={() => { }}
+                onPress={() => handleDateClick(item.label)}
               >
                 <View style={styles.dateChipLeft}>
                   <Image source={item.icon} style={styles.dateChipIcon} />
@@ -216,12 +305,7 @@ interface TabButtonProps {
   onPress: () => void;
 }
 
-const TabButton: React.FC<TabButtonProps> = ({
-  title,
-  icon,
-  active,
-  onPress,
-}) => {
+const TabButton: React.FC<TabButtonProps> = ({ title, icon, active, onPress }) => {
   return (
     <View style={styles.tabContainer}>
       <TouchableOpacity
@@ -279,24 +363,25 @@ const styles = StyleSheet.create({
   searchCard: {
     marginVertical: ScaleFont(20),
     borderRadius: ScaleFont(14),
-    paddingVertical: ScaleFont(6),
-    paddingHorizontal: ScaleFont(10),
+    paddingVertical: ScaleFont(12),
+    paddingHorizontal: ScaleFont(12),
     backgroundColor: '#fff',
     borderWidth: ScaleFont(1),
     borderColor: '#F2F2F8',
+    height: 46,
+  },
+  arrow: {
+    width: ScaleFont(20),
+    height: ScaleFont(20),
   },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   searchInput: {
-    flex: 1,
-    height: ScaleFont(40),
     color: '#3F6B96',
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    paddingVertical: 0,
-    includeFontPadding: false,
   },
   searchIcon: {
     width: ScaleFont(16),
@@ -360,7 +445,7 @@ const styles = StyleSheet.create({
     minHeight: ScaleFont(40),
   },
   dateFieldPlaceholder: {
-    color: '#B5B5B5',
+    color: '#0a0a0aff',
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
     includeFontPadding: false,

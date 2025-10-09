@@ -7,11 +7,13 @@ import DashBoard from "../screens/DashBoard";
 import { getUserData } from "../utils/onBoardStorage"; // ✅ import your AsyncStorage helper
 import { ActivityIndicator, View } from "react-native";
 import InspireScreen from "../screens/InspireScreen ";
+import TopDestinations from "../components/homescreen/TopDestinations";
 
 export type RootStackParamList = {
     OnBoarding: undefined;
     DashBoard: undefined;
     InspireScreen: undefined;
+    TopDestinations: undefined;
 
 };
 
@@ -53,11 +55,15 @@ const AppNavigator = () => {
         <NavigationContainer>
             <Stack.Navigator
                 initialRouteName={initialRoute as keyof RootStackParamList}
+                // initialRouteName={"OnBoarding"}
+
                 screenOptions={{ headerShown: false }}
             >
                 <Stack.Screen name="OnBoarding" component={OnBoardingScreen} />
                 <Stack.Screen name="DashBoard" component={DashBoard} />
                   <Stack.Screen name="InspireScreen" component={InspireScreen} />
+                  <Stack.Screen name="TopDestinations" component={TopDestinations} />
+
             </Stack.Navigator>
         </NavigationContainer>
     );

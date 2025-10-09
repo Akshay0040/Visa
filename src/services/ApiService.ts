@@ -1,6 +1,6 @@
 import axios, { AxiosRequestConfig } from "axios";
 
-const API_BASE_URL = "https://api.restful-api.dev";
+const API_BASE_URL = "https://jettvisa.dev.api.musafirbiz.com/api/";
 const MAX_RETRIES = 3;
 
 class ApiService {

@@ -1,0 +1,299 @@
+import React, { useState, useEffect } from "react";
+import {
+    View,
+    Text,
+    Modal,
+    StyleSheet,
+    TouchableOpacity,
+    FlatList,
+    Image,
+    TextInput,
+    KeyboardAvoidingView,
+    Platform,
+} from "react-native";
+import Icon from "react-native-vector-icons/MaterialIcons";
+import { ScaleFont } from "../../common/ScaleFonts";
+import { Fonts } from "../../common/Fonts";
+import {
+    getRecentDestinations,
+    saveRecentDestination,
+} from "../../utils/recentDestinations";
+
+export type Destination = {
+    popularCities: never[];
+    residency: any;
+    nationality: any;
+    acronyms: any;
+    continent: any;
+    currency: any;
+    name: string;
+    code: string;
+    flag: string;
+};
+
+type Props = {
+    visible: boolean;
+    title?: string;
+    destinations: Destination[];
+    onClose: () => void;
+    onSelect: (destination: Destination) => void;
+};
+
+const SearchDestinationModal: React.FC<Props> = ({
+    visible,
+    title = "Search destination",
+    destinations,
+    onClose,
+    onSelect,
+}) => {
+    const [searchQuery, setSearchQuery] = useState("");
+    const [recentSearches, setRecentSearches] = useState<Destination[]>([]);
+
+    useEffect(() => {
+        if (visible) loadRecent();
+    }, [visible]);
+
+    const loadRecent = async () => {
+        const recents = await getRecentDestinations();
+        setRecentSearches(recents);
+    };
+
+    const handleSelect = async (destination: Destination) => {
+        setSearchQuery("");
+        const updated = await saveRecentDestination(destination);
+        setRecentSearches(updated);
+        onSelect(destination);
+    };
+
+    const handleClose = () => {
+        setSearchQuery("");
+        onClose();
+    };
+
+    // 🧠 Enhanced filtering logic (same as your CountrySelectorModal)
+    const filteredDestinations = destinations.filter((item) => {
+        const query = searchQuery.trim().toLowerCase();
+        if (!query || query.length < 2) return true;
+
+        // Combine all searchable fields
+        const searchableFields = [
+            item.name,
+            item.code,
+            item.currency,
+            item.continent,
+            item.acronyms?.join(" "),
+            item.nationality,
+            item.residency,
+            ...(item.popularCities || []),
+        ]
+            .filter(Boolean)
+            .map((val) => val.toString().toLowerCase());
+
+        // Match any field that contains the query
+        return searchableFields.some((field) => field.includes(query));
+    });
+
+
+    const renderItem = (item: Destination) => (
+        <TouchableOpacity style={styles.optionRow} onPress={() => handleSelect(item)}>
+            <View style={styles.destinationRow}>
+                <Image source={{ uri: item.flag }} style={styles.flag} />
+                <Text style={styles.optionText}>{item.name}</Text>
+            </View>
+            <Image
+                source={require("../../assets/arrow_top_right_icon.png")}
+                style={styles.arrowTopRightIcon}
+                resizeMode="contain"
+            />
+        </TouchableOpacity>
+    );
+
+    return (
+        <Modal
+            visible={visible}
+            animationType="slide"
+            transparent
+            presentationStyle="overFullScreen"
+        >
+            <KeyboardAvoidingView
+                behavior={Platform.OS === "ios" ? "padding" : undefined}
+                style={{ flex: 1 }}
+            >
+                <View style={styles.overlay}>
+                    <View style={styles.sheet}>
+                        {/* Floating Close Button */}
+                        <View style={styles.closeWrapper}>
+                            <TouchableOpacity style={styles.closeCircle} onPress={handleClose}>
+                                <Icon name="close" size={24} color="#000000" />
+                            </TouchableOpacity>
+                        </View>
+
+                        {/* Header */}
+                        <View style={styles.header}>
+                            <Text style={styles.title}>{title}</Text>
+                        </View>
+
+                        {/* Search Field */}
+                        <View style={styles.searchContainer}>
+                            <TextInput
+                                style={styles.searchInput}
+                                placeholder="Search destination..."
+                                placeholderTextColor="#B5B5B5"
+                                value={searchQuery}
+                                onChangeText={setSearchQuery}
+                            />
+                            <Image
+                                source={require("../../assets/search_icon.png")}
+                                style={styles.searchIcon}
+                                resizeMode="contain"
+                            />
+                        </View>
+
+                        {/* Conditional Rendering */}
+                        <FlatList
+                            ListHeaderComponent={
+                                <>
+                                    {recentSearches.length > 0 && searchQuery.trim().length === 0 && (
+                                        <>
+                                            <Text style={styles.sectionTitle}>Recent searches</Text>
+                                            {recentSearches.map((item) => (
+                                                <View key={item.code}>{renderItem(item)}</View>
+                                            ))}
+                                        </>
+                                    )}
+
+                                    {/* ✅ Only show “All destinations” if there are matches */}
+                                    {filteredDestinations.length > 0 && (
+                                        <Text style={[styles.sectionTitle, { marginTop: ScaleFont(15) }]}>
+                                            All destinations
+                                        </Text>
+                                    )}
+                                </>
+                            }
+                            data={filteredDestinations}
+                            keyExtractor={(item) => item.code}
+                            showsVerticalScrollIndicator={false}
+                            keyboardShouldPersistTaps="handled"
+                            renderItem={({ item }) => renderItem(item)}
+
+                            // ✅ Show “No country found” when list is empty
+                            ListEmptyComponent={() => (
+                                <Text style={styles.noResultsText}>No country found</Text>
+                            )}
+                        />
+
+
+
+                    </View>
+                </View>
+            </KeyboardAvoidingView>
+        </Modal>
+    );
+};
+
+export default SearchDestinationModal;
+
+const styles = StyleSheet.create({
+    overlay: {
+        flex: 1,
+        justifyContent: "flex-end",
+        backgroundColor: "rgba(0,0,0,0.4)",
+    },
+    sheet: {
+        backgroundColor: "#fff",
+        borderTopLeftRadius: ScaleFont(30),
+        borderTopRightRadius: ScaleFont(30),
+        paddingHorizontal: ScaleFont(20),
+        paddingTop: ScaleFont(35),
+        maxHeight: "85%",
+    },
+    closeWrapper: {
+        alignItems: "center",
+        position: "absolute",
+        top: -ScaleFont(45),
+        left: ScaleFont(0),
+        right: ScaleFont(0),
+    },
+    closeCircle: {
+        backgroundColor: "#fff",
+        width: ScaleFont(33.67),
+        height: ScaleFont(33.67),
+        borderRadius: ScaleFont(21),
+        alignItems: "center",
+        justifyContent: "center",
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: ScaleFont(0.3),
+        shadowRadius: ScaleFont(3),
+        elevation: ScaleFont(5),
+    },
+    header: {
+        marginBottom: ScaleFont(10),
+        marginLeft: ScaleFont(3),
+    },
+    title: {
+        fontSize: ScaleFont(16),
+        color: "#003669",
+        fontFamily: Fonts.PoppinsSemiBold,
+    },
+    searchContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        borderWidth: ScaleFont(1),
+        borderColor: "#E0E0E0",
+        borderRadius: ScaleFont(12),
+        paddingHorizontal: ScaleFont(12),
+        marginBottom: ScaleFont(10),
+        height: ScaleFont(42),
+    },
+    searchInput: {
+        flex: ScaleFont(1),
+        fontSize: ScaleFont(14),
+        color: "#3F6B96",
+    },
+    searchIcon: {
+        width: ScaleFont(14),
+        height: ScaleFont(14),
+    },
+    sectionTitle: {
+        fontSize: ScaleFont(12),
+        color: "#BDBFC1",
+        fontFamily: Fonts.PoppinsRegular,
+        marginTop: ScaleFont(10),
+        marginBottom: ScaleFont(4),
+    },
+    optionRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        paddingVertical: ScaleFont(10),
+    },
+    destinationRow: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
+    flag: {
+        width: ScaleFont(16),
+        height: ScaleFont(16),
+        borderRadius: ScaleFont(13),
+        marginRight: ScaleFont(10),
+    },
+    optionText: {
+        fontSize: ScaleFont(13),
+        color: "#003669",
+        fontFamily: Fonts.PoppinsRegular,
+    },
+    arrowTopRightIcon: {
+        width: ScaleFont(11.67),
+        height: ScaleFont(11.67),
+        marginRight: ScaleFont(6),
+    },
+    noResultsText: {
+        textAlign: "center",
+        color: "#BDBFC1",
+        marginTop: ScaleFont(10),
+        fontFamily: Fonts.PoppinsRegular,
+        fontSize: ScaleFont(13),
+        marginBottom: ScaleFont(30),
+    },
+});

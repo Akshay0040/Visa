@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { List, Text, Icon } from 'react-native-paper';
+import { List, Text } from 'react-native-paper';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import type { FaqItem } from '../../services/visaInfoService';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 type Props = { items: FaqItem[] };
 
@@ -29,9 +30,9 @@ const FaqSection: React.FC<Props> = ({ items }) => {
               left={() => null}
               right={props => (
                 <View style={{ marginRight: 0 }}>
-                  <List.Icon
-                    {...props}
-                    icon={expandedId === idx ? 'chevron-up' : 'chevron-down'}
+                  <MaterialIcons
+                    name={expandedId === idx ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
+                    size={22}
                     color="#003669"
                   />
                 </View>
