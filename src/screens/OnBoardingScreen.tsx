@@ -188,7 +188,7 @@ const OnBoardingScreen: React.FC = () => {
             {/* Reusable Country Selector Modal */}
             <CountrySelectorModal
                 visible={modalVisible}
-                title={`Select ${selecting === "nationality" ? "nationality" : "residency"}`}
+                title={`Search ${selecting === "nationality" ? "nationality" : "residency"}`}
                 countries={countries}
                 onClose={() => setModalVisible(false)}
                 onSelect={handleSelectCountry}
@@ -251,11 +251,11 @@ const styles = StyleSheet.create({
         marginBottom: ScaleFont(15),
     },
     desc: {
-        color: "#7A7A7A",
+        color: "#003669",
         fontSize: ScaleFont(12),
         textAlign: "center",
         marginTop: ScaleFont(10),
-        marginBottom: 20,
+        marginBottom: ScaleFont(20),
         fontFamily: Fonts.PoppinsRegular
     },
     inputSection: {
@@ -278,7 +278,8 @@ const styles = StyleSheet.create({
         paddingVertical: ScaleFont(10),
     },
     placeholderText: {
-        fontSize: 14,
+        fontSize: ScaleFont(14),
+        marginTop: ScaleFont(2),
         color: "#B5B5B5",
         fontFamily: Fonts.PoppinsRegular
     },
