@@ -6,10 +6,13 @@ import OnBoardingScreen from "../screens/OnBoardingScreen";
 import DashBoard from "../screens/DashBoard";
 import { getUserData } from "../utils/onBoardStorage"; // ✅ import your AsyncStorage helper
 import { ActivityIndicator, View } from "react-native";
+import InspireScreen from "../screens/InspireScreen ";
 
 export type RootStackParamList = {
     OnBoarding: undefined;
     DashBoard: undefined;
+    InspireScreen: undefined;
+
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -54,6 +57,7 @@ const AppNavigator = () => {
             >
                 <Stack.Screen name="OnBoarding" component={OnBoardingScreen} />
                 <Stack.Screen name="DashBoard" component={DashBoard} />
+                  <Stack.Screen name="InspireScreen" component={InspireScreen} />
             </Stack.Navigator>
         </NavigationContainer>
     );
