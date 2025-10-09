@@ -54,6 +54,7 @@ const VisaInfoSection: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  container: { paddingBottom: 24, backgroundColor: '#fff' },
   container: { paddingBottom: 10, backgroundColor: '#fff' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

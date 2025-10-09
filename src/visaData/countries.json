@@ -1,32 +1,3334 @@
-[
-    {
-        "name": "India",
-        "code": "IN",
-        "flag": "https://flagcdn.com/w320/in.png"
+{
+    "context": {
+        "statusCode": 200,
+        "trackingId": "050297a8-364d-40f9-b763-62fd94efea03",
+        "message": "All countries retrieved successfully",
+        "tte": null,
+        "transactionId": "f062f391-50a4-4e67-b81b-329a158a1009"
     },
-    {
-        "name": "United States of America",
-        "code": "US",
-        "flag": "https://flagcdn.com/w320/us.png"
-    },
-    {
-        "name": "Germany",
-        "code": "DE",
-        "flag": "https://flagcdn.com/w320/de.png"
-    },
-    {
-        "name": "France",
-        "code": "FR",
-        "flag": "https://flagcdn.com/w320/fr.png"
-    },
-    {
-        "name": "Japan",
-        "code": "JP",
-        "flag": "https://flagcdn.com/w320/jp.png"
-    },
-    {
-        "name": "United Arab Emirates",
-        "code": "AE",
-        "flag": "https://flagcdn.com/w320/ae.png"
-    }
-]
+    "response": [
+        {
+            "id": "3",
+            "nationality": "Albanian",
+            "residency": "Albania",
+            "flag": "https://flagcdn.com/w160/al.png",
+            "isoCode": "AL",
+            "currencyCode": "ALL",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "ALB"
+            ]
+        },
+        {
+            "id": "7",
+            "nationality": "Angolan",
+            "residency": "Angola",
+            "flag": "https://flagcdn.com/w160/ao.png",
+            "isoCode": "AO",
+            "currencyCode": "AOA",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "AGO"
+            ]
+        },
+        {
+            "id": "24",
+            "nationality": "Beninese",
+            "residency": "Benin",
+            "flag": "https://flagcdn.com/w160/bj.png",
+            "isoCode": "BJ",
+            "currencyCode": "XOF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "BEN"
+            ]
+        },
+        {
+            "id": "25",
+            "nationality": "Bermudan",
+            "residency": "Bermuda",
+            "flag": "https://flagcdn.com/w160/bm.png",
+            "isoCode": "BM",
+            "currencyCode": "BMD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "BMU"
+            ]
+        },
+        {
+            "id": "39",
+            "nationality": "Canadian",
+            "residency": "Canada",
+            "flag": "https://flagcdn.com/w160/ca.png",
+            "isoCode": "CA",
+            "currencyCode": "CAD",
+            "continent": "North America",
+            "popularCities": [
+                "Toronto",
+                "Vancouver",
+                "Montreal",
+                "Calgary",
+                "Ottawa"
+            ],
+            "acronyms": [
+                "CAN"
+            ]
+        },
+        {
+            "id": "51",
+            "nationality": "Congolese",
+            "residency": "Congo, The Democratic Republic Of The",
+            "flag": "https://flagcdn.com/w160/cd.png",
+            "isoCode": "CD",
+            "currencyCode": "CDF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "COD"
+            ]
+        },
+        {
+            "id": "56",
+            "nationality": "Cuban",
+            "residency": "Cuba",
+            "flag": "https://flagcdn.com/w160/cu.png",
+            "isoCode": "CU",
+            "currencyCode": "CUP",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "CUB"
+            ]
+        },
+        {
+            "id": "70",
+            "nationality": "Falkland Island",
+            "residency": "Falkland Islands",
+            "flag": "https://flagcdn.com/w160/fk.png",
+            "isoCode": "FK",
+            "currencyCode": "FKP",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "FLK"
+            ]
+        },
+        {
+            "id": "94",
+            "nationality": "Haitian",
+            "residency": "Haiti",
+            "flag": "https://flagcdn.com/w160/ht.png",
+            "isoCode": "HT",
+            "currencyCode": "HTG",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "HTI"
+            ]
+        },
+        {
+            "id": "101",
+            "nationality": "Indonesian",
+            "residency": "Indonesia",
+            "flag": "https://flagcdn.com/w160/id.png",
+            "isoCode": "ID",
+            "currencyCode": "IDR",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "IDN"
+            ]
+        },
+        {
+            "id": "103",
+            "nationality": "Iraqi",
+            "residency": "Iraq",
+            "flag": "https://flagcdn.com/w160/iq.png",
+            "isoCode": "IQ",
+            "currencyCode": "IQD",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "IRQ"
+            ]
+        },
+        {
+            "id": "118",
+            "nationality": "Kyrgyzstani",
+            "residency": "Kyrgyzstan",
+            "flag": "https://flagcdn.com/w160/kg.png",
+            "isoCode": "KG",
+            "currencyCode": "KGS",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "KGZ"
+            ]
+        },
+        {
+            "id": "121",
+            "nationality": "Lebanese",
+            "residency": "Lebanon",
+            "flag": "https://flagcdn.com/w160/lb.png",
+            "isoCode": "LB",
+            "currencyCode": "LBP",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "LBN"
+            ]
+        },
+        {
+            "id": "128",
+            "nationality": "Macanese",
+            "residency": "Macao",
+            "flag": "https://flagcdn.com/w160/mo.png",
+            "isoCode": "MO",
+            "currencyCode": "MOP",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "MAC"
+            ]
+        },
+        {
+            "id": "147",
+            "nationality": "Montserratian",
+            "residency": "Montserrat",
+            "flag": "https://flagcdn.com/w160/ms.png",
+            "isoCode": "MS",
+            "currencyCode": "XCD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "MSR"
+            ]
+        },
+        {
+            "id": "148",
+            "nationality": "Moroccan",
+            "residency": "Morocco",
+            "flag": "https://flagcdn.com/w160/ma.png",
+            "isoCode": "MA",
+            "currencyCode": "MAD",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "MAR"
+            ]
+        },
+        {
+            "id": "150",
+            "nationality": "Myanma",
+            "residency": "Myanmar",
+            "flag": "https://flagcdn.com/w160/mm.png",
+            "isoCode": "MM",
+            "currencyCode": "MMK",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "MMR"
+            ]
+        },
+        {
+            "id": "167",
+            "nationality": "Palauan",
+            "residency": "Palau",
+            "flag": "https://flagcdn.com/w160/pw.png",
+            "isoCode": "PW",
+            "currencyCode": "USD",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "PLW"
+            ]
+        },
+        {
+            "id": "171",
+            "nationality": "Paraguayan",
+            "residency": "Paraguay",
+            "flag": "https://flagcdn.com/w160/py.png",
+            "isoCode": "PY",
+            "currencyCode": "PYG",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "PRY"
+            ]
+        },
+        {
+            "id": "175",
+            "nationality": "Polish",
+            "residency": "Poland",
+            "flag": "https://flagcdn.com/w160/pl.png",
+            "isoCode": "PL",
+            "currencyCode": "PLN",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "POL"
+            ]
+        },
+        {
+            "id": "179",
+            "nationality": "Reunionese",
+            "residency": "Reunion",
+            "flag": "https://flagcdn.com/w160/re.png",
+            "isoCode": "RE",
+            "currencyCode": "EUR",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "REU"
+            ]
+        },
+        {
+            "id": "193",
+            "nationality": "Serbian",
+            "residency": "Serbia",
+            "flag": "https://flagcdn.com/w160/rs.png",
+            "isoCode": "RS",
+            "currencyCode": "RSD",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "SRB"
+            ]
+        },
+        {
+            "id": "194",
+            "nationality": "Seychellois",
+            "residency": "Seychelles",
+            "flag": "https://flagcdn.com/w160/sc.png",
+            "isoCode": "SC",
+            "currencyCode": "SCR",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "SYC"
+            ]
+        },
+        {
+            "id": "195",
+            "nationality": "Sierra Leonean",
+            "residency": "Sierra Leone",
+            "flag": "https://flagcdn.com/w160/sl.png",
+            "isoCode": "SL",
+            "currencyCode": "SLE",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "SLE"
+            ]
+        },
+        {
+            "id": "207",
+            "nationality": "Svalbard And Jan Mayen",
+            "residency": "Svalbard And Jan Mayen",
+            "flag": "https://flagcdn.com/w160/sj.png",
+            "isoCode": "SJ",
+            "currencyCode": "NOK",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "SJM"
+            ]
+        },
+        {
+            "id": "209",
+            "nationality": "Swedish",
+            "residency": "Sweden",
+            "flag": "https://flagcdn.com/w160/se.png",
+            "isoCode": "SE",
+            "currencyCode": "SEK",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "SWE"
+            ]
+        },
+        {
+            "id": "223",
+            "nationality": "Turkmen",
+            "residency": "Turkmenistan",
+            "flag": "https://flagcdn.com/w160/tm.png",
+            "isoCode": "TM",
+            "currencyCode": "TMT",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "TKM"
+            ]
+        },
+        {
+            "id": "231",
+            "nationality": "United States Minor Outlying Islands",
+            "residency": "United States Minor Outlying Islands",
+            "flag": "https://flagcdn.com/w160/um.png",
+            "isoCode": "UM",
+            "currencyCode": "USD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "UMI"
+            ]
+        },
+        {
+            "id": "236",
+            "nationality": "Venezuelan",
+            "residency": "Venezuela",
+            "flag": "https://flagcdn.com/w160/ve.png",
+            "isoCode": "VE",
+            "currencyCode": "VED",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "VEN"
+            ]
+        },
+        {
+            "id": "247",
+            "nationality": "Saint Martin (French part)",
+            "residency": "Saint Martin",
+            "flag": "https://flagcdn.com/w160/mf.png",
+            "isoCode": "MF",
+            "currencyCode": "EUR",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "MAF"
+            ]
+        },
+        {
+            "id": "4",
+            "nationality": "Algerian",
+            "residency": "Algeria",
+            "flag": "https://flagcdn.com/w160/dz.png",
+            "isoCode": "DZ",
+            "currencyCode": "DZD",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "DZA"
+            ]
+        },
+        {
+            "id": "13",
+            "nationality": "Aruban",
+            "residency": "Aruba",
+            "flag": "https://flagcdn.com/w160/aw.png",
+            "isoCode": "AW",
+            "currencyCode": "AWG",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "ABW"
+            ]
+        },
+        {
+            "id": "15",
+            "nationality": "Austrian",
+            "residency": "Austria",
+            "flag": "https://flagcdn.com/w160/at.png",
+            "isoCode": "AT",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "AUT"
+            ]
+        },
+        {
+            "id": "17",
+            "nationality": "Bahamian",
+            "residency": "Bahamas",
+            "flag": "https://flagcdn.com/w160/bs.png",
+            "isoCode": "BS",
+            "currencyCode": "BSD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "BHS"
+            ]
+        },
+        {
+            "id": "19",
+            "nationality": "Bangladeshi",
+            "residency": "Bangladesh",
+            "flag": "https://flagcdn.com/w160/bd.png",
+            "isoCode": "BD",
+            "currencyCode": "BDT",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "BGD"
+            ]
+        },
+        {
+            "id": "26",
+            "nationality": "Bhutanese",
+            "residency": "Bhutan",
+            "flag": "https://flagcdn.com/w160/bt.png",
+            "isoCode": "BT",
+            "currencyCode": "BTN",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "BTN"
+            ]
+        },
+        {
+            "id": "28",
+            "nationality": "Bosnian, Herzegovinian",
+            "residency": "Bosnia And Herzegovina",
+            "flag": "https://flagcdn.com/w160/ba.png",
+            "isoCode": "BA",
+            "currencyCode": "BAM",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "BIH"
+            ]
+        },
+        {
+            "id": "31",
+            "nationality": "Brazilian",
+            "residency": "Brazil",
+            "flag": "https://flagcdn.com/w160/br.png",
+            "isoCode": "BR",
+            "currencyCode": "BRL",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "BRA"
+            ]
+        },
+        {
+            "id": "32",
+            "nationality": "British Indian Ocean Territory",
+            "residency": "British Indian Ocean Territory",
+            "flag": "https://flagcdn.com/w160/io.png",
+            "isoCode": "IO",
+            "currencyCode": "USD",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "IOT"
+            ]
+        },
+        {
+            "id": "33",
+            "nationality": "Bruneian",
+            "residency": "Brunei Darussalam",
+            "flag": "https://flagcdn.com/w160/bn.png",
+            "isoCode": "BN",
+            "currencyCode": "BND",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "BRN"
+            ]
+        },
+        {
+            "id": "37",
+            "nationality": "Cambodian",
+            "residency": "Cambodia",
+            "flag": "https://flagcdn.com/w160/kh.png",
+            "isoCode": "KH",
+            "currencyCode": "KHR",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "KHM"
+            ]
+        },
+        {
+            "id": "61",
+            "nationality": "Dominicanc",
+            "residency": "Dominica",
+            "flag": "https://flagcdn.com/w160/dm.png",
+            "isoCode": "DM",
+            "currencyCode": "XCD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "DMA"
+            ]
+        },
+        {
+            "id": "76",
+            "nationality": "French Polynesian",
+            "residency": "French Polynesia",
+            "flag": "https://flagcdn.com/w160/pf.png",
+            "isoCode": "PF",
+            "currencyCode": "XPF",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "PYF"
+            ]
+        },
+        {
+            "id": "85",
+            "nationality": "Greenlandic",
+            "residency": "Greenland",
+            "flag": "https://flagcdn.com/w160/gl.png",
+            "isoCode": "GL",
+            "currencyCode": "DKK",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "GRL"
+            ]
+        },
+        {
+            "id": "89",
+            "nationality": "Guatemalan",
+            "residency": "Guatemala",
+            "flag": "https://flagcdn.com/w160/gt.png",
+            "isoCode": "GT",
+            "currencyCode": "GTQ",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "GTM"
+            ]
+        },
+        {
+            "id": "90",
+            "nationality": "Guernsey",
+            "residency": "Guernsey",
+            "flag": "https://flagcdn.com/w160/gg.png",
+            "isoCode": "GG",
+            "currencyCode": "GBP",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "GGY"
+            ]
+        },
+        {
+            "id": "96",
+            "nationality": "Honduran",
+            "residency": "Honduras",
+            "flag": "https://flagcdn.com/w160/hn.png",
+            "isoCode": "HN",
+            "currencyCode": "HNL",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "HND"
+            ]
+        },
+        {
+            "id": "97",
+            "nationality": "Hong Kong",
+            "residency": "Hong Kong",
+            "flag": "https://flagcdn.com/w160/hk.png",
+            "isoCode": "HK",
+            "currencyCode": "HKD",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "HKG"
+            ]
+        },
+        {
+            "id": "113",
+            "nationality": "Kenyan",
+            "residency": "Kenya",
+            "flag": "https://flagcdn.com/w160/ke.png",
+            "isoCode": "KE",
+            "currencyCode": "KES",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "KEN"
+            ]
+        },
+        {
+            "id": "135",
+            "nationality": "Maltese",
+            "residency": "Malta",
+            "flag": "https://flagcdn.com/w160/mt.png",
+            "isoCode": "MT",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "MLT"
+            ]
+        },
+        {
+            "id": "155",
+            "nationality": "Dutch Antillean",
+            "residency": "Netherlands Antilles",
+            "flag": "https://flagcdn.com/w160/an.png",
+            "isoCode": "AN",
+            "currencyCode": "ANG",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "ANT"
+            ]
+        },
+        {
+            "id": "185",
+            "nationality": "St. Lucian",
+            "residency": "Saint Lucia",
+            "flag": "https://flagcdn.com/w160/lc.png",
+            "isoCode": "LC",
+            "currencyCode": "XCD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "LCA"
+            ]
+        },
+        {
+            "id": "187",
+            "nationality": "St. Vincentian",
+            "residency": "Saint Vincent And The Grenadines",
+            "flag": "https://flagcdn.com/w160/vc.png",
+            "isoCode": "VC",
+            "currencyCode": "XCD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "VCT"
+            ]
+        },
+        {
+            "id": "188",
+            "nationality": "Samoan",
+            "residency": "Samoa",
+            "flag": "https://flagcdn.com/w160/ws.png",
+            "isoCode": "WS",
+            "currencyCode": "WST",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "WSM"
+            ]
+        },
+        {
+            "id": "190",
+            "nationality": "Sao Tomean",
+            "residency": "Sao Tome And Principe",
+            "flag": "https://flagcdn.com/w160/st.png",
+            "isoCode": "ST",
+            "currencyCode": "STN",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "STP"
+            ]
+        },
+        {
+            "id": "196",
+            "nationality": "Singaporean",
+            "residency": "Singapore",
+            "flag": "https://flagcdn.com/w160/sg.png",
+            "isoCode": "SG",
+            "currencyCode": "SGD",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "SGP"
+            ]
+        },
+        {
+            "id": "229",
+            "nationality": "British",
+            "residency": "United Kingdom",
+            "flag": "https://flagcdn.com/w160/gb.png",
+            "isoCode": "GB",
+            "currencyCode": "GBP",
+            "continent": "Europe",
+            "popularCities": [
+                "London",
+                "Manchester",
+                "Birmingham",
+                "Liverpool",
+                "Leeds"
+            ],
+            "acronyms": [
+                "GBR"
+            ]
+        },
+        {
+            "id": "241",
+            "nationality": "Sahrawi",
+            "residency": "Western Sahara",
+            "flag": "https://flagcdn.com/w160/eh.png",
+            "isoCode": "EH",
+            "currencyCode": "MAD",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "ESH"
+            ]
+        },
+        {
+            "id": "9",
+            "nationality": "Antarctica",
+            "residency": "Antarctica",
+            "flag": "https://flagcdn.com/w160/aq.png",
+            "isoCode": "AQ",
+            "currencyCode": "",
+            "continent": "Antarctica",
+            "popularCities": [],
+            "acronyms": [
+                "ATA"
+            ]
+        },
+        {
+            "id": "36",
+            "nationality": "Burundian",
+            "residency": "Burundi",
+            "flag": "https://flagcdn.com/w160/bi.png",
+            "isoCode": "BI",
+            "currencyCode": "BIF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "BDI"
+            ]
+        },
+        {
+            "id": "42",
+            "nationality": "Central African",
+            "residency": "Central African Republic",
+            "flag": "https://flagcdn.com/w160/cf.png",
+            "isoCode": "CF",
+            "currencyCode": "XAF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "CAF"
+            ]
+        },
+        {
+            "id": "50",
+            "nationality": "Congolese",
+            "residency": "Congo",
+            "flag": "https://flagcdn.com/w160/cg.png",
+            "isoCode": "CG",
+            "currencyCode": "XAF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "COG"
+            ]
+        },
+        {
+            "id": "66",
+            "nationality": "Equatoguinean",
+            "residency": "Equatorial Guinea",
+            "flag": "https://flagcdn.com/w160/gq.png",
+            "isoCode": "GQ",
+            "currencyCode": "XAF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "GNQ"
+            ]
+        },
+        {
+            "id": "67",
+            "nationality": "Eritrean",
+            "residency": "Eritrea",
+            "flag": "https://flagcdn.com/w160/er.png",
+            "isoCode": "ER",
+            "currencyCode": "ERN",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "ERI"
+            ]
+        },
+        {
+            "id": "81",
+            "nationality": "German",
+            "residency": "Germany",
+            "flag": "https://flagcdn.com/w160/de.png",
+            "isoCode": "DE",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [
+                "Berlin",
+                "Munich",
+                "Frankfurt",
+                "Hamburg",
+                "Cologne"
+            ],
+            "acronyms": [
+                "DEU"
+            ]
+        },
+        {
+            "id": "88",
+            "nationality": "Guamanian",
+            "residency": "Guam",
+            "flag": "https://flagcdn.com/w160/gu.png",
+            "isoCode": "GU",
+            "currencyCode": "USD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "GUM"
+            ]
+        },
+        {
+            "id": "92",
+            "nationality": "Guinea-Bissau",
+            "residency": "Guinea-Bissau",
+            "flag": "https://flagcdn.com/w160/gw.png",
+            "isoCode": "GW",
+            "currencyCode": "XOF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "GNB"
+            ]
+        },
+        {
+            "id": "102",
+            "nationality": "Iranian",
+            "residency": "Iran",
+            "flag": "https://flagcdn.com/w160/ir.png",
+            "isoCode": "IR",
+            "currencyCode": "IRR",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "IRN"
+            ]
+        },
+        {
+            "id": "107",
+            "nationality": "Italian",
+            "residency": "Italy",
+            "flag": "https://flagcdn.com/w160/it.png",
+            "isoCode": "IT",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [
+                "Rome",
+                "Milan",
+                "Venice",
+                "Florence",
+                "Naples"
+            ],
+            "acronyms": [
+                "ITA"
+            ]
+        },
+        {
+            "id": "110",
+            "nationality": "Jersey",
+            "residency": "Jersey",
+            "flag": "https://flagcdn.com/w160/je.png",
+            "isoCode": "JE",
+            "currencyCode": "GBP",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "JEY"
+            ]
+        },
+        {
+            "id": "116",
+            "nationality": "South Korean",
+            "residency": "Korea, Republic Of",
+            "flag": "https://flagcdn.com/w160/kr.png",
+            "isoCode": "KR",
+            "currencyCode": "KRW",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "KOR"
+            ]
+        },
+        {
+            "id": "123",
+            "nationality": "Liberian",
+            "residency": "Liberia",
+            "flag": "https://flagcdn.com/w160/lr.png",
+            "isoCode": "LR",
+            "currencyCode": "LRD",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "LBR"
+            ]
+        },
+        {
+            "id": "129",
+            "nationality": "Macedonian",
+            "residency": "Macedonia, The Former Yugoslav Republic Of",
+            "flag": "https://flagcdn.com/w160/mk.png",
+            "isoCode": "MK",
+            "currencyCode": "MKD",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "MKD"
+            ]
+        },
+        {
+            "id": "131",
+            "nationality": "Malawian",
+            "residency": "Malawi",
+            "flag": "https://flagcdn.com/w160/mw.png",
+            "isoCode": "MW",
+            "currencyCode": "MWK",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "MWI"
+            ]
+        },
+        {
+            "id": "132",
+            "nationality": "Malaysian",
+            "residency": "Malaysia",
+            "flag": "https://flagcdn.com/w160/my.png",
+            "isoCode": "MY",
+            "currencyCode": "MYR",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "MYS"
+            ]
+        },
+        {
+            "id": "143",
+            "nationality": "Moldovan",
+            "residency": "Moldova, Republic Of",
+            "flag": "https://flagcdn.com/w160/md.png",
+            "isoCode": "MD",
+            "currencyCode": "MDL",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "MDA"
+            ]
+        },
+        {
+            "id": "145",
+            "nationality": "Mongolian",
+            "residency": "Mongolia",
+            "flag": "https://flagcdn.com/w160/mn.png",
+            "isoCode": "MN",
+            "currencyCode": "MNT",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "MNG"
+            ]
+        },
+        {
+            "id": "157",
+            "nationality": "New Zealand",
+            "residency": "New Zealand",
+            "flag": "https://flagcdn.com/w160/nz.png",
+            "isoCode": "NZ",
+            "currencyCode": "NZD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "NZD"
+            ]
+        },
+        {
+            "id": "162",
+            "nationality": "Norfolk Island",
+            "residency": "Norfolk Island",
+            "flag": "https://flagcdn.com/w160/nf.png",
+            "isoCode": "NF",
+            "currencyCode": "AUD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "NFK"
+            ]
+        },
+        {
+            "id": "173",
+            "nationality": "Filipino",
+            "residency": "Philippines",
+            "flag": "https://flagcdn.com/w160/ph.png",
+            "isoCode": "PH",
+            "currencyCode": "PHP",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "PHL"
+            ]
+        },
+        {
+            "id": "174",
+            "nationality": "Pitcairn Island",
+            "residency": "Pitcairn",
+            "flag": "https://flagcdn.com/w160/pn.png",
+            "isoCode": "PN",
+            "currencyCode": "NZD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "PCN"
+            ]
+        },
+        {
+            "id": "176",
+            "nationality": "Portuguese",
+            "residency": "Portugal",
+            "flag": "https://flagcdn.com/w160/pt.png",
+            "isoCode": "PT",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "PRT"
+            ]
+        },
+        {
+            "id": "177",
+            "nationality": "Puerto Rican",
+            "residency": "Puerto Rico",
+            "flag": "https://flagcdn.com/w160/pr.png",
+            "isoCode": "PR",
+            "currencyCode": "USD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "PRI"
+            ]
+        },
+        {
+            "id": "178",
+            "nationality": "Qatari",
+            "residency": "Qatar",
+            "flag": "https://flagcdn.com/w160/qa.png",
+            "isoCode": "QA",
+            "currencyCode": "QAR",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "QAT"
+            ]
+        },
+        {
+            "id": "180",
+            "nationality": "Romanian",
+            "residency": "Romania",
+            "flag": "https://flagcdn.com/w160/ro.png",
+            "isoCode": "RO",
+            "currencyCode": "RON",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "ROU"
+            ]
+        },
+        {
+            "id": "183",
+            "nationality": "St. Helenian",
+            "residency": "Saint Helena",
+            "flag": "https://flagcdn.com/w160/sh.png",
+            "isoCode": "SH",
+            "currencyCode": "SHP",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "SHN"
+            ]
+        },
+        {
+            "id": "205",
+            "nationality": "Sudanese",
+            "residency": "Sudan",
+            "flag": "https://flagcdn.com/w160/sd.png",
+            "isoCode": "SD",
+            "currencyCode": "SDG",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "SDN"
+            ]
+        },
+        {
+            "id": "220",
+            "nationality": "Trinidadian, Tobagonian",
+            "residency": "Trinidad And Tobago",
+            "flag": "https://flagcdn.com/w160/tt.png",
+            "isoCode": "TT",
+            "currencyCode": "TTD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "TTO"
+            ]
+        },
+        {
+            "id": "234",
+            "nationality": "Ni-Vanuatu",
+            "residency": "Vanuatu",
+            "flag": "https://flagcdn.com/w160/vu.png",
+            "isoCode": "VU",
+            "currencyCode": "VUV",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "VUT"
+            ]
+        },
+        {
+            "id": "238",
+            "nationality": "Virgin Islands (British)",
+            "residency": "British Virgin Islands",
+            "flag": "https://flagcdn.com/w160/vg.png",
+            "isoCode": "VG",
+            "currencyCode": "USD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "VGB"
+            ]
+        },
+        {
+            "id": "253",
+            "nationality": "Somalilander",
+            "residency": "Somaliland",
+            "flag": "https://flagcdn.com/w160/sx.png",
+            "isoCode": "SX",
+            "currencyCode": "XCG",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "SOX"
+            ]
+        },
+        {
+            "id": "5",
+            "nationality": "American Samoan",
+            "residency": "American Samoa",
+            "flag": "https://flagcdn.com/w160/as.png",
+            "isoCode": "AS",
+            "currencyCode": "USD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "ASM"
+            ]
+        },
+        {
+            "id": "10",
+            "nationality": "Antiguan, Barbudan",
+            "residency": "Antigua And Barbuda",
+            "flag": "https://flagcdn.com/w160/ag.png",
+            "isoCode": "AG",
+            "currencyCode": "XCD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "ATG"
+            ]
+        },
+        {
+            "id": "11",
+            "nationality": "Argentinian",
+            "residency": "Argentina",
+            "flag": "https://flagcdn.com/w160/ar.png",
+            "isoCode": "AR",
+            "currencyCode": "ARS",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "ARG"
+            ]
+        },
+        {
+            "id": "12",
+            "nationality": "Armenian",
+            "residency": "Armenia",
+            "flag": "https://flagcdn.com/w160/am.png",
+            "isoCode": "AM",
+            "currencyCode": "AMD",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "ARM"
+            ]
+        },
+        {
+            "id": "18",
+            "nationality": "Bahraini",
+            "residency": "Bahrain",
+            "flag": "https://flagcdn.com/w160/bh.png",
+            "isoCode": "BH",
+            "currencyCode": "BHD",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "BHR"
+            ]
+        },
+        {
+            "id": "20",
+            "nationality": "Barbadian",
+            "residency": "Barbados",
+            "flag": "https://flagcdn.com/w160/bb.png",
+            "isoCode": "BB",
+            "currencyCode": "BBD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "BRB"
+            ]
+        },
+        {
+            "id": "41",
+            "nationality": "Caymanian",
+            "residency": "Cayman Islands",
+            "flag": "https://flagcdn.com/w160/ky.png",
+            "isoCode": "KY",
+            "currencyCode": "KYD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "CYM"
+            ]
+        },
+        {
+            "id": "45",
+            "nationality": "Chinese",
+            "residency": "China",
+            "flag": "https://flagcdn.com/w160/cn.png",
+            "isoCode": "CN",
+            "currencyCode": "CNY",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "CHN"
+            ]
+        },
+        {
+            "id": "49",
+            "nationality": "Comorian",
+            "residency": "Comoros",
+            "flag": "https://flagcdn.com/w160/km.png",
+            "isoCode": "KM",
+            "currencyCode": "KMF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "COM"
+            ]
+        },
+        {
+            "id": "54",
+            "nationality": "Ivorian",
+            "residency": "Cote D'ivoire",
+            "flag": "https://flagcdn.com/w160/ci.png",
+            "isoCode": "CI",
+            "currencyCode": "XOF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "CIV"
+            ]
+        },
+        {
+            "id": "63",
+            "nationality": "Ecuadorian",
+            "residency": "Ecuador",
+            "flag": "https://flagcdn.com/w160/ec.png",
+            "isoCode": "EC",
+            "currencyCode": "USD",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "ECU"
+            ]
+        },
+        {
+            "id": "72",
+            "nationality": "Fijian",
+            "residency": "Fiji",
+            "flag": "https://flagcdn.com/w160/fj.png",
+            "isoCode": "FJ",
+            "currencyCode": "FJD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "FJI"
+            ]
+        },
+        {
+            "id": "75",
+            "nationality": "French Guianese",
+            "residency": "French Guiana",
+            "flag": "https://flagcdn.com/w160/gf.png",
+            "isoCode": "GF",
+            "currencyCode": "EUR",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "GUF"
+            ]
+        },
+        {
+            "id": "80",
+            "nationality": "Georgian",
+            "residency": "Georgia",
+            "flag": "https://flagcdn.com/w160/ge.png",
+            "isoCode": "GE",
+            "currencyCode": "GEL",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "GEO"
+            ]
+        },
+        {
+            "id": "93",
+            "nationality": "Guyanese",
+            "residency": "Guyana",
+            "flag": "https://flagcdn.com/w160/gy.png",
+            "isoCode": "GY",
+            "currencyCode": "GYD",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "GUY"
+            ]
+        },
+        {
+            "id": "108",
+            "nationality": "Jamaican",
+            "residency": "Jamaica",
+            "flag": "https://flagcdn.com/w160/jm.png",
+            "isoCode": "JM",
+            "currencyCode": "JMD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "JAM"
+            ]
+        },
+        {
+            "id": "115",
+            "nationality": "North Korean",
+            "residency": "Korea, Democratic People's Republic Of",
+            "flag": "https://flagcdn.com/w160/kp.png",
+            "isoCode": "KP",
+            "currencyCode": "KPW",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "PRK"
+            ]
+        },
+        {
+            "id": "120",
+            "nationality": "Latvian",
+            "residency": "Latvia",
+            "flag": "https://flagcdn.com/w160/lv.png",
+            "isoCode": "LV",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "LVA"
+            ]
+        },
+        {
+            "id": "125",
+            "nationality": "Liechtenstein",
+            "residency": "Liechtenstein",
+            "flag": "https://flagcdn.com/w160/li.png",
+            "isoCode": "LI",
+            "currencyCode": "CHF",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "LIE"
+            ]
+        },
+        {
+            "id": "138",
+            "nationality": "Mauritanian",
+            "residency": "Mauritania",
+            "flag": "https://flagcdn.com/w160/mr.png",
+            "isoCode": "MR",
+            "currencyCode": "MRU",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "MRT"
+            ]
+        },
+        {
+            "id": "139",
+            "nationality": "Mauritian",
+            "residency": "Mauritius",
+            "flag": "https://flagcdn.com/w160/mu.png",
+            "isoCode": "MU",
+            "currencyCode": "MUR",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "MUS"
+            ]
+        },
+        {
+            "id": "140",
+            "nationality": "Mahoran",
+            "residency": "Mayotte",
+            "flag": "https://flagcdn.com/w160/yt.png",
+            "isoCode": "YT",
+            "currencyCode": "EUR",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "MYT"
+            ]
+        },
+        {
+            "id": "153",
+            "nationality": "Nepali",
+            "residency": "Nepal",
+            "flag": "https://flagcdn.com/w160/np.png",
+            "isoCode": "NP",
+            "currencyCode": "NPR",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "NPL"
+            ]
+        },
+        {
+            "id": "158",
+            "nationality": "Nicaraguan",
+            "residency": "Nicaragua",
+            "flag": "https://flagcdn.com/w160/ni.png",
+            "isoCode": "NI",
+            "currencyCode": "NIO",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "NIC"
+            ]
+        },
+        {
+            "id": "163",
+            "nationality": "Northern Marianan",
+            "residency": "Northern Mariana Islands",
+            "flag": "https://flagcdn.com/w160/mp.png",
+            "isoCode": "MP",
+            "currencyCode": "USD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "MNP"
+            ]
+        },
+        {
+            "id": "203",
+            "nationality": "Spanish",
+            "residency": "Spain",
+            "flag": "https://flagcdn.com/w160/es.png",
+            "isoCode": "ES",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "ESP"
+            ]
+        },
+        {
+            "id": "204",
+            "nationality": "Sri Lankan",
+            "residency": "Sri Lanka",
+            "flag": "https://flagcdn.com/w160/lk.png",
+            "isoCode": "LK",
+            "currencyCode": "LKR",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "LKA"
+            ]
+        },
+        {
+            "id": "206",
+            "nationality": "Surinamer",
+            "residency": "Suriname",
+            "flag": "https://flagcdn.com/w160/sr.png",
+            "isoCode": "SR",
+            "currencyCode": "SRD",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "SUR"
+            ]
+        },
+        {
+            "id": "210",
+            "nationality": "Swiss",
+            "residency": "Switzerland",
+            "flag": "https://flagcdn.com/w160/ch.png",
+            "isoCode": "CH",
+            "currencyCode": "CHF",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "CHE"
+            ]
+        },
+        {
+            "id": "211",
+            "nationality": "Syrian",
+            "residency": "Syrian Arab Republic",
+            "flag": "https://flagcdn.com/w160/sy.png",
+            "isoCode": "SY",
+            "currencyCode": "SYP",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "SYR"
+            ]
+        },
+        {
+            "id": "219",
+            "nationality": "Tongan",
+            "residency": "Tonga",
+            "flag": "https://flagcdn.com/w160/to.png",
+            "isoCode": "TO",
+            "currencyCode": "TOP",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "TON"
+            ]
+        },
+        {
+            "id": "222",
+            "nationality": "Turkish",
+            "residency": "Turkey",
+            "flag": "https://flagcdn.com/w160/tr.png",
+            "isoCode": "TR",
+            "currencyCode": "TRY",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "TUR"
+            ]
+        },
+        {
+            "id": "225",
+            "nationality": "Tuvaluan",
+            "residency": "Tuvalu",
+            "flag": "https://flagcdn.com/w160/tv.png",
+            "isoCode": "TV",
+            "currencyCode": "AUD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "TUV"
+            ]
+        },
+        {
+            "id": "232",
+            "nationality": "Uruguayan",
+            "residency": "Uruguay",
+            "flag": "https://flagcdn.com/w160/uy.png",
+            "isoCode": "UY",
+            "currencyCode": "UYU",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "URY"
+            ]
+        },
+        {
+            "id": "235",
+            "nationality": "Vatican City State (Holy See)",
+            "residency": "Vatican City",
+            "flag": "https://flagcdn.com/w160/va.png",
+            "isoCode": "VA",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "VAT"
+            ]
+        },
+        {
+            "id": "240",
+            "nationality": "Wallisian, Futunan",
+            "residency": "Wallis And Futuna",
+            "flag": "https://flagcdn.com/w160/wf.png",
+            "isoCode": "WF",
+            "currencyCode": "XPF",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "WLF"
+            ]
+        },
+        {
+            "id": "246",
+            "nationality": "Saint BarthTlemy",
+            "residency": "Saint BarthTlemy",
+            "flag": "https://flagcdn.com/w160/bl.png",
+            "isoCode": "BL",
+            "currencyCode": "EUR",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "BLM"
+            ]
+        },
+        {
+            "id": "16",
+            "nationality": "Azerbaijani",
+            "residency": "Azerbaijan",
+            "flag": "https://flagcdn.com/w160/az.png",
+            "isoCode": "AZ",
+            "currencyCode": "AZN",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "AZE"
+            ]
+        },
+        {
+            "id": "21",
+            "nationality": "Belarusian",
+            "residency": "Belarus",
+            "flag": "https://flagcdn.com/w160/by.png",
+            "isoCode": "BY",
+            "currencyCode": "BYN",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "BLR"
+            ]
+        },
+        {
+            "id": "30",
+            "nationality": "Bouvet Island",
+            "residency": "Bouvet Island",
+            "flag": "https://flagcdn.com/w160/bv.png",
+            "isoCode": "BV",
+            "currencyCode": "NOK",
+            "continent": "Antarctica",
+            "popularCities": [],
+            "acronyms": [
+                "BVT"
+            ]
+        },
+        {
+            "id": "46",
+            "nationality": "Christmas Island",
+            "residency": "Christmas Island",
+            "flag": "https://flagcdn.com/w160/cx.png",
+            "isoCode": "CX",
+            "currencyCode": "AUD",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "CXR"
+            ]
+        },
+        {
+            "id": "47",
+            "nationality": "Cocos Island",
+            "residency": "Cocos Islands",
+            "flag": "https://flagcdn.com/w160/cc.png",
+            "isoCode": "CC",
+            "currencyCode": "AUD",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "CCK"
+            ]
+        },
+        {
+            "id": "48",
+            "nationality": "Colombian",
+            "residency": "Colombia",
+            "flag": "https://flagcdn.com/w160/co.png",
+            "isoCode": "CO",
+            "currencyCode": "COP",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "COL"
+            ]
+        },
+        {
+            "id": "52",
+            "nationality": "Cook Island",
+            "residency": "Cook Islands",
+            "flag": "https://flagcdn.com/w160/ck.png",
+            "isoCode": "CK",
+            "currencyCode": "NZD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "COK"
+            ]
+        },
+        {
+            "id": "68",
+            "nationality": "Estonian",
+            "residency": "Estonia",
+            "flag": "https://flagcdn.com/w160/ee.png",
+            "isoCode": "EE",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "EST"
+            ]
+        },
+        {
+            "id": "69",
+            "nationality": "Ethiopian",
+            "residency": "Ethiopia",
+            "flag": "https://flagcdn.com/w160/et.png",
+            "isoCode": "ET",
+            "currencyCode": "ETB",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "ETH"
+            ]
+        },
+        {
+            "id": "77",
+            "nationality": "French Southern Territories",
+            "residency": "French Southern Territories",
+            "flag": "https://flagcdn.com/w160/tf.png",
+            "isoCode": "TF",
+            "currencyCode": "EUR",
+            "continent": "Antarctica",
+            "popularCities": [],
+            "acronyms": [
+                "ATF"
+            ]
+        },
+        {
+            "id": "78",
+            "nationality": "Gabonese",
+            "residency": "Gabon",
+            "flag": "https://flagcdn.com/w160/ga.png",
+            "isoCode": "GA",
+            "currencyCode": "XAF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "GAB"
+            ]
+        },
+        {
+            "id": "79",
+            "nationality": "Gambian",
+            "residency": "Gambia",
+            "flag": "https://flagcdn.com/w160/gm.png",
+            "isoCode": "GM",
+            "currencyCode": "GMD",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "GMB"
+            ]
+        },
+        {
+            "id": "82",
+            "nationality": "Ghanaian",
+            "residency": "Ghana",
+            "flag": "https://flagcdn.com/w160/gh.png",
+            "isoCode": "GH",
+            "currencyCode": "GHS",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "GHA"
+            ]
+        },
+        {
+            "id": "84",
+            "nationality": "Greek",
+            "residency": "Greece",
+            "flag": "https://flagcdn.com/w160/gr.png",
+            "isoCode": "GR",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "GRC"
+            ]
+        },
+        {
+            "id": "87",
+            "nationality": "Guadeloupe",
+            "residency": "Guadeloupe",
+            "flag": "https://flagcdn.com/w160/gp.png",
+            "isoCode": "GP",
+            "currencyCode": "EUR",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "GLP"
+            ]
+        },
+        {
+            "id": "100",
+            "nationality": "Indian",
+            "residency": "India",
+            "flag": "https://flagcdn.com/w160/in.png",
+            "isoCode": "IN",
+            "currencyCode": "INR",
+            "continent": "Asia",
+            "popularCities": [
+                "Mumbai",
+                "Delhi",
+                "Bangalore",
+                "Chennai",
+                "Hyderabad"
+            ],
+            "acronyms": [
+                "IND"
+            ]
+        },
+        {
+            "id": "105",
+            "nationality": "Manx",
+            "residency": "Isle Of Man",
+            "flag": "https://flagcdn.com/w160/im.png",
+            "isoCode": "IM",
+            "currencyCode": "GBP",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "IMM"
+            ]
+        },
+        {
+            "id": "114",
+            "nationality": "Kiribati",
+            "residency": "Kiribati",
+            "flag": "https://flagcdn.com/w160/ki.png",
+            "isoCode": "KI",
+            "currencyCode": "AUD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "KIR"
+            ]
+        },
+        {
+            "id": "126",
+            "nationality": "Lithuanian",
+            "residency": "Lithuania",
+            "flag": "https://flagcdn.com/w160/lt.png",
+            "isoCode": "LT",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "LTU"
+            ]
+        },
+        {
+            "id": "127",
+            "nationality": "Luxembourg",
+            "residency": "Luxembourg",
+            "flag": "https://flagcdn.com/w160/lu.png",
+            "isoCode": "LU",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "LUX"
+            ]
+        },
+        {
+            "id": "133",
+            "nationality": "Maldivian",
+            "residency": "Maldives",
+            "flag": "https://flagcdn.com/w160/mv.png",
+            "isoCode": "MV",
+            "currencyCode": "MVR",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "MDV"
+            ]
+        },
+        {
+            "id": "136",
+            "nationality": "Marshallese",
+            "residency": "Marshall Islands",
+            "flag": "https://flagcdn.com/w160/mh.png",
+            "isoCode": "MH",
+            "currencyCode": "USD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "MHL"
+            ]
+        },
+        {
+            "id": "170",
+            "nationality": "Papua New Guinean",
+            "residency": "Papua New Guinea",
+            "flag": "https://flagcdn.com/w160/pg.png",
+            "isoCode": "PG",
+            "currencyCode": "PGK",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "PNG"
+            ]
+        },
+        {
+            "id": "181",
+            "nationality": "Russian",
+            "residency": "Russian Federation",
+            "flag": "https://flagcdn.com/w160/ru.png",
+            "isoCode": "RU",
+            "currencyCode": "RUB",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "RUS"
+            ]
+        },
+        {
+            "id": "182",
+            "nationality": "Rwandan",
+            "residency": "Rwanda",
+            "flag": "https://flagcdn.com/w160/rw.png",
+            "isoCode": "RW",
+            "currencyCode": "RWF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "RWA"
+            ]
+        },
+        {
+            "id": "191",
+            "nationality": "Saudi",
+            "residency": "Saudi Arabia",
+            "flag": "https://flagcdn.com/w160/sa.png",
+            "isoCode": "SA",
+            "currencyCode": "SAR",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "SAU"
+            ]
+        },
+        {
+            "id": "208",
+            "nationality": "Swazi",
+            "residency": "Swaziland",
+            "flag": "https://flagcdn.com/w160/sz.png",
+            "isoCode": "SZ",
+            "currencyCode": "SZL",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "SWZ"
+            ]
+        },
+        {
+            "id": "212",
+            "nationality": "Taiwanese",
+            "residency": "Taiwan, Province Of China",
+            "flag": "https://flagcdn.com/w160/tw.png",
+            "isoCode": "TW",
+            "currencyCode": "TWD",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "TWN"
+            ]
+        },
+        {
+            "id": "213",
+            "nationality": "Tajikistani",
+            "residency": "Tajikistan",
+            "flag": "https://flagcdn.com/w160/tj.png",
+            "isoCode": "TJ",
+            "currencyCode": "TJS",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "TJK"
+            ]
+        },
+        {
+            "id": "214",
+            "nationality": "Tanzanian",
+            "residency": "Tanzania, United Republic Of",
+            "flag": "https://flagcdn.com/w160/tz.png",
+            "isoCode": "TZ",
+            "currencyCode": "TZS",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "TZA"
+            ]
+        },
+        {
+            "id": "215",
+            "nationality": "Thai",
+            "residency": "Thailand",
+            "flag": "https://flagcdn.com/w160/th.png",
+            "isoCode": "TH",
+            "currencyCode": "THB",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "THA"
+            ]
+        },
+        {
+            "id": "217",
+            "nationality": "Togolese",
+            "residency": "Togo",
+            "flag": "https://flagcdn.com/w160/tg.png",
+            "isoCode": "TG",
+            "currencyCode": "XOF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "TGO"
+            ]
+        },
+        {
+            "id": "224",
+            "nationality": "Turks And Caicos Islands",
+            "residency": "Turks And Caicos Islands",
+            "flag": "https://flagcdn.com/w160/tc.png",
+            "isoCode": "TC",
+            "currencyCode": "USD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "TCA"
+            ]
+        },
+        {
+            "id": "245",
+            "nationality": "Zimbabwean",
+            "residency": "Zimbabwe",
+            "flag": "https://flagcdn.com/w160/zw.png",
+            "isoCode": "ZW",
+            "currencyCode": "ZWL",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "ZWE"
+            ]
+        },
+        {
+            "id": "248",
+            "nationality": "Southern Sudanese",
+            "residency": "South Sudan",
+            "flag": "https://flagcdn.com/w160/ss.png",
+            "isoCode": "SS",
+            "currencyCode": "SSP",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "SSD"
+            ]
+        },
+        {
+            "id": "2",
+            "nationality": "Aland Islands",
+            "residency": "Aland Islands",
+            "flag": "https://flagcdn.com/w160/ax.png",
+            "isoCode": "AX",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "ALA"
+            ]
+        },
+        {
+            "id": "23",
+            "nationality": "Belizean",
+            "residency": "Belize",
+            "flag": "https://flagcdn.com/w160/bz.png",
+            "isoCode": "BZ",
+            "currencyCode": "BZD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "BLZ"
+            ]
+        },
+        {
+            "id": "35",
+            "nationality": "Burkinabe",
+            "residency": "Burkina Faso",
+            "flag": "https://flagcdn.com/w160/bf.png",
+            "isoCode": "BF",
+            "currencyCode": "XOF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "BFA"
+            ]
+        },
+        {
+            "id": "44",
+            "nationality": "Chilean",
+            "residency": "Chile",
+            "flag": "https://flagcdn.com/w160/cl.png",
+            "isoCode": "CL",
+            "currencyCode": "CLP",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "CHL"
+            ]
+        },
+        {
+            "id": "53",
+            "nationality": "Costa Rican",
+            "residency": "Costa Rica",
+            "flag": "https://flagcdn.com/w160/cr.png",
+            "isoCode": "CR",
+            "currencyCode": "CRC",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "CRI"
+            ]
+        },
+        {
+            "id": "55",
+            "nationality": "Croatian",
+            "residency": "Croatia",
+            "flag": "https://flagcdn.com/w160/hr.png",
+            "isoCode": "HR",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "HRV"
+            ]
+        },
+        {
+            "id": "58",
+            "nationality": "Czech",
+            "residency": "Czech Republic",
+            "flag": "https://flagcdn.com/w160/cz.png",
+            "isoCode": "CZ",
+            "currencyCode": "CZK",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "CZE"
+            ]
+        },
+        {
+            "id": "73",
+            "nationality": "Finnish",
+            "residency": "Finland",
+            "flag": "https://flagcdn.com/w160/fi.png",
+            "isoCode": "FI",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "FIN"
+            ]
+        },
+        {
+            "id": "91",
+            "nationality": "Guinean",
+            "residency": "Guinea",
+            "flag": "https://flagcdn.com/w160/gn.png",
+            "isoCode": "GN",
+            "currencyCode": "GNF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "GIN"
+            ]
+        },
+        {
+            "id": "104",
+            "nationality": "Irish",
+            "residency": "Ireland",
+            "flag": "https://flagcdn.com/w160/ie.png",
+            "isoCode": "IE",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "IRL"
+            ]
+        },
+        {
+            "id": "112",
+            "nationality": "Kazakhstani",
+            "residency": "Kazakhstan",
+            "flag": "https://flagcdn.com/w160/kz.png",
+            "isoCode": "KZ",
+            "currencyCode": "KZT",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "KAZ"
+            ]
+        },
+        {
+            "id": "122",
+            "nationality": "Basotho",
+            "residency": "Lesotho",
+            "flag": "https://flagcdn.com/w160/ls.png",
+            "isoCode": "LS",
+            "currencyCode": "LSL",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "LSO"
+            ]
+        },
+        {
+            "id": "124",
+            "nationality": "Libyan",
+            "residency": "Libyan Arab Jamahiriya",
+            "flag": "https://flagcdn.com/w160/ly.png",
+            "isoCode": "LY",
+            "currencyCode": "LYD",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "LBY"
+            ]
+        },
+        {
+            "id": "137",
+            "nationality": "Martiniquais",
+            "residency": "Martinique",
+            "flag": "https://flagcdn.com/w160/mq.png",
+            "isoCode": "MQ",
+            "currencyCode": "EUR",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "MTQ"
+            ]
+        },
+        {
+            "id": "142",
+            "nationality": "Micronesian",
+            "residency": "Micronesia, Federated States Of",
+            "flag": "https://flagcdn.com/w160/fm.png",
+            "isoCode": "FM",
+            "currencyCode": "USD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "FSM"
+            ]
+        },
+        {
+            "id": "144",
+            "nationality": "Monacan",
+            "residency": "Monaco",
+            "flag": "https://flagcdn.com/w160/mc.png",
+            "isoCode": "MC",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "MCO"
+            ]
+        },
+        {
+            "id": "149",
+            "nationality": "Mozambican",
+            "residency": "Mozambique",
+            "flag": "https://flagcdn.com/w160/mz.png",
+            "isoCode": "MZ",
+            "currencyCode": "MZN",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "MOZ"
+            ]
+        },
+        {
+            "id": "156",
+            "nationality": "New Caledonian",
+            "residency": "New Caledonia",
+            "flag": "https://flagcdn.com/w160/nc.png",
+            "isoCode": "NC",
+            "currencyCode": "XPF",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "NCL"
+            ]
+        },
+        {
+            "id": "164",
+            "nationality": "Norwegian",
+            "residency": "Norway",
+            "flag": "https://flagcdn.com/w160/no.png",
+            "isoCode": "NO",
+            "currencyCode": "NOK",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "NOR"
+            ]
+        },
+        {
+            "id": "166",
+            "nationality": "Pakistani",
+            "residency": "Pakistan",
+            "flag": "https://flagcdn.com/w160/pk.png",
+            "isoCode": "PK",
+            "currencyCode": "PKR",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "PAK"
+            ]
+        },
+        {
+            "id": "168",
+            "nationality": "Palestinian",
+            "residency": "Palestinian Territory, Occupied",
+            "flag": "https://flagcdn.com/w160/ps.png",
+            "isoCode": "PS",
+            "currencyCode": "",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "PSE"
+            ]
+        },
+        {
+            "id": "169",
+            "nationality": "Panamanian",
+            "residency": "Panama",
+            "flag": "https://flagcdn.com/w160/pa.png",
+            "isoCode": "PA",
+            "currencyCode": "PAB",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "PAN"
+            ]
+        },
+        {
+            "id": "201",
+            "nationality": "South African",
+            "residency": "South Africa",
+            "flag": "https://flagcdn.com/w160/za.png",
+            "isoCode": "ZA",
+            "currencyCode": "ZAR",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "ZAF"
+            ]
+        },
+        {
+            "id": "227",
+            "nationality": "Ukrainian",
+            "residency": "Ukraine",
+            "flag": "https://flagcdn.com/w160/ua.png",
+            "isoCode": "UA",
+            "currencyCode": "UAH",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "UKR"
+            ]
+        },
+        {
+            "id": "237",
+            "nationality": "Vietnamese",
+            "residency": "Vietnam",
+            "flag": "https://flagcdn.com/w160/vn.png",
+            "isoCode": "VN",
+            "currencyCode": "VND",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "VNM"
+            ]
+        },
+        {
+            "id": "252",
+            "nationality": "Curacaoan",
+            "residency": "Cuaracao",
+            "flag": "https://flagcdn.com/w160/cw.png",
+            "isoCode": "CW",
+            "currencyCode": "XCG",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "CUW"
+            ]
+        },
+        {
+            "id": "6",
+            "nationality": "Andorran",
+            "residency": "Andorra",
+            "flag": "https://flagcdn.com/w160/ad.png",
+            "isoCode": "AD",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "AND"
+            ]
+        },
+        {
+            "id": "34",
+            "nationality": "Bulgarian",
+            "residency": "Bulgaria",
+            "flag": "https://flagcdn.com/w160/bg.png",
+            "isoCode": "BG",
+            "currencyCode": "BGN",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "BGR"
+            ]
+        },
+        {
+            "id": "38",
+            "nationality": "Cameroonian",
+            "residency": "Cameroon",
+            "flag": "https://flagcdn.com/w160/cm.png",
+            "isoCode": "CM",
+            "currencyCode": "XAF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "CMR"
+            ]
+        },
+        {
+            "id": "43",
+            "nationality": "Chadian",
+            "residency": "Chad",
+            "flag": "https://flagcdn.com/w160/td.png",
+            "isoCode": "TD",
+            "currencyCode": "XAF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "TCD"
+            ]
+        },
+        {
+            "id": "59",
+            "nationality": "Danish",
+            "residency": "Denmark",
+            "flag": "https://flagcdn.com/w160/dk.png",
+            "isoCode": "DK",
+            "currencyCode": "DKK",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "DNK"
+            ]
+        },
+        {
+            "id": "62",
+            "nationality": "Dominican",
+            "residency": "Dominican Republic",
+            "flag": "https://flagcdn.com/w160/do.png",
+            "isoCode": "DO",
+            "currencyCode": "DOP",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "DOM"
+            ]
+        },
+        {
+            "id": "74",
+            "nationality": "French",
+            "residency": "France",
+            "flag": "https://flagcdn.com/w160/fr.png",
+            "isoCode": "FR",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [
+                "Paris",
+                "Lyon",
+                "Marseille",
+                "Nice",
+                "Toulouse"
+            ],
+            "acronyms": [
+                "FRA"
+            ]
+        },
+        {
+            "id": "83",
+            "nationality": "Gibraltar",
+            "residency": "Gibraltar",
+            "flag": "https://flagcdn.com/w160/gi.png",
+            "isoCode": "GI",
+            "currencyCode": "GIP",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "GIB"
+            ]
+        },
+        {
+            "id": "99",
+            "nationality": "Icelandic",
+            "residency": "Iceland",
+            "flag": "https://flagcdn.com/w160/is.png",
+            "isoCode": "IS",
+            "currencyCode": "ISK",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "ISL"
+            ]
+        },
+        {
+            "id": "106",
+            "nationality": "Israeli",
+            "residency": "Israel",
+            "flag": "https://flagcdn.com/w160/il.png",
+            "isoCode": "IL",
+            "currencyCode": "ILS",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "ISR"
+            ]
+        },
+        {
+            "id": "119",
+            "nationality": "Laotian",
+            "residency": "Laos",
+            "flag": "https://flagcdn.com/w160/la.png",
+            "isoCode": "LA",
+            "currencyCode": "LAK",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "LAO"
+            ]
+        },
+        {
+            "id": "130",
+            "nationality": "Malagasy",
+            "residency": "Madagascar",
+            "flag": "https://flagcdn.com/w160/mg.png",
+            "isoCode": "MG",
+            "currencyCode": "MGA",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "MDG"
+            ]
+        },
+        {
+            "id": "134",
+            "nationality": "Malian",
+            "residency": "Mali",
+            "flag": "https://flagcdn.com/w160/ml.png",
+            "isoCode": "ML",
+            "currencyCode": "XOF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "MLI"
+            ]
+        },
+        {
+            "id": "172",
+            "nationality": "Peruvian",
+            "residency": "Peru",
+            "flag": "https://flagcdn.com/w160/pe.png",
+            "isoCode": "PE",
+            "currencyCode": "PEN",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "PER"
+            ]
+        },
+        {
+            "id": "184",
+            "nationality": "Kittitian, Nevisian",
+            "residency": "Saint Kitts And Nevis",
+            "flag": "https://flagcdn.com/w160/kn.png",
+            "isoCode": "KN",
+            "currencyCode": "XCD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "KNA"
+            ]
+        },
+        {
+            "id": "186",
+            "nationality": "Saint-Pierrais, Miquelonnais",
+            "residency": "Saint Pierre And Miquelon",
+            "flag": "https://flagcdn.com/w160/pm.png",
+            "isoCode": "PM",
+            "currencyCode": "EUR",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "SPM"
+            ]
+        },
+        {
+            "id": "192",
+            "nationality": "Senegalese",
+            "residency": "Senegal",
+            "flag": "https://flagcdn.com/w160/sn.png",
+            "isoCode": "SN",
+            "currencyCode": "XOF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "SEN"
+            ]
+        },
+        {
+            "id": "200",
+            "nationality": "Somali",
+            "residency": "Somalia",
+            "flag": "https://flagcdn.com/w160/so.png",
+            "isoCode": "SO",
+            "currencyCode": "SOS",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "SOM"
+            ]
+        },
+        {
+            "id": "218",
+            "nationality": "Tokelau",
+            "residency": "Tokelau",
+            "flag": "https://flagcdn.com/w160/tk.png",
+            "isoCode": "TK",
+            "currencyCode": "NZD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "TKL"
+            ]
+        },
+        {
+            "id": "221",
+            "nationality": "Tunisian",
+            "residency": "Tunisia",
+            "flag": "https://flagcdn.com/w160/tn.png",
+            "isoCode": "TN",
+            "currencyCode": "TND",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "TUN"
+            ]
+        },
+        {
+            "id": "226",
+            "nationality": "Ugandan",
+            "residency": "Uganda",
+            "flag": "https://flagcdn.com/w160/ug.png",
+            "isoCode": "UG",
+            "currencyCode": "UGX",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "UGA"
+            ]
+        },
+        {
+            "id": "244",
+            "nationality": "Zambian",
+            "residency": "Zambia",
+            "flag": "https://flagcdn.com/w160/zm.png",
+            "isoCode": "ZM",
+            "currencyCode": "ZMW",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "ZMB"
+            ]
+        },
+        {
+            "id": "250",
+            "nationality": "Kosova",
+            "residency": "Kosovo",
+            "flag": "https://flagcdn.com/w160/xk.png",
+            "isoCode": "XK",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "XKZ"
+            ]
+        },
+        {
+            "id": "1",
+            "nationality": "Afghan",
+            "residency": "Afghanistan",
+            "flag": "https://flagcdn.com/w160/af.png",
+            "isoCode": "AF",
+            "currencyCode": "AFN",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "AFG"
+            ]
+        },
+        {
+            "id": "8",
+            "nationality": "Anguillan",
+            "residency": "Anguilla",
+            "flag": "https://flagcdn.com/w160/ai.png",
+            "isoCode": "AI",
+            "currencyCode": "XCD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "AIA"
+            ]
+        },
+        {
+            "id": "14",
+            "nationality": "Australian",
+            "residency": "Australia",
+            "flag": "https://flagcdn.com/w160/au.png",
+            "isoCode": "AU",
+            "currencyCode": "AUD",
+            "continent": "Oceania",
+            "popularCities": [
+                "Sydney",
+                "Melbourne",
+                "Brisbane",
+                "Perth",
+                "Adelaide"
+            ],
+            "acronyms": [
+                "AUS"
+            ]
+        },
+        {
+            "id": "22",
+            "nationality": "Belgian",
+            "residency": "Belgium",
+            "flag": "https://flagcdn.com/w160/be.png",
+            "isoCode": "BE",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "BEL"
+            ]
+        },
+        {
+            "id": "27",
+            "nationality": "Bolivian",
+            "residency": "Bolivia",
+            "flag": "https://flagcdn.com/w160/bo.png",
+            "isoCode": "BO",
+            "currencyCode": "BOB",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "BOL"
+            ]
+        },
+        {
+            "id": "29",
+            "nationality": "Botswanan",
+            "residency": "Botswana",
+            "flag": "https://flagcdn.com/w160/bw.png",
+            "isoCode": "BW",
+            "currencyCode": "BWP",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "BWA"
+            ]
+        },
+        {
+            "id": "40",
+            "nationality": "Cape Verdean",
+            "residency": "Cape Verde",
+            "flag": "https://flagcdn.com/w160/cv.png",
+            "isoCode": "CV",
+            "currencyCode": "CVE",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "CPV"
+            ]
+        },
+        {
+            "id": "57",
+            "nationality": "Cypriot",
+            "residency": "Cyprus",
+            "flag": "https://flagcdn.com/w160/cy.png",
+            "isoCode": "CY",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "CYP"
+            ]
+        },
+        {
+            "id": "60",
+            "nationality": "Djiboutian",
+            "residency": "Djibouti",
+            "flag": "https://flagcdn.com/w160/dj.png",
+            "isoCode": "DJ",
+            "currencyCode": "DJF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "DJI"
+            ]
+        },
+        {
+            "id": "64",
+            "nationality": "Egyptian",
+            "residency": "Egypt",
+            "flag": "https://flagcdn.com/w160/eg.png",
+            "isoCode": "EG",
+            "currencyCode": "EGP",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "EGY"
+            ]
+        },
+        {
+            "id": "65",
+            "nationality": "Salvadoran",
+            "residency": "El Salvador",
+            "flag": "https://flagcdn.com/w160/sv.png",
+            "isoCode": "SV",
+            "currencyCode": "USD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "SLV"
+            ]
+        },
+        {
+            "id": "71",
+            "nationality": "Faroese",
+            "residency": "Faroe Islands",
+            "flag": "https://flagcdn.com/w160/fo.png",
+            "isoCode": "FO",
+            "currencyCode": "DKK",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "FRO"
+            ]
+        },
+        {
+            "id": "86",
+            "nationality": "Grenadian",
+            "residency": "Grenada",
+            "flag": "https://flagcdn.com/w160/gd.png",
+            "isoCode": "GD",
+            "currencyCode": "XCD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "GRD"
+            ]
+        },
+        {
+            "id": "95",
+            "nationality": "Heard Island And Mcdonald Islands",
+            "residency": "Heard Island And Mcdonald Islands",
+            "flag": "https://flagcdn.com/w160/hm.png",
+            "isoCode": "HM",
+            "currencyCode": "AUD",
+            "continent": "Antarctica",
+            "popularCities": [],
+            "acronyms": [
+                "HMD"
+            ]
+        },
+        {
+            "id": "98",
+            "nationality": "Hungarian",
+            "residency": "Hungary",
+            "flag": "https://flagcdn.com/w160/hu.png",
+            "isoCode": "HU",
+            "currencyCode": "HUF",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "HUN"
+            ]
+        },
+        {
+            "id": "109",
+            "nationality": "Japanese",
+            "residency": "Japan",
+            "flag": "https://flagcdn.com/w160/jp.png",
+            "isoCode": "JP",
+            "currencyCode": "JPY",
+            "continent": "Asia",
+            "popularCities": [
+                "Tokyo",
+                "Osaka",
+                "Kyoto",
+                "Yokohama",
+                "Hiroshima"
+            ],
+            "acronyms": [
+                "JPN"
+            ]
+        },
+        {
+            "id": "111",
+            "nationality": "Jordanian",
+            "residency": "Jordan",
+            "flag": "https://flagcdn.com/w160/jo.png",
+            "isoCode": "JO",
+            "currencyCode": "JOD",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "JOR"
+            ]
+        },
+        {
+            "id": "117",
+            "nationality": "Kuwaiti",
+            "residency": "Kuwait",
+            "flag": "https://flagcdn.com/w160/kw.png",
+            "isoCode": "KW",
+            "currencyCode": "KWD",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "KWT"
+            ]
+        },
+        {
+            "id": "141",
+            "nationality": "Mexican",
+            "residency": "Mexico",
+            "flag": "https://flagcdn.com/w160/mx.png",
+            "isoCode": "MX",
+            "currencyCode": "MXN",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "MEX"
+            ]
+        },
+        {
+            "id": "146",
+            "nationality": "Montenegrin",
+            "residency": "Montenegro",
+            "flag": "https://flagcdn.com/w160/me.png",
+            "isoCode": "ME",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "MNE"
+            ]
+        },
+        {
+            "id": "151",
+            "nationality": "Namibian",
+            "residency": "Namibia",
+            "flag": "https://flagcdn.com/w160/na.png",
+            "isoCode": "NA",
+            "currencyCode": "NAD",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "NAM"
+            ]
+        },
+        {
+            "id": "152",
+            "nationality": "Nauran",
+            "residency": "Nauru",
+            "flag": "https://flagcdn.com/w160/nr.png",
+            "isoCode": "NR",
+            "currencyCode": "AUD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "NRU"
+            ]
+        },
+        {
+            "id": "154",
+            "nationality": "Dutch",
+            "residency": "Netherlands",
+            "flag": "https://flagcdn.com/w160/nl.png",
+            "isoCode": "NL",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "NLD"
+            ]
+        },
+        {
+            "id": "159",
+            "nationality": "Nigerien",
+            "residency": "Niger",
+            "flag": "https://flagcdn.com/w160/ne.png",
+            "isoCode": "NE",
+            "currencyCode": "XOF",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "NER"
+            ]
+        },
+        {
+            "id": "160",
+            "nationality": "Nigerian",
+            "residency": "Nigeria",
+            "flag": "https://flagcdn.com/w160/ng.png",
+            "isoCode": "NG",
+            "currencyCode": "NGN",
+            "continent": "Africa",
+            "popularCities": [],
+            "acronyms": [
+                "NGA"
+            ]
+        },
+        {
+            "id": "161",
+            "nationality": "Niuean",
+            "residency": "Niue",
+            "flag": "https://flagcdn.com/w160/nu.png",
+            "isoCode": "NU",
+            "currencyCode": "NZD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "NIU"
+            ]
+        },
+        {
+            "id": "165",
+            "nationality": "Omani",
+            "residency": "Oman",
+            "flag": "https://flagcdn.com/w160/om.png",
+            "isoCode": "OM",
+            "currencyCode": "OMR",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "OMN"
+            ]
+        },
+        {
+            "id": "189",
+            "nationality": "Sammarinese",
+            "residency": "San Marino",
+            "flag": "https://flagcdn.com/w160/sm.png",
+            "isoCode": "SM",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "SMR"
+            ]
+        },
+        {
+            "id": "197",
+            "nationality": "Slovak",
+            "residency": "Slovakia",
+            "flag": "https://flagcdn.com/w160/sk.png",
+            "isoCode": "SK",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "SVK"
+            ]
+        },
+        {
+            "id": "198",
+            "nationality": "Slovenian",
+            "residency": "Slovenia",
+            "flag": "https://flagcdn.com/w160/si.png",
+            "isoCode": "SI",
+            "currencyCode": "EUR",
+            "continent": "Europe",
+            "popularCities": [],
+            "acronyms": [
+                "SVN"
+            ]
+        },
+        {
+            "id": "199",
+            "nationality": "Solomon Island",
+            "residency": "Solomon Islands",
+            "flag": "https://flagcdn.com/w160/sb.png",
+            "isoCode": "SB",
+            "currencyCode": "SBD",
+            "continent": "Oceania",
+            "popularCities": [],
+            "acronyms": [
+                "SLB"
+            ]
+        },
+        {
+            "id": "202",
+            "nationality": "South Georgia And The South Sandwich Islands",
+            "residency": "South Georgia And The South Sandwich Islands",
+            "flag": "https://flagcdn.com/w160/gs.png",
+            "isoCode": "GS",
+            "currencyCode": "",
+            "continent": "South America",
+            "popularCities": [],
+            "acronyms": [
+                "SGS"
+            ]
+        },
+        {
+            "id": "216",
+            "nationality": "Timor-Leste",
+            "residency": "Timor-Leste",
+            "flag": "https://flagcdn.com/w160/tl.png",
+            "isoCode": "TL",
+            "currencyCode": "USD",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "TLS"
+            ]
+        },
+        {
+            "id": "230",
+            "nationality": "American",
+            "residency": "United States",
+            "flag": "https://flagcdn.com/w160/us.png",
+            "isoCode": "US",
+            "currencyCode": "USD",
+            "continent": "North America",
+            "popularCities": [
+                "New York",
+                "Los Angeles",
+                "Chicago",
+                "Houston",
+                "San Francisco"
+            ],
+            "acronyms": [
+                "USA"
+            ]
+        },
+        {
+            "id": "233",
+            "nationality": "Uzbekistani",
+            "residency": "Uzbekistan",
+            "flag": "https://flagcdn.com/w160/uz.png",
+            "isoCode": "UZ",
+            "currencyCode": "UZS",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "UZB"
+            ]
+        },
+        {
+            "id": "239",
+            "nationality": "Virgin Islands (U.S.)",
+            "residency": "U.S. Virgin Islands",
+            "flag": "https://flagcdn.com/w160/vi.png",
+            "isoCode": "VI",
+            "currencyCode": "USD",
+            "continent": "North America",
+            "popularCities": [],
+            "acronyms": [
+                "VIR"
+            ]
+        },
+        {
+            "id": "242",
+            "nationality": "Yemeni",
+            "residency": "Yemen",
+            "flag": "https://flagcdn.com/w160/ye.png",
+            "isoCode": "YE",
+            "currencyCode": "YER",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": [
+                "YEM"
+            ]
+        },
+        {
+            "id": "6444d50b-ee9f-48ea-829f-dcb743ca1b71",
+            "nationality": "Indian",
+            "residency": "IndiaDD",
+            "flag": "https://flagcdn.com/w160/",
+            "isoCode": "DD",
+            "currencyCode": "INR",
+            "continent": "Asia",
+            "popularCities": [],
+            "acronyms": []
+        },
+        {
+            "id": "228",
+            "nationality": "Emirati",
+            "residency": "United Arab Emirates",
+            "flag": "https://flagcdn.com/w160/ae.png",
+            "isoCode": "AE",
+            "currencyCode": "AED",
+            "continent": "Asia",
+            "popularCities": [
+                "Dubai",
+                "Abu Dhabi",
+                "Sharjah",
+                "Ajman",
+                "Ras Al Khaimah"
+            ],
+            "acronyms": [
+                "ARE",
+                "UAE"
+            ]
+        }
+    ],
+    "error": null
+}
