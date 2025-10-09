@@ -8,7 +8,7 @@ import {
     ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import countries from "../visaData/countries.json";
+import countryData from "../visaData/countries.json";
 import CountrySelectorModal, { Country } from "../common/CountrySelectorModal";
 import backgroundImages from "../visaData/backgroundImages.json";
 import LinearGradient from "react-native-linear-gradient";
@@ -16,24 +16,29 @@ import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigations/AppNavigator";
 import { storeUserData } from "../utils/onBoardStorage";
-import { ScaleFont } from '../common/ScaleFonts';
-import { Fonts } from '../common/Fonts';
-
-
-
+import { ScaleFont } from "../common/ScaleFonts";
+import { Fonts } from "../common/Fonts";
 
 const OnBoardingScreen: React.FC = () => {
     const [nationality, setNationality] = useState<Country | null>(null);
     const [residency, setResidency] = useState<Country | null>(null);
     const [modalVisible, setModalVisible] = useState(false);
-    const [selecting, setSelecting] = useState<"nationality" | "residency" | null>(
-        null
-    );
+    const [selecting, setSelecting] = useState<"nationality" | "residency" | null>(null);
     const [loadingLocation, setLoadingLocation] = useState(true);
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
+    // ✅ Extract countries array from response
+    const countries =
+        countryData?.response?.map((item: any) => ({
+            id: item.id,
+            name: item.residency,
+            flag: item.flag,
+            code: item.isoCode,
+            currency: item.currencyCode,
+            continent: item.continent,
+        })) || [];
 
-    // Auto-detect residency by IP
+    // ✅ Auto-detect residency by IP
     useEffect(() => {
         const fetchUserCountry = async () => {
             try {
@@ -53,8 +58,8 @@ const OnBoardingScreen: React.FC = () => {
                     );
                     if (matched) setResidency(matched);
                 }
-            } catch {
-                console.warn("Location detection failed");
+            } catch (error) {
+                console.warn("Location detection failed:", error);
             } finally {
                 setLoadingLocation(false);
             }
@@ -78,6 +83,7 @@ const OnBoardingScreen: React.FC = () => {
 
     return (
         <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
+            {/* ---- Top Image Grid ---- */}
             <View style={styles.topImageGrid}>
                 <View style={styles.row}>
                     {backgroundImages.slice(0, 3).map((img) => (
@@ -99,48 +105,57 @@ const OnBoardingScreen: React.FC = () => {
                         />
                     ))}
                 </View>
-
-                {/* Optional gradient overlay */}
-                <LinearGradient
-                    colors={["transparent", "#fff"]}
-                    style={styles.fadeOverlay}
-                />
+                <LinearGradient colors={["transparent", "#fff"]} style={styles.fadeOverlay} />
             </View>
 
-
+            {/* ---- Main Content ---- */}
             <View style={styles.container}>
-
-                {/* Header */}
                 <View style={styles.logoSection}>
                     <View style={styles.logoWrapper}>
-                        <Image source={require('../assets/musafir_logo.png')} style={styles.logoImage} resizeMode="contain" />
+                        <Image
+                            source={require("../assets/musafir_logo.png")}
+                            style={styles.logoImage}
+                            resizeMode="contain"
+                        />
                     </View>
-
                 </View>
 
                 <Text style={styles.desc}>
                     Personalized visa info, prices and privileges for you.
                 </Text>
 
-                {/* Nationality */}
                 <View style={styles.inputSection}>
+                    {/* Nationality Field */}
                     <Text style={styles.label}>Select your nationality</Text>
                     <TouchableOpacity
                         style={[styles.inputBox, !nationality && { borderColor: "#ccc" }]}
                         onPress={() => openModal("nationality")}
                     >
-                        {nationality ? (
-                            <View style={styles.flagRow}>
-                                <Image source={{ uri: nationality.flag }} style={styles.flag} />
-                                <Text style={styles.inputText}>{nationality.name}</Text>
-                            </View>
-                        ) : (
-                            <Text style={styles.placeholderText}>Select nationality</Text>
-                        )}
-                        <Image source={require('../assets/search.png')} style={styles.pencilIcon} resizeMode="contain" />
+                        <View style={styles.flagRow}>
+                            {nationality ? (
+                                <>
+                                    <Image source={{ uri: nationality.flag }} style={styles.flag} />
+                                    <Text
+                                        style={styles.inputText}
+                                        numberOfLines={1}
+                                        ellipsizeMode="tail"
+                                    >
+                                        {nationality.name}
+                                    </Text>
+                                </>
+                            ) : (
+                                <Text style={styles.placeholderText}>Select nationality</Text>
+                            )}
+                        </View>
+                        <Image
+                            source={require("../assets/search.png")}
+                            style={styles.pencilIcon}
+                            resizeMode="contain"
+                        />
                     </TouchableOpacity>
 
-                    {/* Residency */}
+
+                    {/* Residency Field */}
                     <Text style={[styles.label, { marginTop: 20 }]}>Select your residency</Text>
                     <TouchableOpacity
                         style={[styles.inputBox, !residency && { borderColor: "#ccc" }]}
@@ -150,33 +165,52 @@ const OnBoardingScreen: React.FC = () => {
                         {loadingLocation ? (
                             <View style={styles.flagRow}>
                                 <ActivityIndicator size="small" color="#007BFF" />
-                                <Text style={[styles.placeholderText, { marginLeft: 10 }]}>
+                                <Text style={[styles.placeholderText, { marginLeft: 10 }]} numberOfLines={1}>
                                     Detecting your location...
                                 </Text>
                             </View>
                         ) : residency ? (
                             <View style={styles.flagRow}>
                                 <Image source={{ uri: residency.flag }} style={styles.flag} />
-                                <Text style={styles.inputText}>{residency.name}</Text>
+                                <Text
+                                    style={styles.inputText}
+                                    numberOfLines={1}
+                                    ellipsizeMode="tail"
+                                >
+                                    {residency.name}
+                                </Text>
                             </View>
                         ) : (
-                            <Text style={styles.placeholderText}>Select residency</Text>
+                            <View style={styles.flagRow}>
+                                <Text style={styles.placeholderText} numberOfLines={1}>
+                                    Select residency
+                                </Text>
+                            </View>
                         )}
-                        <Image source={require('../assets/search.png')} style={styles.pencilIcon} resizeMode="contain" />
 
+                        {/* Search Icon stays inside the box */}
+                        <Image
+                            source={require("../assets/search.png")}
+                            style={styles.pencilIcon}
+                            resizeMode="contain"
+                        />
                     </TouchableOpacity>
+
                 </View>
 
                 {/* Continue Button */}
                 <TouchableOpacity
                     style={[
                         styles.button,
-                        { backgroundColor: canContinue ? "#0080FF" : "#BDBFC1" },
+                        {
+                            backgroundColor: canContinue ? "#0080FF" : "#BDBFC1",
+                            borderColor: canContinue ? "#0868cfff" : "#7e7e7fff", // ✅ Match border color to background
+                        },
                     ]}
                     disabled={!canContinue}
                     onPress={async () => {
                         if (nationality && residency) {
-                            await storeUserData(nationality, residency); // 💾 Store both
+                            await storeUserData(nationality, residency);
                             navigation.replace("DashBoard");
                         }
                     }}
@@ -185,7 +219,7 @@ const OnBoardingScreen: React.FC = () => {
                 </TouchableOpacity>
             </View>
 
-            {/* Reusable Country Selector Modal */}
+            {/* ✅ Updated Country Selector Modal */}
             <CountrySelectorModal
                 visible={modalVisible}
                 title={`Search ${selecting === "nationality" ? "nationality" : "residency"}`}
@@ -202,14 +236,14 @@ export default OnBoardingScreen;
 const styles = StyleSheet.create({
     container: {
         flexGrow: ScaleFont(1),
-        padding: ScaleFont(20),
+        paddingStart: ScaleFont(20),
+        paddingEnd: ScaleFont(20),
         alignItems: "center",
     },
     topImageGrid: {
         backgroundColor: "#fff",
         transform: [{ rotate: "-15deg" }],
         height: ScaleFont(375),
-        // overflow: "hidden",
         justifyContent: "center",
         alignItems: "center",
     },
@@ -217,7 +251,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         justifyContent: "center",
         marginVertical: ScaleFont(4),
-        gap: ScaleFont(15), // or use margin if `gap` unsupported
+        gap: ScaleFont(15),
     },
     gridImage: {
         width: ScaleFont(175),
@@ -242,11 +276,9 @@ const styles = StyleSheet.create({
     logoSection: {
         alignItems: "center",
     },
-    logoWrapper: {
-        alignItems: "center"
-    },
+    logoWrapper: { alignItems: "center" },
     logoImage: {
-        width: ScaleFont(160), // adjust based on your design
+        width: ScaleFont(160),
         height: ScaleFont(60),
         marginBottom: ScaleFont(15),
     },
@@ -256,7 +288,7 @@ const styles = StyleSheet.create({
         textAlign: "center",
         marginTop: ScaleFont(10),
         marginBottom: ScaleFont(20),
-        fontFamily: Fonts.PoppinsRegular
+        fontFamily: Fonts.PoppinsRegular,
     },
     inputSection: {
         width: "100%",
@@ -265,7 +297,7 @@ const styles = StyleSheet.create({
         color: "#003669",
         fontSize: ScaleFont(14),
         marginBottom: ScaleFont(8),
-        fontFamily: Fonts.PoppinsRegular
+        fontFamily: Fonts.PoppinsRegular,
     },
     inputBox: {
         flexDirection: "row",
@@ -281,15 +313,18 @@ const styles = StyleSheet.create({
         fontSize: ScaleFont(14),
         marginTop: ScaleFont(2),
         color: "#B5B5B5",
-        fontFamily: Fonts.PoppinsRegular
+        fontFamily: Fonts.PoppinsRegular,
     },
     pencilIcon: {
         width: ScaleFont(14),
-        height: ScaleFont(14)
+        height: ScaleFont(14),
     },
     flagRow: {
         flexDirection: "row",
         alignItems: "center",
+        flex: 1,            // ✅ take remaining space
+        flexShrink: 1,      // ✅ allow shrinking when text is long
+        overflow: "hidden", // ✅ prevent overflow outside container
     },
     flag: {
         width: ScaleFont(18),
@@ -300,13 +335,18 @@ const styles = StyleSheet.create({
     inputText: {
         fontSize: ScaleFont(14),
         color: "#3F6B96",
-        fontFamily: Fonts.PoppinsRegular
+        fontFamily: Fonts.PoppinsRegular,
+        flexShrink: 1,       // ✅ prevent icon pushing out
+        flexWrap: "nowrap",  // ✅ keep on one line
     },
     button: {
         width: "100%",
         paddingVertical: ScaleFont(16),
         borderRadius: ScaleFont(10),
         marginTop: ScaleFont(25),
+        borderStartEndRadius: 10,
+        borderEndEndRadius: 10,
+        borderBottomWidth: ScaleFont(6),
         shadowColor: "#000",
         shadowOffset: { width: ScaleFont(0), height: ScaleFont(4) },
         shadowOpacity: ScaleFont(0.2),
@@ -317,6 +357,6 @@ const styles = StyleSheet.create({
         color: "#fff",
         textAlign: "center",
         fontSize: ScaleFont(14),
-        fontFamily: Fonts.PoppinsMedium
+        fontFamily: Fonts.PoppinsMedium,
     },
 });
