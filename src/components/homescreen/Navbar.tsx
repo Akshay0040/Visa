@@ -5,6 +5,7 @@ import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import NationalityResidencyModal from "./NationalityResidencyModal";
 import { getUserData } from "../../utils/onBoardStorage";
+import { getUserData } from "../../utils/onBoardStorage"; // ✅ import here
 
 export default function Navbar({ username = "A" }) {
   const [modalVisible, setModalVisible] = useState(false);
@@ -19,6 +20,21 @@ export default function Navbar({ username = "A" }) {
       }
     };
     loadResidencyFlag();
+
+    const loadResidencyFlag = async () => {
+
+      const userData = await getUserData();
+
+      if (userData?.residency?.flag) {
+
+        setResidencyFlag(userData.residency.flag);
+
+      }
+
+    };
+
+    loadResidencyFlag();
+
   }, []);
 
   return (
@@ -49,6 +65,9 @@ export default function Navbar({ username = "A" }) {
             </TouchableRipple>
             <View style={styles.blueDot} />
           </View>
+          <TouchableRipple borderless style={styles.profileButton}>
+            <Text style={styles.profileText}>{initial}</Text>
+          </TouchableRipple>
         </View>
       </View>
 
@@ -61,6 +80,15 @@ export default function Navbar({ username = "A" }) {
           if (data?.residency?.flag) setResidencyFlag(data.residency.flag);
         }}
       />
+        onUpdate={() => {
+          // reload the flag immediately when user changes residency
+          (async () => {
+            const data = await getUserData();
+            if (data?.residency?.flag) setResidencyFlag(data.residency.flag);
+          })();
+        }}
+      />
+
     </>
   );
 }
@@ -86,6 +114,8 @@ const styles = StyleSheet.create({
   flagContainer: {
     width: ScaleFont(30),
     height: ScaleFont(30),
+    width: ScaleFont(32),
+    height: ScaleFont(32),
     borderRadius: ScaleFont(16),
     backgroundColor: "#fff",
     alignItems: "center",
@@ -104,6 +134,17 @@ const styles = StyleSheet.create({
     width: ScaleFont(30),
     height: ScaleFont(30),
     borderRadius: ScaleFont(20),
+    elevation: 3,
+  },
+  flag: {
+    width: ScaleFont(24),
+    height: ScaleFont(24),
+    borderRadius: ScaleFont(12),
+  },
+  profileButton: {
+    width: ScaleFont(28),
+    height: ScaleFont(28),
+    borderRadius: ScaleFont(14),
     backgroundColor: "#fff",
     alignItems: "center",
     justifyContent: "center",
