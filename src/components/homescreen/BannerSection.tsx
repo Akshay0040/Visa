@@ -160,6 +160,17 @@ export default function BannerSection() {
 
 const styles = StyleSheet.create({
   container: {
+    flex: ScaleFont(1),
+    paddingTop: ScaleFont(40),
+    paddingHorizontal: ScaleFont(12),
+
+
+  },
+  gradientContainer: {
+    position: 'absolute',
+    top: -ScaleFont(30),
+    left: -ScaleFont(2),
+    right: ScaleFont(0),
     flex: 1,
     paddingTop: ScaleFont(40),
     paddingHorizontal: ScaleFont(12),
@@ -184,6 +195,9 @@ const styles = StyleSheet.create({
     marginTop: ScaleFont(16),
   },
   inspireBorderWrapper: {
+    height: ScaleFont(40),
+    width: ScaleFont(180),
+    marginBottom: ScaleFont(30),
     // height: ScaleFont(40),
     // width: ScaleFont(180),
     borderRadius: ScaleFont(24),

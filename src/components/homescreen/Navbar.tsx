@@ -4,6 +4,7 @@ import { TouchableRipple } from "react-native-paper";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import NationalityResidencyModal from "./NationalityResidencyModal";
+import { getUserData } from "../../utils/onBoardStorage";
 import { getUserData } from "../../utils/onBoardStorage"; // ✅ import here
 
 export default function Navbar({ username = "A" }) {
@@ -12,6 +13,13 @@ export default function Navbar({ username = "A" }) {
   const [residencyFlag, setResidencyFlag] = useState<string>("");
 
   useEffect(() => {
+    const loadResidencyFlag = async () => {
+      const userData = await getUserData();
+      if (userData?.residency?.flag) {
+        setResidencyFlag(userData.residency.flag);
+      }
+    };
+    loadResidencyFlag();
 
     const loadResidencyFlag = async () => {
 
@@ -50,6 +58,13 @@ export default function Navbar({ username = "A" }) {
             />
           </TouchableOpacity>
 
+          {/* Profile Button with Blue Dot */}
+          <View style={styles.profileWrapper}>
+            <TouchableRipple borderless style={styles.profileButton}>
+              <Text style={styles.profileText}>{initial}</Text>
+            </TouchableRipple>
+            <View style={styles.blueDot} />
+          </View>
           <TouchableRipple borderless style={styles.profileButton}>
             <Text style={styles.profileText}>{initial}</Text>
           </TouchableRipple>
@@ -60,6 +75,11 @@ export default function Navbar({ username = "A" }) {
       <NationalityResidencyModal
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
+        onUpdate={async () => {
+          const data = await getUserData();
+          if (data?.residency?.flag) setResidencyFlag(data.residency.flag);
+        }}
+      />
         onUpdate={() => {
           // reload the flag immediately when user changes residency
           (async () => {
@@ -92,12 +112,28 @@ const styles = StyleSheet.create({
     gap: ScaleFont(12),
   },
   flagContainer: {
+    width: ScaleFont(30),
+    height: ScaleFont(30),
     width: ScaleFont(32),
     height: ScaleFont(32),
     borderRadius: ScaleFont(16),
     backgroundColor: "#fff",
     alignItems: "center",
     justifyContent: "center",
+    elevation: ScaleFont(3),
+  },
+  flag: {
+    width: ScaleFont(20),
+    height: ScaleFont(20),
+    borderRadius: ScaleFont(12),
+  },
+  profileWrapper: {
+    position: "relative",
+  },
+  profileButton: {
+    width: ScaleFont(30),
+    height: ScaleFont(30),
+    borderRadius: ScaleFont(20),
     elevation: 3,
   },
   flag: {
@@ -117,5 +153,15 @@ const styles = StyleSheet.create({
     color: "#0087FA",
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
+    marginTop: 2,
+  },
+  blueDot: {
+    position: "absolute",
+    top: ScaleFont(3),
+    right: ScaleFont(1),
+    width: ScaleFont(5),
+    height: ScaleFont(5),
+    borderRadius: ScaleFont(5),
+    backgroundColor: "#0087FA",
   },
 });
