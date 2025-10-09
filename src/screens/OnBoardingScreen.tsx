@@ -5,11 +5,9 @@ import {
     StyleSheet,
     TouchableOpacity,
     Image,
-    SafeAreaView,
-    ScrollView,
     ActivityIndicator,
 } from "react-native";
-import Icon from "react-native-vector-icons/MaterialIcons";
+import { SafeAreaView } from "react-native-safe-area-context";
 import countries from "../visaData/countries.json";
 import CountrySelectorModal, { Country } from "../common/CountrySelectorModal";
 import backgroundImages from "../visaData/backgroundImages.json";
@@ -17,6 +15,11 @@ import LinearGradient from "react-native-linear-gradient";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigations/AppNavigator";
+import { storeUserData } from "../utils/onBoardStorage";
+import { ScaleFont } from '../common/ScaleFonts';
+import { Fonts } from '../common/Fonts';
+
+
 
 
 const OnBoardingScreen: React.FC = () => {
@@ -76,25 +79,36 @@ const OnBoardingScreen: React.FC = () => {
     return (
         <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
             <View style={styles.topImageGrid}>
-                {backgroundImages.slice(0, 6).map((img, index) => (
-                    <Image
-                        key={img.id}
-                        source={{ uri: img.url }}
-                        style={[
-                            styles.gridImage,
-                            index % 3 === 1 && { marginHorizontal: 6 },
-                        ]}
-                        resizeMode="cover"
-                    />
-                ))}
+                <View style={styles.row}>
+                    {backgroundImages.slice(0, 3).map((img) => (
+                        <Image
+                            key={img.id}
+                            source={{ uri: img.url }}
+                            style={styles.gridImage}
+                            resizeMode="cover"
+                        />
+                    ))}
+                </View>
+                <View style={styles.row}>
+                    {backgroundImages.slice(3, 6).map((img) => (
+                        <Image
+                            key={img.id}
+                            source={{ uri: img.url }}
+                            style={styles.gridImage}
+                            resizeMode="cover"
+                        />
+                    ))}
+                </View>
 
-                {/* Add fading white gradient at bottom */}
+                {/* Optional gradient overlay */}
                 <LinearGradient
                     colors={["transparent", "#fff"]}
                     style={styles.fadeOverlay}
                 />
             </View>
-            <ScrollView contentContainerStyle={styles.container}>
+
+
+            <View style={styles.container}>
 
                 {/* Header */}
                 <View style={styles.logoSection}>
@@ -123,7 +137,7 @@ const OnBoardingScreen: React.FC = () => {
                         ) : (
                             <Text style={styles.placeholderText}>Select nationality</Text>
                         )}
-                        <Image source={require('../assets/pencil_icon.png')} style={styles.pencilIcon} resizeMode="contain" />
+                        <Image source={require('../assets/search.png')} style={styles.pencilIcon} resizeMode="contain" />
                     </TouchableOpacity>
 
                     {/* Residency */}
@@ -148,7 +162,7 @@ const OnBoardingScreen: React.FC = () => {
                         ) : (
                             <Text style={styles.placeholderText}>Select residency</Text>
                         )}
-                        <Image source={require('../assets/pencil_icon.png')} style={styles.pencilIcon} resizeMode="contain" />
+                        <Image source={require('../assets/search.png')} style={styles.pencilIcon} resizeMode="contain" />
 
                     </TouchableOpacity>
                 </View>
@@ -157,14 +171,19 @@ const OnBoardingScreen: React.FC = () => {
                 <TouchableOpacity
                     style={[
                         styles.button,
-                        { backgroundColor: canContinue ? "#007BFF" : "#A0C7FF" },
+                        { backgroundColor: canContinue ? "#0080FF" : "#BDBFC1" },
                     ]}
                     disabled={!canContinue}
-                    onPress={() => navigation.navigate("DashBoard")}
+                    onPress={async () => {
+                        if (nationality && residency) {
+                            await storeUserData(nationality, residency); // 💾 Store both
+                            navigation.replace("DashBoard");
+                        }
+                    }}
                 >
                     <Text style={styles.buttonText}>Confirm</Text>
                 </TouchableOpacity>
-            </ScrollView>
+            </View>
 
             {/* Reusable Country Selector Modal */}
             <CountrySelectorModal
@@ -182,125 +201,121 @@ export default OnBoardingScreen;
 
 const styles = StyleSheet.create({
     container: {
-        flexGrow: 1,
-        padding: 20,
+        flexGrow: ScaleFont(1),
+        padding: ScaleFont(20),
         alignItems: "center",
     },
     topImageGrid: {
-        flexDirection: "row",
-        flexWrap: "wrap",
+        backgroundColor: "#fff",
+        transform: [{ rotate: "-15deg" }],
+        height: ScaleFont(375),
+        // overflow: "hidden",
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: "#fff",
-        overflow: "hidden",
-        transform: [{ rotate: "-9deg" }], // slight tilt to entire grid
-        // marginTop: -40, // pushes upward like Musafir layout
     },
-
+    row: {
+        flexDirection: "row",
+        justifyContent: "center",
+        marginVertical: ScaleFont(4),
+        gap: ScaleFont(15), // or use margin if `gap` unsupported
+    },
     gridImage: {
-        width: 120,
-        height: 180,
-        borderRadius: 16,
-        margin: 5,
-        opacity: 0.92,
-        transform: [
-            { rotate: `${Math.random() * 6 - 3}deg` } // random small tilt for each image
-        ],
+        width: ScaleFont(175),
+        height: ScaleFont(190),
+        borderRadius: ScaleFont(18),
+        opacity: ScaleFont(0.95),
+        transform: [{ rotate: `${Math.random() * 6 - 3}deg` }],
         shadowColor: "#000",
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.25,
-        shadowRadius: 3,
-        elevation: 3,
+        shadowOffset: { width: ScaleFont(0), height: ScaleFont(3) },
+        shadowOpacity: ScaleFont(0.25),
+        shadowRadius: ScaleFont(3),
+        elevation: ScaleFont(3),
     },
-
-
     fadeOverlay: {
         position: "absolute",
-        bottom: 0,
-        left: 0,
-        right: 0,
-        height: 400, // slightly taller for smoother fade
+        bottom: -ScaleFont(20),
+        left: -ScaleFont(60),
+        right: -ScaleFont(50),
+        height: ScaleFont(600),
         zIndex: 2,
     },
-
     logoSection: {
-        marginTop: "85%",
         alignItems: "center",
     },
     logoWrapper: {
-        alignItems: "center",
-        marginTop: 60,
+        alignItems: "center"
     },
-
     logoImage: {
-        width: 160, // adjust based on your design
-        height: 60,
-        marginBottom: 8,
+        width: ScaleFont(160), // adjust based on your design
+        height: ScaleFont(60),
+        marginBottom: ScaleFont(15),
     },
     desc: {
         color: "#7A7A7A",
-        fontSize: 15,
+        fontSize: ScaleFont(12),
         textAlign: "center",
-        marginTop: 20,
-        marginBottom: 30,
-        lineHeight: 20,
+        marginTop: ScaleFont(10),
+        marginBottom: 20,
+        fontFamily: Fonts.PoppinsRegular
     },
     inputSection: {
         width: "100%",
     },
     label: {
-        color: "#0D2750",
-        fontWeight: "600",
-        fontSize: 14,
-        marginBottom: 8,
+        color: "#003669",
+        fontSize: ScaleFont(14),
+        marginBottom: ScaleFont(8),
+        fontFamily: Fonts.PoppinsRegular
     },
     inputBox: {
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
-        borderWidth: 1,
+        borderWidth: ScaleFont(1),
         borderColor: "#004AAD",
-        borderRadius: 14,
-        paddingHorizontal: 16,
-        paddingVertical: 12,
+        borderRadius: ScaleFont(14),
+        paddingHorizontal: ScaleFont(16),
+        paddingVertical: ScaleFont(10),
     },
     placeholderText: {
-        fontSize: 16,
-        color: "#9A9A9A",
+        fontSize: 14,
+        color: "#B5B5B5",
+        fontFamily: Fonts.PoppinsRegular
     },
     pencilIcon: {
-        width: 20,
-        height: 20
+        width: ScaleFont(14),
+        height: ScaleFont(14)
     },
     flagRow: {
         flexDirection: "row",
         alignItems: "center",
     },
     flag: {
-        width: 16,
-        height: 16,
-        borderRadius: 11,
-        marginRight: 10,
+        width: ScaleFont(18),
+        height: ScaleFont(18),
+        borderRadius: ScaleFont(10),
+        marginRight: ScaleFont(10),
     },
     inputText: {
-        fontSize: 14,
-        color: "#003669",
+        fontSize: ScaleFont(14),
+        color: "#3F6B96",
+        fontFamily: Fonts.PoppinsRegular
     },
     button: {
         width: "100%",
-        paddingVertical: 16,
-        borderRadius: 10,
-        marginTop: 40,
+        paddingVertical: ScaleFont(16),
+        borderRadius: ScaleFont(10),
+        marginTop: ScaleFont(25),
         shadowColor: "#000",
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 3,
-        elevation: 3,
+        shadowOffset: { width: ScaleFont(0), height: ScaleFont(4) },
+        shadowOpacity: ScaleFont(0.2),
+        shadowRadius: ScaleFont(3),
+        elevation: ScaleFont(3),
     },
     buttonText: {
         color: "#fff",
         textAlign: "center",
-        fontSize: 14,
-        fontWeight: "600",
+        fontSize: ScaleFont(14),
+        fontFamily: Fonts.PoppinsMedium
     },
 });

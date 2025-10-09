@@ -13,6 +13,8 @@ import {
     Platform,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
+import { ScaleFont } from '../common/ScaleFonts';
+import { Fonts } from '../common/Fonts';
 
 export type Country = {
     name: string;
@@ -63,7 +65,7 @@ const CountrySelectorModal: React.FC<Props> = ({
     });
 
     return (
-        <Modal visible={visible} animationType="slide" transparent>
+        <Modal visible={visible} animationType="slide" transparent presentationStyle="overFullScreen">
             <KeyboardAvoidingView
                 behavior={Platform.OS === "ios" ? "padding" : undefined}
                 style={{ flex: 1 }}
@@ -131,64 +133,65 @@ export default CountrySelectorModal;
 
 const styles = StyleSheet.create({
     overlay: {
-        flex: 1,
+        flex: ScaleFont(1),
         justifyContent: "flex-end",
         backgroundColor: "rgba(0,0,0,0.4)",
     },
     sheet: {
         backgroundColor: "#fff",
-        borderTopLeftRadius: 30,
-        borderTopRightRadius: 30,
-        paddingHorizontal: 20,
-        paddingTop: 35,
+        borderTopLeftRadius: ScaleFont(30),
+        borderTopRightRadius: ScaleFont(30),
+        paddingHorizontal: ScaleFont(20),
+        paddingTop: ScaleFont(35),
         maxHeight: "80%",
+        // height:"70%"
     },
     closeWrapper: {
         alignItems: "center",
         position: "absolute",
-        top: -45,
-        left: 0,
-        right: 0,
+        top: -ScaleFont(45),
+        left: ScaleFont(0),
+        right: ScaleFont(0),
     },
     closeCircle: {
         backgroundColor: "#fff",
-        width: 33.67,
-        height: 33.67,
-        borderRadius: 21,
+        width: ScaleFont(33.67),
+        height: ScaleFont(33.67),
+        borderRadius: ScaleFont(21),
         alignItems: "center",
         justifyContent: "center",
         shadowColor: "#000",
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.3,
-        shadowRadius: 3,
-        elevation: 5,
+        shadowOffset: { width: ScaleFont(0), height: ScaleFont(3) },
+        shadowOpacity: ScaleFont(0.3),
+        shadowRadius: ScaleFont(3),
+        elevation: ScaleFont(5),
     },
     header: {
         flexDirection: "row",
         alignItems: "center",
-        marginBottom: 10,
-        marginLeft: 5,
+        marginBottom: ScaleFont(15),
+        marginLeft: ScaleFont(5),
     },
     arrowIcon: {
-        width: 24,
-        height: 24,
+        width: ScaleFont(24),
+        height: ScaleFont(24),
     },
     title: {
-        fontSize: 16,
-        marginLeft: 15,
-        fontWeight: "700",
+        fontSize: ScaleFont(16),
+        marginLeft: ScaleFont(15),
         color: "#003669",
+        fontFamily: Fonts.PoppinsSemiBold
 
     },
     searchContainer: {
         flexDirection: "row",
         alignItems: "center",
-        borderWidth: 1,
+        borderWidth: ScaleFont(1),
         borderColor: "#E0E0E0",
-        borderRadius: 12,
-        paddingHorizontal: 12,
-        marginBottom: 10,
-        height: 42,
+        borderRadius: ScaleFont(12),
+        paddingHorizontal: ScaleFont(12),
+        marginBottom: ScaleFont(10),
+        height: ScaleFont(42),
     },
     searchInput: {
         flex: 1,
