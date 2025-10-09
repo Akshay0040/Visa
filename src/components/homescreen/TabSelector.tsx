@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Image,
   ImageSourcePropType,
@@ -10,13 +10,46 @@ import {
 } from 'react-native';
 import { Card } from 'react-native-paper';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { ScaleFont } from '../common/ScaleFonts';
-import { Fonts } from '../common/Fonts';
+import { ScaleFont } from '../../common/ScaleFonts';
+import { Fonts } from '../../common/Fonts';
+import TravelDateSelector from './TravelDateSelector';
+import ApiService from '../../services/ApiService';
 
 type TabKey = 'destination' | 'visa' | 'date';
 
 export default function TabSelector() {
   const [active, setActive] = useState<TabKey>('destination');
+  const [isCalendarVisible, setIsCalendarVisible] = useState(false);
+  const [selectedTravelDate, setSelectedTravelDate] = useState('');
+  const [visaModes, setVisaModes] = useState<{ Code: string; Name: string; Description: string; }[]>([]);
+  const [loading, setLoading] = useState(false);
+
+
+  useEffect(() => {
+    const fetchVisaModes = async () => {
+      setLoading(true);
+
+      const payload = {
+        language: 'en-US',
+      };
+
+      try {
+        const result: any = await ApiService.request("endurl", payload, 'GET');
+        if (result?.response?.VisaModes) {
+          setVisaModes(result.response.VisaModes);
+        }
+      } catch (error) {
+        console.log('Error fetching VisaModes:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchVisaModes();
+  }, []);
+
+
+
 
   return (
     <View style={styles.container}>
@@ -25,19 +58,19 @@ export default function TabSelector() {
           title="Destination"
           active={active === 'destination'}
           onPress={() => setActive('destination')}
-          icon={require('../assets/destination.png')}
+          icon={require('../../assets/destination.png')}
         />
         <TabButton
           title="Visa mode"
           active={active === 'visa'}
           onPress={() => setActive('visa')}
-          icon={require('../assets/visaType.png')}
+          icon={require('../../assets/visaType.png')}
         />
         <TabButton
           title="Travel date"
           active={active === 'date'}
           onPress={() => setActive('date')}
-          icon={require('../assets/travelDate.png')}
+          icon={require('../../assets/travelDate.png')}
         />
       </View>
 
@@ -49,9 +82,9 @@ export default function TabSelector() {
               placeholderTextColor="#3F6B96"
               style={styles.searchInput}
             />
-            <TouchableOpacity onPress={() => {}}>
+            <TouchableOpacity onPress={() => { }}>
               <Image
-                source={require('../assets/search.png')}
+                source={require('../../assets/search.png')}
                 style={styles.searchIcon}
               />
             </TouchableOpacity>
@@ -66,15 +99,15 @@ export default function TabSelector() {
           </Text>
           <View style={styles.visaChipsWrap}>
             {[
-              { icon: require('../assets/evisa.png'), label: 'e-Visa' },
-              { icon: require('../assets/voa.png'), label: 'Visa on Arrival' },
-              { icon: require('../assets/sticker.png'), label: 'Sticker Visa' },
-              { icon: require('../assets/others.png'), label: 'Others' },
+              { icon: require('../../assets/evisa.png'), label: 'e-Visa' },
+              { icon: require('../../assets/voa.png'), label: 'Visa on Arrival' },
+              { icon: require('../../assets/sticker.png'), label: 'Sticker Visa' },
+              { icon: require('../../assets/others.png'), label: 'Others' },
             ].map((item, index) => (
               <TouchableOpacity
                 key={index}
                 style={styles.visaChip}
-                onPress={() => {}}
+                onPress={() => { }}
               >
                 <View style={styles.visaChipLeft}>
                   <Image source={item.icon} style={styles.visaChipIcon} />
@@ -86,31 +119,72 @@ export default function TabSelector() {
           </View>
         </View>
       )}
+      {/* {active === 'visa' && (
+        <View style={styles.visaChipsContainer}>
+          <Text style={styles.visaChipsHeading}>
+            Find destinations by how their visas are issued.
+          </Text>
+          <View style={styles.visaChipsWrap}>
+            {loading ? (
+              <Text>Loading...</Text>
+            ) : (
+              visaModes.map((item, index) => (
+                <TouchableOpacity
+                  key={index}
+                  style={styles.visaChip}
+                  onPress={() => { console.log(item); }}
+                >
+                  <View style={styles.visaChipLeft}>
+                    <Image
+                      source={
+                        item.Code === 'EVIS'
+                          ? require('../assets/evisa.png')
+                          : item.Code === 'ETA'
+                            ? require('../assets/voa.png')
+                            : require('../assets/others.png')
+                      }
+                      style={styles.visaChipIcon}
+                    />
+                    <Text style={styles.visaChipText}>{item.Name}</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={12} color="#003669" />
+                </TouchableOpacity>
+              ))
+            )}
+          </View>
+        </View>
+      )} */}
+
 
       {active === 'date' && (
         <View>
-          <Card style={styles.dateFieldCard}>
-            <View style={styles.dateFieldRow}>
-              <Text style={styles.dateFieldPlaceholder}>
-                Select travel date or range below
-              </Text>
-              <Image
-                source={require('../assets/calendar.png')}
-                style={styles.dateFieldIcon}
-              />
-            </View>
-          </Card>
+          <TouchableOpacity onPress={() => setIsCalendarVisible(true)}>
+            <Card style={styles.dateFieldCard}>
+              <View style={styles.dateFieldRow}>
+                <Text style={styles.dateFieldPlaceholder}>
+                  {selectedTravelDate
+                    ? `Selected: ${selectedTravelDate}`
+                    : 'Select travel date or range below'}
+                </Text>
+                <Image
+                  source={require('../../assets/calendar.png')}
+                  style={styles.dateFieldIcon}
+                />
+              </View>
+            </Card>
+          </TouchableOpacity>
+
 
           <View style={styles.dateOptionsRow}>
             {[
-              { icon: require('../assets/instant.png'), label: 'Right away' },
-              { icon: require('../assets/week.png'), label: 'Next few days' },
-              { icon: require('../assets/month.png'), label: 'This month' },
+              { icon: require('../../assets/instant.png'), label: 'Right away' },
+              { icon: require('../../assets/week.png'), label: 'Next few days' },
+              { icon: require('../../assets/month.png'), label: 'This month' },
             ].map((item, index) => (
               <TouchableOpacity
                 key={index}
                 style={styles.dateChip}
-                onPress={() => {}}
+                onPress={() => { }}
               >
                 <View style={styles.dateChipLeft}>
                   <Image source={item.icon} style={styles.dateChipIcon} />
@@ -121,6 +195,15 @@ export default function TabSelector() {
           </View>
         </View>
       )}
+
+      <TravelDateSelector
+        isVisible={isCalendarVisible}
+        onClose={() => setIsCalendarVisible(false)}
+        onConfirm={(date) => {
+          setSelectedTravelDate(date);
+          setIsCalendarVisible(false);
+        }}
+      />
     </View>
   );
 }

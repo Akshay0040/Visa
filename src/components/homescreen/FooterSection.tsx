@@ -1,9 +1,9 @@
 import React from 'react';
 import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
-import { Fonts } from '../common/Fonts';
-import { ScaleFont } from '../common/ScaleFonts';
-import type { FooterData } from '../services/visaInfoService';
+import { Fonts } from '../../common/Fonts';
+import { ScaleFont } from '../../common/ScaleFonts';
+import type { FooterData } from '../../services/visaInfoService';
 
 type Props = { data: FooterData };
 
@@ -17,7 +17,7 @@ const FooterSection: React.FC<Props> = ({ data }) => {
   return (
     <View style={styles.wrapper}>
       <Image
-        source={require('../assets/footerBackground.png')}
+        source={require('../../assets/footerBackground.png')}
         style={styles.backgroundImage}
         resizeMode="stretch"
       />
@@ -50,10 +50,10 @@ const FooterSection: React.FC<Props> = ({ data }) => {
 
 function resolveIcon(path: string) {
   const map: Record<string, any> = {
-    '../assets/logo.png': require('../assets/logo.png'),
-    '../assets/jettLogo.png': require('../assets/jettLogo.png'),
+    '../../assets/logo.png': require('../../assets/logo.png'),
+    '../../assets/jettLogo.png': require('../../assets/jettLogo.png'),
   };
-  return map[path] ?? require('../assets/logo.png');
+  return map[path] ?? require('../../assets/logo.png');
 }
 
 const styles = StyleSheet.create({

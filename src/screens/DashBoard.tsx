@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { fetchVisaInfo, type VisaInfo } from '../services/visaInfoService';
-import HowToApplySection from '../components/HowToApplySection';
-import WhyChooseSection from '../components/WhyChooseSection';
-import TestimonialsCarousel from '../components/TestimonialsCarousel';
-import FaqSection from '../components/FaqSection';
-import FooterSection from '../components/FooterSection';
+import HowToApplySection from '../components/homescreen/HowToApplySection';
+import WhyChooseSection from '../components/homescreen/WhyChooseSection';
+import TestimonialsCarousel from '../components/homescreen/TestimonialsCarousel';
+import FaqSection from '../components/homescreen/FaqSection';
+import FooterSection from '../components/homescreen/FooterSection';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import BannerSection from '../components/BannerSection';
+import BannerSection from '../components/homescreen/BannerSection';
 
 const VisaInfoSection: React.FC = () => {
   const [data, setData] = useState<VisaInfo | null>(null);

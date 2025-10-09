@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { List, Text, Icon } from 'react-native-paper';
-import { Fonts } from '../common/Fonts';
-import { ScaleFont } from '../common/ScaleFonts';
-import type { FaqItem } from '../services/visaInfoService';
+import { Fonts } from '../../common/Fonts';
+import { ScaleFont } from '../../common/ScaleFonts';
+import type { FaqItem } from '../../services/visaInfoService';
 
 type Props = { items: FaqItem[] };
 

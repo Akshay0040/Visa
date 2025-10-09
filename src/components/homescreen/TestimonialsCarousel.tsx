@@ -1,8 +1,8 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
-import { Fonts } from '../common/Fonts';
-import { ScaleFont } from '../common/ScaleFonts';
+import { Fonts } from '../../common/Fonts';
+import { ScaleFont } from '../../common/ScaleFonts';
 
 type Testimonial = { name: string; text: string; rating: number };
 

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Image, StyleSheet, View, Pressable, Platform } from 'react-native';
 import { Text } from 'react-native-paper';
-import { Fonts } from '../common/Fonts';
-import { ScaleFont } from '../common/ScaleFonts';
-import type { WhyChooseItem } from '../services/visaInfoService';
+import { Fonts } from '../../common/Fonts';
+import { ScaleFont } from '../../common/ScaleFonts';
+import type { WhyChooseItem } from '../../services/visaInfoService';
 
 type Props = { items: WhyChooseItem[] };
 

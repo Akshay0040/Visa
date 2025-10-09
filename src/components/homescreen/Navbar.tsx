@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { Image, StyleSheet, View, Text, TouchableOpacity } from "react-native";
 import { TouchableRipple } from "react-native-paper";
-import { ScaleFont } from "../common/ScaleFonts";
-import { Fonts } from "../common/Fonts";
-import NationalityResidencyModal from "./homescreen/NationalityResidencyModal";
-import { getUserData } from "../utils/onBoardStorage"; // ✅ import here
+import { ScaleFont } from "../../common/ScaleFonts";
+import { Fonts } from "../../common/Fonts";
+import NationalityResidencyModal from "./NationalityResidencyModal";
+import { getUserData } from "../../utils/onBoardStorage"; // ✅ import here
 
 export default function Navbar({ username = "A" }) {
   const [modalVisible, setModalVisible] = useState(false);
@@ -33,7 +33,7 @@ export default function Navbar({ username = "A" }) {
     <>
       <View style={styles.container}>
         <Image
-          source={require("../assets/logo.png")}
+          source={require("../../assets/logo.png")}
           style={styles.logo}
           resizeMode="contain"
         />

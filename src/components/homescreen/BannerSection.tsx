@@ -10,13 +10,18 @@ import Svg, {
   Text as SvgText,
   Image as SvgImage,
 } from 'react-native-svg';
-import { ScaleFont } from '../common/ScaleFonts';
-import { Fonts } from '../common/Fonts';
+import { ScaleFont } from '../../common/ScaleFonts';
+import { Fonts } from '../../common/Fonts';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { RootStackParamList } from "../../navigations/AppNavigator";
+
 
 const { width } = Dimensions.get('window');
 
 export default function BannerSection() {
   const [contentHeight, setContentHeight] = useState(0);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
     <View style={styles.container}>
@@ -44,7 +49,7 @@ export default function BannerSection() {
             height={contentHeight}
             rx={30}
             fill="url(#grad)"
-            
+
           />
 
           {/* Thin curved border */}
@@ -73,7 +78,7 @@ export default function BannerSection() {
         <TabSelector />
 
         <View style={styles.centerCta}>
-          <TouchableOpacity activeOpacity={0.8} onPress={() => { }}>
+          <TouchableOpacity activeOpacity={0.8} onPress={() => navigation.navigate('InspireScreen')}>
             <View
               style={[styles.inspireBorderWrapper, { width: 150, height: 40 }]}
             >
@@ -129,7 +134,7 @@ export default function BannerSection() {
                   y={10}
                   width={16}
                   height={16}
-                  href={require('../assets/inspireMe.png')} // Replace with your image path
+                  href={require('../../assets/inspireMe.png')} // Replace with your image path
                 />
 
                 {/* Gradient text - shifted right to accommodate icon */}
@@ -158,7 +163,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: ScaleFont(40),
     paddingHorizontal: ScaleFont(12),
-   
+
   },
   gradientContainer: {
     position: 'absolute',
@@ -169,7 +174,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: ScaleFont(26),
     borderBottomRightRadius: ScaleFont(26),
     zIndex: 0,
-    
+
   },
   contentWrapper: {
     zIndex: 1,

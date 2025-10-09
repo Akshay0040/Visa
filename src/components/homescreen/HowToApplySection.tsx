@@ -1,9 +1,9 @@
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
-import { ScaleFont } from '../common/ScaleFonts';
-import { Fonts } from '../common/Fonts';
-import type { HowToApplyItem } from '../services/visaInfoService';
+import { ScaleFont } from '../../common/ScaleFonts';
+import { Fonts } from '../../common/Fonts';
+import type { HowToApplyItem } from '../../services/visaInfoService';
 
 type Props = { items: HowToApplyItem[] };
 
