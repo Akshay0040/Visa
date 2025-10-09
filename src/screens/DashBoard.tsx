@@ -9,6 +9,7 @@ import FaqSection from '../components/homescreen/FaqSection';
 import FooterSection from '../components/homescreen/FooterSection';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import BannerSection from '../components/homescreen/BannerSection';
+import NationalityWidget from '../components/homescreen/NationalityWidget';
 
 const VisaInfoSection: React.FC = () => {
   const [data, setData] = useState<VisaInfo | null>(null);
@@ -40,6 +41,7 @@ const VisaInfoSection: React.FC = () => {
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.container}>
           <BannerSection />
+          <NationalityWidget/> 
           <HowToApplySection items={data.howToApply} />
           <WhyChooseSection items={data.whyChooseMusafir} />
           <TestimonialsCarousel />
@@ -52,7 +54,7 @@ const VisaInfoSection: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { paddingBottom: 24, backgroundColor: '#fff' },
+  container: { paddingBottom: 10, backgroundColor: '#fff' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });
 
