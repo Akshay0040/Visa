@@ -50,8 +50,8 @@ const FooterSection: React.FC<Props> = ({ data }) => {
 
 function resolveIcon(path: string) {
   const map: Record<string, any> = {
-    '../../assets/logo.png': require('../../assets/logo.png'),
-    '../../assets/jettLogo.png': require('../../assets/jettLogo.png'),
+    '../assets/logo.png': require('../../assets/logo.png'),
+    '../assets/jettLogo.png': require('../../assets/jettLogo.png'),
   };
   return map[path] ?? require('../../assets/logo.png');
 }
