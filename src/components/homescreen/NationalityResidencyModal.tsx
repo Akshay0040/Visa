@@ -12,8 +12,8 @@ import Icon from "react-native-vector-icons/MaterialIcons";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import CountrySelectorModal, { Country } from "../../common/CountrySelectorModal";
-import countryData from "../../visaData/countries.json"; // ✅ import the new JSON
 import { getUserData, storeUserData } from "../../utils/onBoardStorage";
+import ApiService from "../../services/ApiService"; // ✅ Import ApiService
 
 type Props = {
     visible: boolean;
@@ -27,16 +27,39 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
 
     const [selectedNationality, setSelectedNationality] = useState<Country | null>(null);
     const [selectedResidency, setSelectedResidency] = useState<Country | null>(null);
+    const [countries, setCountries] = useState<Country[]>([]);
+    const [loading, setLoading] = useState(false);
 
-    // ✅ Extract array from JSON
-    const countries = countryData?.response?.map((item: any) => ({
-        id: item.id,
-        name: item.residency,
-        flag: item.flag,
-        code: item.isoCode,
-        currency: item.currencyCode,
-        continent: item.continent,
-    })) || [];
+    // ✅ Fetch countries from API
+    useEffect(() => {
+        const fetchCountries = async () => {
+            setLoading(true);
+            try {
+                const result: any = await ApiService.request("countries/all?language=en-US", "", "GET");
+
+                if (result?.response && Array.isArray(result.response)) {
+                    const mapped = result.response.map((item: any) => ({
+                        id: item.id || item.isoCode || Math.random().toString(),
+                        nationality: item.nationality || "",
+                        residency: item.residency || "",
+                        flag: item.flag || "",
+                        code: item.isoCode || "",
+                        currency: item.currencyCode || "",
+                        continent: item.continent || "",
+                    }));
+                    setCountries(mapped);
+                } else {
+                    console.warn("⚠️ Invalid countries response:", result);
+                }
+            } catch (error) {
+                console.error("❌ Error fetching countries:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        if (visible) fetchCountries(); // ✅ fetch only when modal opens
+    }, [visible]);
 
     // ✅ Load previously saved user data
     useEffect(() => {
@@ -48,7 +71,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
         if (visible) loadStoredUserData();
     }, [visible]);
 
-    // ✅ Handle when user selects a country
+    // ✅ Handle country select
     const handleCountrySelect = (country: Country) => {
         if (countryModalType === "nationality") {
             setSelectedNationality(country);
@@ -58,12 +81,29 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
         setCountryModalVisible(false);
     };
 
-    // ✅ Save nationality + residency
+    // ✅ Handle save
     const handleContinue = async () => {
         if (selectedNationality && selectedResidency) {
             await storeUserData(selectedNationality, selectedResidency);
             onClose();
             if (onUpdate) onUpdate();
+        }
+    };
+
+    // ✅ Prepare filtered list for modal based on selected field
+    const getFilteredCountries = () => {
+        if (countryModalType === "nationality") {
+            return countries.map((c) => ({
+                name: c.nationality,
+                code: c.code,
+                flag: c.flag,
+            }));
+        } else {
+            return countries.map((c) => ({
+                name: c.residency,
+                code: c.code,
+                flag: c.flag,
+            }));
         }
     };
 
@@ -106,7 +146,11 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                                     <Image source={{ uri: selectedNationality.flag }} style={styles.flagSmall} />
                                 )}
                                 <Text style={styles.inputText}>
-                                    {selectedNationality ? selectedNationality.name : "Select nationality"}
+                                    {selectedNationality
+                                        ? selectedNationality.name
+                                        : loading
+                                            ? "Loading..."
+                                            : "Select nationality"}
                                 </Text>
                             </View>
                             <Icon name="search" size={ScaleFont(18)} color="#8C8C8C" />
@@ -126,7 +170,11 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                                     <Image source={{ uri: selectedResidency.flag }} style={styles.flagSmall} />
                                 )}
                                 <Text style={styles.inputText}>
-                                    {selectedResidency ? selectedResidency.name : "Select residency"}
+                                    {selectedResidency
+                                        ? selectedResidency.name
+                                        : loading
+                                            ? "Loading..."
+                                            : "Select residency"}
                                 </Text>
                             </View>
                             <Icon name="search" size={ScaleFont(18)} color="#8C8C8C" />
@@ -147,11 +195,11 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                 </View>
             </View>
 
-            {/* ✅ Updated CountrySelectorModal */}
+            {/* ✅ Country Selector Modal */}
             <CountrySelectorModal
                 visible={countryModalVisible}
                 title={countryModalType === "nationality" ? "Select Nationality" : "Select Residency"}
-                countries={countries}
+                countries={getFilteredCountries()} // ✅ dynamic nationality/residency mapping
                 onClose={() => setCountryModalVisible(false)}
                 onSelect={handleCountrySelect}
             />
@@ -161,6 +209,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
 
 export default NationalityResidencyModal;
 
+// ✅ same styles (unchanged)
 const styles = StyleSheet.create({
     overlay: {
         flex: ScaleFont(1),
@@ -260,11 +309,6 @@ const styles = StyleSheet.create({
         marginTop: ScaleFont(25),
         marginBottom: ScaleFont(30),
         borderBottomColor: '#0868cfff',
-        // shadowColor: "#000000",
-        // shadowOffset: { width: ScaleFont(0), height: ScaleFont(2) },
-        // shadowOpacity: ScaleFont(0.3),
-        // shadowRadius: ScaleFont(8),
-        // elevation: ScaleFont(5),
     },
     saveText: {
         color: "#fff",

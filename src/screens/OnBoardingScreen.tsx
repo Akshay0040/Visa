@@ -18,6 +18,7 @@ import type { RootStackParamList } from "../navigations/AppNavigator";
 import { storeUserData } from "../utils/onBoardStorage";
 import { ScaleFont } from "../common/ScaleFonts";
 import { Fonts } from "../common/Fonts";
+import ApiService from "../services/ApiService";
 
 const OnBoardingScreen: React.FC = () => {
     const [nationality, setNationality] = useState<Country | null>(null);
@@ -26,17 +27,40 @@ const OnBoardingScreen: React.FC = () => {
     const [selecting, setSelecting] = useState<"nationality" | "residency" | null>(null);
     const [loadingLocation, setLoadingLocation] = useState(true);
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+    const [loadingCountries, setLoadingCountries] = useState(true);
+    const [countries, setCountries] = useState<Country[]>([]);
+     const [filteredCountries, setFilteredCountries] = useState<Country[]>([]);
 
     // ✅ Extract countries array from response
-    const countries =
-        countryData?.response?.map((item: any) => ({
-            id: item.id,
-            name: item.residency,
-            flag: item.flag,
-            code: item.isoCode,
-            currency: item.currencyCode,
-            continent: item.continent,
-        })) || [];
+
+    // ✅ Fetch countries from API
+    useEffect(() => {
+        const fetchCountries = async () => {
+            setLoadingCountries(true);
+            try {
+                const result: any = await ApiService.request("countries/all?language=en-US", "", "GET");
+                if (result?.response && Array.isArray(result.response)) {
+                    const mapped = result.response.map((item: any) => ({
+                        id: item.id || item.isoCode || Math.random().toString(),
+                        nationality: item.nationality || "",
+                        residency: item.residency || "",
+                        flag: item.flag || "",
+                        code: item.isoCode || "",
+                        currency: item.currencyCode || "",
+                        continent: item.continent || "",
+                    }));
+                    setCountries(mapped);
+                } else {
+                    console.warn("⚠️ Invalid countries response:", result);
+                }
+            } catch (err) {
+                console.error("❌ Error fetching countries:", err);
+            } finally {
+                setLoadingCountries(false);
+            }
+        };
+        fetchCountries();
+    }, []);
 
     // ✅ Auto-detect residency by IP
     useEffect(() => {
@@ -68,8 +92,15 @@ const OnBoardingScreen: React.FC = () => {
         fetchUserCountry();
     }, []);
 
+    // ✅ Handle opening modal based on type
     const openModal = (type: "nationality" | "residency") => {
         setSelecting(type);
+        // show proper list based on what is selected
+        const list = countries.map((c) => ({
+            ...c,
+            name: type === "nationality" ? c.nationality : c.residency,
+        }));
+        setFilteredCountries(list);
         setModalVisible(true);
     };
 
@@ -144,7 +175,7 @@ const OnBoardingScreen: React.FC = () => {
                                     </Text>
                                 </>
                             ) : (
-                                <Text style={styles.placeholderText}>Select nationality</Text>
+                                <Text style={styles.placeholderText}>Search nationality</Text>
                             )}
                         </View>
                         <Image
@@ -183,7 +214,7 @@ const OnBoardingScreen: React.FC = () => {
                         ) : (
                             <View style={styles.flagRow}>
                                 <Text style={styles.placeholderText} numberOfLines={1}>
-                                    Select residency
+                                    Search residency
                                 </Text>
                             </View>
                         )}
@@ -215,7 +246,7 @@ const OnBoardingScreen: React.FC = () => {
                         }
                     }}
                 >
-                    <Text style={styles.buttonText}>Confirm</Text>
+                    <Text style={styles.buttonText}>Coutinue</Text>
                 </TouchableOpacity>
             </View>
 
@@ -223,7 +254,7 @@ const OnBoardingScreen: React.FC = () => {
             <CountrySelectorModal
                 visible={modalVisible}
                 title={`Search ${selecting === "nationality" ? "nationality" : "residency"}`}
-                countries={countries}
+                countries={filteredCountries}
                 onClose={() => setModalVisible(false)}
                 onSelect={handleSelectCountry}
             />
