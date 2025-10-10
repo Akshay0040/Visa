@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View, Image } from 'react-native';
 import { Text } from 'react-native-paper';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -36,6 +36,25 @@ const TestimonialsCarousel: React.FC = () => {
     return () => clearInterval(id);
   }, [index, data.length]);
 
+  const renderStars = (rating: number) => {
+    return (
+      <View style={styles.starsContainer}>
+        {[1, 2, 3, 4, 5].map((star) => (
+          <Image
+            key={star}
+            source={
+              star <= rating
+                ? require('../../assets/star_filled.png') // Your filled star image
+                : require('../../assets/star_filled.png')  // Your empty star image
+            }
+            style={styles.starImage}
+            accessibilityLabel={star <= rating ? 'Filled star' : 'Empty star'}
+          />
+        ))}
+      </View>
+    );
+  };
+
   const renderItem = ({ item }: { item: Testimonial }) => (
     <View style={styles.card}>
       <Text style={styles.text} numberOfLines={2}>
@@ -43,12 +62,7 @@ const TestimonialsCarousel: React.FC = () => {
       </Text>
       <View style={styles.nameRatingRow}>
         <Text style={styles.name}>{item.name}</Text>
-        <Text
-          accessibilityLabel={`${item.rating} star rating`}
-          style={styles.stars}
-        >
-          {'★★★★★'.slice(0, item.rating)}
-        </Text>
+        {renderStars(item.rating)}
       </View>
     </View>
   );
@@ -100,6 +114,7 @@ const styles = StyleSheet.create({
   nameRatingRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
   },
   name: {
     fontFamily: Fonts.PoppinsRegular,
@@ -107,7 +122,16 @@ const styles = StyleSheet.create({
     color: '#003669',
     marginTop: ScaleFont(8),
   },
-  stars: { marginTop: ScaleFont(6), color: '#FFC107', fontSize: ScaleFont(14) },
+  starsContainer: {
+    flexDirection: 'row',
+    marginTop: ScaleFont(6),
+    gap: ScaleFont(2), // Small gap between stars
+  },
+  starImage: {
+    width: ScaleFont(14),
+    height: ScaleFont(14),
+    resizeMode: 'contain',
+  },
 });
 
 export default TestimonialsCarousel;

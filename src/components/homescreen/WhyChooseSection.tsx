@@ -10,7 +10,7 @@ type Props = { items: WhyChooseItem[] };
 const WhyChooseSection: React.FC<Props> = ({ items }) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Why Choose Musafir?</Text>
+      <Text style={styles.heading}>UVP</Text>
       <View style={styles.grid}>
         {items.map((item, idx) => (
           <InteractiveCard key={idx} item={item} />
@@ -27,8 +27,6 @@ const InteractiveCard: React.FC<{ item: WhyChooseItem }> = ({ item }) => {
     <Pressable
       onPressIn={() => setElevated(true)}
       onPressOut={() => setElevated(false)}
-      onMouseEnter={() => Platform.OS === 'web' && setElevated(true)}
-      onMouseLeave={() => Platform.OS === 'web' && setElevated(false)}
       style={[
         styles.card,
         elevated && styles.cardElevated,
@@ -36,7 +34,7 @@ const InteractiveCard: React.FC<{ item: WhyChooseItem }> = ({ item }) => {
     >
       <View style={styles.cardInner}>
         <View style={styles.iconWrap}>
-          {/* <Image source={resolveIcon(item.icon)} style={styles.icon} resizeMode="contain" /> */}
+          <Image source={resolveIcon(item.icon)} style={styles.icon} resizeMode="contain" />
         </View>
         <Text style={styles.title}>{item.title}</Text>
         <Text style={styles.desc}>{item.description}</Text>
@@ -45,15 +43,15 @@ const InteractiveCard: React.FC<{ item: WhyChooseItem }> = ({ item }) => {
   );
 };
 
-// function resolveIcon(path: string) {
-//   const map: Record<string, any> = {
-//     '../assets/evisa.png': require('../../assets/evisa.png'),
-//     '../assets/fast.png': require('../../assets/fast.png'),
-//     '../assets/others.png': require('../../assets/others.png'),
-//     '../assets/secure.png': require('../../assets/secure.png'),
-//   };
-//   return map[path] ?? require('../../assets/evisa.png');
-// }
+function resolveIcon(path: string) {
+  const map: Record<string, any> = {
+    '../assets/tap.png': require('../../assets/tap.png'),
+    '../assets/hour_clock.png': require('../../assets/hour_clock.png'),
+    '../assets/mobile_app.png': require('../../assets/mobile_app.png'),
+    '../assets/clear_pricing.png': require('../../assets/clear_pricing.png'),
+  };
+  return map[path] ?? require('../../assets/tap.png');
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -93,9 +91,9 @@ const styles = StyleSheet.create({
   },
   cardInner: { padding: ScaleFont(16) },
   iconWrap: {
-    width: ScaleFont(32),
-    height: ScaleFont(32),
-    borderRadius: ScaleFont(16),
+    width: ScaleFont(36),
+    height: ScaleFont(36),
+    borderRadius: ScaleFont(18),
     backgroundColor: '#EAF3FF',
     alignItems: 'center',
     justifyContent: 'center',

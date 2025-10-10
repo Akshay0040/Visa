@@ -22,7 +22,7 @@ import { RootStackParamList } from '../navigations/AppNavigator';
 const { width } = Dimensions.get('window');
 
 const InspireScreen = () => {
-    const [input, setInput] = useState('');
+    const [input, setInput] = useState('Inspire me');
     const options = [
         'visa based on my interest',
         'family visa packages',
@@ -51,6 +51,20 @@ const InspireScreen = () => {
         }
     };
 
+    const sendMessage = (message: string) => {
+        // Add user message
+        setChatMessages(prev => [...prev, { text: message, sender: 'user' }]);
+        setShowOptions(false);
+
+        setInput('');
+        // Simulate bot response
+        setTimeout(() => {
+            setChatMessages(prev => [
+                ...prev,
+                { text: "Here’s a suggestion for you! Here’s a suggestion for you! Here’s a suggestion for you!", sender: 'bot' },
+            ]);
+        }, 500);
+    };
 
     return (
         <LinearGradient
@@ -146,6 +160,7 @@ const InspireScreen = () => {
                             style={styles.button}
                             onPress={() => {
                                 setInput(item);
+                                sendMessage(item);
                             }}
                         >
                             <Text style={styles.buttonText}>{item}</Text>
@@ -197,7 +212,7 @@ const InspireScreen = () => {
                 <View style={styles.inputInner}>
                     <TextInput
                         style={styles.input}
-                        placeholder="Inspire me"
+                        placeholder=""
                         value={input}
                         onChangeText={setInput}
                     />
@@ -212,15 +227,22 @@ const InspireScreen = () => {
                         />
                     </TouchableOpacity>
                     <TouchableOpacity
-                        style={styles.buttonSearch}
+                        style={[
+                            styles.buttonSearch,
+                            {
+                                backgroundColor: input.trim() === '' ? '#cccccc' : '#0087FA' // grey if empty, blue otherwise
+                            }
+                        ]}
                         activeOpacity={0.7}
                         onPress={handleSearch}
+                        disabled={input.trim() === ''} // disables press when input is empty
                     >
                         <Image
                             source={require('../assets/inspire_search.png')}
                             style={styles.searcharrow}
                         />
                     </TouchableOpacity>
+
                 </View>
             </LinearGradient>
         </LinearGradient>
@@ -432,3 +454,6 @@ const styles = StyleSheet.create({
 });
 
 export default InspireScreen;
+
+
+

@@ -338,7 +338,7 @@ const TopDestinations = () => {
     const destinations: DestinationItem[] = [
         {
             id: '1',
-            country: 'India',
+            country: 'France',
             image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80',
             visaType: 'Sticker visa',
             price: 2100,
@@ -354,7 +354,7 @@ const TopDestinations = () => {
         },
         {
             id: '3',
-            country: 'Italy',
+            country: 'Germany',
             image: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=800&q=80',
             visaType: 'E-visa',
             price: 2100,
@@ -362,7 +362,7 @@ const TopDestinations = () => {
         },
         {
             id: '4',
-            country: 'India',
+            country: 'UK',
             image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80',
             visaType: '',
             price: 2100,
@@ -370,7 +370,7 @@ const TopDestinations = () => {
         },
         {
             id: '5',
-            country: 'India',
+            country: 'USA',
             image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80',
             visaType: '',
             price: 2100,

@@ -35,7 +35,7 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
 
   useEffect(() => {
     if (isVisible) {
-      setSelectedDate(''); // Clear previously selected date
+      // setSelectedDate(''); // Clear previously selected date
     }
   }, [isVisible]);
   LocaleConfig.locales['custom'] = {
@@ -77,37 +77,22 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
               monthFormat={'MMMM yyyy'}
               hideExtraDays={true}
               // firstDay={1}
-              renderArrow={(direction) => {
-                const firstDayOfCurrentMonth = new Date();
-                firstDayOfCurrentMonth.setDate(1);
+              renderArrow={(direction) => (
+                <Image
+                  source={
+                    direction === 'left'
+                      ? require('../../assets/date_left_arrow.png')
+                      : require('../../assets/date_right_arrow.png')
+                  }
+                  style={{
+                    width: 30,
+                    height: 30,
+                    marginLeft: direction === 'left' ? -15 : 0,
+                    marginRight: direction === 'right' ? -15 : 0,
+                  }}
+                />
+              )}
 
-                const firstDayOfDisplayedMonth = new Date(currentMonth);
-                firstDayOfDisplayedMonth.setDate(1);
-
-                // Hide left arrow if displayed month <= current month
-                if (
-                  direction === 'left' &&
-                  firstDayOfDisplayedMonth <= firstDayOfCurrentMonth
-                ) {
-                  return <View style={{ width: 30, height: 30 }} />; // empty space
-                }
-
-                return (
-                  <Image
-                    source={
-                      direction === 'left'
-                        ? require('../../assets/date_left_arrow.png')
-                        : require('../../assets/date_right_arrow.png')
-                    }
-                    style={{
-                      width: 30,
-                      height: 30,
-                      marginLeft: direction === 'left' ? -15 : 0,
-                      marginRight: direction === 'right' ? -15 : 0,
-                    }}
-                  />
-                );
-              }}
               onPressArrowLeft={(subtractMonth) => {
                 const newMonth = new Date(currentMonth);
                 newMonth.setMonth(newMonth.getMonth() - 1);

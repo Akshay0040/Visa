@@ -19,6 +19,7 @@ const FaqSection: React.FC<Props> = ({ items }) => {
             <List.Accordion
               title={item.question}
               titleStyle={styles.question}
+              titleNumberOfLines={0} // Allow unlimited lines
               expanded={expandedId === idx}
               onPress={() => setExpandedId(expandedId === idx ? null : idx)}
               style={{
@@ -29,7 +30,7 @@ const FaqSection: React.FC<Props> = ({ items }) => {
               contentStyle={{ paddingLeft: 0 }}
               left={() => null}
               right={props => (
-                <View style={{ marginRight: 0 }}>
+                <View style={{ marginRight: 0, alignSelf: 'flex-start', marginTop: ScaleFont(8) }}>
                   <MaterialIcons
                     name={expandedId === idx ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
                     size={22}
@@ -40,7 +41,7 @@ const FaqSection: React.FC<Props> = ({ items }) => {
             >
               <List.Item
                 title={item.answer}
-                titleNumberOfLines={10}
+                titleNumberOfLines={0} // Allow unlimited lines for answer too
                 titleStyle={[styles.answer, { marginLeft: 0, paddingLeft: 0 }]}
                 style={{ paddingLeft: 0, paddingRight: 0, marginLeft: 0 }}
                 contentStyle={{ paddingLeft: 0, marginLeft: 0 }}
@@ -100,6 +101,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     color: '#003669',
     marginLeft: 0,
+    flexShrink: 1, // Allow text to shrink and wrap
   },
   answer: {
     fontFamily: Fonts.PoppinsRegular,
@@ -107,6 +109,7 @@ const styles = StyleSheet.create({
     color: '#003669',
     marginLeft: 0,
     paddingLeft: 0,
+    flexShrink: 1, // Allow text to shrink and wrap
   },
 });
 

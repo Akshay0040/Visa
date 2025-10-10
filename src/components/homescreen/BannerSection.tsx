@@ -6,9 +6,10 @@ import Svg, {
   Defs,
   LinearGradient,
   Stop,
-  Rect,
+  Path, // ✅ Use Path instead of Rect
   Text as SvgText,
   Image as SvgImage,
+  Rect,
 } from 'react-native-svg';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
@@ -16,21 +17,34 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../navigations/AppNavigator";
 
-
 const { width } = Dimensions.get('window');
+const CORNER_RADIUS = 30; // Match your desired bottom radius
 
 export default function BannerSection() {
   const [contentHeight, setContentHeight] = useState(0);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
+  // Generate SVG path for rectangle with only bottom corners rounded
+  const getBottomRoundedPath = (w: number, h: number, r: number) => {
+    return `
+      M0,0 
+      H${w}
+      V${h - r}
+      Q${w},${h} ${w - r},${h}
+      H${r}
+      Q0,${h} 0,${h - r}
+      Z
+    `;
+  };
+
   return (
     <View style={styles.container}>
-      {/* Dynamic gradient background */}
+      {/* Dynamic gradient background with custom shape */}
       <View style={[styles.gradientContainer, { height: contentHeight }]}>
         <Svg height={contentHeight} width={width} >
-          <Defs >
-            <LinearGradient id="grad" x1="0%" y1="100%" x2="100%" y2="0%" >
-              <Stop offset="0%" stopColor="#D536F6" stopOpacity="0.2" />
+          <Defs>
+            <LinearGradient id="grad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <Stop offset="0%" stopColor="#eec1f8ff" stopOpacity="0.2" />
               <Stop offset="35%" stopColor="#75ECF3" stopOpacity="0.4" />
               <Stop offset="150%" stopColor="#D536F6" stopOpacity="0.2" />
             </LinearGradient>
@@ -41,26 +55,18 @@ export default function BannerSection() {
             </LinearGradient>
           </Defs>
 
-          {/* Background */}
-          <Rect
-            x={0}
-            y={0}
-            width={width}
-            height={contentHeight}
-            rx={30}
+          {/* Background fill with only bottom rounded corners */}
+          <Path
+            d={getBottomRoundedPath(width, contentHeight, CORNER_RADIUS)}
             fill="url(#grad)"
           />
 
-          {/* Thin curved border */}
-          <Rect
-            x={1} // inset slightly
-            y={1} // inset slightly
-            width={width - 2}
-            height={contentHeight - 2}
-            rx={29} // slightly smaller to match inset
+          {/* Border (stroke) with same shape */}
+          <Path
+            d={getBottomRoundedPath(width, contentHeight, CORNER_RADIUS)}
             fill="none"
             stroke="url(#borderGrad)"
-            strokeWidth={1} // thin border
+            strokeWidth="1"
           />
         </Svg>
       </View>
@@ -78,9 +84,7 @@ export default function BannerSection() {
 
         <View style={styles.centerCta}>
           <TouchableOpacity activeOpacity={0.8} onPress={() => navigation.navigate('InspireScreen')}>
-            <View
-              style={[styles.inspireBorderWrapper, { width: 150, height: 40 }]}
-            >
+            <View style={[styles.inspireBorderWrapper, { width: 150, height: 40 }]}>
               <Svg height={36} width={140}>
                 <Defs>
                   <LinearGradient
@@ -133,10 +137,10 @@ export default function BannerSection() {
                   y={10}
                   width={16}
                   height={16}
-                  href={require('../../assets/inspireMe.png')} // Replace with your image path
+                  href={require('../../assets/inspireMe.png')}
                 />
 
-                {/* Gradient text - shifted right to accommodate icon */}
+                {/* Gradient text */}
                 <SvgText
                   x="55%"
                   y="50%"
@@ -162,7 +166,6 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: ScaleFont(40),
     paddingHorizontal: ScaleFont(12),
-
   },
   gradientContainer: {
     position: 'absolute',
@@ -170,10 +173,8 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     overflow: 'hidden',
-    borderBottomLeftRadius: ScaleFont(26),
-    borderBottomRightRadius: ScaleFont(26),
+    // ❌ Remove borderRadius here — SVG now controls shape
     zIndex: 0,
-
   },
   contentWrapper: {
     zIndex: 1,
@@ -183,8 +184,6 @@ const styles = StyleSheet.create({
     marginTop: ScaleFont(16),
   },
   inspireBorderWrapper: {
-    // height: ScaleFont(40),
-    // width: ScaleFont(180),
     borderRadius: ScaleFont(24),
   },
 });

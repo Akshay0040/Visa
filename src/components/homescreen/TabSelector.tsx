@@ -6,6 +6,8 @@ import {
   Text,
   View,
   TouchableOpacity,
+  FlatList,
+  Modal,
 } from 'react-native';
 import { Card } from 'react-native-paper';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -14,6 +16,8 @@ import TravelDateSelector from './TravelDateSelector';
 import ApiService from '../../services/ApiService';
 import SearchDestinationModal from "../homescreen/SearchDestinationModal";
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import Icon from "react-native-vector-icons/MaterialIcons";
+
 
 type TabKey = 'destination' | 'visa' | 'date';
 
@@ -54,6 +58,8 @@ export default function TabSelector() {
   const [showDestinationModal, setShowDestinationModal] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState<string>("");
   const [countries, setCountries] = useState<Destination[]>([]);
+  const [showVisaModal, setShowVisaModal] = useState(false);
+
 
 
   // ✅ Extract countries array safely
@@ -153,6 +159,156 @@ export default function TabSelector() {
     }
   };
 
+
+  interface VisaModalProps {
+    visible: boolean;
+    visas: { Code: string; Name: string; Description: string }[];
+    onClose: () => void;
+  }
+
+
+
+  const VisaModal1: React.FC<VisaModalProps> = ({ visible, visas, onClose }) => {
+    return (
+      <Modal visible={visible} animationType="slide" transparent>
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            justifyContent: 'flex-end', // ← Align content to bottom
+          }}
+        >
+
+          <View
+            style={{
+              backgroundColor: 'white',
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              maxHeight: '80%',
+              padding: 20,
+            }}
+          >
+            {/* Visa Chips List */}
+            <FlatList
+              data={visas}
+              keyExtractor={(item) => item.Code}
+              numColumns={2} // number of items per row
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={[styles.visaChip, { flex: 1, margin: 5 }]} // adjust spacing
+                  onPress={() => console.log(item)}
+                >
+                  <View style={styles.visaChipLeft}>
+                    <Image source={getVisaIcon(item.Code)} style={styles.visaChipIcon} />
+                    <Text style={styles.visaChipText}>{item.Name}</Text>
+                    <MaterialIcons name="chevron-right" size={18} color="#003669" />
+                  </View>
+                </TouchableOpacity>
+              )}
+              contentContainerStyle={{ paddingVertical: 10 }}
+            />
+
+
+            {/* Close Button */}
+            <TouchableOpacity
+              onPress={onClose}
+              style={{ marginTop: 15, alignSelf: 'center' }}
+            >
+              {/* <Text style={{ color: 'blue' }}>Close</Text> */}
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+    );
+  };
+// Helper function to format date
+const formatSelectedDate = (dateString: string) => {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+
+  const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  const dayOfWeek = weekdays[date.getDay()]; // Thu
+  const day = date.getDate().toString().padStart(2, '0'); // 16
+  const month = months[date.getMonth()]; // Oct
+  const year = date.getFullYear(); // 2025
+
+  return `${dayOfWeek}, ${day} ${month} ${year}`;
+};
+
+
+  const VisaModal: React.FC<VisaModalProps> = ({ visible, visas, onClose }) => {
+    return (
+      <Modal visible={visible} animationType="slide" transparent>
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            justifyContent: 'flex-end', // bottom sheet
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: 'white',
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              maxHeight: '80%',
+              paddingTop: 30, // leave space for close button
+              paddingHorizontal: 20,
+              paddingBottom: 20,
+            }}
+          >
+            {/* Floating Close Button */}
+
+            <View style={styles.closeWrapper}>
+              <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
+                <Icon name="close" size={ScaleFont(22)} color="#000" />
+              </TouchableOpacity>
+            </View>
+
+            {/* Visa Chips List */}
+            <FlatList
+              data={visas}
+              keyExtractor={(item) => item.Code}
+              numColumns={2} // two items per row
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={[
+                    styles.visaChip,
+                    {
+                      flex: 1,
+                      margin: 5,
+                      minHeight: 60, // optional for multi-line text
+                    },
+                  ]}
+                  onPress={() => console.log(item)}
+                >
+                  <View style={styles.visaChipLeft}>
+                    <Image
+                      source={getVisaIcon(item.Code)}
+                      style={styles.visaChipIcon}
+                    />
+                    <Text style={styles.visaChipText} numberOfLines={2}>
+                      {item.Name}
+                    </Text>
+                    <MaterialIcons name="chevron-right" size={18} color="#003669" />
+                  </View>
+                </TouchableOpacity>
+              )}
+              contentContainerStyle={{ paddingVertical: 10 }}
+            />
+          </View>
+        </View>
+      </Modal>
+    );
+  };
+
+  const firstVisas = visaModes.slice(0, 3);           // first 3
+  const remainingVisas = visaModes.slice(3);         // remaining for modal
+
+
   return (
     <View style={styles.container}>
       {/* -------- Tabs -------- */}
@@ -214,7 +370,7 @@ export default function TabSelector() {
       )}
 
       {/* -------- Visa Mode Tab -------- */}
-      {active === 'visa' && (
+      {/* {active === 'visa' && (
         <View style={styles.visaChipsContainer}>
           <Text style={styles.visaChipsHeading}>
             Find destinations by how their visas are issued.
@@ -243,7 +399,54 @@ export default function TabSelector() {
             )}
           </View>
         </View>
+      )} */}
+      {/* -------- Visa Mode Tab -------- */}
+      {active === 'visa' && (
+        <View style={styles.visaChipsContainer}>
+          <Text style={styles.visaChipsHeading}>
+            Find destinations by how their visas are issued.
+          </Text>
+          <View style={styles.visaChipsWrap}>
+            {loading ? (
+              <Text>Loading...</Text>
+            ) : (
+              <>
+                {firstVisas.map((item, index) => (
+                  <TouchableOpacity
+                    key={index + item.Code}
+                    style={styles.visaChip}
+                    onPress={() => console.log(item)}
+                  >
+                    <View style={styles.visaChipLeft}>
+                      <Image
+                        source={getVisaIcon(item.Code)}
+                        style={styles.visaChipIcon}
+                      />
+                      <Text style={styles.visaChipText}>{item.Name}</Text>
+                      <MaterialIcons name="chevron-right" size={18} color="#003669" />
+                    </View>
+                  </TouchableOpacity>
+                ))}
+
+                {/* Others button */}
+                {remainingVisas.length > 0 && (
+                  <TouchableOpacity
+                    style={styles.visaChip}
+                    onPress={() => setShowVisaModal(true)}
+                  >
+                    <View style={styles.visaChipLeft}>
+                      <Text style={styles.visaChipText}>Others</Text>
+                      <MaterialIcons name="chevron-right" size={18} color="#003669" />
+                    </View>
+                  </TouchableOpacity>
+                )}
+              </>
+            )}
+          </View>
+        </View>
       )}
+
+
 
       {/* -------- Travel Date Tab -------- */}
       {active === 'date' && (
@@ -289,9 +492,14 @@ export default function TabSelector() {
         isVisible={isCalendarVisible}
         onClose={() => setIsCalendarVisible(false)}
         onConfirm={(date) => {
-          setSelectedTravelDate(date);
+          setSelectedTravelDate(formatSelectedDate(date));
           setIsCalendarVisible(false);
         }}
+      />
+      <VisaModal
+        visible={showVisaModal}
+        visas={remainingVisas}       // pass all visa types
+        onClose={() => setShowVisaModal(false)}
       />
     </View>
   );
@@ -325,6 +533,26 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingHorizontal: ScaleFont(16),
     marginTop: ScaleFont(30),
+  },
+  closeWrapper: {
+    alignItems: "center",
+    position: "absolute",
+    top: -ScaleFont(40),
+    left: ScaleFont(0),
+    right: ScaleFont(0),
+  },
+  closeCircle: {
+    backgroundColor: "#fff",
+    width: ScaleFont(34),
+    height: ScaleFont(34),
+    borderRadius: ScaleFont(17),
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: ScaleFont(0), height: ScaleFont(3) },
+    shadowOpacity: ScaleFont(0.3),
+    shadowRadius: ScaleFont(3),
+    elevation: ScaleFont(5),
   },
   tabsRow: {
     flexDirection: 'row',

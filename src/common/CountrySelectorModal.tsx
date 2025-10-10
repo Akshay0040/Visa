@@ -1,4 +1,3 @@
-// CountrySelectorModal.tsx
 import React, { useState } from "react";
 import {
     View,
@@ -13,13 +12,18 @@ import {
     Platform,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
-import { ScaleFont } from '../common/ScaleFonts';
-import { Fonts } from '../common/Fonts';
+import { ScaleFont } from "../common/ScaleFonts";
+import { Fonts } from "../common/Fonts";
 
 export type Country = {
-    name: string;
+    id?: string;
+    name?: string;
     code: string;
     flag: string;
+    nationality?: string;
+    residency?: string;
+    popularCities?: string[];
+    acronyms?: string[];
 };
 
 type Props = {
@@ -45,27 +49,44 @@ const CountrySelectorModal: React.FC<Props> = ({
         onClose();
     };
 
-    // Smarter search: supports full names, codes, abbreviations (UAE, USA, UK)
+    // Determine if we’re in nationality or residency mode based on title
+    const isNationalityMode = title.toLowerCase().includes("nationality");
+
+    // ✅ Enhanced Search Logic
     const filteredCountries = countries.filter((item) => {
         const query = searchQuery.trim().toLowerCase();
         if (!query) return true;
 
-        const name = item.name.toLowerCase();
-        const code = item.code.toLowerCase();
-        const words = name.split(" ").filter((w) => !["of", "the", "and"].includes(w));
+        const nationality = (item.nationality || "").toLowerCase();
+        const residency = (item.residency || "").toLowerCase();
+        const code = (item.code || "").toLowerCase();
+        const acronyms = (item.acronyms || []).map((a) => a.toLowerCase());
+        const popularCities = (item.popularCities || []).map((c) => c.toLowerCase());
+
+        const nameToUse = isNationalityMode ? nationality : residency;
+        const words = nameToUse.split(" ").filter((w) => !["of", "the", "and"].includes(w));
         const abbreviation = words.map((w) => w[0]).join("");
-        const nameNoSpaces = name.replace(/ /g, "");
+        const nameNoSpaces = nameToUse.replace(/ /g, "");
 
         return (
-            name.includes(query) ||
+            nameToUse.includes(query) ||
+            nationality.includes(query) ||
+            residency.includes(query) ||
             code.includes(query) ||
             abbreviation.includes(query) ||
-            nameNoSpaces.includes(query)
+            nameNoSpaces.includes(query) ||
+            acronyms.some((a) => a.includes(query)) ||
+            popularCities.some((c) => c.includes(query))
         );
     });
 
     return (
-        <Modal visible={visible} animationType="slide" transparent presentationStyle="overFullScreen">
+        <Modal
+            visible={visible}
+            animationType="slide"
+            transparent
+            presentationStyle="overFullScreen"
+        >
             <KeyboardAvoidingView
                 behavior={Platform.OS === "ios" ? "padding" : undefined}
                 style={{ flex: 1 }}
@@ -82,22 +103,29 @@ const CountrySelectorModal: React.FC<Props> = ({
                         {/* Header */}
                         <View style={styles.header}>
                             <TouchableOpacity onPress={handleClose}>
-                                <Image source={require('../assets/arrow_left.png')} style={styles.arrowIcon} resizeMode="contain" />
+                                <Image
+                                    source={require("../assets/arrow_left.png")}
+                                    style={styles.arrowIcon}
+                                    resizeMode="contain"
+                                />
                             </TouchableOpacity>
                             <Text style={styles.title}>{title}</Text>
-                            {/* <View style={{ width: 24 }} /> */}
                         </View>
 
                         {/* Search Bar */}
                         <View style={styles.searchContainer}>
                             <TextInput
                                 style={styles.searchInput}
-                                placeholder="Search country..."
+                                placeholder={`Search ${isNationalityMode ? "nationality" : "residency"}...`}
                                 placeholderTextColor="#7A7A7A"
                                 value={searchQuery}
                                 onChangeText={setSearchQuery}
                             />
-                            <Image source={require('../assets/search_icon.png')} style={styles.searchIcon} resizeMode="contain" />
+                            <Image
+                                source={require("../assets/search_icon.png")}
+                                style={styles.searchIcon}
+                                resizeMode="contain"
+                            />
                         </View>
 
                         {/* Country List */}
@@ -106,21 +134,41 @@ const CountrySelectorModal: React.FC<Props> = ({
                             keyExtractor={(item) => item.code}
                             showsVerticalScrollIndicator={false}
                             keyboardShouldPersistTaps="handled"
-                            renderItem={({ item }) => (
-                                <TouchableOpacity
-                                    style={styles.optionRow}
-                                    onPress={() => {
-                                        setSearchQuery("");
-                                        onSelect(item);
-                                    }}
-                                >
-                                    <View style={styles.countryRow}>
-                                        <Image source={{ uri: item.flag }} style={styles.flag} />
-                                        <Text style={styles.optionText}>{item.name}</Text>
-                                    </View>
-                                    <Image source={require('../assets/arrow_top_right_icon.png')} style={styles.arrowTopRightIcon} resizeMode="contain" />
-                                </TouchableOpacity>
-                            )}
+                            renderItem={({ item }) => {
+                                const displayName = isNationalityMode
+                                    ? item.nationality
+                                    : item.residency;
+
+                                return (
+                                    <TouchableOpacity
+                                        style={styles.optionRow}
+                                        onPress={() => {
+                                            setSearchQuery("");
+                                            onSelect({
+                                                ...item,
+                                                name: displayName || item.name || "",
+                                            });
+                                        }}
+                                    >
+                                        <View style={styles.countryRow}>
+                                            <Image source={{ uri: item.flag }}
+                                                style={styles.flag}
+                                            />
+                                            <Text
+                                                style={styles.optionText}
+                                                numberOfLines={1}
+                                            >
+                                                {displayName || item.name}
+                                            </Text>
+                                        </View>
+                                        <Image
+                                            source={require("../assets/arrow_top_right_icon.png")}
+                                            style={styles.arrowTopRightIcon}
+                                            resizeMode="contain"
+                                        />
+                                    </TouchableOpacity>
+                                );
+                            }}
                         />
                     </View>
                 </View>
@@ -144,7 +192,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: ScaleFont(20),
         paddingTop: ScaleFont(35),
         maxHeight: "80%",
-        // height:"70%"
     },
     closeWrapper: {
         alignItems: "center",
@@ -161,10 +208,10 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         shadowColor: "#000",
-        shadowOffset: { width: ScaleFont(0), height: ScaleFont(3) },
-        shadowOpacity: ScaleFont(0.3),
-        shadowRadius: ScaleFont(3),
-        elevation: ScaleFont(5),
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.3,
+        shadowRadius: 3,
+        elevation: 5,
     },
     header: {
         flexDirection: "row",
@@ -180,8 +227,7 @@ const styles = StyleSheet.create({
         fontSize: ScaleFont(16),
         marginLeft: ScaleFont(15),
         color: "#003669",
-        fontFamily: Fonts.PoppinsSemiBold
-
+        fontFamily: Fonts.PoppinsSemiBold,
     },
     searchContainer: {
         flexDirection: "row",
@@ -194,7 +240,7 @@ const styles = StyleSheet.create({
         height: ScaleFont(42),
     },
     searchInput: {
-        flex: ScaleFont(1),
+        flex: 1,
         fontSize: ScaleFont(14),
         color: "#3F6B96",
     },
@@ -213,6 +259,7 @@ const styles = StyleSheet.create({
     countryRow: {
         flexDirection: "row",
         alignItems: "center",
+        flex: 1,
     },
     flag: {
         width: ScaleFont(14),

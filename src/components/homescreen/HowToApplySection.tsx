@@ -16,7 +16,7 @@ type Props = { items: HowToApplyItem[] };
           <View key={index} style={styles.card}>
             <View style={styles.row}>
               <View style={styles.iconWrap}>
-                {/* <Image source={resolveIcon(item.icon)} style={styles.icon} resizeMode="contain" /> */}
+                <Image source={resolveIcon(item.icon)} style={styles.icon} resizeMode="contain" />
               </View>
               <View style={styles.textWrap}>
                 <Text style={styles.title}>{item.title}</Text>
@@ -30,19 +30,15 @@ type Props = { items: HowToApplyItem[] };
   );
 };
 
-//  function resolveIcon(path: string) {
-//    const map: Record<string, any> = {
-//      '../assets/instant.png': require('../../assets/instant.png'),
-//      '../assets/visaType.png': require('../../assets/visaType.png'),
-//      '../assets/sticker.png': require('../../assets/sticker.png'),
-//      '../assets/week.png': require('../../assets/week.png'),
-//      '../assets/evisa.png': require('../../assets/evisa.png'),
-//      '../assets/others.png': require('../../assets/others.png'),
-//      '../assets/secure.png': require('../../assets/secure.png'),
-//      '../assets/fast.png': require('../../assets/fast.png'),
-//    };
-//    return map[path] ?? require('../../assets/instant.png');
-//  }
+ function resolveIcon(path: string) {
+   const map: Record<string, any> = {
+     '../assets/favorite_location.png': require('../../assets/favorite_location.png'),
+     '../assets/bookmark.png': require('../../assets/bookmark.png'),
+     '../assets/pencil.png': require('../../assets/pencil.png'),
+     '../assets/option_done.png': require('../../assets/option_done.png'),
+   };
+   return map[path] ?? require('../../assets/favorite_location.png');
+ }
 
 const styles = StyleSheet.create({
   container: {

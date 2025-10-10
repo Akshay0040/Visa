@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
+import LinearGradient from 'react-native-linear-gradient';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import type { FooterData } from '../../services/visaInfoService';
@@ -8,6 +9,8 @@ import type { FooterData } from '../../services/visaInfoService';
 type Props = { data: FooterData };
 
 const FooterSection: React.FC<Props> = ({ data }) => {
+  const TOP_CROP_PX = ScaleFont(140); // Crop top portion
+
   const handleMusafirPress = () => {
     Linking.openURL('https://in.musafir.com/').catch(err =>
       console.error("Couldn't open Musafir link", err),
@@ -16,13 +19,34 @@ const FooterSection: React.FC<Props> = ({ data }) => {
 
   return (
     <View style={styles.wrapper}>
-      <Image
-        source={require('../../assets/footerBackground.png')}
-        style={styles.backgroundImage}
-        resizeMode="stretch"
-      />
+      {/* Background Image Layer with cropping effect */}
+      <View style={styles.backgroundWrapper}>
+        <Image
+          source={require('../../assets/footer_background.png')}
+          style={[
+            styles.backgroundImage,
+            { 
+              top: -TOP_CROP_PX, // Shift image up to crop top
+              height: ScaleFont(220) + TOP_CROP_PX, // Reduced height but still shows bottom clouds
+            }
+          ]}
+          resizeMode="cover"
+        />
+        
+        {/* Gradient Overlay - matches web version */}
+        <LinearGradient
+          colors={[
+            'rgba(250, 250, 250, 1)',
+            'rgba(250, 250, 250, 0.5)',
+            'rgba(163, 38, 247, 0.1)'
+          ]}
+          locations={[0, 0.5, 1]}
+          style={styles.gradientOverlay}
+        />
+      </View>
+
+      {/* Content Layer */}
       <View style={styles.container}>
-        {/* ✅ Make Musafir logo clickable */}
         <Pressable
           onPress={handleMusafirPress}
           accessibilityRole="link"
@@ -33,6 +57,7 @@ const FooterSection: React.FC<Props> = ({ data }) => {
             source={resolveIcon(data.musafirLogo)}
           />
         </Pressable>
+        
         <View style={styles.poweredRow}>
           <View style={{ justifyContent: 'center' }}>
             <Text style={styles.powered}>Powered by</Text>
@@ -62,19 +87,38 @@ const styles = StyleSheet.create({
   wrapper: {
     position: 'relative',
     width: '100%',
-    height: ScaleFont(200), // match the background height
+    height: ScaleFont(220), // Reduced from 314 to 220
+    overflow: 'hidden',
+  },
+  backgroundWrapper: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    overflow: 'hidden',
   },
   backgroundImage: {
     position: 'absolute',
-    bottom: 0,
     left: 0,
     width: '100%',
-    height: '100%', // fill wrapper
+    // Dynamic top and height applied inline
+  },
+  gradientOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   container: {
+    flex: 1,
     alignItems: 'center',
-    paddingVertical: ScaleFont(10),
-    rowGap: ScaleFont(10),
+    justifyContent: 'center',
+    paddingVertical: ScaleFont(24), // Reduced padding
+    paddingHorizontal: ScaleFont(20),
+    gap: ScaleFont(16),
+    zIndex: 2,
   },
   poweredRow: {
     flexDirection: 'row',

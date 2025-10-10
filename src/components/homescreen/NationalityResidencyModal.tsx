@@ -46,7 +46,10 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                         code: item.isoCode || "",
                         currency: item.currencyCode || "",
                         continent: item.continent || "",
+                        popularCities: item.popularCities || [],
+                        acronyms: item.acronyms || [],
                     }));
+
                     setCountries(mapped);
                 } else {
                     console.warn("⚠️ Invalid countries response:", result);
@@ -92,19 +95,15 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
 
     // ✅ Prepare filtered list for modal based on selected field
     const getFilteredCountries = () => {
-        if (countryModalType === "nationality") {
-            return countries.map((c) => ({
-                name: c.nationality,
-                code: c.code,
-                flag: c.flag,
-            }));
-        } else {
-            return countries.map((c) => ({
-                name: c.residency,
-                code: c.code,
-                flag: c.flag,
-            }));
-        }
+        return countries.map((c) => ({
+            name: countryModalType === "nationality" ? c.nationality : c.residency,
+            code: c.code,
+            flag: c.flag,
+            nationality: c.nationality,
+            residency: c.residency,
+            popularCities: c.popularCities,
+            acronyms: c.acronyms,
+        }));
     };
 
     return (

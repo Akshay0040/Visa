@@ -1,23 +1,23 @@
 {
   "howToApply": [
-    { "icon": "../assets/instant.png", "title": "Check eligibility", "description": "Enter your destination or nationality to view available visas" },
-    { "icon": "../assets/visaType.png", "title": "Choose from your visa options", "description": "Compare durations, entry types and processing speeds for your trip." },
-    { "icon": "../assets/sticker.png", "title": "Complete application", "description": "Fill in details, upload documents and make your payment online." },
-    { "icon": "../assets/week.png", "title": "Receive updates", "description": "Track your visa status in real time and receive it by email" }
+    { "icon": "../assets/favorite_location.png", "title": "Check eligibility", "description": "Enter your destination or search by nationality to see available visas" },
+    { "icon": "../assets/bookmark.png", "title": "Choose your visa type", "description": "Pick the duration and entry type that matches your trip." },
+    { "icon": "../assets/pencil.png", "title": "Complete application", "description": "Fill in details, upload documents and make payment." },
+    { "icon": "../assets/option_done.png", "title": "Receive updates", "description": "Track status in real time and get your visa by email." }
   ],
   "whyChooseMusafir": [
-    { "icon": "../assets/evisa.png", "title": "Instant Visa Discovery", "description": "Find the right visas in seconds based on your nationality, residency and destination." },
-    { "icon": "../assets/fast.png", "title": "Quick & Trusted Processing", "description": "Apply with confidence. Most visas are processed faster through our verified channels." },
-    { "icon": "../assets/others.png", "title": "Online with guided embassy steps", "description": "Apply online and track your status. If an in person visit is required we help you prepare and book." },
-    { "icon": "../assets/secure.png", "title": "Transparent Pricing", "description": "See all fees upfront. No hidden costs or last-minute add-ons." }
+    { "icon": "../assets/tap.png", "title": "One-Click Discovery", "description": "Instantly see which visas you qualify for by destination and nationality." },
+    { "icon": "../assets/hour_clock.png", "title": "Fast Reliable Processing", "description": "Instantly see which visas you qualify for by destination and nationality." },
+    { "icon": "../assets/mobile_app.png", "title": "Digital Journey", "description": "From search to payment to visa delivery, everything happens online" },
+    { "icon": "../assets/clear_pricing.png", "title": "Clear Pricing, No Surprises", "description": "Upfront fees with full transparency, no hidden costs" }
   ],
   "faq": [
     { "question": "How do I know which visa I need?", "answer": "To determine which visa you need, consider the purpose of your visit such as tourism, work, study, or immigration. Check the official website of the country you plan to visit, as visa types and requirements vary. Your nationality, length of stay, and planned activities will also influence the visa category. Consulting with the embassy or a licensed immigration advisor can provide clarity and ensure you apply for the correct visa." },
-    { "question": "How long does it take to get a visa?", "answer": "It depends on your destination and visa type." },
-    { "question": "What documents do I need?", "answer": "Requirements vary by destination; you'll see a checklist during application." },
-    { "question": "Is my information secure?", "answer": "Yes, we use top-level encryption to protect your data." },
-    { "question": "Can I track my application?", "answer": "Yes, you can track status in real time and by email." },
-    { "question": "Do you offer customer support?", "answer": "Yes, our visa experts are available to help." }
+    { "question": "How long does the visa application process usually take?", "answer": "Processing times depend on the destination country and visa type. Many e-visas or visas on arrival can be processed within hours to a few days. For consular (embassy) visas, it might take several days to a few weeks due to third-party embassy policies. We’ll display expected turnaround times for each visa type on our platform." },
+    { "question": "What documents do I need to submit?", "answer": "Typical documents include:\n- Passport (valid for minimum required duration, with blank pages)\n- Recent color photographs (passport-style)\n- Completed visa application form\n- Supporting documents (e.g., travel itinerary, hotel booking, proof of funds, invitation letter, employment or admission letter)\n- Depending on destination: health certificate, police clearance, vaccination, biometric data" },
+    { "question": "How do you ensure the security and privacy of my documents and data?", "answer": "Security and privacy are our top priority. Your documents are protected with a bank-grade AES-256 encryption" },
+    { "question": "Can I apply for multiple visas at once?", "answer": "Yes, you can create multiple visa applications (for different destinations or family members) within a single account. Each application will have its own tracking and document checklist." },
+    { "question": "Are there any countries offering visa-free or visa-on-arrival access for Indians?", "answer": "Yes, more than 50 countries and territories offer visa-free or visa-on-arrival access to Indian passport holders. Our “Explore Destinations” feature lists them and shows which ones you can apply for instantly through our platform." }
   ],
   "footer": {
     "musafirLogo": "../assets/logo.png",
