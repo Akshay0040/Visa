@@ -117,7 +117,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                         </TouchableOpacity>
                     </View>
 
-                    <ScrollView showsVerticalScrollIndicator={false}>
+                    <View >
                         {/* Header */}
                         <View style={styles.headerContainer}>
                             <Image
@@ -125,7 +125,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                                 style={styles.flagIcon}
                                 resizeMode="cover"
                             />
-                            <Text style={styles.title}>Update your nationality and residency</Text>
+                            <Text style={styles.title}>Update your nationality and Residency</Text>
                             <Text style={styles.subtitle}>
                                 Get accurate visa info, pricing and privileges for your nationality and residency.
                             </Text>
@@ -144,7 +144,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                                 {selectedNationality && (
                                     <Image source={{ uri: selectedNationality.flag }} style={styles.flagSmall} />
                                 )}
-                                <Text style={styles.inputText}>
+                                <Text style={styles.inputText} numberOfLines={1}>
                                     {selectedNationality
                                         ? selectedNationality.name
                                         : loading
@@ -152,7 +152,10 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                                             : "Select nationality"}
                                 </Text>
                             </View>
-                            <Icon name="search" size={ScaleFont(18)} color="#8C8C8C" />
+                            <Image
+                                source={require("../../assets/search.png")}
+                                style={styles.searchImage}
+                            />
                         </TouchableOpacity>
 
                         {/* Residency Field */}
@@ -168,7 +171,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                                 {selectedResidency && (
                                     <Image source={{ uri: selectedResidency.flag }} style={styles.flagSmall} />
                                 )}
-                                <Text style={styles.inputText}>
+                                <Text style={styles.inputText} numberOfLines={1}>
                                     {selectedResidency
                                         ? selectedResidency.name
                                         : loading
@@ -190,14 +193,14 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                         >
                             <Text style={styles.saveText}>Save</Text>
                         </TouchableOpacity>
-                    </ScrollView>
+                    </View>
                 </View>
             </View>
 
             {/* ✅ Country Selector Modal */}
             <CountrySelectorModal
                 visible={countryModalVisible}
-                title={countryModalType === "nationality" ? "Select Nationality" : "Select Residency"}
+                title={countryModalType === "nationality" ? "Search nationality" : "Search residency"}
                 countries={getFilteredCountries()} // ✅ dynamic nationality/residency mapping
                 onClose={() => setCountryModalVisible(false)}
                 onSelect={handleCountrySelect}
@@ -211,7 +214,7 @@ export default NationalityResidencyModal;
 // ✅ same styles (unchanged)
 const styles = StyleSheet.create({
     overlay: {
-        flex: ScaleFont(1),
+        flex: 1,
         justifyContent: "flex-end",
         backgroundColor: "rgba(0,0,0,0.4)",
     },
@@ -222,7 +225,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: ScaleFont(20),
         paddingTop: ScaleFont(25),
         paddingBottom: ScaleFont(5),
-        height: "62%",
+        height: "65%",
         elevation: ScaleFont(10),
     },
     closeWrapper: {
@@ -252,6 +255,7 @@ const styles = StyleSheet.create({
         width: ScaleFont(34),
         height: ScaleFont(34),
         marginBottom: ScaleFont(10),
+        
     },
     title: {
         fontSize: ScaleFont(24),
@@ -270,11 +274,12 @@ const styles = StyleSheet.create({
         fontFamily: Fonts.PoppinsRegular,
         color: "#003669",
         marginBottom: ScaleFont(6),
+        
     },
     inputBox: {
         flexDirection: "row",
         alignItems: "center",
-        justifyContent: "space-between",
+        // justifyContent: "flex-start",
         borderWidth: 1,
         borderColor: "#E0E0E0",
         borderRadius: ScaleFont(12),
@@ -290,12 +295,18 @@ const styles = StyleSheet.create({
         width: ScaleFont(18),
         height: ScaleFont(18),
         borderRadius: ScaleFont(10),
+        resizeMode: "stretch",
     },
     inputText: {
         fontSize: ScaleFont(14),
         fontFamily: Fonts.PoppinsRegular,
         color: "#00366B",
         marginTop: ScaleFont(4),
+        width: "87%",
+    },
+    searchImage: {
+        width: ScaleFont(14),
+        height: ScaleFont(14),
     },
     saveButton: {
         backgroundColor: "#0084FF",

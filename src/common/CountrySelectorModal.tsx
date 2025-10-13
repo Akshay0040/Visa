@@ -181,7 +181,7 @@ export default CountrySelectorModal;
 
 const styles = StyleSheet.create({
     overlay: {
-        flex: ScaleFont(1),
+        flex: 1,
         justifyContent: "flex-end",
         backgroundColor: "rgba(0,0,0,0.4)",
     },
@@ -266,6 +266,7 @@ const styles = StyleSheet.create({
         height: ScaleFont(14),
         borderRadius: ScaleFont(13),
         marginRight: ScaleFont(10),
+        resizeMode: "stretch",
     },
     optionText: {
         fontSize: ScaleFont(12),
