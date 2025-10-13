@@ -47,6 +47,7 @@ const NationalityWidget: React.FC = () => {
   const scrollViewRef = useRef<any>(null);
   const failedImageIdsRef = useRef<Set<string>>(new Set());
   const [imageRetryVersion, setImageRetryVersion] = useState(0);
+  const [showAllCountries, setShowAllCountries] = useState(false);
 
   // Helper: get flag URL (use higher resolution for better clarity)
   const getFlagUrl = (countryId: string) =>
@@ -326,21 +327,25 @@ const NationalityWidget: React.FC = () => {
   const renderCountries = () => {
     if (!selectedContinent) return null;
 
+    const countriesToShow = showAllCountries
+      ? selectedContinent.countries
+      : selectedContinent.countries.slice(0, 4); // show only first 4
+
     return (
       <View style={styles.halfCircleWrapper}>
         <FlatList
           ref={scrollViewRef}
-          data={selectedContinent.countries}
+          data={countriesToShow}
           keyExtractor={item => item.id}
           key={selectedContinent.id}
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.countriesContainer}
-          initialNumToRender={6}
-          windowSize={7}
-          maxToRenderPerBatch={8}
+          initialNumToRender={4}
+          windowSize={5}
+          maxToRenderPerBatch={5}
           removeClippedSubviews
-          renderItem={({ item, index }) => (
+          renderItem={({ item }) => (
             <TouchableOpacity
               style={styles.countryCard}
               onPress={() => handleCountrySelect(item)}
@@ -360,8 +365,23 @@ const NationalityWidget: React.FC = () => {
                     }
                   }}
                 />
-                <View style={styles.countryNameOverlay}>
-                  <Text style={styles.countryName}>{item.name}</Text>
+
+                {/* Visa badge in TOP-LEFT */}
+                <View style={styles.visaBadgeContainer}>
+                  <View style={styles.visaBadge}>
+                    <Text style={styles.visaText}>Sticker visa</Text>
+                  </View>
+                </View>
+
+                <View style={styles.overlay}>
+                  <View style={styles.leftSide}>
+                    <Text style={styles.country}>{item.name}</Text>
+                    <Text style={styles.price}>Starts ₹2100</Text>
+                  </View>
+
+                  <View style={{ marginStart: 0 }}>
+                    <Text style={styles.duration}>In 3 days</Text>
+                  </View>
                 </View>
               </View>
             </TouchableOpacity>
@@ -369,8 +389,19 @@ const NationalityWidget: React.FC = () => {
           extraData={{
             continentIndex: selectedContinentIndex,
             imageRetryVersion,
+            showAllCountries,
           }}
         />
+
+        {/* Show "Show All" button if more than 4 countries and not showing all */}
+        {!showAllCountries && selectedContinent.countries.length > 4 && (
+          <TouchableOpacity
+            onPress={() => setShowAllCountries(true)}
+            style={styles.showAllButton}
+          >
+            <Text style={styles.showAllText}>Show All</Text>
+          </TouchableOpacity>
+        )}
       </View>
     );
   };
@@ -452,7 +483,7 @@ const styles = StyleSheet.create({
   halfCircleWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: ScaleFont(30)
+    paddingHorizontal: ScaleFont(30),
   },
   dropdownWrapper: {
     paddingTop: ScaleFont(30),
@@ -564,23 +595,76 @@ const styles = StyleSheet.create({
     borderWidth: ScaleFont(3),
     borderColor: '#F2F2F8',
   },
-  countryNameOverlay: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    paddingVertical: ScaleFont(15), // more vertical padding if needed
-    paddingHorizontal: ScaleFont(6), // new horizontal padding
-    alignItems: 'center',
-    borderBottomLeftRadius: ScaleFont(10), // optional: rounded corners
-    borderBottomRightRadius: ScaleFont(10),
-    backgroundColor: 'rgba(255,255,255,0.2)' // lighter frosted glass effect
-  },
   countryName: {
     color: '#fff',
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
     textAlign: 'center',
+  },
+  visaBadgeContainer: {
+    position: 'absolute',
+    zIndex: 1,
+  },
+  visaBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.39)',
+    borderTopLeftRadius: 0,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 10,
+  },
+  visaText: {
+    color: '#3F6B96',
+    fontSize: ScaleFont(10),
+    fontFamily: Fonts.PoppinsRegular,
+  },
+  overlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingTop: 8,
+    paddingStart: 8,
+    paddingBottom: 8,
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(0,0,0,0.3)',
+  },
+  leftSide: {
+    flexDirection: 'column',
+  },
+  country: {
+    fontSize: ScaleFont(14),
+    color: '#fff',
+    fontFamily: Fonts.PoppinsMedium,
+  },
+  price: {
+    color: '#fff',
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsRegular,
+  },
+  duration: {
+    color: '#fff',
+    fontSize: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.53)',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderTopLeftRadius: 10,
+    borderBottomLeftRadius: 10,
+  },
+  showAllButton: {
+    marginTop: ScaleFont(10),
+    paddingHorizontal: ScaleFont(20),
+    alignSelf: 'flex-end',
+  },
+  showAllText: {
+    color: '#003669',
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsSemiBold,
   },
 });
 

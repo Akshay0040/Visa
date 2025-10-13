@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
     View,
     Text,
@@ -8,6 +8,7 @@ import {
     FlatList,
     Dimensions,
     Image,
+    Animated,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../common/ScaleFonts';
@@ -17,9 +18,11 @@ import { useNavigation } from "@react-navigation/native";
 import Svg, { Text as SvgText, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigations/AppNavigator';
+import { black } from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
 
 
-const { width } = Dimensions.get('window');
+// const { width } = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 const InspireScreen = () => {
     const [input, setInput] = useState('Inspire me');
@@ -35,6 +38,18 @@ const InspireScreen = () => {
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
     const [showOptions, setShowOptions] = useState(true);
     const [chatMessages, setChatMessages] = useState<{ text: string; sender: 'user' | 'bot' }[]>([]);
+    const scrollY = useRef(new Animated.Value(0)).current;
+    const [contentHeight, setContentHeight] = useState(1);
+    const SCROLL_INDICATOR_MAX_HEIGHT = ScaleFont(100); // max height for indicator
+    const flatListRef = useRef<FlatList>(null);
+
+
+
+    React.useEffect(() => {
+        if (flatListRef.current && chatMessages.length > 0) {
+            flatListRef.current.scrollToEnd({ animated: true });
+        }
+    }, [chatMessages]);
 
     const handleSearch = () => {
         if (input.trim() !== '') {
@@ -66,9 +81,32 @@ const InspireScreen = () => {
         }, 500);
     };
 
+    const renderChatItem = ({ item }: { item: { text: string; sender: 'user' | 'bot' } }) => {
+        if (item.sender === 'user') {
+            return (
+                <View style={styles.userChatContainer}>
+                    <Text style={styles.userChatText}>{item.text}</Text>
+                </View>
+            );
+        } else {
+            return (
+                <LinearGradient
+                    colors={['#D536F6', '#0AB1BA']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.chatBotrGradientContainer}
+                >
+                    <View style={styles.chatBotContainer}>
+                        <Text style={styles.chatBotText}>{item.text}</Text>
+                    </View>
+                </LinearGradient>
+            );
+        }
+    };
+
     return (
         <LinearGradient
-            colors={['#E0C3FC', '#8EC5FC']}
+            colors={['#F3E8FF', '#D7F0FF']}
             style={styles.container}
         >
             {/* Header with back arrow and logo */}
@@ -173,38 +211,89 @@ const InspireScreen = () => {
                     showsVerticalScrollIndicator={false}
                 />
             ) : (
-                <FlatList
-                    data={chatMessages}
-                    keyExtractor={(_, index) => index.toString()}
-                    contentContainerStyle={{ paddingHorizontal: 10, paddingTop: 20 }}
-                    renderItem={({ item }) => {
-                        if (item.sender === 'user') {
-                            return (
-                                <View style={styles.userChatContainer}>
-                                    <Text style={styles.userChatText}>{item.text}</Text>
-                                </View>
-                            );
-                        } else {
-                            return (
-                                <LinearGradient
-                                    colors={['#D536F6', '#0AB1BA']}
-                                    start={{ x: 0, y: 0 }}
-                                    end={{ x: 1, y: 1 }}
-                                    style={styles.chatBotrGradientContainer}
-                                >
-                                    <View style={styles.chatBotContainer}>
-                                        <Text style={styles.chatBotText}>{item.text}</Text>
-                                    </View>
-                                </LinearGradient>
-                            );
-                        }
-                    }}
-                    showsVerticalScrollIndicator={false}
-                />
+                // <FlatList
+                //     data={chatMessages}
+                //     keyExtractor={(_, index) => index.toString()}
+                //     contentContainerStyle={{ paddingHorizontal: 10, paddingTop: 20 }}
+                //     renderItem={({ item }) => {
+                //         if (item.sender === 'user') {
+                //             return (
+                //                 <View style={styles.userChatContainer}>
+                //                     <Text style={styles.userChatText}>{item.text}</Text>
+                //                 </View>
+                //             );
+                //         } else {
+                //             return (
+                //                 <LinearGradient
+                //                     colors={['#D536F6', '#0AB1BA']}
+                //                     start={{ x: 0, y: 0 }}
+                //                     end={{ x: 1, y: 1 }}
+                //                     style={styles.chatBotrGradientContainer}
+                //                 >
+                //                     <View style={styles.chatBotContainer}>
+                //                         <Text style={styles.chatBotText}>{item.text}</Text>
+                //                     </View>
+                //                 </LinearGradient>
+                //             );
+                //         }
+                //     }}
+                //     // showsVerticalScrollIndicator={false}
+                //     showsVerticalScrollIndicator={true}
+                //     indicatorStyle="white"
+                //     scrollIndicatorInsets={{ right: 1 }} 
+                // />
+
+
+                <View style={{ flex: 1, }}>
+                    <FlatList
+                        ref={flatListRef}
+                        data={chatMessages}
+                        keyExtractor={(_, index) => index.toString()}
+                        contentContainerStyle={{ paddingHorizontal: 10, paddingTop: 20, paddingBottom: 20 }}
+                        renderItem={renderChatItem}
+                        onContentSizeChange={(_, h) => setContentHeight(h)}
+                        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
+                        scrollEventThrottle={16}
+                        showsVerticalScrollIndicator={false}
+                    />
+
+                    {/* Custom Right-side White Scroll Indicator */}
+                    // inside your FlatList container (replace current Animated.View)
+
+                    <Animated.View
+                        style={[
+                            styles.scrollIndicator,
+                            {
+                                height: scrollY.interpolate({
+                                    inputRange: [0, Math.max(1, contentHeight - height)],
+                                    outputRange: [
+                                        Math.min((height / contentHeight) * height, SCROLL_INDICATOR_MAX_HEIGHT),
+                                        Math.min((height / contentHeight) * height, SCROLL_INDICATOR_MAX_HEIGHT),
+                                    ],
+                                    extrapolate: 'clamp',
+                                }),
+                                transform: [
+                                    {
+                                        translateY: scrollY.interpolate({
+                                            inputRange: [0, Math.max(1, contentHeight - height)],
+                                            outputRange: [
+                                                0,
+                                                height - SCROLL_INDICATOR_MAX_HEIGHT - 20, // 20 for bottom padding/input
+                                            ],
+                                            extrapolate: 'clamp',
+                                        }),
+                                    },
+                                ],
+                            },
+                        ]}
+                    />
+
+
+                </View>
             )}
             {/* Input Bar */}
             <LinearGradient
-                colors={['#D536F6', '#53a4faff']} // gradient border colors
+                 colors={['#c28fff', '#91b0ff']} // lighter gradient colors
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.gradientBorder}
@@ -215,36 +304,28 @@ const InspireScreen = () => {
                         placeholder=""
                         value={input}
                         onChangeText={setInput}
+                        cursorColor={"#000000"}
                     />
-                    {/* Mic Button */}
-                    <TouchableOpacity
-                        style={styles.micButton}
-                        activeOpacity={0.7}
-                    >
-                        <Image
-                            source={require('../assets/mic_image.png')}
-                            style={styles.micIcon}
-                        />
-                    </TouchableOpacity>
                     <TouchableOpacity
                         style={[
                             styles.buttonSearch,
                             {
-                                backgroundColor: input.trim() === '' ? '#cccccc' : '#0087FA' // grey if empty, blue otherwise
+                                backgroundColor: input.trim() === '' ? '#cccccc' : '#0087FA',
+                                borderBottomColor: input.trim() === '' ? '#7a7878' : '#0868cfff',
                             }
                         ]}
                         activeOpacity={0.7}
                         onPress={handleSearch}
-                        disabled={input.trim() === ''} // disables press when input is empty
+                        disabled={input.trim() === ''}
                     >
                         <Image
                             source={require('../assets/inspire_search.png')}
                             style={styles.searcharrow}
                         />
                     </TouchableOpacity>
-
                 </View>
             </LinearGradient>
+
         </LinearGradient>
     );
 };
@@ -252,6 +333,14 @@ const InspireScreen = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+    },
+    scrollIndicator: {
+        width: 4,
+        backgroundColor: 'white',
+        position: 'absolute',
+        right: 4,
+        top: 0,
+        borderRadius: 2,
     },
     micButton: {
         height: ScaleFont(40),

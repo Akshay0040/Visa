@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, View, Pressable, Platform } from 'react-native';
+import { Image, StyleSheet, View, Pressable } from 'react-native';
 import { Text } from 'react-native-paper';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -10,7 +10,7 @@ type Props = { items: WhyChooseItem[] };
 const WhyChooseSection: React.FC<Props> = ({ items }) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>UVP</Text>
+      <Text style={styles.heading}>Why Choose Musafir?</Text>
       <View style={styles.grid}>
         {items.map((item, idx) => (
           <InteractiveCard key={idx} item={item} />

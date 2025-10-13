@@ -34,9 +34,11 @@ export type Destination = {
   acronyms: string[];      // <-- Also fine
 };
 interface VisaMode {
-  code: string;
-  name: string;
-  description?: string;
+  Code: string;
+  Name: string;
+  Description?: string;
+  Url?: string;
+
 }
 
 type Props = {
@@ -53,7 +55,7 @@ export default function TabSelector() {
   const [active, setActive] = useState<TabKey>('destination');
   const [isCalendarVisible, setIsCalendarVisible] = useState(false);
   const [selectedTravelDate, setSelectedTravelDate] = useState('');
-  const [visaModes, setVisaModes] = useState<{ Code: string; Name: string; Description: string; }[]>([]);
+  const [visaModes, setVisaModes] = useState<{ Code: string; Name: string; Description: string; Url: string; }[]>([]);
   const [loading, setLoading] = useState(false);
   const [showDestinationModal, setShowDestinationModal] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState<string>("");
@@ -106,11 +108,12 @@ export default function TabSelector() {
 
       try {
         const result: any = await ApiService.request("visa/visamodes?language=en-US", "", 'GET');
-        if (result?.response) {
-          const formattedVisaModes = result.response.map((item: VisaMode) => ({
-            Code: item.code,   // uppercase key to match your UI
-            Name: item.name,
-            Description: item.description,
+        if (result?.Response) {
+          const formattedVisaModes = result.Response.map((item: VisaMode) => ({
+            Code: item.Code,   // uppercase key to match your UI
+            Name: item.Name,
+            Description: item.Description,
+            Url: item.Url,
           }));
           setVisaModes(formattedVisaModes);
         }
@@ -162,81 +165,26 @@ export default function TabSelector() {
 
   interface VisaModalProps {
     visible: boolean;
-    visas: { Code: string; Name: string; Description: string }[];
+    visas: { Code: string; Name: string; Description: string, Url: string }[];
     onClose: () => void;
   }
 
+  // Helper function to format date
+  const formatSelectedDate = (dateString: string) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
 
+    const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-  const VisaModal1: React.FC<VisaModalProps> = ({ visible, visas, onClose }) => {
-    return (
-      <Modal visible={visible} animationType="slide" transparent>
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            justifyContent: 'flex-end', // ← Align content to bottom
-          }}
-        >
+    const dayOfWeek = weekdays[date.getDay()]; // Thu
+    const day = date.getDate().toString().padStart(2, '0'); // 16
+    const month = months[date.getMonth()]; // Oct
+    const year = date.getFullYear(); // 2025
 
-          <View
-            style={{
-              backgroundColor: 'white',
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
-              maxHeight: '80%',
-              padding: 20,
-            }}
-          >
-            {/* Visa Chips List */}
-            <FlatList
-              data={visas}
-              keyExtractor={(item) => item.Code}
-              numColumns={2} // number of items per row
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  style={[styles.visaChip, { flex: 1, margin: 5 }]} // adjust spacing
-                  onPress={() => console.log(item)}
-                >
-                  <View style={styles.visaChipLeft}>
-                    <Image source={getVisaIcon(item.Code)} style={styles.visaChipIcon} />
-                    <Text style={styles.visaChipText}>{item.Name}</Text>
-                    <MaterialIcons name="chevron-right" size={18} color="#003669" />
-                  </View>
-                </TouchableOpacity>
-              )}
-              contentContainerStyle={{ paddingVertical: 10 }}
-            />
-
-
-            {/* Close Button */}
-            <TouchableOpacity
-              onPress={onClose}
-              style={{ marginTop: 15, alignSelf: 'center' }}
-            >
-              {/* <Text style={{ color: 'blue' }}>Close</Text> */}
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-    );
+    return `${dayOfWeek}, ${day} ${month} ${year}`;
   };
-// Helper function to format date
-const formatSelectedDate = (dateString: string) => {
-  if (!dateString) return '';
-  const date = new Date(dateString);
-
-  const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
-                  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-  const dayOfWeek = weekdays[date.getDay()]; // Thu
-  const day = date.getDate().toString().padStart(2, '0'); // 16
-  const month = months[date.getMonth()]; // Oct
-  const year = date.getFullYear(); // 2025
-
-  return `${dayOfWeek}, ${day} ${month} ${year}`;
-};
 
 
   const VisaModal: React.FC<VisaModalProps> = ({ visible, visas, onClose }) => {
@@ -287,7 +235,8 @@ const formatSelectedDate = (dateString: string) => {
                 >
                   <View style={styles.visaChipLeft}>
                     <Image
-                      source={getVisaIcon(item.Code)}
+                      // source={getVisaIcon(item.Code)}
+                      source={{ uri: item.Url }}
                       style={styles.visaChipIcon}
                     />
                     <Text style={styles.visaChipText} numberOfLines={2}>
@@ -343,8 +292,8 @@ const formatSelectedDate = (dateString: string) => {
                 onPress={() => setShowDestinationModal(true)}
                 activeOpacity={0.8}
               >
-                <Text style={styles.searchInput}>
-                  {selectedCountry || "Search for country"}
+                <Text style={styles.searchInput} numberOfLines={1}>
+                  {selectedCountry || "Search for country or city"}
                 </Text>
                 <Image
                   source={require('../../assets/search.png')}
@@ -409,6 +358,8 @@ const formatSelectedDate = (dateString: string) => {
           <View style={styles.visaChipsWrap}>
             {loading ? (
               <Text>Loading...</Text>
+            ) : firstVisas.length === 0 && remainingVisas.length === 0 ? (
+              <Text style={styles.noVisaText}>Unable to load results. Please try again.</Text>
             ) : (
               <>
                 {firstVisas.map((item, index) => (
@@ -419,7 +370,7 @@ const formatSelectedDate = (dateString: string) => {
                   >
                     <View style={styles.visaChipLeft}>
                       <Image
-                        source={getVisaIcon(item.Code)}
+                        source={{ uri: item.Url }}
                         style={styles.visaChipIcon}
                       />
                       <Text style={styles.visaChipText}>{item.Name}</Text>
@@ -443,6 +394,7 @@ const formatSelectedDate = (dateString: string) => {
               </>
             )}
           </View>
+
         </View>
       )}
 
@@ -451,7 +403,8 @@ const formatSelectedDate = (dateString: string) => {
       {/* -------- Travel Date Tab -------- */}
       {active === 'date' && (
         <View>
-          <TouchableOpacity onPress={() => setIsCalendarVisible(true)}>
+          <TouchableOpacity onPress={() => setIsCalendarVisible(true)}
+            activeOpacity={0.9}>
             <Card style={styles.dateFieldCard}>
               <View style={styles.dateFieldRow}>
                 <Text style={styles.dateFieldPlaceholder}>
@@ -534,6 +487,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(16),
     marginTop: ScaleFont(30),
   },
+  noVisaText: {
+    fontSize: ScaleFont(12),
+    color: '#555',
+    textAlign: 'center',
+    marginTop: 10,
+    fontFamily: Fonts.PoppinsMedium,
+  },
+
   closeWrapper: {
     alignItems: "center",
     position: "absolute",
@@ -610,6 +571,7 @@ const styles = StyleSheet.create({
     color: '#3F6B96',
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
+    width: "93%",
   },
   searchIcon: {
     width: ScaleFont(16),

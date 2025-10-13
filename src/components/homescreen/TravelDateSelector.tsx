@@ -32,12 +32,13 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
   const [currentMonth, setCurrentMonth] = useState(
     new Date().toISOString().split('T')[0]
   );
+  const [tempSelectedDate, setTempSelectedDate] = useState('');
 
   useEffect(() => {
     if (isVisible) {
-      // setSelectedDate(''); // Clear previously selected date
+      setTempSelectedDate(selectedDate); // 👈 Restore old confirmed date when reopened
     }
-  }, [isVisible]);
+  }, [isVisible, selectedDate]);
   LocaleConfig.locales['custom'] = {
     monthNames: [
       'January', 'February', 'March', 'April', 'May', 'June',
@@ -72,38 +73,85 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
           <View style={styles.calendarView}>
             <Calendar
               minDate={new Date().toISOString().split('T')[0]}
-              onDayPress={(day) => setSelectedDate(day.dateString)}
+              onDayPress={(day) => setTempSelectedDate(day.dateString)}
               current={currentMonth}
               monthFormat={'MMMM yyyy'}
-              hideExtraDays={true}
+              hideExtraDays={false}
               // firstDay={1}
-              renderArrow={(direction) => (
-                <Image
-                  source={
-                    direction === 'left'
-                      ? require('../../assets/date_left_arrow.png')
-                      : require('../../assets/date_right_arrow.png')
-                  }
-                  style={{
-                    width: 30,
-                    height: 30,
-                    marginLeft: direction === 'left' ? -15 : 0,
-                    marginRight: direction === 'right' ? -15 : 0,
-                  }}
-                />
-              )}
+              // renderArrow={(direction) => (
+
+              //   <Image
+              //     source={
+              //       direction === 'left'
+              //         ? require('../../assets/date_left_arrow.png')
+              //         : require('../../assets/date_right_arrow.png')
+              //     }
+              //     style={{
+              //       width: 30,
+              //       height: 30,
+              //       tintColor: direction === 'left' ? 'gray' : '#003669',
+              //       marginLeft: direction === 'left' ? -15 : 0,
+              //       marginRight: direction === 'right' ? -15 : 0,
+              //     }}
+              //   />
+              // )}
+
+              // onPressArrowLeft={(subtractMonth) => {
+              //   const newMonth = new Date(currentMonth);
+              //   newMonth.setMonth(newMonth.getMonth() - 1);
+              //   const today = new Date();
+              //   today.setDate(1);
+
+              //   if (newMonth >= today) {
+              //     subtractMonth();
+              //     setCurrentMonth(newMonth.toISOString().slice(0, 10));
+              //   }
+              // }}
+              renderArrow={(direction) => {
+                const today = new Date();
+                const isCurrentMonth =
+                  today.getFullYear() === new Date(currentMonth).getFullYear() &&
+                  today.getMonth() === new Date(currentMonth).getMonth();
+
+                const arrowColor =
+                  direction === 'left'
+                    ? isCurrentMonth
+                      ? 'gray' // 👈 gray if current month
+                      : 'black' // 👈 black if not current month
+                    : 'black';
+
+                return (
+                  <Image
+                    source={
+                      direction === 'left'
+                        ? require('../../assets/date_left_arrow.png')
+                        : require('../../assets/date_right_arrow.png')
+                    }
+                    style={{
+                      width: 30,
+                      height: 30,
+                      tintColor: arrowColor, // 👈 apply tint color
+                      marginLeft: direction === 'left' ? -15 : 0,
+                      marginRight: direction === 'right' ? -15 : 0,
+                    }}
+                  />
+                );
+              }}
 
               onPressArrowLeft={(subtractMonth) => {
                 const newMonth = new Date(currentMonth);
                 newMonth.setMonth(newMonth.getMonth() - 1);
-                const today = new Date();
-                today.setDate(1);
 
+                const today = new Date();
+                today.setDate(1); // first day of this month
+
+                // Prevent going to past months
                 if (newMonth >= today) {
                   subtractMonth();
                   setCurrentMonth(newMonth.toISOString().slice(0, 10));
                 }
               }}
+
               onPressArrowRight={(addMonth) => {
                 const newMonth = new Date(currentMonth);
                 newMonth.setMonth(newMonth.getMonth() + 1);
@@ -145,7 +193,7 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
               // }}
               dayComponent={({ date, state }) => {
                 if (!date) return null;
-                const isSelected = selectedDate === date.dateString;
+                const isSelected = tempSelectedDate === date.dateString;
                 const isToday =
                   new Date().toISOString().split('T')[0] === date.dateString;
                 let textColor = '#000'; // default color
@@ -162,7 +210,7 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                       justifyContent: 'center',
                       margin: 2,
                     }}
-                    onPress={() => setSelectedDate(date.dateString)}
+                    onPress={() => setTempSelectedDate(date.dateString)}
                   >
                     <View
                       style={{
@@ -214,10 +262,16 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
           <TouchableOpacity
             style={[
               styles.confirmButton,
-              { backgroundColor: selectedDate ? '#007AFF' : '#d3d3d3' }, // blue if selected, grey if not
+              { backgroundColor: tempSelectedDate ? '#007AFF' : '#d3d3d3' }, // blue if selected, grey if not
             ]}
-            onPress={() => selectedDate && onConfirm(selectedDate)}
-            disabled={!selectedDate} // disables the touch if no date selected
+            onPress={() => {
+              if (tempSelectedDate) {
+                setSelectedDate(tempSelectedDate); // ✅ update actual selected date
+                onConfirm(tempSelectedDate); // ✅ send to parent
+              }
+            }}
+            disabled={!tempSelectedDate}
+
           >
             <Text style={styles.confirmButtonText}>Continue</Text>
           </TouchableOpacity>

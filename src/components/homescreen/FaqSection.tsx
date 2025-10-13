@@ -30,9 +30,20 @@ const FaqSection: React.FC<Props> = ({ items }) => {
               contentStyle={{ paddingLeft: 0 }}
               left={() => null}
               right={props => (
-                <View style={{ marginRight: 0, alignSelf: 'flex-start', marginTop: ScaleFont(8) }}>
+                <View
+                  style={{
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginRight: ScaleFont(4),
+                    transform: [{ translateY: ScaleFont(-2) }], // 🔥 Slight upward shift
+                  }}
+                >
                   <MaterialIcons
-                    name={expandedId === idx ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
+                    name={
+                      expandedId === idx
+                        ? 'keyboard-arrow-up'
+                        : 'keyboard-arrow-down'
+                    }
                     size={22}
                     color="#003669"
                   />
