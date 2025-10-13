@@ -176,9 +176,9 @@ const SearchDestinationModal: React.FC<Props> = ({
                             keyboardShouldPersistTaps="handled"
                             renderItem={({ item }) => renderItem(item)}
 
-                            // ✅ Show “No country found” when list is empty
+                            // ✅ Show “No destination found” when list is empty
                             ListEmptyComponent={() => (
-                                <Text style={styles.noResultsText}>No country found</Text>
+                                <Text style={styles.noResultsText}>No destination found</Text>
                             )}
                         />
 
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
         height: ScaleFont(42),
     },
     searchInput: {
-        flex: ScaleFont(1),
+        flex: 1,
         fontSize: ScaleFont(14),
         color: "#3F6B96",
     },
@@ -277,11 +277,13 @@ const styles = StyleSheet.create({
         height: ScaleFont(16),
         borderRadius: ScaleFont(13),
         marginRight: ScaleFont(10),
+        resizeMode: "stretch",
     },
     optionText: {
         fontSize: ScaleFont(13),
         color: "#003669",
         fontFamily: Fonts.PoppinsRegular,
+        width: "87%",
     },
     arrowTopRightIcon: {
         width: ScaleFont(11.67),

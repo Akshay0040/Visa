@@ -47,7 +47,7 @@ export default function Navbar({ username = "A" }) {
             <Image
               source={{ uri: residencyFlag }}
               style={styles.flag}
-              resizeMode="cover"
+              resizeMode="stretch"
             />
           </TouchableOpacity>
 
@@ -110,6 +110,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     elevation: ScaleFont(3),
+    
   },
   // flag: {
   //   width: ScaleFont(20),

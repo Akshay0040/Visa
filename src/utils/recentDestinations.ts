@@ -27,7 +27,7 @@ export const saveRecentDestination = async (
         const updated = [
             destination,
             ...current.filter((item) => item.code !== destination.code),
-        ].slice(0, 3);
+        ].slice(0, 5);
 
         await AsyncStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
         return updated;
