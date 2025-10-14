@@ -8,12 +8,14 @@ import { getUserData } from "../utils/onBoardStorage"; // ✅ import your AsyncS
 import { ActivityIndicator, View } from "react-native";
 import InspireScreen from "../screens/InspireScreen ";
 import TopDestinations from "../components/homescreen/TopDestinations";
+import CountryScreen from "../screens/countryScreen";
 
 export type RootStackParamList = {
     OnBoarding: undefined;
     DashBoard: undefined;
     InspireScreen: undefined;
     TopDestinations: undefined;
+    CountryScreen: undefined;
 
 };
 
@@ -28,7 +30,7 @@ const AppNavigator = () => {
                 const data = await getUserData();
                 if (data.nationality && data.residency) {
                     // ✅ User has already completed onboarding
-                    setInitialRoute("DashBoard");
+                    setInitialRoute("CountryScreen");
                 } else {
                     // 🆕 New user — go to onboarding
                     setInitialRoute("OnBoarding");
@@ -63,6 +65,7 @@ const AppNavigator = () => {
                 <Stack.Screen name="DashBoard" component={DashBoard} />
                   <Stack.Screen name="InspireScreen" component={InspireScreen} />
                   <Stack.Screen name="TopDestinations" component={TopDestinations} />
+                <Stack.Screen name="CountryScreen" component={CountryScreen} />
 
             </Stack.Navigator>
         </NavigationContainer>
