@@ -27,7 +27,68 @@
       { "label": "Privacy Policy", "url": "#" },
       { "label": "Terms of Service", "url": "#" }
     ]
-  }
+  },
+  "sampleVisa": {
+    "heading": "What you will get",
+    "visaImage": "../assets/sample_visa.jpg",
+    "stampImage": "../assets/sample_stamp.png",
+    "visaDetails": {
+      "entryPermitNo": "301 / 2009 / 07/0108338",
+      "dateOfIssue": "28/11/2019",
+      "uidNo": "61403168",
+      "fullName": "NEHA PARALKAR",
+      "nationality": "INDIA",
+      "placeOfBirth": "TENGA VALLEY ARUNACHAL PRADESH",
+      "dateOfBirth": "XXXXXXXXXX",
+      "passportNo": "XXXXXXXXXX/ORDINARY PASSPORT",
+      "profession": "EMPLOYED",
+      "sponsorName": "UNIVERSAL TRAVELS & TOURISM LLC",
+      "sponsorTel": "09071599555238",
+      "sponsorMob": "0509956328"
+    }
+  },
+  "processingOptions": [
+    {
+      "id": "standard",
+      "type": "Standard visa",
+      "price": "₹2100",
+      "deliveryTime": "Get on 11 Oct 2025",
+      "icon": null
+    },
+    {
+      "id": "express",
+      "type": "Express visa",
+      "price": "₹2600",
+      "deliveryTime": "Get on 11 Oct 2025",
+      "icon": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMEUY-akMUXwgS1KgMd1y-hYtmW-4r2lnqgg&s"
+    },
+    {
+      "id": "premium",
+      "type": "Premium visa",
+      "price": "₹3500",
+      "deliveryTime": "Get on 11 Oct 2025",
+      "icon": "https://yourserver.com/icons/lightning.png"
+    },
+    {
+      "id": "urgent",
+      "type": "Urgent visa",
+      "price": "₹4500",
+      "deliveryTime": "Get on 11 Oct 2025",
+      "icon": "https://yourserver.com/icons/lightning.png"
+    },
+    {
+      "id": "economy",
+      "type": "Economy visa",
+      "price": "₹1500",
+      "deliveryTime": "Get on 11 Oct 2025",
+      "icon": null
+    },
+    {
+      "id": "business",
+      "type": "Business visa",
+      "price": "₹3000",
+      "deliveryTime": "Get on 11 Oct 2025",
+      "icon": "https://yourserver.com/icons/lightning.png"
+    }
+  ]
 }
-
-
