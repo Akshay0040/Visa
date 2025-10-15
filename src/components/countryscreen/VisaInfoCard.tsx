@@ -18,46 +18,52 @@ const VisaInfoCard: React.FC<Props> = ({
     validity,
 }) => {
     return (
-        <LinearGradient
-            colors={["#F8FBFF", "#F0F6FF", "#F8FBFF"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.cardContainer}
-        >
-            {/* Top Row */}
-            <View style={styles.rowBetween}>
-                <Text style={styles.priceText}>{price}</Text>
-                <TouchableOpacity style={styles.editIconWrapper}>
-                    <Image
-                        source={require("../../assets/pencil_country_screen.png")}
-                        style={styles.penciletIcon}
-                        resizeMode="contain"
-                    />
-                </TouchableOpacity>
-            </View>
+        <View style={styles.cardContainer}>
+            {/* ✅ Gradient only at top section */}
+            <LinearGradient
+                colors={["#E9F3FF", "#F7FBFF", "#FFFFFF"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 0, y: 1 }}
+                style={styles.gradientTop}
+            />
 
-            {/* Visa type */}
-            <Text style={styles.visaTypeText}>{visaType}</Text>
-
-            {/* Dotted Divider */}
-            <View style={styles.dottedDivider} />
-
-            {/* Bottom Row */}
-            <View style={styles.bottomRow}>
-                <View style={styles.getVisaRow}>
-                    <Image
-                        source={require("../../assets/product_icon.png")}
-                        style={styles.productIcon}
-                        resizeMode="contain"
-                    />
-                    <Text style={styles.getVisaText}>{getDate}</Text>
+            {/* Content Layer */}
+            <View style={styles.contentWrapper}>
+                {/* Top Row */}
+                <View style={styles.rowBetween}>
+                    <Text style={styles.priceText}>{price}</Text>
+                    <TouchableOpacity style={styles.editIconWrapper}>
+                        <Image
+                            source={require("../../assets/pencil_country_screen.png")}
+                            style={styles.penciletIcon}
+                            resizeMode="contain"
+                        />
+                    </TouchableOpacity>
                 </View>
 
-                <View style={styles.validityBadge}>
-                    <Text style={styles.validityText}>{validity}</Text>
+                {/* Visa type */}
+                <Text style={styles.visaTypeText}>{visaType}</Text>
+
+                {/* Dotted Divider */}
+                <View style={styles.dottedDivider} />
+
+                {/* Bottom Row */}
+                <View style={styles.bottomRow}>
+                    <View style={styles.getVisaRow}>
+                        <Image
+                            source={require("../../assets/product_icon.png")}
+                            style={styles.productIcon}
+                            resizeMode="contain"
+                        />
+                        <Text style={styles.getVisaText}>{getDate}</Text>
+                    </View>
+
+                    <View style={styles.validityBadge}>
+                        <Text style={styles.validityText}>{validity}</Text>
+                    </View>
                 </View>
             </View>
-        </LinearGradient>
+        </View>
     );
 };
 
@@ -66,11 +72,24 @@ export default VisaInfoCard;
 const styles = StyleSheet.create({
     cardContainer: {
         borderRadius: ScaleFont(12),
-        padding: ScaleFont(16),
-        marginTop: ScaleFont(14),
         borderWidth: ScaleFont(2),
         borderColor: "#F2F2F8",
         overflow: "hidden",
+        marginTop: ScaleFont(14),
+        position: "relative",
+    },
+    gradientTop: {
+        position: "absolute",
+        top: ScaleFont(0),
+        left: ScaleFont(0),
+        right: ScaleFont(0),
+        height: "45%", // ✅ gradient covers only top portion
+        zIndex: 0,
+    },
+    contentWrapper: {
+        padding: ScaleFont(16),
+        zIndex: 1,
+        backgroundColor: "transparent",
     },
     rowBetween: {
         flexDirection: "row",

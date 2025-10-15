@@ -1,15 +1,41 @@
-import React from "react";
-import { View, StyleSheet, ScrollView, Dimensions, Text, TouchableOpacity } from "react-native";
+import React, { useEffect, useState } from "react";
+import { View, StyleSheet, ScrollView, Dimensions, Text, TouchableOpacity, ActivityIndicator } from "react-native";
 import CountryHeader from "../components/countryscreen/CountryHeader";
 import VisaInfoCard from "../components/countryscreen/VisaInfoCard";
 import DocumentsRequiredCard from "../components/countryscreen/DocumentsRequiredCard";
 import SecurityNote from "../components/countryscreen/SecurityNote";
 import { ScaleFont } from "../common/ScaleFonts";
 import { Fonts } from "../common/Fonts";
+import FaqSection from "../components/homescreen/FaqSection";
+import { fetchVisaInfo, VisaInfo } from "../services/visaInfoService";
 
 const { height } = Dimensions.get("window");
 
 const CountryScreen: React.FC = () => {
+    const [data, setData] = useState<VisaInfo | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        let mounted = true;
+        fetchVisaInfo().then(res => {
+            if (mounted) {
+                setData(res);
+                setLoading(false);
+            }
+        });
+        return () => {
+            mounted = false;
+        };
+    }, []);
+
+    if (loading || !data) {
+        return (
+            <View style={styles.center}>
+                <ActivityIndicator />
+            </View>
+        );
+    }
+
     const documents = [
         {
             id: "1",
@@ -31,7 +57,19 @@ const CountryScreen: React.FC = () => {
         },
         {
             id: "4",
-            name: "ID 3",
+            name: "ID 4",
+            desc: "Auto scanned and auto filled",
+            icon: require("../assets/passport_icon.png"),
+        },
+        {
+            id: "5",
+            name: "ID 5",
+            desc: "Auto scanned and auto filled",
+            icon: require("../assets/passport_icon.png"),
+        },
+        {
+            id: "6",
+            name: "ID 6",
             desc: "Auto scanned and auto filled",
             icon: require("../assets/passport_icon.png"),
         },
@@ -73,6 +111,7 @@ const CountryScreen: React.FC = () => {
                     />
                     <DocumentsRequiredCard documents={documents} />
                     <SecurityNote />
+                    <FaqSection items={data.faq} />
                 </ScrollView>
             </View>
         </View>

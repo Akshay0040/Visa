@@ -1,5 +1,14 @@
-import React from "react";
-import { View, Text, StyleSheet, Image, TouchableOpacity, ImageSourcePropType } from "react-native";
+import React, { useState } from "react";
+import {
+    View,
+    Text,
+    StyleSheet,
+    Image,
+    TouchableOpacity,
+    ImageSourcePropType,
+} from "react-native";
+import { ScaleFont } from "../../common/ScaleFonts";
+import { Fonts } from "../../common/Fonts";
 
 interface DocumentItem {
     id: string;
@@ -13,11 +22,16 @@ interface Props {
 }
 
 const DocumentsRequiredCard: React.FC<Props> = ({ documents }) => {
+    const [showAll, setShowAll] = useState(false);
+
+    const displayedDocs = showAll ? documents : documents.slice(0, 3);
+    const totalDocs = documents.length;
+
     return (
         <View style={styles.docsCard}>
             <Text style={styles.docsTitle}>Documents required</Text>
 
-            {documents.map((item) => (
+            {displayedDocs.map((item) => (
                 <View key={item.id} style={styles.docItem}>
                     <Image source={item.icon} style={styles.docIcon} />
                     <View>
@@ -27,9 +41,17 @@ const DocumentsRequiredCard: React.FC<Props> = ({ documents }) => {
                 </View>
             ))}
 
-            <TouchableOpacity>
-                <Text style={styles.viewAllText}>View all</Text>
-            </TouchableOpacity>
+            {totalDocs > 3 && (
+                <TouchableOpacity onPress={() => setShowAll(!showAll)} activeOpacity={0.8}>
+                    <View style={styles.viewAllContainer}>
+                        <Text style={styles.viewAllText}>
+                            {showAll
+                                ? "View less"
+                                : `View all ${totalDocs} documents`}
+                        </Text>
+                    </View>
+                </TouchableOpacity>
+            )}
         </View>
     );
 };
@@ -39,42 +61,54 @@ export default DocumentsRequiredCard;
 const styles = StyleSheet.create({
     docsCard: {
         backgroundColor: "#fff",
-        borderRadius: 12,
-        padding: 16,
-        marginTop: 20,
-        shadowColor: "#000",
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-        elevation: 2,
+        borderRadius: ScaleFont(20),
+        borderWidth: ScaleFont(2),
+        borderColor: "#F2F2F8",
+        marginTop: ScaleFont(20),
+        overflow: "hidden", 
     },
     docsTitle: {
-        fontSize: 16,
-        fontWeight: "600",
-        marginBottom: 10,
+        fontSize: ScaleFont(16),
+        marginTop: ScaleFont(20),
+        color: "#00366B",
+        fontFamily: Fonts.PoppinsMedium,
+        paddingHorizontal: ScaleFont(16),
     },
     docItem: {
         flexDirection: "row",
         alignItems: "center",
-        marginVertical: 8,
+        marginTop: ScaleFont(20),
+        marginVertical: ScaleFont(8),
+        paddingHorizontal: ScaleFont(16),
     },
     docIcon: {
-        width: 32,
-        height: 32,
-        marginRight: 10,
+        width: ScaleFont(40),
+        height: ScaleFont(40),
+        marginRight: ScaleFont(20),
     },
     docName: {
-        fontSize: 14,
-        fontWeight: "500",
-        color: "#1F2937",
+        fontSize: ScaleFont(12),
+        color: "#00366B",
+        fontFamily: Fonts.PoppinsMedium,
     },
     docDesc: {
-        fontSize: 12,
-        color: "#6B7280",
+        fontSize: ScaleFont(12),
+        color: "#54595E",
+        fontFamily: Fonts.PoppinsRegular,
+    },
+    viewAllContainer: {
+        backgroundColor: "#E6F2FF4D",
+        borderTopWidth: ScaleFont(2),
+        borderTopColor: "#F2F2F8",
+        paddingVertical: ScaleFont(16),
+        borderBottomLeftRadius: ScaleFont(15),
+        borderBottomRightRadius: ScaleFont(15),
+        alignItems: "center",
+        justifyContent: "center",
     },
     viewAllText: {
-        color: "#007AFF",
-        textAlign: "center",
-        marginTop: 10,
-        fontWeight: "500",
+        color: "#0080FF",
+        fontFamily: Fonts.PoppinsMedium,
+        fontSize: ScaleFont(12),
     },
 });
