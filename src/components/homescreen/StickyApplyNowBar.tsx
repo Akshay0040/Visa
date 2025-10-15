@@ -140,7 +140,11 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                       >
                         <View style={styles.checkIconInner}>
                           <Text
-                            style={{ color: '#B794F6', fontSize: ScaleFont(8), fontWeight: 'bold' }}
+                            style={{
+                              color: '#B794F6',
+                              fontSize: ScaleFont(8),
+                              fontWeight: 'bold',
+                            }}
                           >
                             ✓
                           </Text>
@@ -352,6 +356,10 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(12),
     borderRadius: ScaleFont(10),
     marginTop: ScaleFont(8),
+    borderStartEndRadius: ScaleFont(10),
+    borderEndEndRadius: ScaleFont(10),
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: '#0868cfff',
   },
   applyNowButtonText: {
     fontFamily: Fonts.PoppinsMedium,
@@ -415,6 +423,10 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(10),
     marginBottom: ScaleFont(10),
     marginTop: ScaleFont(8),
+    borderStartEndRadius: ScaleFont(10),
+    borderEndEndRadius: ScaleFont(10),
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: '#0868cfff',
   },
   proceedButtonText: {
     fontFamily: Fonts.PoppinsMedium,
