@@ -8,12 +8,14 @@ import { getUserData } from "../utils/onBoardStorage"; // ✅ import your AsyncS
 import { ActivityIndicator, View } from "react-native";
 import InspireScreen from "../screens/InspireScreen ";
 import TopDestinations from "../components/homescreen/TopDestinations";
+import CountryScreen from "../screens/CountryScreen";
 
 export type RootStackParamList = {
     OnBoarding: undefined;
     DashBoard: undefined;
     InspireScreen: undefined;
     TopDestinations: undefined;
+    CountryScreen: undefined;
 
 };
 
@@ -61,8 +63,9 @@ const AppNavigator = () => {
             >
                 <Stack.Screen name="OnBoarding" component={OnBoardingScreen} />
                 <Stack.Screen name="DashBoard" component={DashBoard} />
-                  <Stack.Screen name="InspireScreen" component={InspireScreen} />
-                  <Stack.Screen name="TopDestinations" component={TopDestinations} />
+                <Stack.Screen name="InspireScreen" component={InspireScreen} />
+                <Stack.Screen name="TopDestinations" component={TopDestinations} />
+                <Stack.Screen name="CountryScreen" component={CountryScreen} />
 
             </Stack.Navigator>
         </NavigationContainer>
