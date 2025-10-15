@@ -18,6 +18,7 @@ import {
     getRecentDestinations,
     saveRecentDestination,
 } from "../../utils/recentDestinations";
+import RequestDestinationModal from "./RequestDestinationModal";
 
 export type Destination = {
     popularCities: never[];
@@ -48,7 +49,7 @@ const SearchDestinationModal: React.FC<Props> = ({
 }) => {
     const [searchQuery, setSearchQuery] = useState("");
     const [recentSearches, setRecentSearches] = useState<Destination[]>([]);
-
+    const [noDestinationModalVisible, setNoDestinationModalVisible] = useState(false);
     useEffect(() => {
         if (visible) loadRecent();
     }, [visible]);
@@ -68,6 +69,11 @@ const SearchDestinationModal: React.FC<Props> = ({
     const handleClose = () => {
         setSearchQuery("");
         onClose();
+    };
+
+    const handleNoDestinationClick = () => {
+        setNoDestinationModalVisible(true);
+        console.log("###CLicked")
     };
 
     // 🧠 Enhanced filtering logic (same as your CountrySelectorModal)
@@ -93,8 +99,37 @@ const SearchDestinationModal: React.FC<Props> = ({
         return searchableFields.some((field) => field.includes(query));
     });
 
+    const renderItem = (item: Destination) => {
+        const query = searchQuery.trim().toLowerCase();
 
-    const renderItem = (item: Destination) => (
+        let matchedCity: string | null = null;
+
+        if (query.length >= 2 && Array.isArray(item.popularCities) && item.popularCities.length > 0) {
+            matchedCity =
+                item.popularCities.find((city: string) =>
+                    city.toLowerCase().includes(query)
+                ) ?? null;
+        }
+
+        const displayName = matchedCity ? `${matchedCity}, ${item.name}` : item.name;
+
+        return (
+            <TouchableOpacity style={styles.optionRow} onPress={() => handleSelect(item)}>
+                <View style={styles.destinationRow}>
+                    <Image source={{ uri: item.flag }} style={styles.flag} />
+                    <Text style={styles.optionText}>{displayName}</Text>
+                </View>
+                <Image
+                    source={require("../../assets/arrow_top_right_icon.png")}
+                    style={styles.arrowTopRightIcon}
+                    resizeMode="contain"
+                />
+            </TouchableOpacity>
+        );
+    };
+
+
+    const renderItem1 = (item: Destination) => (
         <TouchableOpacity style={styles.optionRow} onPress={() => handleSelect(item)}>
             <View style={styles.destinationRow}>
                 <Image source={{ uri: item.flag }} style={styles.flag} />
@@ -107,6 +142,7 @@ const SearchDestinationModal: React.FC<Props> = ({
             />
         </TouchableOpacity>
     );
+
 
     return (
         <Modal
@@ -178,7 +214,9 @@ const SearchDestinationModal: React.FC<Props> = ({
 
                             // ✅ Show “No destination found” when list is empty
                             ListEmptyComponent={() => (
-                                <Text style={styles.noResultsText}>No destination found</Text>
+                                <TouchableOpacity onPress={() => handleNoDestinationClick()} activeOpacity={0.7}>
+                                    <Text style={styles.noResultsText}>Can’t find your destination?</Text>
+                                </TouchableOpacity>
                             )}
                         />
 
@@ -187,6 +225,18 @@ const SearchDestinationModal: React.FC<Props> = ({
                     </View>
                 </View>
             </KeyboardAvoidingView>
+
+            <RequestDestinationModal
+                visible={noDestinationModalVisible}
+                onClose={() => setNoDestinationModalVisible(false)}
+                destinations={destinations}
+                onSubmit={(payload) => {
+                    console.log("New destination request submitted:", payload);
+                }}
+            />
+
+
+
         </Modal>
     );
 };
@@ -292,7 +342,7 @@ const styles = StyleSheet.create({
     },
     noResultsText: {
         textAlign: "center",
-        color: "#BDBFC1",
+        color: "#0000",
         marginTop: ScaleFont(10),
         fontFamily: Fonts.PoppinsRegular,
         fontSize: ScaleFont(13),

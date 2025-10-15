@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View, Dimensions, TouchableOpacity } from 'react-native';
+import { StyleSheet, View, Dimensions, TouchableOpacity, Image } from 'react-native';
 import Navbar from './Navbar';
 import TabSelector from './TabSelector';
 import Svg, {
@@ -16,6 +16,7 @@ import { Fonts } from '../../common/Fonts';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../navigations/AppNavigator";
+import FastImage from 'react-native-fast-image';
 
 const { width } = Dimensions.get('window');
 const CORNER_RADIUS = 30; // Match your desired bottom radius
@@ -132,12 +133,21 @@ export default function BannerSection() {
                 />
 
                 {/* Icon/Image on the left */}
-                <SvgImage
+                {/* <SvgImage
                   x={15}
                   y={10}
                   width={16}
                   height={16}
                   href={require('../../assets/inspireMe.png')}
+                /> */}
+                {/* <Image
+                  source={require('../../assets/inspire_me.gif')} // path to your GIF
+                  style={styles.gif}
+                /> */}
+                <FastImage
+                  style={styles.gif}
+                  source={require('../../assets/inspire_me.gif')}
+                  resizeMode={FastImage.resizeMode.contain}
                 />
 
                 {/* Gradient text */}
@@ -166,6 +176,12 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: ScaleFont(40),
     paddingHorizontal: ScaleFont(12),
+  },
+  gif: {
+    
+    width: ScaleFont(30),   // adjust size as needed
+    height: ScaleFont(20),
+    margin:ScaleFont(10),
   },
   gradientContainer: {
     position: 'absolute',

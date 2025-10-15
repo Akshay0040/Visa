@@ -268,7 +268,6 @@ const styles = StyleSheet.create({
         paddingStart: ScaleFont(20),
         paddingEnd: ScaleFont(20),
         alignItems: "center",
-        marginTop: -ScaleFont(20),
     },
     topImageGrid: {
         backgroundColor: "#fff",
@@ -323,7 +322,6 @@ const styles = StyleSheet.create({
         borderRadius: ScaleFont(14),
         paddingHorizontal: ScaleFont(16),
         paddingVertical: ScaleFont(10),
-        height: ScaleFont(46),
     },
     placeholderText: {
         fontSize: ScaleFont(14),
@@ -337,14 +335,11 @@ const styles = StyleSheet.create({
         height: ScaleFont(18),
         borderRadius: ScaleFont(10),
         marginRight: ScaleFont(10),
-        resizeMode: "stretch",
     },
     inputText: {
-        marginTop:2,
         fontSize: ScaleFont(14),
         color: "#3F6B96",
         fontFamily: Fonts.PoppinsRegular,
-        width:"90%",
     },
     button: {
         width: "100%",

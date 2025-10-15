@@ -147,20 +147,10 @@ export default function TabSelector() {
       default:
         break;
     }
-
-    console.log(`${label} → Start: ${startDate.toDateString()}, End: ${endDate.toDateString()}`);
+    setSelectedTravelDate(formatSelectedDate(startDate.toDateString()) + " - " + formatSelectedDate(endDate.toDateString()));
   };
 
-  const getVisaIcon = (code: string) => {
-    switch (code) {
-      case 'EVIS':
-        return require('../../assets/evisa.png');
-      case 'ETA':
-        return require('../../assets/voa.png');
-      default:
-        return require('../../assets/others.png');
-    }
-  };
+ 
 
 
   interface VisaModalProps {
@@ -226,9 +216,7 @@ export default function TabSelector() {
                   style={[
                     styles.visaChip,
                     {
-                      flex: 1,
                       margin: 5,
-                      minHeight: 60, // optional for multi-line text
                     },
                   ]}
                   onPress={() => console.log(item)}
@@ -307,6 +295,7 @@ export default function TabSelector() {
           {/* ✅ Integrated with countries.response */}
           <SearchDestinationModal
             visible={showDestinationModal}
+            title=''
             destinations={countries}
             onClose={() => setShowDestinationModal(false)}
             onSelect={(country) => {
@@ -319,84 +308,63 @@ export default function TabSelector() {
       )}
 
       {/* -------- Visa Mode Tab -------- */}
-      {/* {active === 'visa' && (
-        <View style={styles.visaChipsContainer}>
-          <Text style={styles.visaChipsHeading}>
-            Find destinations by how their visas are issued.
-          </Text>
-          <View style={styles.visaChipsWrap}>
-            {loading ? (
-              <Text>Loading...</Text>
-            ) : (
-              visaModes.map((item, index) => (
-                <TouchableOpacity
-                  key={index + item.Code}
-                  style={styles.visaChip}
-                  onPress={() => { console.log(item); }}
-                >
-                  <View style={styles.visaChipLeft}>
-                    <Image
-                      source={getVisaIcon(item.Code)}
-                      style={styles.visaChipIcon}
-                    />
-
-                    <Text style={styles.visaChipText}>{item.Name}</Text>
-                    <MaterialIcons name="chevron-right" size={18} color="#003669" />
-                  </View>
-                </TouchableOpacity>
-              ))
-            )}
-          </View>
-        </View>
-      )} */}
-      {/* -------- Visa Mode Tab -------- */}
       {active === 'visa' && (
         <View style={styles.visaChipsContainer}>
           <Text style={styles.visaChipsHeading}>
             Find destinations by how their visas are issued.
           </Text>
+
           <View style={styles.visaChipsWrap}>
-            {loading ? (
-              <Text>Loading...</Text>
-            ) : firstVisas.length === 0 && remainingVisas.length === 0 ? (
-              <Text style={styles.noVisaText}>Unable to load results. Please try again.</Text>
-            ) : (
-              <>
-                {firstVisas.map((item, index) => (
-                  <TouchableOpacity
-                    key={index + item.Code}
-                    style={styles.visaChip}
-                    onPress={() => console.log(item)}
-                  >
-                    <View style={styles.visaChipLeft}>
-                      <Image
-                        source={{ uri: item.Url }}
-                        style={styles.visaChipIcon}
-                      />
-                      <Text style={styles.visaChipText}>{item.Name}</Text>
-                      <MaterialIcons name="chevron-right" size={18} color="#003669" />
-                    </View>
-                  </TouchableOpacity>
-                ))}
+            {(() => {
+              if (loading) {
+                return <Text>Loading...</Text>;
+              }
 
-                {/* Others button */}
-                {remainingVisas.length > 0 && (
-                  <TouchableOpacity
-                    style={styles.visaChip}
-                    onPress={() => setShowVisaModal(true)}
-                  >
-                    <View style={styles.visaChipLeft}>
-                      <Text style={styles.visaChipText}>Others</Text>
-                      <MaterialIcons name="chevron-right" size={18} color="#003669" />
-                    </View>
-                  </TouchableOpacity>
-                )}
-              </>
-            )}
+              if (firstVisas.length === 0 && remainingVisas.length === 0) {
+                return (
+                  <Text style={styles.noVisaText}>
+                    Unable to load results. Please try again.
+                  </Text>
+                );
+              }
+
+              return (
+                <>
+                  {firstVisas.map((item, index) => (
+                    <TouchableOpacity
+                      key={index + item.Code}
+                      style={styles.visaChip}
+                      onPress={() => console.log(item)}
+                    >
+                      <View style={styles.visaChipLeft}>
+                        <Image source={{ uri: item.Url }} style={styles.visaChipIcon}
+                          resizeMode="contain" />
+                        <Text style={styles.visaChipText}>{item.Name}</Text>
+                        <MaterialIcons name="chevron-right" size={18} color="#003669" />
+                      </View>
+                    </TouchableOpacity>
+                  ))}
+
+                  {remainingVisas.length > 0 && (
+                    <TouchableOpacity
+                      style={styles.visaChip}
+                      onPress={() => setShowVisaModal(true)}
+                    >
+                      <View style={styles.visaChipLeft}>
+                        {/* // require('../../assets/others.png') */}
+                        <Image source={require('../../assets/others.png')} style={styles.visaChipIcon} />
+                        <Text style={styles.visaChipText}>Others</Text>
+                        <MaterialIcons name="chevron-right" size={18} color="#003669" />
+                      </View>
+                    </TouchableOpacity>
+                  )}
+                </>
+              );
+            })()}
           </View>
-
         </View>
       )}
+
 
 
 
@@ -600,7 +568,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
     borderRadius: ScaleFont(10),
     paddingVertical: ScaleFont(8),
-    paddingHorizontal: ScaleFont(14),
+    paddingHorizontal: ScaleFont(5),
     columnGap: ScaleFont(12),
     borderWidth: ScaleFont(1),
     borderColor: '#F2F2F8',

@@ -19,6 +19,7 @@ import Svg, { Text as SvgText, Defs, LinearGradient as SvgLinearGradient, Stop }
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigations/AppNavigator';
 import { black } from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
+import FastImage from 'react-native-fast-image';
 
 
 // const { width } = Dimensions.get('window');
@@ -158,10 +159,15 @@ const InspireScreen = () => {
                         style={styles.gradientCircle}
                     >
                         <View style={styles.innerCircle}>
-                            <Image
+                            {/* <Image
                                 source={require("../assets/inspireMe.png")}
                                 style={styles.inspirelogo}
                                 resizeMode="contain"
+                            /> */}
+                            <FastImage
+                                style={styles.inspirelogo}
+                                source={require('../assets/inspire_me.gif')}
+                                // resizeMode={FastImage.resizeMode.contain}
                             />
                         </View>
                     </LinearGradient>
@@ -246,10 +252,11 @@ const InspireScreen = () => {
 
                 <View style={{ flex: 1, }}>
                     <FlatList
+                    
                         ref={flatListRef}
                         data={chatMessages}
                         keyExtractor={(_, index) => index.toString()}
-                        contentContainerStyle={{ paddingHorizontal: 10, paddingTop: 20, paddingBottom: 20 }}
+                        contentContainerStyle={{ paddingHorizontal: 10, paddingTop: 20, paddingBottom: 20,marginEnd:ScaleFont(10) }}
                         renderItem={renderChatItem}
                         onContentSizeChange={(_, h) => setContentHeight(h)}
                         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
@@ -258,7 +265,6 @@ const InspireScreen = () => {
                     />
 
                     {/* Custom Right-side White Scroll Indicator */}
-                    // inside your FlatList container (replace current Animated.View)
 
                     <Animated.View
                         style={[
@@ -293,7 +299,7 @@ const InspireScreen = () => {
             )}
             {/* Input Bar */}
             <LinearGradient
-                 colors={['#c28fff', '#91b0ff']} // lighter gradient colors
+                colors={['#c28fff', '#91b0ff']} // lighter gradient colors
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.gradientBorder}
@@ -338,7 +344,7 @@ const styles = StyleSheet.create({
         width: 4,
         backgroundColor: 'white',
         position: 'absolute',
-        right: 4,
+        right: 5,
         top: 0,
         borderRadius: 2,
     },
@@ -369,7 +375,7 @@ const styles = StyleSheet.create({
     },
     innerCircle: {
         flex: 1,
-        borderRadius: ScaleFont(40),
+        borderRadius: ScaleFont(50),
         backgroundColor: '#fff',
         alignItems: 'center',
         justifyContent: 'center',

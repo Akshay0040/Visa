@@ -1,6 +1,9 @@
 import axios, { AxiosRequestConfig } from "axios";
-
+// dev
 const API_BASE_URL = "https://jettvisa.dev.api.musafirbiz.com/api/";
+//QA
+// const API_BASE_URL = "https://jettvisa.qa.api.musafirbiz.com/";
+
 const MAX_RETRIES = 3;
 
 class ApiService {
