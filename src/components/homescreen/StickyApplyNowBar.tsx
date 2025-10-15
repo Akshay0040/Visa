@@ -113,17 +113,19 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
             <LinearGradient
               colors={
                 selectedOption === option.id
-                  ? ['#D536F6', '#75ECF3']
+                  ? ['#B794F6', '#7DD3FC']
                   : ['#F8F9FA', '#F8F9FA']
               }
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
               style={[
                 styles.optionCard,
-                selectedOption === option.id && { padding: ScaleFont(2) },
+                selectedOption === option.id && { padding: ScaleFont(1) },
               ]}
             >
               {selectedOption === option.id ? (
                 <LinearGradient
-                  colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
+                  colors={['#F5F3FF', '#F0F9FF', '#F5F3FF']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.optionCardInner}
@@ -131,14 +133,18 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                   <View style={{ flex: 1 }}>
                     <View style={styles.optionHeader}>
                       <LinearGradient
-                        colors={['#D536F6', '#75ECF3']}
-                        style={styles.checkIcon}
+                        colors={['#B794F6', '#7DD3FC']}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 0 }}
+                        style={styles.checkIconGradientBorder}
                       >
-                        <Text
-                          style={{ color: '#fff', fontSize: ScaleFont(10) }}
-                        >
-                          ✓
-                        </Text>
+                        <View style={styles.checkIconInner}>
+                          <Text
+                            style={{ color: '#B794F6', fontSize: ScaleFont(8), fontWeight: 'bold' }}
+                          >
+                            ✓
+                          </Text>
+                        </View>
                       </LinearGradient>
                       <Text style={styles.optionType}>{option.type}</Text>
                       {renderIcon(option.icon)}
@@ -226,17 +232,19 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                   <LinearGradient
                     colors={
                       selectedOption === option.id
-                        ? ['#D536F6', '#75ECF3']
+                        ? ['#B794F6', '#7DD3FC']
                         : ['#F8F9FA', '#F8F9FA']
                     }
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
                     style={[
                       styles.optionCard,
-                      selectedOption === option.id && { padding: ScaleFont(2) },
+                      selectedOption === option.id && { padding: ScaleFont(1) },
                     ]}
                   >
                     {selectedOption === option.id ? (
                       <LinearGradient
-                        colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
+                        colors={['#F5F3FF', '#F0F9FF', '#F5F3FF']}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 1 }}
                         style={styles.optionCardInner}
@@ -244,20 +252,30 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                         <View style={{ flex: 1 }}>
                           <View style={styles.optionHeader}>
                             <LinearGradient
-                              colors={['#D536F6', '#75ECF3']}
-                              style={styles.checkIcon}
+                              colors={['#B794F6', '#7DD3FC']}
+                              start={{ x: 0, y: 0 }}
+                              end={{ x: 1, y: 0 }}
+                              style={styles.checkIconGradientBorder}
                             >
-                              <Text
-                                style={{ color: '#fff', fontSize: ScaleFont(10) }}
-                              >
-                                ✓
-                              </Text>
+                              <View style={styles.checkIconInner}>
+                                <Text
+                                  style={{
+                                    color: '#B794F6',
+                                    fontSize: ScaleFont(8),
+                                    fontWeight: 'bold',
+                                  }}
+                                >
+                                  ✓
+                                </Text>
+                              </View>
                             </LinearGradient>
                             <Text style={styles.optionType}>{option.type}</Text>
                             {renderIcon(option.icon)}
                           </View>
                           <View style={styles.optionDetails}>
-                            <Text style={styles.optionPrice}>{option.price}</Text>
+                            <Text style={styles.optionPrice}>
+                              {option.price}
+                            </Text>
                             <Text style={styles.optionDeliveryTime}>
                               {option.deliveryTime}
                             </Text>
@@ -353,32 +371,42 @@ const styles = StyleSheet.create({
     marginBottom: ScaleFont(12),
   },
   optionCardInner: {
-    borderRadius: ScaleFont(6),
+    borderRadius: ScaleFont(7),
     paddingHorizontal: ScaleFont(8),
     paddingVertical: ScaleFont(6),
     backgroundColor: '#F8F9FA',
   },
-  checkIcon: {
-    width: ScaleFont(15),
-    height: ScaleFont(15),
-    borderRadius: ScaleFont(10),
+  checkIconGradientBorder: {
+    width: ScaleFont(16),
+    height: ScaleFont(16),
+    borderRadius: ScaleFont(8),
+    padding: ScaleFont(0.5),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkIconInner: {
+    width: ScaleFont(13),
+    height: ScaleFont(13),
+    borderRadius: ScaleFont(6.5),
+    backgroundColor: '#F5F3FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   optionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: ScaleFont(8),
   },
   optionType: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
     color: '#00366B',
     marginLeft: ScaleFont(8),
-    flex: 1,
   },
-  optionIcon: { fontSize: ScaleFont(18), marginLeft: ScaleFont(4) },
-  optionDetails: { flexDirection: 'row', alignItems: 'center' },
+  optionDetails: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: ScaleFont(22),
+  },
   proceedButton: {
     width: '100%',
     backgroundColor: '#0080FF',
@@ -464,6 +492,7 @@ const styles = StyleSheet.create({
   optionIconImage: {
     width: ScaleFont(18),
     height: ScaleFont(18),
+    marginLeft: ScaleFont(6),
   },
 });
 

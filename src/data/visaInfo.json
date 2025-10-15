@@ -52,42 +52,42 @@
       "id": "standard",
       "type": "Standard visa",
       "price": "₹2100",
-      "deliveryTime": "Get on 11 Oct 2025",
+      "deliveryTime": "get in 6 days",
       "icon": null
     },
     {
       "id": "express",
       "type": "Express visa",
       "price": "₹2600",
-      "deliveryTime": "Get on 11 Oct 2025",
-      "icon": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMEUY-akMUXwgS1KgMd1y-hYtmW-4r2lnqgg&s"
+      "deliveryTime": "get in 2 days",
+      "icon": "https://i.pinimg.com/200x/7f/ff/91/7fff918f17ccc3679fd0f403e1d4b787.jpg"
     },
     {
       "id": "premium",
       "type": "Premium visa",
       "price": "₹3500",
-      "deliveryTime": "Get on 11 Oct 2025",
+      "deliveryTime": "get in 5 days",
       "icon": "https://yourserver.com/icons/lightning.png"
     },
     {
       "id": "urgent",
       "type": "Urgent visa",
       "price": "₹4500",
-      "deliveryTime": "Get on 11 Oct 2025",
+      "deliveryTime": "get in 3 days",
       "icon": "https://yourserver.com/icons/lightning.png"
     },
     {
       "id": "economy",
       "type": "Economy visa",
       "price": "₹1500",
-      "deliveryTime": "Get on 11 Oct 2025",
+      "deliveryTime": "get in 1 day",
       "icon": null
     },
     {
       "id": "business",
       "type": "Business visa",
       "price": "₹3000",
-      "deliveryTime": "Get on 11 Oct 2025",
+      "deliveryTime": "get in 5 days",
       "icon": "https://yourserver.com/icons/lightning.png"
     }
   ]
