@@ -24,6 +24,7 @@ import { RootStackParamList } from '../navigations/AppNavigator';
 import FastImage from 'react-native-fast-image';
 import { useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
+import { KeyboardAvoidingView, Platform } from 'react-native';
 
 const { width } = Dimensions.get('window');
 
@@ -55,8 +56,29 @@ const InspireScreen = () => {
   const route = useRoute<RouteProp<RootStackParamList, 'InspireScreen'>>();
   const fromLauncher = route.params?.fromLauncher ?? false;
   const [showOlderChats, setShowOlderChats] = useState(false);
-  const olderChats = chatMessages.filter(msg => msg.sender === 'bot');
   const [showLauncherChips, setShowLauncherChips] = useState(true);
+
+  // Stored older chat history
+  const olderChatHistory = [
+    {
+      text: 'What are the best family visa packages?',
+      sender: 'user' as const,
+    },
+    {
+      text: 'Great question! For families, I recommend looking into the Germany Family Reunion Visa. It allows family members to join their relatives who are already residing in Germany. The process typically takes 2-3 months and requires proof of relationship and financial stability.',
+      sender: 'bot' as const,
+    },
+    { text: 'How much does it cost?', sender: 'user' as const },
+    {
+      text: "The visa application fee is approximately €75 per adult and €37.50 per child. Additionally, you'll need to show proof of health insurance and accommodation, which varies based on your situation.",
+      sender: 'bot' as const,
+    },
+    { text: 'Tell me about work visas', sender: 'user' as const },
+    {
+      text: 'Germany offers several work visa options including the EU Blue Card for highly skilled workers, the Job Seeker Visa for finding employment, and the Work Visa for those with a job offer. Each has specific requirements regarding qualifications and salary thresholds.',
+      sender: 'bot' as const,
+    },
+  ];
 
   // Add initial bot message if launched from launcher
   useEffect(() => {
@@ -84,6 +106,12 @@ const InspireScreen = () => {
       setChatMessages(prev => [...prev, { text: userMessage, sender: 'user' }]);
       setInput('');
       setShowOptions(false);
+
+      // ✅ Hide launcher chips when manually sending message
+      if (fromLauncher) {
+        setShowLauncherChips(false);
+      }
+
       setTimeout(() => {
         setChatMessages(prev => [
           ...prev,
@@ -139,246 +167,250 @@ const InspireScreen = () => {
   };
 
   return (
-    <LinearGradient colors={['#F3E8FF', '#D7F0FF']} style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}
-        >
-          <Image
-            source={require('../assets/back_arrow.png')}
-            style={styles.backarrowicon}
-          />
-        </TouchableOpacity>
-        <Image
-          source={require('../assets/logo.png')}
-          style={styles.logo}
-          resizeMode="contain"
-        />
-        {(!showOptions || fromLauncher) && (
-          <Svg height="50" width="100" style={{ marginLeft: 10, marginTop: 5 }}>
-            <Defs>
-              <SvgLinearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
-                <Stop offset="0" stopColor="#D536F6" stopOpacity="1" />
-                <Stop offset="1" stopColor="#0AB1BA" stopOpacity="1" />
-              </SvgLinearGradient>
-            </Defs>
-            <SvgText
-              fill="url(#grad)"
-              fontSize="16"
-              fontWeight="700"
-              x="0"
-              y="50%"
-              alignmentBaseline="middle"
-              fontFamily="Poppins-SemiBold"
-            >
-              Inspire me
-            </SvgText>
-          </Svg>
-        )}
-      </View>
-
-      {/* Circular Icon */}
-      {showOptions && !fromLauncher && (
-        <View style={styles.iconContainer}>
-          <LinearGradient
-            colors={['#D536F6', '#0AB1BA']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.gradientCircle}
-          >
-            <View style={styles.innerCircle}>
-              <FastImage
-                style={styles.inspirelogo}
-                source={require('../assets/inspire_me.gif')}
-              />
-            </View>
-          </LinearGradient>
-          <Svg height="50" width="250">
-            <Defs>
-              <SvgLinearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
-                <Stop offset="0" stopColor="#D536F6" stopOpacity="1" />
-                <Stop offset="1" stopColor="#0AB1BA" stopOpacity="1" />
-              </SvgLinearGradient>
-            </Defs>
-            <SvgText
-              fill="url(#grad)"
-              fontSize="16"
-              x="50%"
-              y="50%"
-              textAnchor="middle"
-              alignmentBaseline="middle"
-              fontFamily="Poppins-SemiBold"
-            >
-              Inspire me
-            </SvgText>
-          </Svg>
-        </View>
-      )}
-
-      {/* Main content: Options or Chat */}
-      {showOptions ? (
-        <FlatList
-          contentContainerStyle={
-            fromLauncher
-              ? styles.launcherButtonsContainer
-              : styles.buttonsContainer
-          }
-          data={options}
-          keyExtractor={(item, index) => index.toString()}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={styles.button}
-              onPress={() => {
-                setInput(item);
-                sendMessage(item);
-                if (fromLauncher) setShowOptions(false);
-              }}
-            >
-              <Text style={styles.buttonText}>{item}</Text>
-              <Image
-                source={require('../assets/arrow_top.png')}
-                style={styles.icon}
-              />
-            </TouchableOpacity>
-          )}
-          showsVerticalScrollIndicator={false}
-        />
-      ) : (
-        <View style={{ flex: 1 }}>
-          {/* Main chat list */}
-          <FlatList
-            ref={flatListRef}
-            data={
-    fromLauncher
-      ? [
-          ...(showLauncherChips ? [{ type: 'chips', id: 'launcher-chips' }] : []),
-          ...chatMessages.slice().reverse(),
-          { type: 'viewOlder', id: 'view-older' },
-        ]
-      : chatMessages.slice().reverse()
-  }
-            inverted
-            keyExtractor={(item, index) => item.id || `chat-${index}`}
-            contentContainerStyle={{
-              paddingHorizontal: 10,
-              paddingVertical: 20,
-            }}
-            renderItem={({ item }) => {
-              // 🎯 Case 1: View Older Chats
-              if (item.type === 'viewOlder') {
-                return (
-                  <View style={{ alignItems: 'center', marginVertical: 10 }}>
-                    <TouchableOpacity
-                      onPress={() => setShowOlderChats(prev => !prev)}
-                      style={{ alignSelf: 'center' }}
-                    >
-                      <Text style={styles.viewText}>
-                        {showOlderChats
-                          ? 'Hide older chats'
-                          : 'View older chats'}
-                      </Text>
-                      <View style={styles.horizontalLine} />
-                    </TouchableOpacity>
-                  </View>
-                );
-              }
-
-              // 🎯 Case 2: Launcher Chips (just below first bot message)
-              if (item.type === 'chips' && fromLauncher) {
-                return (
-                  <View style={styles.chipsContainer}>
-                    {launcherChips.map((chip, index) => (
-                      <TouchableOpacity
-                        key={index}
-                        style={styles.chipButton}
-                        onPress={() => {
-                          setInput(chip);
-                          sendMessage(chip);
-                          setShowLauncherChips(false); 
-                        }}
-                      >
-                        <Text style={styles.buttonText}>{chip}</Text>
-                        <Image
-                          source={require('../assets/arrow_top.png')}
-                          style={styles.icon}
-                        />
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                );
-              }
-
-              // 🎯 Case 3: Regular chat messages
-              return renderChatItem({ item });
-            }}
-            onContentSizeChange={() => {
-              if (flatListRef.current) {
-                flatListRef.current.scrollToOffset({
-                  offset: 0,
-                  animated: true,
-                });
-              }
-            }}
-            showsVerticalScrollIndicator={false}
-          />
-
-          {/* Older chats appear ABOVE the main chat (visually below due to inverted) */}
-          {fromLauncher && showOlderChats && olderChats.length > 0 && (
-            <FlatList
-              data={olderChats.slice().reverse()}
-              inverted
-              keyExtractor={(_, index) => `older-${index}`}
-              renderItem={renderChatItem}
-              scrollEnabled={false}
-              style={{ paddingHorizontal: 10 }}
-            />
-          )}
-        </View>
-      )}
-
-      {/* Input Bar */}
-      <LinearGradient
-        colors={['#c28fff', '#91b0ff']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.gradientBorder}
-      >
-        <View style={styles.inputInner}>
-          <TextInput
-            style={styles.input}
-            value={input}
-            onChangeText={setInput}
-            cursorColor={'#000000'}
-          />
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0} // adjust if header overlaps
+    >
+      <LinearGradient colors={['#F3E8FF', '#D7F0FF']} style={styles.container}>
+        {/* Header */}
+        <View style={styles.header}>
           <TouchableOpacity
-            style={[
-              styles.buttonSearch,
-              {
-                backgroundColor: input.trim() === '' ? '#cccccc' : '#0087FA',
-                borderBottomColor:
-                  input.trim() === '' ? '#7a7878' : '#0868cfff',
-              },
-            ]}
-            activeOpacity={0.7}
-            onPress={handleSearch}
-            disabled={input.trim() === ''}
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}
           >
             <Image
-              source={require('../assets/inspire_search.png')}
-              style={styles.searcharrow}
+              source={require('../assets/back_arrow.png')}
+              style={styles.backarrowicon}
             />
           </TouchableOpacity>
+          <Image
+            source={require('../assets/logo.png')}
+            style={styles.logo}
+            resizeMode="contain"
+          />
+          {(!showOptions || fromLauncher) && (
+            <Svg
+              height="50"
+              width="100"
+              style={{ marginLeft: 10, marginTop: 5 }}
+            >
+              <Defs>
+                <SvgLinearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
+                  <Stop offset="0" stopColor="#D536F6" stopOpacity="1" />
+                  <Stop offset="1" stopColor="#0AB1BA" stopOpacity="1" />
+                </SvgLinearGradient>
+              </Defs>
+              <SvgText
+                fill="url(#grad)"
+                fontSize="16"
+                fontWeight="700"
+                x="0"
+                y="50%"
+                alignmentBaseline="middle"
+                fontFamily="Poppins-SemiBold"
+              >
+                Inspire me
+              </SvgText>
+            </Svg>
+          )}
         </View>
+
+        {/* Circular Icon */}
+        {showOptions && !fromLauncher && (
+          <View style={styles.iconContainer}>
+            <LinearGradient
+              colors={['#D536F6', '#0AB1BA']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.gradientCircle}
+            >
+              <View style={styles.innerCircle}>
+                <FastImage
+                  style={styles.inspirelogo}
+                  source={require('../assets/inspire_me.gif')}
+                />
+              </View>
+            </LinearGradient>
+            <Svg height="50" width="250">
+              <Defs>
+                <SvgLinearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
+                  <Stop offset="0" stopColor="#D536F6" stopOpacity="1" />
+                  <Stop offset="1" stopColor="#0AB1BA" stopOpacity="1" />
+                </SvgLinearGradient>
+              </Defs>
+              <SvgText
+                fill="url(#grad)"
+                fontSize="16"
+                x="50%"
+                y="50%"
+                textAnchor="middle"
+                alignmentBaseline="middle"
+                fontFamily="Poppins-SemiBold"
+              >
+                Inspire me
+              </SvgText>
+            </Svg>
+          </View>
+        )}
+
+        {/* Chat / Options */}
+        {showOptions ? (
+          <FlatList
+            contentContainerStyle={
+              fromLauncher
+                ? styles.launcherButtonsContainer
+                : styles.buttonsContainer
+            }
+            data={options}
+            keyExtractor={(item, index) => index.toString()}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={styles.button}
+                onPress={() => {
+                  setInput(item);
+                  sendMessage(item);
+                  if (fromLauncher) setShowOptions(false);
+                }}
+              >
+                <Text style={styles.buttonText}>{item}</Text>
+                <Image
+                  source={require('../assets/arrow_top.png')}
+                  style={styles.icon}
+                />
+              </TouchableOpacity>
+            )}
+            showsVerticalScrollIndicator={false}
+          />
+        ) : (
+          <View style={{ flex: 1 }}>
+            {/* Chat List */}
+            <FlatList
+              ref={flatListRef}
+              data={
+                fromLauncher
+                  ? [
+                      ...(showLauncherChips
+                        ? [{ type: 'chips', id: 'launcher-chips' }]
+                        : []),
+                      ...chatMessages.slice().reverse(),
+                      ...(showOlderChats
+                        ? [{ type: 'viewOlder', id: 'view-older' }]
+                        : []),
+                      ...(showOlderChats
+                        ? olderChatHistory.slice().reverse()
+                        : []),
+                      ...(!showOlderChats
+                        ? [{ type: 'viewOlder', id: 'view-older' }]
+                        : []),
+                    ]
+                  : chatMessages.slice().reverse()
+              }
+              inverted
+              keyExtractor={(item, index) => item.id || `chat-${index}`}
+              contentContainerStyle={{
+                paddingHorizontal: 10,
+                paddingVertical: 20,
+              }}
+              renderItem={({ item }) => {
+                if (item.type === 'viewOlder') {
+                  return (
+                    <View style={{ alignItems: 'center', marginVertical: 10 }}>
+                      <TouchableOpacity
+                        onPress={() => setShowOlderChats(prev => !prev)}
+                        style={{ alignSelf: 'center' }}
+                      >
+                        <Text style={styles.viewText}>
+                          {showOlderChats
+                            ? 'Hide older chats'
+                            : 'View older chats'}
+                        </Text>
+                        <View style={styles.horizontalLine} />
+                      </TouchableOpacity>
+                    </View>
+                  );
+                }
+                if (item.type === 'chips' && fromLauncher) {
+                  return (
+                    <View style={styles.chipsContainer}>
+                      {launcherChips.map((chip, index) => (
+                        <TouchableOpacity
+                          key={index}
+                          style={styles.chipButton}
+                          onPress={() => {
+                            setInput(chip);
+                            sendMessage(chip);
+                            setShowLauncherChips(false);
+                          }}
+                        >
+                          <Text style={styles.buttonText}>{chip}</Text>
+                          <Image
+                            source={require('../assets/arrow_top.png')}
+                            style={styles.icon}
+                          />
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  );
+                }
+                return renderChatItem({ item });
+              }}
+              onContentSizeChange={() => {
+                if (flatListRef.current) {
+                  flatListRef.current.scrollToOffset({
+                    offset: 0,
+                    animated: true,
+                  });
+                }
+              }}
+              showsVerticalScrollIndicator={false}
+            />
+          </View>
+        )}
+
+        {/* Input Bar */}
+        <LinearGradient
+          colors={['#c28fff', '#91b0ff']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.gradientBorder}
+        >
+          <View style={styles.inputInner}>
+            <TextInput
+              style={styles.input}
+              value={input}
+              onChangeText={setInput}
+              cursorColor={'#000000'}
+            />
+            <TouchableOpacity
+              style={[
+                styles.buttonSearch,
+                {
+                  backgroundColor: input.trim() === '' ? '#cccccc' : '#0087FA',
+                  borderBottomColor:
+                    input.trim() === '' ? '#7a7878' : '#0868cfff',
+                },
+              ]}
+              activeOpacity={0.7}
+              onPress={handleSearch}
+              disabled={input.trim() === ''}
+            >
+              <Image
+                source={require('../assets/inspire_search.png')}
+                style={styles.searcharrow}
+              />
+            </TouchableOpacity>
+          </View>
+        </LinearGradient>
       </LinearGradient>
-    </LinearGradient>
+    </KeyboardAvoidingView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    padding: ScaleFont(10),
   },
   gradientCircle: {
     width: ScaleFont(47),
@@ -401,16 +433,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   gradientBorder: {
-    margin: ScaleFont(20),
+    marginVertical: ScaleFont(20),
     borderRadius: ScaleFont(16),
     padding: ScaleFont(2),
+    marginHorizontal: ScaleFont(10),
   },
   inputInner: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#fff',
     borderRadius: ScaleFont(14),
-    paddingHorizontal: ScaleFont(5),
+    paddingHorizontal: ScaleFont(6),
     paddingVertical: ScaleFont(5),
   },
   userChatContainer: {
@@ -457,8 +490,8 @@ const styles = StyleSheet.create({
     marginRight: ScaleFont(10),
   },
   logo: {
-    width: ScaleFont(150),
-    height: ScaleFont(60),
+    width: ScaleFont(140),
+    height: ScaleFont(50),
     marginStart: ScaleFont(10),
   },
   iconContainer: {
@@ -547,7 +580,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     marginVertical: ScaleFont(10),
     justifyContent: 'flex-start',
-    paddingHorizontal: ScaleFont(5),
   },
   chipButton: {
     flexDirection: 'row',
