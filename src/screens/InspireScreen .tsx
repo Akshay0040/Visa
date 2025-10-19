@@ -57,6 +57,9 @@ const InspireScreen = () => {
   const fromLauncher = route.params?.fromLauncher ?? false;
   const [showOlderChats, setShowOlderChats] = useState(false);
   const [showLauncherChips, setShowLauncherChips] = useState(true);
+  const [scrollIndicatorVisible, setScrollIndicatorVisible] = useState(false);
+  const [scrollIndicatorPosition, setScrollIndicatorPosition] = useState(0);
+  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Stored older chat history
   const olderChatHistory = [
@@ -132,11 +135,37 @@ const InspireScreen = () => {
       setChatMessages(prev => [
         ...prev,
         {
-          text: 'Here’s a suggestion for you! Based on your request, we recommend exploring visa options that match your interests and travel goals.',
+          text: "Here's a suggestion for you! Based on your request, we recommend exploring visa options that match your interests and travel goals.",
           sender: 'bot',
         },
       ]);
     }, 500);
+  };
+
+  const handleScroll = (event: any) => {
+    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+    
+    // Show scroll indicator
+    setScrollIndicatorVisible(true);
+    
+    // Calculate scroll indicator position (percentage)
+    // Since FlatList is inverted, we need to invert the scroll calculation
+    const totalScrollableHeight = contentSize.height - layoutMeasurement.height;
+    const scrollPercentage = Math.abs(contentOffset.y) / totalScrollableHeight;
+    const maxScrollIndicatorOffset = layoutMeasurement.height - ScaleFont(60); // 60 is indicator height
+    
+    // Invert the position since the list is inverted
+    const indicatorPosition = maxScrollIndicatorOffset - (scrollPercentage * maxScrollIndicatorOffset);
+    
+    setScrollIndicatorPosition(Math.max(0, Math.min(indicatorPosition, maxScrollIndicatorOffset)));
+    
+    // Hide indicator after scrolling stops
+    if (scrollTimeoutRef.current) {
+      clearTimeout(scrollTimeoutRef.current);
+    }
+    scrollTimeoutRef.current = setTimeout(() => {
+      setScrollIndicatorVisible(false);
+    }, 1000);
   };
 
   const renderChatItem = ({
@@ -168,9 +197,9 @@ const InspireScreen = () => {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0} // adjust if header overlaps
+      style={{ flex: 1, backgroundColor: '#D7F0FF' }}
+      behavior='padding'
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
     >
       <LinearGradient colors={['#F3E8FF', '#D7F0FF']} style={styles.container}>
         {/* Header */}
@@ -283,7 +312,7 @@ const InspireScreen = () => {
             showsVerticalScrollIndicator={false}
           />
         ) : (
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, position: 'relative' }}>
             {/* Chat List */}
             <FlatList
               ref={flatListRef}
@@ -363,8 +392,20 @@ const InspireScreen = () => {
                   });
                 }
               }}
+              onScroll={handleScroll}
+              scrollEventThrottle={16}
               showsVerticalScrollIndicator={false}
             />
+            {/* Custom white scroll indicator */}
+            {scrollIndicatorVisible && (
+              <View
+                style={[
+                  styles.customScrollIndicator,
+                  { top: scrollIndicatorPosition },
+                ]}
+                pointerEvents="none"
+              />
+            )}
           </View>
         )}
 
@@ -449,9 +490,9 @@ const styles = StyleSheet.create({
   userChatContainer: {
     backgroundColor: '#fff',
     alignSelf: 'flex-end',
-    borderRadius: 12,
-    padding: 10,
-    marginVertical: 5,
+    borderRadius: ScaleFont(12),
+    padding: ScaleFont(10),
+    marginVertical: ScaleFont(5),
     maxWidth: '60%',
   },
   userChatText: {
@@ -460,15 +501,15 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
   },
   chatBotrGradientContainer: {
-    borderRadius: 12,
-    padding: 1,
-    marginVertical: 5,
+    borderRadius: ScaleFont(12),
+    padding: ScaleFont(1),
+    marginVertical: ScaleFont(5),
     alignSelf: 'flex-start',
   },
   chatBotContainer: {
     backgroundColor: '#fff',
-    borderRadius: 10,
-    padding: 9,
+    borderRadius: ScaleFont(10),
+    padding: ScaleFont(9),
     maxWidth: '70%',
   },
   chatBotText: {
@@ -484,7 +525,7 @@ const styles = StyleSheet.create({
     marginTop: ScaleFont(10),
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 15,
+    paddingHorizontal: ScaleFont(15),
   },
   backButton: {
     marginRight: ScaleFont(10),
@@ -590,6 +631,22 @@ const styles = StyleSheet.create({
     margin: ScaleFont(5),
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  customScrollIndicator: {
+    position: 'absolute',
+    right: ScaleFont(5),
+    width: ScaleFont(3),
+    height: ScaleFont(50),
+    backgroundColor: '#FFFFFF',
+    borderRadius: ScaleFont(2),
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: ScaleFont(2),
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: ScaleFont(3),
+    elevation: 5,
   },
 });
 
