@@ -1,16 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { ActivityIndicator } from 'react-native-paper';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { fetchVisaInfo, type VisaInfo } from '../services/visaInfoService';
+
+// Sections
+import BannerSection from '../components/homescreen/BannerSection';
+import TopDestinations from '../components/homescreen/TopDestinations';
+import NationalityWidget from '../components/homescreen/NationalityWidget';
 import HowToApplySection from '../components/homescreen/HowToApplySection';
 import WhyChooseSection from '../components/homescreen/WhyChooseSection';
 import TestimonialsCarousel from '../components/homescreen/TestimonialsCarousel';
 import FaqSection from '../components/homescreen/FaqSection';
 import FooterSection from '../components/homescreen/FooterSection';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import BannerSection from '../components/homescreen/BannerSection';
-import NationalityWidget from '../components/homescreen/NationalityWidget';
-import TopDestinations from '../components/homescreen/TopDestinations';
+
+// Skeleton
+import BannerSkeleton from '../components/skeletons/BannerSkeleton';
+import TopDestinationsSkeleton from '../components/skeletons/TopDestinationsSkeleton';
+import OfferSkeleton from '../components/skeletons/OfferSkeleton';
+import NationalityWidgetSkeleton from '../components/skeletons/NationalityWidgetSkeleton';
+import HowToApplySkeleton from '../components/skeletons/HowToApplySkeleton';
+import WhyChooseSkeleton from '../components/skeletons/WhyChooseSkeleton';
+import TestimonialsSkeleton from '../components/skeletons/TestimonialsSkeleton';
+import FaqSkeleton from '../components/skeletons/FaqSkeleton';
+import FooterSkeleton from '../components/skeletons/FooterSkeleton';
 
 const VisaInfoSection: React.FC = () => {
   const [data, setData] = useState<VisaInfo | null>(null);
@@ -29,26 +41,43 @@ const VisaInfoSection: React.FC = () => {
     };
   }, []);
 
-  if (loading || !data) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator />
-      </View>
-    );
-  }
-
   return (
     <SafeAreaProvider>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag">
         <View style={styles.container}>
-          <BannerSection />
-          <TopDestinations/>
-          <NationalityWidget/> 
-          <HowToApplySection items={data.howToApply} />
-          <WhyChooseSection items={data.whyChooseMusafir} />
-          <TestimonialsCarousel />
-          <FaqSection items={data.faq} />
-          <FooterSection data={data.footer} />
+          {/* ✅ Banner skeleton during loading */}
+          {loading ? <BannerSkeleton /> : <BannerSection />}
+          {loading ? <TopDestinationsSkeleton /> : <TopDestinations />}
+          {/* {loading ? <OfferSkeleton /> : <OfferSection />} */}
+          {loading ? <NationalityWidgetSkeleton /> : <NationalityWidget />}
+          {loading || !data ? (
+            <HowToApplySkeleton />
+          ) : (
+            <HowToApplySection items={data.howToApply} />
+          )}
+          {loading || !data ? (
+            <WhyChooseSkeleton />
+          ) : (
+            <WhyChooseSection items={data.whyChooseMusafir} />
+          )}
+          {loading ? <TestimonialsSkeleton /> : <TestimonialsCarousel />}
+          {loading || !data ? (
+            <FaqSkeleton />
+          ) : (
+            <FaqSection items={data.faq} />
+          )}
+          {loading || !data ? (
+            <FooterSkeleton />
+          ) : (
+            <FooterSection data={data.footer} />
+          )}
+
+
+
+
+
         </View>
       </ScrollView>
     </SafeAreaProvider>
@@ -56,8 +85,7 @@ const VisaInfoSection: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: '#fff' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  container: { backgroundColor: '#fff', paddingBottom: 40 },
 });
 
 export default VisaInfoSection;

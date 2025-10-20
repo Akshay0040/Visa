@@ -7,7 +7,7 @@ import type { HowToApplyItem } from '../../services/visaInfoService';
 
 type Props = { items: HowToApplyItem[] };
 
- const HowToApplySection: React.FC<Props> = ({ items }) => {
+const HowToApplySection: React.FC<Props> = ({ items }) => {
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>How to apply</Text>
@@ -30,15 +30,15 @@ type Props = { items: HowToApplyItem[] };
   );
 };
 
- function resolveIcon(path: string) {
-   const map: Record<string, any> = {
-     '../assets/favorite_location.png': require('../../assets/favorite_location.png'),
-     '../assets/bookmark.png': require('../../assets/bookmark.png'),
-     '../assets/pencil.png': require('../../assets/pencil.png'),
-     '../assets/option_done.png': require('../../assets/option_done.png'),
-   };
-   return map[path] ?? require('../../assets/favorite_location.png');
- }
+function resolveIcon(path: string) {
+  const map: Record<string, any> = {
+    '../assets/favorite_location.png': require('../../assets/favorite_location.png'),
+    '../assets/bookmark.png': require('../../assets/bookmark.png'),
+    '../assets/pencil.png': require('../../assets/pencil.png'),
+    '../assets/option_done.png': require('../../assets/option_done.png'),
+  };
+  return map[path] ?? require('../../assets/favorite_location.png');
+}
 
 const styles = StyleSheet.create({
   container: {
