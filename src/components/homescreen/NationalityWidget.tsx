@@ -19,7 +19,7 @@ import {
   type Nationality,
 } from '../../services/NationalityService';
 import CountrySelectorModal, { Country as ModalCountry } from '../../common/CountrySelectorModal'; // Import the modal
-import { getUserData } from '../../utils/onBoardStorage'; // ✅ Import to READ from storage (one-way sync)
+import { storeUserData, getUserData } from '../../utils/onBoardStorage'; // ✅ Import to READ from storage (one-way sync)
 import placeImages from '../../visaData/backgroundImages.json';
 import ApiService from '../../services/ApiService'; // ✅ Import ApiService
 
@@ -73,15 +73,27 @@ const NationalityWidget: React.FC = () => {
   };
 
   const handleNationalitySelect = async (country: ModalCountry) => {
-    // Find the matching nationality from mock data (case-insensitive)
-    const nationality = nationalities.find(
-      n => n.id.toLowerCase() === country.code.toLowerCase(),
-    );
-    if (nationality) {
-      setSelectedNationality(nationality);
+    try {
+      // 1️⃣ Update local UI immediately
+      setSelectedNationality({
+        id: country.code,
+        name: country.nationality || country.name,
+      } as any);
+
+      // 2️⃣ Read existing residency from storage (so we don't overwrite it)
+      const stored = await getUserData();
+      const existingResidency = stored?.residency || null;
+
+      // 3️⃣ Store updated nationality + existing residency
+      await storeUserData(country, existingResidency);
+
+      console.log('✅ Nationality updated in AsyncStorage');
+    } catch (error) {
+      console.error('❌ Error updating nationality:', error);
+    } finally {
+      // 4️⃣ Close the modal
+      setIsDropdownVisible(false);
     }
-    // DO NOT persist to storage - keep this selection local to this widget only
-    setIsDropdownVisible(false);
   };
 
   const handleCountrySelect = (country: Country) => {
@@ -155,7 +167,7 @@ const NationalityWidget: React.FC = () => {
               setSelectedNationality(match);
             }
           }
-        } catch {}
+        } catch { }
       } catch (e) {
         // no-op for mock
       }
@@ -180,7 +192,7 @@ const NationalityWidget: React.FC = () => {
           if (match) {
             setSelectedNationality(match);
           }
-        } catch {}
+        } catch { }
       })();
       return () => {
         isActive = false;
@@ -204,7 +216,7 @@ const NationalityWidget: React.FC = () => {
           );
           if (match) setSelectedNationality(match);
         }
-      } catch {}
+      } catch { }
     }, 1500);
     return () => {
       isMounted = false;
@@ -444,7 +456,7 @@ const NationalityWidget: React.FC = () => {
       if (scrollViewRef?.current?.scrollToOffset) {
         scrollViewRef.current.scrollToOffset({ offset: 0, animated: false });
       }
-    } catch {}
+    } catch { }
   }, [selectedContinentIndex]);
 
   return (
