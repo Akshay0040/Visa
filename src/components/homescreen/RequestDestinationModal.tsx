@@ -15,7 +15,6 @@ import Icon from "react-native-vector-icons/MaterialIcons";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import SearchDestinationModal from "./SearchDestinationModal";
-import CustomToast from "../../common/CommonToast";
 
 export type Destination = {
     popularCities: never[];
@@ -70,11 +69,6 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
     const handleEmailChange = (text: string) => {
         setEmail(text);
         if (emailError) setEmailError(false); // reset error
-    };
-
-    const handleToastHide = () => {
-        setToastVisible(false);
-        onClose(); // Close modal after toast disappears
     };
 
     const handleSubmit = async () => {

@@ -8,7 +8,7 @@ import { getUserData } from "../utils/onBoardStorage"; // ✅ import your AsyncS
 import { ActivityIndicator, View } from "react-native";
 import InspireScreen from "../screens/InspireScreen ";
 import TopDestinations from "../components/homescreen/TopDestinations";
-import CountryScreen from "../screens/CountryScreen";
+import CountryScreen from "../screens/countryScreen";
 import { Destination } from "../components/homescreen/RequestDestinationModal";
 
 export type RootStackParamList = {
