@@ -300,14 +300,14 @@ export default function TabSelector() {
           {/* ✅ Integrated with countries.response */}
           <SearchDestinationModal
             visible={showDestinationModal}
-            title='Search destination'
+            title=''
             destinations={countries}
             onClose={() => setShowDestinationModal(false)}
             onSelect={(country) => {
               setSelectedCountry(country.name);
               setShowDestinationModal(false);
-              navigation.navigate("CountryScreen", { selectedCountry: country });
             }}
+            isRequestDestination={false}
           />
 
         </>

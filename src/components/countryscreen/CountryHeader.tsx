@@ -104,6 +104,7 @@ const CountryHeader: React.FC<Props> = ({
                         />
 
                         {/* Center Gradient Box */}
+                        <View>
                         <LinearGradient
                             colors={["#D6E9ED", "#BADEF4", "#CDD2ED", "#E2E1F0"]}
                             start={{ x: 0, y: 0 }}
@@ -112,6 +113,7 @@ const CountryHeader: React.FC<Props> = ({
                         >
                             <Text style={styles.bannerText}>{bannerText}</Text>
                         </LinearGradient>
+                        </View>
 
                         {/* Right Tail Image */}
                         <Image
@@ -230,8 +232,8 @@ const styles = StyleSheet.create({
     },
 
     bannerCenter: {
-        paddingVertical: ScaleFont(6),
-        paddingHorizontal: ScaleFont(18),
+        // paddingVertical: ScaleFont(6),
+        // paddingHorizontal: ScaleFont(18),
         borderTopLeftRadius: ScaleFont(4),
         borderBottomLeftRadius: ScaleFont(4),
         borderTopRightRadius: ScaleFont(4),
@@ -246,6 +248,8 @@ const styles = StyleSheet.create({
     },
 
     bannerText: {
+        paddingVertical: ScaleFont(6),
+        paddingHorizontal: ScaleFont(18),
         color: "#00366B",
         fontSize: ScaleFont(12),
         textAlign: "center",

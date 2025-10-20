@@ -19,6 +19,7 @@ import {
     saveRecentDestination,
 } from "../../utils/recentDestinations";
 import RequestDestinationModal from "./RequestDestinationModal";
+import CustomToast from "../../common/CommonToast";
 
 export type Destination = {
     popularCities: never[];
@@ -38,6 +39,7 @@ type Props = {
     destinations: Destination[];
     onClose: () => void;
     onSelect: (destination: Destination) => void;
+    isRequestDestination: boolean;
 };
 
 const SearchDestinationModal: React.FC<Props> = ({
@@ -46,14 +48,17 @@ const SearchDestinationModal: React.FC<Props> = ({
     destinations,
     onClose,
     onSelect,
+    isRequestDestination
 }) => {
     const [searchQuery, setSearchQuery] = useState("");
     const [recentSearches, setRecentSearches] = useState<Destination[]>([]);
     const [noDestinationModalVisible, setNoDestinationModalVisible] = useState(false);
+    const [toastVisible, setToastVisible] = useState(false);
+
     useEffect(() => {
         if (visible) loadRecent();
     }, [visible]);
-
+    console.log("##isRequestDestination", isRequestDestination)
     const loadRecent = async () => {
         const recents = await getRecentDestinations();
         setRecentSearches(recents);
@@ -74,6 +79,9 @@ const SearchDestinationModal: React.FC<Props> = ({
     const handleNoDestinationClick = () => {
         setNoDestinationModalVisible(true);
         console.log("###CLicked")
+    };
+    const handleToastHide = () => {
+        setToastVisible(false);
     };
 
     // 🧠 Enhanced filtering logic (same as your CountrySelectorModal)
@@ -150,12 +158,19 @@ const SearchDestinationModal: React.FC<Props> = ({
             animationType="slide"
             transparent
             presentationStyle="overFullScreen"
+
         >
             <KeyboardAvoidingView
                 behavior={Platform.OS === "ios" ? "padding" : undefined}
                 style={{ flex: 1 }}
             >
                 <View style={styles.overlay}>
+                    <CustomToast
+                        visible={toastVisible}
+                        type="success"
+                        message="Thank you. We’ve recorded your request. We’ll notify you if this destination becomes available."
+                        onHide={handleToastHide} // hide toast and close modal
+                    />
                     <View style={styles.sheet}>
                         {/* Floating Close Button */}
                         <View style={styles.closeWrapper}>
@@ -214,9 +229,13 @@ const SearchDestinationModal: React.FC<Props> = ({
 
                             // ✅ Show “No destination found” when list is empty
                             ListEmptyComponent={() => (
-                                <TouchableOpacity onPress={() => handleNoDestinationClick()} activeOpacity={0.7}>
-                                    <Text style={styles.noResultsText}>Can’t find your destination?</Text>
-                                </TouchableOpacity>
+                                !isRequestDestination ? (
+                                    <TouchableOpacity onPress={handleNoDestinationClick} activeOpacity={0.7}>
+                                        <Text style={styles.noResultsText}>Can’t find your destination?</Text>
+                                    </TouchableOpacity>
+                                ) : (
+                                    <View /> // 👈 Empty view when isRequestDestination = false
+                                )
                             )}
                         />
 
@@ -232,6 +251,9 @@ const SearchDestinationModal: React.FC<Props> = ({
                 destinations={destinations}
                 onSubmit={(payload) => {
                     console.log("New destination request submitted:", payload);
+                    setSearchQuery("")
+                    setToastVisible(true);
+                    setNoDestinationModalVisible(false)
                 }}
             />
 
@@ -342,7 +364,7 @@ const styles = StyleSheet.create({
     },
     noResultsText: {
         textAlign: "center",
-        color: "#0000",
+        color: "#000000",
         marginTop: ScaleFont(10),
         fontFamily: Fonts.PoppinsRegular,
         fontSize: ScaleFont(13),

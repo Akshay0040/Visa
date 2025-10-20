@@ -333,6 +333,7 @@ const chunkArray = (arr: DestinationItem[], size: number) => {
     }
     return result;
 };
+const backgroundImage = require("../../assets/rectangle_background.png"); // your background image
 
 const TopDestinations = () => {
     const destinations: DestinationItem[] = [
@@ -385,6 +386,10 @@ const TopDestinations = () => {
             {item.map((dest) => (
                 <TouchableOpacity key={dest.id} style={styles.card}>
                     <Image source={{ uri: dest.image }} style={styles.image} />
+                    <Image
+          source={backgroundImage}
+          style={styles.overlayImage}
+        />
                     {dest.visaType && (
                         <View style={styles.visaBadgeContainer}>
                             <View style={styles.visaBadge}>
@@ -431,6 +436,14 @@ const styles = StyleSheet.create({
         paddingVertical: ScaleFont(10),
         marginVertical: ScaleFont(10),
     },
+    overlayImage: {
+    // width: 50,
+    // height: 50,
+    position: "absolute",
+    top: 10,
+    right: 10,
+    resizeMode: "contain",
+  },
     column: {
         flexDirection: 'column',
         marginRight: ScaleFont(5),

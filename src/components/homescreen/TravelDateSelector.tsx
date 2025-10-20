@@ -36,9 +36,12 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
 
   useEffect(() => {
     if (isVisible) {
-      setTempSelectedDate(selectedDate); // 👈 Restore old confirmed date when reopened
+      const today = new Date().toISOString().split('T')[0];
+      setCurrentMonth(today);
+      setTempSelectedDate(selectedDate);
     }
-  }, [isVisible, selectedDate]);
+  }, [isVisible]);
+
   LocaleConfig.locales['custom'] = {
     monthNames: [
       'January', 'February', 'March', 'April', 'May', 'June',
@@ -72,41 +75,14 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
           </View>
           <View style={styles.calendarView}>
             <Calendar
+              key={currentMonth}
+              style={{ height: 6 * 70 }}
               minDate={new Date().toISOString().split('T')[0]}
               onDayPress={(day) => setTempSelectedDate(day.dateString)}
               current={currentMonth}
               monthFormat={'MMMM yyyy'}
               hideExtraDays={false}
-              // firstDay={1}
-              // renderArrow={(direction) => (
-
-              //   <Image
-              //     source={
-              //       direction === 'left'
-              //         ? require('../../assets/date_left_arrow.png')
-              //         : require('../../assets/date_right_arrow.png')
-              //     }
-              //     style={{
-              //       width: 30,
-              //       height: 30,
-              //       tintColor: direction === 'left' ? 'gray' : '#003669',
-              //       marginLeft: direction === 'left' ? -15 : 0,
-              //       marginRight: direction === 'right' ? -15 : 0,
-              //     }}
-              //   />
-              // )}
-
-              // onPressArrowLeft={(subtractMonth) => {
-              //   const newMonth = new Date(currentMonth);
-              //   newMonth.setMonth(newMonth.getMonth() - 1);
-              //   const today = new Date();
-              //   today.setDate(1);
-
-              //   if (newMonth >= today) {
-              //     subtractMonth();
-              //     setCurrentMonth(newMonth.toISOString().slice(0, 10));
-              //   }
-              // }}
+              showSixWeeks={true}
               renderArrow={(direction) => {
                 const today = new Date();
                 const isCurrentMonth =
@@ -131,6 +107,7 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                       width: 30,
                       height: 30,
                       tintColor: arrowColor, // 👈 apply tint color
+
                       marginLeft: direction === 'left' ? -15 : 0,
                       marginRight: direction === 'right' ? -15 : 0,
                     }}
@@ -159,38 +136,41 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                 setCurrentMonth(newMonth.toISOString().slice(0, 10));
               }}
 
-              theme={{
-                textSectionTitleColor: '#424242',
-                todayTextColor: '#007AFF',
-                textDayFontFamily: Fonts.PoppinsRegular,
-                textMonthFontFamily: Fonts.PoppinsMedium,
-                textDayHeaderFontFamily: Fonts.PoppinsMedium,
-                monthTextColor: '#003669',
-              }}
               // theme={{
-              //   textSectionTitleColor: 'white', // text color of S M T W ...
-              //   textSectionTitleDisabledColor: 'grey',
+              //   textSectionTitleColor: '#424242',
               //   todayTextColor: '#007AFF',
               //   textDayFontFamily: Fonts.PoppinsRegular,
               //   textMonthFontFamily: Fonts.PoppinsMedium,
               //   textDayHeaderFontFamily: Fonts.PoppinsMedium,
               //   monthTextColor: '#003669',
-              //   'stylesheet.calendar.header': {
-              //     header: {
-              //       flexDirection: 'row',
-              //       justifyContent: 'space-around',
-              //       // your background for weekday header
-              //       borderRadius: 8,
-              //       paddingVertical: 5,
-              //     },
-              //     dayHeader: {
-              //       color: '#424242', // text color of S M T ...
-              //       fontFamily: Fonts.PoppinsMedium,
-              //       backgroundColor: '#f0f0f0',
-
-              //     },
-              //   },
               // }}
+
+              theme={{
+                textSectionTitleColor: '#424242', // weekday letters color
+                textSectionTitleDisabledColor: '#ccc',
+                todayTextColor: '#007AFF',
+                monthTextColor: '#003669',
+                textDayFontFamily: Fonts.PoppinsRegular,
+                textMonthFontFamily: Fonts.PoppinsMedium,
+                textDayHeaderFontFamily: Fonts.PoppinsMedium,
+                arrowColor: '#003669',
+                'stylesheet.calendar.header': {
+                  week: {
+                    marginTop: 0,
+                    flexDirection: 'row',
+                    justifyContent: 'space-around',
+                    backgroundColor: '#F5F7FA', // background color for header row
+                    paddingVertical: 8,
+                    borderRadius: 6,
+                  },
+                  dayHeader: {
+                    flex: 1,                // make each weekday take equal space
+                    textAlign: 'center',    // center the text horizontally
+                    color: '#424242',          // text color
+                    fontFamily: Fonts.PoppinsMedium,
+                  },
+                },
+              }}
               dayComponent={({ date, state }) => {
                 if (!date) return null;
                 const isSelected = tempSelectedDate === date.dateString;
