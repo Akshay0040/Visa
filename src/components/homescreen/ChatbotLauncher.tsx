@@ -1,9 +1,22 @@
 import React, { useRef } from 'react';
-import { View, TouchableOpacity, StyleSheet, Animated, Image, Platform } from 'react-native';
+import {
+  View,
+  TouchableOpacity,
+  StyleSheet,
+  Animated,
+  Platform,
+} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
+import FastImage from 'react-native-fast-image';
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useNavigation } from '@react-navigation/native';
+import { RootStackParamList } from '../../navigations/AppNavigator';
+
+type NavigationProp = NativeStackNavigationProp<RootStackParamList, "InspireScreen">;
 
 const ChatbotLauncher = () => {
+  const navigation = useNavigation<NavigationProp>();
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
@@ -23,6 +36,7 @@ const ChatbotLauncher = () => {
   };
 
   const handlePress = () => {
+    navigation.navigate("InspireScreen", { fromLauncher: true } as never);
     console.log('Navigate to chatbot');
   };
 
@@ -53,10 +67,9 @@ const ChatbotLauncher = () => {
             style={styles.gradientBorder}
           >
             <View style={styles.innerCircle}>
-              <Image
-                source={require('../../assets/inspireMe.png')}
+              <FastImage
                 style={styles.iconImage}
-                resizeMode="contain"
+                source={require('../../assets/inspire_me.gif')}
               />
             </View>
           </LinearGradient>
@@ -79,7 +92,9 @@ const styles = StyleSheet.create({
     height: ScaleFont(70),
     borderRadius: ScaleFont(45),
     opacity: 0.1, // lighter glow
-    ...(Platform.OS === 'ios' ? { shadowColor: '#D536F6', shadowRadius: 12 } : {}),
+    ...(Platform.OS === 'ios'
+      ? { shadowColor: '#D536F6', shadowRadius: 12 }
+      : {}),
   },
   launcherContainer: {
     zIndex: 10,
@@ -102,8 +117,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   iconImage: {
-    width: ScaleFont(24),
-    height: ScaleFont(24),
+    width: ScaleFont(30),
+    height: ScaleFont(30),
   },
 });
 

@@ -139,6 +139,7 @@ const CountryScreen: React.FC = () => {
             </View>
         );
     }
+  );
 
 
     // Mock documents (replace with real data if needed)
@@ -184,7 +185,10 @@ const CountryScreen: React.FC = () => {
     const handleComparePress = () => {
         console.log('Compare pressed');
     };
+  }, []);
 
+  // Loading state
+  if (loading || !data) {
     return (
         <View style={styles.container}>
             {/* Fixed Country Header */}
@@ -293,9 +297,7 @@ const CountryScreen: React.FC = () => {
             </View>
         </View>
     );
-};
-
-export default CountryScreen;
+  }
 
 // ===== STYLES =====
 const styles = StyleSheet.create({

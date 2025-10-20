@@ -18,9 +18,10 @@ import {
   type Country,
   type Nationality,
 } from '../../services/NationalityService';
-import CountrySelectorModal from '../../common/CountrySelectorModal'; // Import the modal
-import { getUserData, storeUserData } from '../../utils/onBoardStorage';
+import CountrySelectorModal, { Country as ModalCountry } from '../../common/CountrySelectorModal'; // Import the modal
+import { getUserData } from '../../utils/onBoardStorage'; // ✅ Import to READ from storage (one-way sync)
 import placeImages from '../../visaData/backgroundImages.json';
+import ApiService from '../../services/ApiService'; // ✅ Import ApiService
 
 const NationalityWidget: React.FC = () => {
   const panResponder = useRef(
@@ -48,6 +49,8 @@ const NationalityWidget: React.FC = () => {
   const failedImageIdsRef = useRef<Set<string>>(new Set());
   const [imageRetryVersion, setImageRetryVersion] = useState(0);
   const [showAllCountries, setShowAllCountries] = useState(false);
+  const [dropdownCountries, setDropdownCountries] = useState<any[]>([]); // ✅ API countries for dropdown
+  const [loading, setLoading] = useState(false); // ✅ Loading state
 
   // Helper: get flag URL (use higher resolution for better clarity)
   const getFlagUrl = (countryId: string) =>
@@ -69,24 +72,15 @@ const NationalityWidget: React.FC = () => {
     );
   };
 
-  const handleNationalitySelect = async (country: {
-    name: string;
-    code: string;
-    flag: string;
-  }) => {
-    // Find the matching nationality from your data (case-insensitive)
+  const handleNationalitySelect = async (country: ModalCountry) => {
+    // Find the matching nationality from mock data (case-insensitive)
     const nationality = nationalities.find(
       n => n.id.toLowerCase() === country.code.toLowerCase(),
     );
     if (nationality) {
       setSelectedNationality(nationality);
-      // Persist immediately so other parts of the app see the change
-      try {
-        const existing = await getUserData();
-        const residency = existing?.residency || country; // keep existing residency if available
-        await storeUserData(country as any, residency as any);
-      } catch {}
     }
+    // DO NOT persist to storage - keep this selection local to this widget only
     setIsDropdownVisible(false);
   };
 
@@ -94,14 +88,52 @@ const NationalityWidget: React.FC = () => {
     console.log('Navigate to country detail:', country.name);
   };
 
-  // Convert nationalities to CountrySelectorModal format
-  const modalCountries = nationalities.map(n => ({
-    name: n.name,
-    code: n.id,
-    flag: getFlagUrl(n.id),
+  // ✅ Convert API countries to CountrySelectorModal format for dropdown
+  const modalCountries = dropdownCountries.map(c => ({
+    name: c.nationality || '',
+    code: c.code || '',
+    flag: c.flag || '',
+    nationality: c.nationality || '',
+    residency: c.residency || '',
+    popularCities: c.popularCities || [],
+    acronyms: c.acronyms || [],
   }));
 
-  // Fetch mock data once
+  // ✅ Fetch countries from API for dropdown only
+  useEffect(() => {
+    const fetchDropdownCountries = async () => {
+      setLoading(true);
+      try {
+        const result: any = await ApiService.request('countries/all?language=en-US', '', 'GET');
+
+        if (result?.response && Array.isArray(result.response)) {
+          const mapped = result.response.map((item: any) => ({
+            id: item.id || item.isoCode || Math.random().toString(),
+            nationality: item.nationality || '',
+            residency: item.residency || '',
+            flag: item.flag || '',
+            code: item.isoCode || '',
+            currency: item.currencyCode || '',
+            continent: item.continent || '',
+            popularCities: item.popularCities || [],
+            acronyms: item.acronyms || [],
+          }));
+
+          setDropdownCountries(mapped);
+        } else {
+          console.warn('⚠️ Invalid countries response:', result);
+        }
+      } catch (error) {
+        console.error('❌ Error fetching countries:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDropdownCountries();
+  }, []);
+
+  // Fetch mock data once for continents/countries (static)
   useEffect(() => {
     let isMounted = true;
     (async () => {
@@ -111,7 +143,7 @@ const NationalityWidget: React.FC = () => {
         if (!isMounted) return;
         setNationalities(nats);
         setContinents(conts);
-        // Try to hydrate nationality from session; leave null to show placeholder if not found
+        // ✅ Hydrate nationality from storage (one-way sync from NationalityResidencyModal)
         try {
           const stored = await getUserData();
           const storedNat = stored?.nationality;
@@ -133,7 +165,7 @@ const NationalityWidget: React.FC = () => {
     };
   }, []);
 
-  // Rehydrate nationality whenever screen gains focus (to reflect navbar changes)
+  // ✅ Rehydrate nationality whenever screen gains focus (to reflect changes from NationalityResidencyModal)
   useFocusEffect(
     React.useCallback(() => {
       let isActive = true;
@@ -156,7 +188,7 @@ const NationalityWidget: React.FC = () => {
     }, [nationalities]),
   );
 
-  // Periodic sync to catch updates from navbar modal (which may not change focus)
+  // ✅ Periodic sync to catch updates from NationalityResidencyModal (which may not change focus)
   useEffect(() => {
     let isMounted = true;
     const interval = setInterval(async () => {
@@ -195,7 +227,7 @@ const NationalityWidget: React.FC = () => {
           />
         )}
         <Text style={styles.nationalityText}>
-          {selectedNationality?.name ?? 'Select nationality'}
+          {selectedNationality?.name ?? (loading ? 'Loading...' : 'Select nationality')}
         </Text>
         <Image
           source={require('../../assets/downArrow.png')}
@@ -460,10 +492,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: ScaleFont(1),
   },
   lineImage: {
-    width: ScaleFont(50),
+    width: ScaleFont(45),
     height: ScaleFont(2),
     resizeMode: 'contain',
   },
@@ -487,7 +518,7 @@ const styles = StyleSheet.create({
   },
   dropdownWrapper: {
     paddingTop: ScaleFont(30),
-    paddingHorizontal: ScaleFont(30),
+    paddingHorizontal: ScaleFont(15),
     paddingBottom: ScaleFont(10),
   },
   flagCircle: {
@@ -522,7 +553,7 @@ const styles = StyleSheet.create({
   },
   continentStage: {
     width: ScaleFont(380),
-    height: ScaleFont(250),
+    height: ScaleFont(260),
     position: 'relative',
   },
   fullSize: {
@@ -553,13 +584,12 @@ const styles = StyleSheet.create({
   },
   continentPill: {
     backgroundColor: '#0087FA',
-    paddingVertical: ScaleFont(15),
-    paddingHorizontal: ScaleFont(5),
+    paddingVertical: ScaleFont(10),
     borderRadius: ScaleFont(100),
     alignItems: 'center',
     borderWidth: ScaleFont(2),
     borderColor: '#fff',
-    width: ScaleFont(100),
+    width: ScaleFont(85),
   },
   continentPillText: {
     color: '#fff',
@@ -570,7 +600,7 @@ const styles = StyleSheet.create({
   arrow: {
     width: ScaleFont(14),
     height: ScaleFont(14),
-    marginTop: ScaleFont(-1),
+    marginTop: ScaleFont(3),
     objectFit: 'contain',
   },
   countriesContainer: {
@@ -583,17 +613,16 @@ const styles = StyleSheet.create({
   },
   countryImageWrapper: {
     position: 'relative',
-    width: ScaleFont(128),
-    height: ScaleFont(128),
+    width: ScaleFont(140),
+    height: ScaleFont(140),
     borderRadius: ScaleFont(20),
     overflow: 'hidden',
+    borderWidth: ScaleFont(3),
+    borderColor: '#F2F2F8',
   },
   countryImage: {
     width: '100%',
     height: '100%',
-    borderRadius: ScaleFont(20),
-    borderWidth: ScaleFont(3),
-    borderColor: '#F2F2F8',
   },
   countryName: {
     color: '#fff',
@@ -626,11 +655,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 8,
-    paddingStart: 8,
-    paddingBottom: 8,
-    borderBottomLeftRadius: 12,
-    borderBottomRightRadius: 12,
+    paddingTop: ScaleFont(8),
+    paddingStart: ScaleFont(8),
+    paddingBottom: ScaleFont(8),
+    borderBottomLeftRadius: ScaleFont(12),
+    borderBottomRightRadius: ScaleFont(12),
     overflow: 'hidden',
     backgroundColor: 'rgba(0,0,0,0.3)',
   },
@@ -657,7 +686,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 10,
   },
   showAllButton: {
-    marginTop: ScaleFont(10),
+    marginTop: ScaleFont(5),
     paddingHorizontal: ScaleFont(20),
     alignSelf: 'flex-end',
   },
