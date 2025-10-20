@@ -63,23 +63,6 @@ const CompanyHighlight = () => {
           <Text style={styles.mainBrandingText}>
             {brandingData.mainBranding}
           </Text>
-
-          {/* Trust Banner - Full Width Wrapped */}
-          <View style={styles.trustBannerContainer}>
-            <View style={styles.trustBanner}>
-              <Image
-                source={require('../../assets/yellow_star.png')}
-                style={styles.starIcon}
-              />
-              <Text style={styles.trustBannerText}>
-                {brandingData.trustBanner}
-              </Text>
-              <Image
-                source={require('../../assets/yellow_star.png')}
-                style={styles.starIcon}
-              />
-            </View>
-          </View>
         </View>
 
         {/* Horizontal Scroller for Value Propositions */}
@@ -89,7 +72,7 @@ const CompanyHighlight = () => {
           contentContainerStyle={styles.scrollViewContent}
           snapToInterval={296}
           decelerationRate="fast"
-          style={styles.scrollView}
+          style={[styles.scrollView, { marginTop: ScaleFont(60) }]}
         >
           {brandingData.valuePropositions.map((item, index) => (
             <View key={index} style={styles.valueCard}>
@@ -99,7 +82,6 @@ const CompanyHighlight = () => {
                   style={styles.cardImage}
                 />
               </View>
-
               <Text style={styles.cardTitle}>{item.title}</Text>
               <Text style={styles.cardDescription}>{item.description}</Text>
             </View>
@@ -142,6 +124,33 @@ const CompanyHighlight = () => {
           </TouchableOpacity>
         </View>
       </LinearGradient>
+
+       {/* ✅ Full-width Trust Banner — OUTSIDE gradient */}
+       <View style={styles.trustBannerContainer}>
+         <View style={styles.trustBanner}>
+           <Image
+             source={require('../../assets/yellow_star.png')}
+             style={styles.starIcon}
+           />
+           <Text style={styles.trustBannerText}>{brandingData.trustBanner}</Text>
+           <Image
+             source={require('../../assets/yellow_star.png')}
+             style={styles.starIcon}
+           />
+         </View>
+       </View>
+
+       {/* Left Polygon */}
+       <Image
+         source={require('../../assets/polygon1.png')}
+         style={styles.leftPolygon}
+       />
+
+       {/* Right Polygon */}
+       <Image
+         source={require('../../assets/polygon2.png')}
+         style={styles.rightPolygon}
+       />
     </View>
   );
 };
@@ -171,33 +180,65 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   trustBannerContainer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: ScaleFont(280), // 220 + 60 to compensate for the 60px margin added to cards
     alignItems: 'center',
-    marginBottom: ScaleFont(24),
-    marginHorizontal: -24,
+    zIndex: 5,
   },
   trustBanner: {
     backgroundColor: '#E3E3FF',
-    paddingHorizontal: ScaleFont(32),
+    paddingHorizontal: ScaleFont(85),
     paddingVertical: ScaleFont(6),
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     borderBottomLeftRadius: ScaleFont(10),
     borderBottomRightRadius: ScaleFont(10),
+    width: ScaleFont(350),
+  },
+  leftTriangle: {
+    width: ScaleFont(20),
+    height: ScaleFont(30),
+    resizeMode: 'contain',
+    marginRight: ScaleFont(5),
+  },
+  rightTriangle: {
+    width: ScaleFont(20),
+    height: ScaleFont(30),
+    resizeMode: 'contain',
+    marginLeft: ScaleFont(5),
+  },
+  leftPolygon: {
+    position: 'absolute',
+    left: ScaleFont(12),
+    bottom: ScaleFont(320), // Position above the banner
+    width: ScaleFont(20),
+    height: ScaleFont(20),
+    resizeMode: 'contain',
+  },
+  rightPolygon: {
+    position: 'absolute',
+    right: ScaleFont(12),
+    bottom: ScaleFont(320), // Position above the banner
+    width: ScaleFont(20),
+    height: ScaleFont(20),
+    resizeMode: 'contain',
   },
   starIcon: {
     width: ScaleFont(18),
     height: ScaleFont(18),
     resizeMode: 'contain',
-    marginHorizontal: ScaleFont(4),
   },
   trustBannerText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
     color: '#00366B',
     textAlign: 'center',
-    flex: 1,
-    paddingHorizontal: ScaleFont(8),
+    paddingHorizontal: 0, 
     lineHeight: ScaleFont(18),
+    // flexShrink: 1, // ensure text doesn't push stars away
   },
   scrollView: {
     paddingLeft: 16,
@@ -207,11 +248,11 @@ const styles = StyleSheet.create({
     paddingRight: 16,
   },
   valueCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#fff',
     borderRadius: ScaleFont(6),
     padding: ScaleFont(10),
-    width: 280,
-    marginRight: 16,
+    width: ScaleFont(200),
+    marginRight: ScaleFont(16),
     alignItems: 'center',
   },
   cardImageContainer: {
@@ -247,7 +288,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 16,
     paddingHorizontal: ScaleFont(24),
-    marginBottom: ScaleFont(10)
+    marginBottom: ScaleFont(5),
   },
   iconButton: {
     backgroundColor: '#F0FFF1',
