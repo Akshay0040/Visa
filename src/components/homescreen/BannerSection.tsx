@@ -17,11 +17,15 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../navigations/AppNavigator";
 import FastImage from 'react-native-fast-image';
+import BannerSkeleton from '../skeletons/BannerSkeleton';
 
 const { width } = Dimensions.get('window');
 const CORNER_RADIUS = 30; // Match your desired bottom radius
 
-export default function BannerSection() {
+export default function BannerSection({ loading = false }) {
+  if (loading) {
+    return <BannerSkeleton />;
+  }
   const [contentHeight, setContentHeight] = useState(0);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -178,10 +182,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(12),
   },
   gif: {
-    
+
     width: ScaleFont(30),   // adjust size as needed
     height: ScaleFont(20),
-    margin:ScaleFont(10),
+    margin: ScaleFont(10),
   },
   gradientContainer: {
     position: 'absolute',

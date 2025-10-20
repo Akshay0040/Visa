@@ -9,13 +9,14 @@ import { ActivityIndicator, View } from "react-native";
 import InspireScreen from "../screens/InspireScreen ";
 import TopDestinations from "../components/homescreen/TopDestinations";
 import CountryScreen from "../screens/CountryScreen";
+import { Destination } from "../components/homescreen/RequestDestinationModal";
 
 export type RootStackParamList = {
     OnBoarding: undefined;
     DashBoard: undefined;
     InspireScreen: undefined;
     TopDestinations: undefined;
-    CountryScreen: undefined;
+    CountryScreen: { selectedCountry: Destination };
 
 };
 

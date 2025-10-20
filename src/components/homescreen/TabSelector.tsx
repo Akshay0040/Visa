@@ -17,6 +17,10 @@ import ApiService from '../../services/ApiService';
 import SearchDestinationModal from "../homescreen/SearchDestinationModal";
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import Icon from "react-native-vector-icons/MaterialIcons";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { RootStackParamList } from "../../navigations/AppNavigator";
+
 
 
 type TabKey = 'destination' | 'visa' | 'date';
@@ -52,6 +56,7 @@ type Props = {
 
 
 export default function TabSelector() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [active, setActive] = useState<TabKey>('destination');
   const [isCalendarVisible, setIsCalendarVisible] = useState(false);
   const [selectedTravelDate, setSelectedTravelDate] = useState('');
@@ -150,7 +155,7 @@ export default function TabSelector() {
     setSelectedTravelDate(formatSelectedDate(startDate.toDateString()) + " - " + formatSelectedDate(endDate.toDateString()));
   };
 
- 
+
 
 
   interface VisaModalProps {
@@ -281,7 +286,7 @@ export default function TabSelector() {
                 activeOpacity={0.8}
               >
                 <Text style={styles.searchInput} numberOfLines={1}>
-                  {selectedCountry || "Search for country or city"}
+                  {"Search for country or city"}
                 </Text>
                 <Image
                   source={require('../../assets/search.png')}
@@ -295,12 +300,13 @@ export default function TabSelector() {
           {/* ✅ Integrated with countries.response */}
           <SearchDestinationModal
             visible={showDestinationModal}
-            title=''
+            title='Search destination'
             destinations={countries}
             onClose={() => setShowDestinationModal(false)}
             onSelect={(country) => {
               setSelectedCountry(country.name);
               setShowDestinationModal(false);
+              navigation.navigate("CountryScreen", { selectedCountry: country });
             }}
           />
 

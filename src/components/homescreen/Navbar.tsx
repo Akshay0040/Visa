@@ -5,8 +5,12 @@ import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import NationalityResidencyModal from "./NationalityResidencyModal";
 import { getUserData } from "../../utils/onBoardStorage";
+import NavbarSkeleton from "../skeletons/NavbarSkeleton";
 
-export default function Navbar({ username = "A" }) {
+export default function Navbar({ username = "A", loading = false }) {
+  if (loading) {
+    return <NavbarSkeleton />;
+  }
   const [modalVisible, setModalVisible] = useState(false);
   const initial = username.trim().charAt(0).toUpperCase();
   const [residencyFlag, setResidencyFlag] = useState<string>("");

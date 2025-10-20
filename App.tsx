@@ -5,17 +5,35 @@
  * @format
  */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, useColorScheme } from 'react-native';
+import NetInfo from '@react-native-community/netinfo';
 import {
   SafeAreaProvider,
 } from 'react-native-safe-area-context';
 import HomeScreen from './src/screens/DashBoard';
 import AppNavigator from "./src/navigations/AppNavigator";
+import OfflineScreen from './src/screens/OfflineScreen';
 
 function App() {
   // Detect system theme (dark/light)
   const isDarkMode = useColorScheme() === 'dark';
+  const [isConnected, setIsConnected] = useState<boolean | null>(true);
+
+  useEffect(() => {
+    // Subscribe to network changes
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsConnected(state.isConnected);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const handleRetry = async () => {
+    const state = await NetInfo.fetch();
+    setIsConnected(state.isConnected);
+  };
+
 
   return (
     <SafeAreaProvider>
@@ -26,8 +44,13 @@ function App() {
           backgroundColor: '#FFFFFF', // 👈 White background
         }}
       >
+        {isConnected ? (
+          <AppNavigator />
+        ) : (
+          <OfflineScreen onRetry={handleRetry} />
+        )}
         {/* <HomeScreen /> */}
-        <AppNavigator />
+        {/* <AppNavigator /> */}
       </View>
     </SafeAreaProvider>
   );
