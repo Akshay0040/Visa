@@ -300,12 +300,13 @@ export default function TabSelector() {
           {/* ✅ Integrated with countries.response */}
           <SearchDestinationModal
             visible={showDestinationModal}
-            title=''
+            title='Search destination'
             destinations={countries}
             onClose={() => setShowDestinationModal(false)}
             onSelect={(country) => {
-              setSelectedCountry(country.name);
+              // setSelectedCountry(country.name);
               setShowDestinationModal(false);
+              navigation.navigate("CountryScreen", { selectedCountry: country });
             }}
             isRequestDestination={false}
           />
@@ -384,10 +385,11 @@ export default function TabSelector() {
                 <Text style={styles.dateFieldPlaceholder}>
                   {selectedTravelDate
                     ? `${selectedTravelDate}`
-                    : 'Select travel date'}
+                    : 'Select travel date or range below'}
                 </Text>
                 <Image
-                  source={require('../../assets/calendar.png')}
+                  // source={require('../../assets/calendar.png')}
+                  source={require('../../assets/search.png')}
                   style={styles.dateFieldIcon}
                 />
               </View>
@@ -609,15 +611,15 @@ const styles = StyleSheet.create({
     minHeight: ScaleFont(40),
   },
   dateFieldPlaceholder: {
-    color: '#0a0a0aff',
+    color: '#B5B5B5',
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
     includeFontPadding: false,
     textAlignVertical: 'center',
   },
   dateFieldIcon: {
-    width: ScaleFont(20),
-    height: ScaleFont(20),
+    width: ScaleFont(14),
+    height: ScaleFont(14),
   },
   dateOptionsRow: {
     flexDirection: 'row',

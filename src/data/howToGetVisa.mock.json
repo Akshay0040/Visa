@@ -20,28 +20,6 @@
       "icon": "../assets/favorite_location.png",
       "title": "Track your visa",
       "description": "Track & Receive your visa on your \"My Trips\""
-    },
-    {
-      "icon": "../assets/pencil.png",
-      "title": "Check eligibility",
-      "description": "Check your eligibility with our personalized results"
-    },
-    {
-      "icon": "../assets/bookmark.png",
-      "title": "Fill the form",
-      "description": "Apply (we only ask for information required)"
-    },
-    {
-      "icon": "../assets/option_done.png",
-      "title": "Customisation for you",
-      "description": "We create the visa package for you to take to VFS"
-    },
-    {
-      "icon": "../assets/favorite_location.png",
-      "title": "Track your visa",
-      "description": "Track & Receive your visa on your \"My Trips\""
     }
   ]
 }
-
-

@@ -29,12 +29,14 @@ const TestimonialsCarousel: React.FC = () => {
 
   useEffect(() => {
     const id = setInterval(() => {
-      const next = (index + 1) % data.length;
-      listRef.current?.scrollToIndex({ index: next, animated: true });
-      setIndex(next);
+      setIndex(prevIndex => {
+        const nextIndex = (prevIndex + 1) % data.length;
+        listRef.current?.scrollToIndex({ index: nextIndex, animated: true });
+        return nextIndex;
+      });
     }, 3000);
     return () => clearInterval(id);
-  }, [index, data.length]);
+  }, [data.length]);
 
   const renderStars = (rating: number) => {
     return (
