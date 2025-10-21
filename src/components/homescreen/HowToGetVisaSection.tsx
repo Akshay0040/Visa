@@ -134,44 +134,21 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName }) => {
                   </View>
                 </View>
 
-                {/* Insert "Show All" button below Step 2 */}
-                {totalSteps > 4 && !showAll && index === 1 && (
-                  <TouchableOpacity
-                    onPress={handleToggle}
-                    style={styles.showMoreBtn}
-                    activeOpacity={0.8}
-                  >
-                    <LinearGradient
-                      colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={styles.stepPill}
-                    >
-                      <Text style={styles.showMoreText}>
-                        Show All {totalSteps} Steps
-                      </Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                )}
               </View>
             );
           })}
 
-          {/* Show "Show Less" at the bottom when expanded */}
-          {totalSteps > 4 && showAll && (
+          {/* Show "View all" / "View less" button at the bottom */}
+          {totalSteps > 4 && (
             <TouchableOpacity
               onPress={handleToggle}
-              style={styles.showMoreBtn}
               activeOpacity={0.8}
             >
-              <LinearGradient
-                colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.stepPill}
-              >
-                <Text style={styles.showMoreText}>Show Less</Text>
-              </LinearGradient>
+              <View style={styles.viewAllContainer}>
+                <Text style={styles.viewAllText}>
+                  {showAll ? 'View less' : `View all ${totalSteps} steps`}
+                </Text>
+              </View>
             </TouchableOpacity>
           )}
         </View>
@@ -247,14 +224,23 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     color: '#00366B',
   },
-  showMoreBtn: {
-    marginTop: ScaleFont(8),
-    alignSelf: 'center',
+  viewAllContainer: {
+    backgroundColor: '#E6F2FF4D',
+    borderTopWidth: ScaleFont(2),
+    borderTopColor: '#F2F2F8',
+    paddingVertical: ScaleFont(16),
+    marginTop: ScaleFont(12),
+    marginHorizontal: ScaleFont(-20),
+    marginBottom: ScaleFont(-20),
+    borderBottomLeftRadius: ScaleFont(15),
+    borderBottomRightRadius: ScaleFont(15),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  showMoreText: {
+  viewAllText: {
+    color: '#0080FF',
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#00366B',
   },
 });
 

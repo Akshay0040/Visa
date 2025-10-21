@@ -21,6 +21,7 @@ import ChatbotLauncher from '../components/homescreen/ChatbotLauncher';
 import StickyApplyNowBar from '../components/homescreen/StickyApplyNowBar';
 import HowToGetVisaSection from '../components/homescreen/HowToGetVisaSection';
 import WhatWillYouGetSection from '../components/homescreen/WhatWillYouGetSection';
+import CompanyHighlight from '../components/homescreen/CompanyHighlight';
 
 const { height } = Dimensions.get('window');
 
@@ -264,6 +265,9 @@ const CountryScreen: React.FC = () => {
               <HowToGetVisaSection />
             </View>
 
+            {/* Company Highlight */}
+            <CompanyHighlight />
+
             <WhatWillYouGetSection />
 
             {/* FAQs */}
@@ -314,7 +318,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   scrollInner: {
-    paddingHorizontal: ScaleFont(16),
     paddingTop: ScaleFont(15),
     paddingBottom: ScaleFont(100), // extra space to avoid sticky bar overlap
   },
