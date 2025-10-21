@@ -235,7 +235,7 @@ const NationalityWidget: React.FC = () => {
           <Image
             source={{ uri: getFlagUrl(selectedNationality.id) }}
             style={styles.flagCircle}
-            resizeMode="cover"
+           resizeMode="stretch"
           />
         )}
         <Text style={styles.nationalityText}>

@@ -75,11 +75,12 @@ const styles = StyleSheet.create({
         width: ScaleFont(140),
         height: ScaleFont(18),
         borderRadius: ScaleFont(6),
-        marginLeft: ScaleFont(16),
+        marginLeft: ScaleFont(24),
         marginBottom: ScaleFont(14),
     },
     flatListContainer: {
-        paddingHorizontal: ScaleFont(16),
+        marginTop:10,
+        paddingHorizontal: ScaleFont(25),
         paddingBottom: 0,
     },
     column: {
@@ -89,14 +90,14 @@ const styles = StyleSheet.create({
     },
     cardWrapper: {
         width: ScaleFont(165),
-        height: ScaleFont(200),
+        height: ScaleFont(240),
         borderRadius: ScaleFont(16),
         marginBottom: ScaleFont(12), // ✅ reduced gap between rows
         overflow: "visible"
     },
     imageBox: {
         width: "100%",
-        height: ScaleFont(140),
+        height: ScaleFont(180),
         borderRadius: ScaleFont(16),
     },
     overlay: {
