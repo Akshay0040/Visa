@@ -1,107 +1,80 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 import {
-    View,
-    Text,
-    StyleSheet,
-    ImageBackground,
-    TouchableOpacity,
-    StatusBar,
-    Platform,
-    Image,
-} from "react-native";
-import Icon from "react-native-vector-icons/MaterialIcons";
-import LinearGradient from "react-native-linear-gradient";
-import { ScaleFont } from "../../common/ScaleFonts";
-import { Fonts } from "../../common/Fonts";
+  View,
+  Text,
+  StyleSheet,
+  ImageBackground,
+  TouchableOpacity,
+  Platform,
+  Image,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import LinearGradient from 'react-native-linear-gradient';
+import { ScaleFont } from '../../common/ScaleFonts';
+import { Fonts } from '../../common/Fonts';
 
 interface Props {
-    countryName: string;
-    backgroundImage: string;
-    subtitle: string;
-    badgeText: string;
-    bannerText: string;
+  countryName: string;
+  backgroundImage: string;
+  subtitle: string;
+  badgeText: string;
+  bannerText: string;
+  showHeaderTitle?: boolean;
 }
 
 const CountryHeader: React.FC<Props> = ({
-    countryName,
-    backgroundImage,
-    subtitle,
-    badgeText,
-    bannerText,
+  countryName,
+  backgroundImage,
+  subtitle,
+  badgeText,
+  bannerText,
+  showHeaderTitle,
 }) => {
+  const [isFavorite, setIsFavorite] = useState(false);
 
-    const [isFavorite, setIsFavorite] = useState(false);
+  const handleFavoritePress = () => {
+    setIsFavorite(prev => !prev);
+  };
 
-    const handleFavoritePress = () => {
-        setIsFavorite((prev) => !prev);
-    };
-
-    return (
-        <View style={styles.headerContainer}>
-            {/* <StatusBar
+  return (
+    <View style={styles.headerContainer}>
+      {/* <StatusBar
         barStyle="light-content"
         translucent
         backgroundColor="transparent"
       /> */}
-            <ImageBackground
-                source={{ uri: backgroundImage }}
-                style={styles.headerImage}
-                resizeMode="cover"
-            >
-                {/* Gradient overlay for better visibility */}
-                <LinearGradient
-                    colors={["rgba(0,0,0,0.4)", "rgba(0,0,0,0.1)", "transparent"]}
-                    style={styles.overlay}
-                />
+      <ImageBackground
+        source={{ uri: backgroundImage }}
+        style={styles.headerImage}
+        resizeMode="cover"
+      >
+        {/* Gradient overlay for better visibility */}
+        <LinearGradient
+          colors={['rgba(0,0,0,0.4)', 'rgba(0,0,0,0.1)', 'transparent']}
+          style={styles.overlay}
+        />
 
-                <LinearGradient
-                    colors={["transparent", "rgba(153, 148, 148, 0.75)"]} // or transparent→white if you want a white fade
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 0, y: 1 }}
-                    style={styles.bottomFade}
-                />
+        <LinearGradient
+          colors={['transparent', 'rgba(153, 148, 148, 0.75)']} // or transparent→white if you want a white fade
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={styles.bottomFade}
+        />
 
-                <View style={styles.headerTop}>
-                    <TouchableOpacity>
-                        <Image
-                            source={require("../../assets/arrow_left_white.png")}
-                            style={styles.arrowLeftIcon}
-                            resizeMode="contain"
-                        />
-                    </TouchableOpacity>
-                    <View style={styles.headerIcons}>
-                        <TouchableOpacity onPress={handleFavoritePress}>
-                            <Icon
-                                name={isFavorite ? "favorite" : "favorite-border"}
-                                size={26}
-                                color={isFavorite ? "#FF4B4B" : "#fff"}
-                                style={{ marginRight: ScaleFont(15) }}
-                            />
-                        </TouchableOpacity>
-                        <TouchableOpacity>
-                            <Image
-                                source={require("../../assets/share_icon.png")}
-                                style={styles.shareIcon}
-                                resizeMode="contain"
-                            />
-                        </TouchableOpacity>
-                    </View>
-                </View>
+        <View style={styles.headerTop}>
+          <View style={styles.leftGroup}>
+            <TouchableOpacity>
+              <Image
+                source={require('../../assets/arrow_left_white.png')}
+                style={styles.arrowLeftIcon}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
 
-                <View style={styles.headerContent}>
-                    <Text style={styles.countryText}>{countryName}</Text>
-                    <View style={styles.badge}>
-                        <Text style={styles.badgeText}>{badgeText}</Text>
-                    </View>
-                    <Text style={styles.subText}>{subtitle}</Text>
-
-                    <View style={styles.bannerWrapper}>
-                        {/* Left Tail Image */}
-                        <Image
-                            source={require("../../assets/banner_left_tail.png")}
-                            style={styles.bannerLeftTail}
-                        // resizeMode="stretch"
-                        />
+            {showHeaderTitle && (
+              <Text style={styles.headerTitleText}>{countryName}</Text>
+            )}
+          </View>
 
                         {/* Center Gradient Box */}
                         <View>
@@ -115,20 +88,42 @@ const CountryHeader: React.FC<Props> = ({
                         </LinearGradient>
                         </View>
 
-                        {/* Right Tail Image */}
-                        <Image
-                            source={require("../../assets/banner_right_tail.png")}
-                            style={styles.bannerRightTail}
-                        // resizeMode="contain"
-                        />
-                    </View>
+        <View style={styles.headerContent}>
+          <Text style={styles.countryText}>{countryName}</Text>
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{badgeText}</Text>
+          </View>
+          <Text style={styles.subText}>{subtitle}</Text>
 
+          <View style={styles.bannerWrapper}>
+            {/* Left Tail Image */}
+            <Image
+              source={require('../../assets/banner_left_tail.png')}
+              style={styles.bannerLeftTail}
+              // resizeMode="stretch"
+            />
 
+            {/* Center Gradient Box */}
+            <LinearGradient
+              colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.bannerCenter}
+            >
+              <Text style={styles.bannerText}>{bannerText}</Text>
+            </LinearGradient>
 
-                </View>
-            </ImageBackground>
+            {/* Right Tail Image */}
+            <Image
+              source={require('../../assets/banner_right_tail.png')}
+              style={styles.bannerRightTail}
+              // resizeMode="contain"
+            />
+          </View>
         </View>
-    );
+      </ImageBackground>
+    </View>
+  );
 };
 
 export default CountryHeader;

@@ -38,6 +38,7 @@ const CountryScreen: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [showTabs, setShowTabs] = useState(false); // Only becomes true once scrolled
   const [activeTab, setActiveTab] = useState(0);
+  const [showHeaderTitle, setShowHeaderTitle] = useState(false);
 
   const scrollViewRef = useRef<ScrollView>(null);
   const sectionYPositions = useRef<Record<string, number>>({});
@@ -50,8 +51,8 @@ const CountryScreen: React.FC = () => {
   // When scrollY = 0, translateY = 0 (initial position)
   // When scrollY = 150, translateY = -150 (moves up by 150px)
   const contentTranslateY = scrollY.interpolate({
-    inputRange: [0, 150],
-    outputRange: [0, -150],
+    inputRange: [0, 250],
+    outputRange: [0, -200],
     extrapolate: 'clamp',
   });
 
@@ -63,35 +64,35 @@ const CountryScreen: React.FC = () => {
   };
 
   // Handle scroll: show tabs once, track active section
-  const handleScroll = Animated.event(
-    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-    {
-      useNativeDriver: true,
-      listener: (event: any) => {
-        const scrollYValue = event.nativeEvent.contentOffset.y;
+ const handleScroll = Animated.event(
+  [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+  {
+    useNativeDriver: true,
+    listener: (event: any) => {
+      const scrollYValue = event.nativeEvent.contentOffset.y;
 
-        // 🔑 Show tabs ONCE when user scrolls down past 50px — never hide again
-        if (!showTabs && scrollYValue > 50) {
-          setShowTabs(true);
+      if (!showTabs && scrollYValue > 50) {
+        setShowTabs(true);
+      }
+
+      // 👇 Show "Germany" title when user scrolls beyond ~150px
+      setShowHeaderTitle(scrollYValue > 150);
+
+      // determine active section
+      let activeIndex = 0;
+      for (let i = 0; i < SECTIONS.length; i++) {
+        const key = SECTIONS[i].key;
+        const y = sectionYPositions.current[key] || 0;
+        const h = sectionHeights.current[key] || 0;
+        if (scrollYValue >= y - 100 && scrollYValue < y + h - 50) {
+          activeIndex = i;
+          break;
         }
-
-        // Determine which section is currently visible
-        let activeIndex = 0;
-        for (let i = 0; i < SECTIONS.length; i++) {
-          const key = SECTIONS[i].key;
-          const y = sectionYPositions.current[key] || 0;
-          const h = sectionHeights.current[key] || 0;
-
-          // Consider section active if scroll is within its vertical bounds (with tolerance)
-          if (scrollYValue >= y - 100 && scrollYValue < y + h - 50) {
-            activeIndex = i;
-            break;
-          }
-        }
-        setActiveTab(activeIndex);
-      },
-    }
-  );
+      }
+      setActiveTab(activeIndex);
+    },
+  }
+);
 
   // Scroll to a section smoothly
   const scrollToSection = (index: number) => {
@@ -178,6 +179,7 @@ const CountryScreen: React.FC = () => {
         subtitle="If applied before 8 Oct 25, 09:00 pm GST"
         badgeText="Get visa in 3 days"
         bannerText="75,000 of Visas processed by Musafir"
+        showHeaderTitle={showHeaderTitle}
       />
 
       {/* Scrollable Content */}
@@ -319,10 +321,10 @@ const styles = StyleSheet.create({
   },
   scrollInner: {
     paddingTop: ScaleFont(15),
-    paddingBottom: ScaleFont(100), // extra space to avoid sticky bar overlap
+    paddingBottom: ScaleFont(0), // extra space to avoid sticky bar overlap
   },
   scrollTabInner:{
-    paddingBottom: ScaleFont(100), // extra space to avoid sticky bar overlap
+    paddingBottom: ScaleFont(60), // extra space to avoid sticky bar overlap
   },
   contentSectionsWrapper: {
     // paddingHorizontal: ScaleFont(25),
@@ -351,7 +353,7 @@ const styles = StyleSheet.create({
     paddingBottom: ScaleFont(8),
   },
   tabsScrollContent: {
-    paddingHorizontal: ScaleFont(16),
+    paddingHorizontal: ScaleFont(14),
     flexGrow: 1,
   },
   tabItem: {
