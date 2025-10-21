@@ -1,14 +1,24 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
+import VisaSelectionModal from './VisaSelectionModal';
+
+interface VisaDetails {
+  price: string;
+  visaType: string;
+  getDate: string;
+  validity: string;
+  processingTime: string;
+}
 
 interface Props {
   price: string;
   visaType: string;
   getDate: string;
   validity: string;
+  onVisaUpdate?: (visa: VisaDetails) => void;
 }
 
 const VisaInfoCard: React.FC<Props> = ({
@@ -16,7 +26,29 @@ const VisaInfoCard: React.FC<Props> = ({
   visaType,
   getDate,
   validity,
+  onVisaUpdate,
 }) => {
+  const [modalVisible, setModalVisible] = useState(false);
+  const [currentVisa, setCurrentVisa] = useState<VisaDetails>({
+    price,
+    visaType,
+    getDate,
+    validity,
+    processingTime: '3 days',
+  });
+
+  const handleEditPress = () => {
+    setModalVisible(true);
+  };
+
+  const handleVisaUpdate = (updatedVisa: VisaDetails) => {
+    setCurrentVisa(updatedVisa);
+    onVisaUpdate?.(updatedVisa);
+  };
+
+  const handleModalClose = () => {
+    setModalVisible(false);
+  };
   return (
     <View style={styles.container}>
       <View style={styles.cardContainer}>
@@ -32,8 +64,8 @@ const VisaInfoCard: React.FC<Props> = ({
         <View style={styles.contentWrapper}>
           {/* Top Row */}
           <View style={styles.rowBetween}>
-            <Text style={styles.priceText}>{price}</Text>
-            <TouchableOpacity style={styles.editIconWrapper}>
+            <Text style={styles.priceText}>{currentVisa.price}</Text>
+            <TouchableOpacity style={styles.editIconWrapper} onPress={handleEditPress}>
               <Image
                 source={require('../../assets/pencil_country_screen.png')}
                 style={styles.penciletIcon}
@@ -43,7 +75,7 @@ const VisaInfoCard: React.FC<Props> = ({
           </View>
 
           {/* Visa type */}
-          <Text style={styles.visaTypeText}>{visaType}</Text>
+          <Text style={styles.visaTypeText}>{currentVisa.visaType}</Text>
 
           {/* Dotted Divider */}
           <View style={styles.dottedDivider} />
@@ -56,15 +88,23 @@ const VisaInfoCard: React.FC<Props> = ({
                 style={styles.productIcon}
                 resizeMode="contain"
               />
-              <Text style={styles.getVisaText}>{getDate}</Text>
+              <Text style={styles.getVisaText}>{currentVisa.getDate}</Text>
             </View>
 
             <View style={styles.validityBadge}>
-              <Text style={styles.validityText}>{validity}</Text>
+              <Text style={styles.validityText}>{currentVisa.validity}</Text>
             </View>
           </View>
         </View>
       </View>
+
+      {/* Visa Selection Modal */}
+      <VisaSelectionModal
+        visible={modalVisible}
+        onClose={handleModalClose}
+        currentVisa={currentVisa}
+        onVisaUpdate={handleVisaUpdate}
+      />
     </View>
   );
 };
