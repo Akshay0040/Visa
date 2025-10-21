@@ -375,6 +375,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
   },
 
+  
   // Sticky UI
   stickyBarContainer: {
     position: 'absolute',
