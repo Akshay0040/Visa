@@ -1,0 +1,74 @@
+{
+  "visaCategories": [
+    {
+      "id": "purpose",
+      "label": "Visa purpose",
+      "description": "Choose the purpose of your travel.",
+      "options": [
+        { "id": "tourist", "label": "Tourist", "value": "tourist", "available": true },
+        { "id": "business", "label": "Business", "value": "business", "available": true },
+        { "id": "transit", "label": "Transit", "value": "transit", "available": true }
+      ]
+    },
+    {
+      "id": "duration",
+      "label": "Stay duration",
+      "description": "Maximum number of days you are allowed to stay in a single visit.",
+      "options": [
+        { "id": "14", "label": "Up to 14 days", "value": "14", "available": true },
+        { "id": "30", "label": "Up to 30 days", "value": "30", "available": true },
+        { "id": "90", "label": "Up to 90 days", "value": "90", "available": false }
+      ]
+    },
+    {
+      "id": "validity",
+      "label": "Validity period",
+      "description": "The time window during which you can enter Germany after the visa is issued.",
+      "options": [
+        { "id": "30", "label": "30 days", "value": "30", "available": false },
+        { "id": "60", "label": "60 days", "value": "60", "available": true }
+      ]
+    },
+    {
+      "id": "entry",
+      "label": "Entry type",
+      "description": "Single entry allows one visit during the validity period. Multiple entry allows several visits within the validity period.",
+      "options": [
+        { "id": "single", "label": "Single", "value": "single", "available": true },
+        { "id": "multiple", "label": "Multiple", "value": "multiple", "available": true }
+      ]
+    },
+    {
+      "id": "window",
+      "label": "Stay window",
+      "description": "Total stay across multiple visits cannot exceed 90 days in any 180-day period.",
+      "options": [
+        { "id": "90", "label": "90 days within 180 days (rolling)", "value": "90", "available": true }
+      ]
+    }
+  ],
+  "pricingRules": {
+    "basePrice": 2100,
+    "modifiers": {
+      "duration": {
+        "90": 500
+      },
+      "validity": {
+        "180": 300
+      },
+      "entry": {
+        "multiple": 800
+      },
+      "purpose": {
+        "business": 400
+      },
+      "window": {
+        "90": 200
+      }
+    },
+    "processingTimes": {
+      "business": 5,
+      "default": 3
+    }
+  }
+}
