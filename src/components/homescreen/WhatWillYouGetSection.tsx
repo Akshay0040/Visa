@@ -32,19 +32,19 @@ const WhatWillYouGetSection: React.FC = () => {
     <View style={styles.container}>
       <View style={styles.widgetContainer}>
         <Text style={styles.heading}>{sampleVisa.heading}</Text>
-        
+
         <View style={styles.visaContainer}>
           <TouchableOpacity onPress={openGallery} style={styles.visaImageContainer}>
-            <Image 
-              source={getImageSource(sampleVisa.visaImage)} 
+            <Image
+              source={getImageSource(sampleVisa.visaImage)}
               style={styles.visaImage}
               resizeMode="contain"
             />
-            
+
             {/* Stamp overlay positioned exactly as in the image */}
             <View style={styles.stampContainer}>
-              <Image 
-                source={getImageSource(sampleVisa.stampImage)} 
+              <Image
+                source={getImageSource(sampleVisa.stampImage)}
                 style={styles.stampImage}
                 resizeMode="contain"
               />
@@ -59,14 +59,14 @@ const WhatWillYouGetSection: React.FC = () => {
           animationType="fade"
           onRequestClose={closeGallery}
         >
-          <TouchableOpacity 
-            style={styles.modalOverlay} 
-            activeOpacity={1} 
+          <TouchableOpacity
+            style={styles.modalOverlay}
+            activeOpacity={1}
             onPress={closeGallery}
           >
             <View style={styles.modalContent}>
-              <Image 
-                source={getImageSource(sampleVisa.visaImage)} 
+              <Image
+                source={getImageSource(sampleVisa.visaImage)}
                 style={styles.fullScreenImage}
                 resizeMode="contain"
               />

@@ -50,19 +50,55 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
 
     const [email, setEmail] = useState<string>("");
     const [message, setMessage] = useState<string>("");
-    const [searchQuery, setSearchQuery] = useState("");
     const [showDestinationModal, setShowDestinationModal] = useState(false);
+    const [toastVisible, setToastVisible] = useState(false);
+
+    const [countryError, setCountryError] = useState(false);
+    const [emailError, setEmailError] = useState(false);
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    // --- Reset errors when inputs change ---
+    const handleCountryChange = (name: string, countryObj: Country) => {
+
+        setCountry(name);
+        setSelectedNationality(countryObj);
+        if (countryError) setCountryError(false); // reset error
+    };
+
+    const handleEmailChange = (text: string) => {
+        setEmail(text);
+        if (emailError) setEmailError(false); // reset error
+    };
 
     const handleSubmit = async () => {
+        if (!country) {
+            return
+        }
+        let hasError = false;
+
+        // Email validation if entered
+        if (email && !emailRegex.test(email)) {
+            setEmailError(true);
+            hasError = true;
+        }
+
+        if (hasError) return;
+
+        // All validations passed
         const payload = { country, email, message };
         console.log("Submitting request:", payload);
-        await new Promise((res) => setTimeout(res, 1000)); // simulate 1s API request
-        Alert.alert("Success", "Request sent successfully!");
-        onSubmit?.(payload);
+        // Reset fields
         setCountry("");
+        setSelectedNationality(null);
         setEmail("");
         setMessage("");
-        onClose();
+
+        // Show toast
+        setToastVisible(true);
+
+        // Optionally call external onSubmit
+        onSubmit?.(payload);
     };
 
     return (
@@ -77,6 +113,13 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                 style={{ flex: 1 }}
             >
                 <View style={styles.overlay}>
+                    {/* <CustomToast
+                        visible={toastVisible}
+                        type="success"
+                        message="Thank you. We’ve recorded your request. We’ll notify you if this destination becomes available."
+                        onHide={handleToastHide} // hide toast and close modal
+                    /> */}
+
                     <View style={styles.sheet}>
                         {/* Back Button */}
                         <View style={styles.closeWrapper}>
@@ -94,7 +137,6 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                         </View>
 
                         {/* Country Dropdown */}
-
                         <TouchableOpacity
                             style={styles.inputBox}
                             onPress={() => {
@@ -102,7 +144,10 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                             }}>
                             <View style={styles.inputLeft}>
                                 {selectedNationality && (
-                                    <Image source={{ uri: selectedNationality.flag }} style={styles.flagSmall} />
+                                    <Image
+                                        source={{ uri: selectedNationality.flag }}
+                                        style={styles.flagSmall}
+                                    />
                                 )}
                                 <Text style={styles.inputText} numberOfLines={1}>
                                     {country || "Select Country"}
@@ -118,76 +163,64 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                         <View style={{ marginVertical: ScaleFont(1) }}>
                             <Text style={{ fontFamily: Fonts.PoppinsMedium, marginBottom: 4 }}>Email</Text>
                             <TextInput
-                                style={[styles.searchInput]}
+                                style={[
+                                    styles.searchInput,
+                                    { borderColor: emailError ? "red" : "#E0E0E0" },
+                                ]}
                                 placeholder="Email"
                                 placeholderTextColor="#7A7A7A"
-                                value={message}
-                                onChangeText={setMessage}
+                                value={email}
+                                onChangeText={handleEmailChange}
                                 multiline
-
                             />
-
                         </View>
 
-                        {/* Message Textarea */}
-                        <View style={{ marginVertical: ScaleFont(10), }}>
+                        {/* Message Input */}
+                        <View style={{ marginVertical: ScaleFont(10) }}>
                             <Text style={{ fontFamily: Fonts.PoppinsMedium, marginBottom: 4 }}>Message</Text>
                             <TextInput
                                 style={styles.searchMessageInput}
                                 placeholder="Enter your message"
                                 placeholderTextColor="#7A7A7A"
-                                value={searchQuery}
-                                onChangeText={setSearchQuery}
+                                value={message}
+                                onChangeText={setMessage}
                             />
                         </View>
 
                         {/* Submit Button */}
-                        {/* <TouchableOpacity
-                            style={[
-                                styles.saveButton,
-                                { backgroundColor: country ? "#0084FF" : "#B5B5B5",
-                                     borderBottomColor: country ? '#7a7878' : '#0868cfff',
-                                },
-                            ]}
-                            disabled={!country}
-                            onPress={handleSubmit}
-                        >
-                            <Text style={styles.submitButtonText}>Send Request</Text>
-                        </TouchableOpacity> */}
                         <TouchableOpacity
                             style={[
                                 styles.saveButton,
                                 {
                                     backgroundColor: country ? "#0084FF" : "#B5B5B5",
                                     borderBottomColor: country ? '#0868cfff' : '#7a7878',
-
                                 },
                             ]}
+                            onPress={handleSubmit}
                         >
-
                             <Text style={styles.submitButtonText}>Send Request</Text>
                         </TouchableOpacity>
                     </View>
+
                     {showDestinationModal && (
                         <SearchDestinationModal
                             visible={showDestinationModal}
                             destinations={destinations}
                             onClose={() => setShowDestinationModal(false)}
                             onSelect={(country) => {
-                                setCountry(country.name);
-                                setSelectedNationality(country)
-                                setShowDestinationModal(false);
+                                handleCountryChange(country.name, country);
+                                setShowDestinationModal(false); // 👈 close modal after selection
                             }}
+                            isRequestDestination={true}
                         />
                     )}
-
                 </View>
             </KeyboardAvoidingView>
-
         </Modal>
-
     );
 };
+
+
 
 export default RequestDestinationModal;
 
@@ -197,6 +230,23 @@ const styles = StyleSheet.create({
         justifyContent: "flex-end",
         backgroundColor: "rgba(0,0,0,0.4)",
     },
+    customToast: {
+        position: "absolute",
+        top: Platform.OS === "ios" ? 60 : 40, // leave space for status bar
+        left: 20,
+        right: 20,
+        backgroundColor: "#28a745", // green success color
+        padding: ScaleFont(12),
+        borderRadius: ScaleFont(12),
+        alignItems: "center",
+        zIndex: 9999, // make sure it's above everything
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 3,
+        elevation: 5,
+    },
+
     flagSmall: {
         width: ScaleFont(18),
         height: ScaleFont(18),
@@ -319,7 +369,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: ScaleFont(10),
         paddingVertical: ScaleFont(10), // add vertical padding
         textAlignVertical: "top",
-        height: ScaleFont(100),      // ensures text starts at the top for multiline
+        // height: ScaleFont(100),      // ensures text starts at the top for multiline
     },
 
 });
