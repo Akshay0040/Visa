@@ -14,6 +14,7 @@ import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import Icon from "react-native-vector-icons/MaterialIcons";
+import MonthYearPickerModal from './MonthYearPickerModal';
 
 
 
@@ -33,6 +34,10 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
     new Date().toISOString().split('T')[0]
   );
   const [tempSelectedDate, setTempSelectedDate] = useState('');
+  const [showMonthYearModal, setShowMonthYearModal] = useState(false);
+  const [calendarKey, setCalendarKey] = useState(0);
+
+
 
   useEffect(() => {
     if (isVisible) {
@@ -75,12 +80,20 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
           </View>
           <View style={styles.calendarView}>
             <Calendar
-              key={currentMonth}
+              key={calendarKey}
+              current={currentMonth}
               style={{ height: 6 * 70 }}
               minDate={new Date().toISOString().split('T')[0]}
               onDayPress={(day) => setTempSelectedDate(day.dateString)}
               current={currentMonth}
-              monthFormat={'MMMM yyyy'}
+              renderHeader={(date) => (
+                <TouchableOpacity onPress={() => setShowMonthYearModal(true)}>
+                  <Text style={styles.headerTitle1}>
+                    {date.toString('MMMM  yyyy')}
+                  </Text>
+                </TouchableOpacity>
+              )}
+
               hideExtraDays={false}
               showSixWeeks={true}
               renderArrow={(direction) => {
@@ -177,6 +190,9 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                 const isToday =
                   new Date().toISOString().split('T')[0] === date.dateString;
                 let textColor = '#000'; // default color
+                if (isToday) {
+                  textColor = '#0087FA'; // ✅ White text
+                }
                 if (isSelected) {
                   textColor = 'white';
                 } else if (state === 'disabled') {
@@ -223,7 +239,7 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                           height: 5,
                           borderRadius: 2.5,
                           backgroundColor: '#007AFF',
-                          marginTop: 2,
+                          marginTop: -5,
                         }}
                       />
                     )}
@@ -242,7 +258,10 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
           <TouchableOpacity
             style={[
               styles.confirmButton,
-              { backgroundColor: tempSelectedDate ? '#007AFF' : '#d3d3d3' }, // blue if selected, grey if not
+              {
+                backgroundColor: tempSelectedDate ? "#0080FF" : "#BDBFC1",
+                borderColor: tempSelectedDate ? "#0868cf" : "#7e7e7e",
+              },
             ]}
             onPress={() => {
               if (tempSelectedDate) {
@@ -258,6 +277,19 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
 
         </View>
       </View>
+      <MonthYearPickerModal
+        isVisible={showMonthYearModal}
+        initialMonth={new Date(currentMonth).getMonth()}
+        initialYear={new Date(currentMonth).getFullYear()}
+        onClose={() => setShowMonthYearModal(false)}
+        onSelect={(month, year) => {
+          const newDate = `${year}-${String(month + 1).padStart(2, "0")}-01`;
+          setCurrentMonth(newDate);
+          setCalendarKey((prev) => prev + 1);
+          // setTempSelectedDate('');
+        }}
+      />
+
     </Modal >
   );
 };
@@ -294,6 +326,11 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(16),
     color: '#003669',
     fontFamily: Fonts.PoppinsSemiBold,
+  },
+  headerTitle1: {
+    fontSize: ScaleFont(14),
+    color: '#494E50',
+    fontFamily: Fonts.PoppinsMedium,
   },
   closeButton: {
     fontSize: 28,
@@ -336,16 +373,18 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
   },
   confirmButton: {
-    backgroundColor: '#007AFF',
-    paddingVertical: 15,
-    borderRadius: 10,
-    alignItems: 'center',
+    width: "100%",
+    paddingVertical: ScaleFont(16),
+    borderRadius: ScaleFont(10),
+    marginTop: ScaleFont(25),
+    borderBottomWidth: ScaleFont(6),
+    elevation: ScaleFont(3),
   },
   confirmButtonText: {
-    color: 'white',
-    fontSize: 18,
-    fontWeight: 'bold',
-    fontFamily: Fonts.PoppinsSemiBold,
+    color: "#fff",
+    textAlign: "center",
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsMedium,
   },
 });
 

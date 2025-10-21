@@ -150,7 +150,7 @@ export default function BannerSection({ loading = false }) {
                 /> */}
                 <FastImage
                   style={styles.gif}
-                  source={require('../../assets/inspire_me.gif')}
+                  source={require('../../assets/inspireMeGif.gif')}
                   resizeMode={FastImage.resizeMode.contain}
                 />
 
@@ -184,8 +184,10 @@ const styles = StyleSheet.create({
   gif: {
 
     width: ScaleFont(30),   // adjust size as needed
-    height: ScaleFont(20),
-    margin: ScaleFont(10),
+    height: ScaleFont(30),
+    margin: ScaleFont(3),
+    marginLeft: 8,
+    borderRadius: 50,
   },
   gradientContainer: {
     position: 'absolute',
