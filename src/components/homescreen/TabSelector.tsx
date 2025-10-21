@@ -113,6 +113,7 @@ export default function TabSelector() {
 
       try {
         const result: any = await ApiService.request("visa/visamodes?language=en-US", "", 'GET');
+        console.log("#Apiss",result.Response)
         if (result?.Response) {
           const formattedVisaModes = result.Response.map((item: VisaMode) => ({
             Code: item.Code,   // uppercase key to match your UI
@@ -385,7 +386,7 @@ export default function TabSelector() {
                 <Text style={styles.dateFieldPlaceholder}>
                   {selectedTravelDate
                     ? `${selectedTravelDate}`
-                    : 'Select travel date or range below'}
+                    : 'Select travel date'}
                 </Text>
                 <Image
                   // source={require('../../assets/calendar.png')}
