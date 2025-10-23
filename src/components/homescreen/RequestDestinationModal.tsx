@@ -127,7 +127,7 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                                 style={styles.closeCircle}
                                 onPress={onClose}
                             >
-                                <Icon name="arrow-back" size={24} color="#000" />
+                                <Icon name="close" size={24} color="#000000" />
                             </TouchableOpacity>
                         </View>
 
@@ -161,13 +161,13 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
 
                         {/* Email Input */}
                         <View style={{ marginVertical: ScaleFont(1) }}>
-                            <Text style={{ fontFamily: Fonts.PoppinsMedium, marginBottom: 4 }}>Email</Text>
+                            <Text style={{ fontFamily: Fonts.PoppinsRegular,  color: "#00366B", }}>Email (optional)</Text>
                             <TextInput
                                 style={[
                                     styles.searchInput,
                                     { borderColor: emailError ? "red" : "#E0E0E0" },
                                 ]}
-                                placeholder="Email"
+                                placeholder="Enter your email to be notified"
                                 placeholderTextColor="#7A7A7A"
                                 value={email}
                                 onChangeText={handleEmailChange}
@@ -177,10 +177,10 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
 
                         {/* Message Input */}
                         <View style={{ marginVertical: ScaleFont(10) }}>
-                            <Text style={{ fontFamily: Fonts.PoppinsMedium, marginBottom: 4 }}>Message</Text>
+                            <Text style={{ fontFamily: Fonts.PoppinsRegular, color: "#00366B", }}>Message (optional)</Text>
                             <TextInput
                                 style={styles.searchMessageInput}
-                                placeholder="Enter your message"
+                                placeholder="Tell us more (e.g., visa type or purpose of travel)"
                                 placeholderTextColor="#7A7A7A"
                                 value={message}
                                 onChangeText={setMessage}

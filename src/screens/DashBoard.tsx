@@ -85,7 +85,7 @@ const VisaInfoSection: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: '#fff', paddingBottom: 40 },
+  container: { backgroundColor: '#fff' },
 });
 
 export default VisaInfoSection;

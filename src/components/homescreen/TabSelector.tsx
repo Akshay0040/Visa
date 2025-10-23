@@ -113,7 +113,7 @@ export default function TabSelector() {
 
       try {
         const result: any = await ApiService.request("visa/visamodes?language=en-US", "", 'GET');
-        console.log("#Apiss",result.Response)
+        console.log("#Apiss", result.Response)
         if (result?.Response) {
           const formattedVisaModes = result.Response.map((item: VisaMode) => ({
             Code: item.Code,   // uppercase key to match your UI
@@ -198,7 +198,7 @@ export default function TabSelector() {
               backgroundColor: 'white',
               borderTopLeftRadius: 16,
               borderTopRightRadius: 16,
-              maxHeight: '80%',
+              // maxHeight: '80%',
               paddingTop: 30, // leave space for close button
               paddingHorizontal: 20,
               paddingBottom: 20,
@@ -213,7 +213,7 @@ export default function TabSelector() {
             </View>
 
             {/* Visa Chips List */}
-            <FlatList
+            {/* <FlatList
               data={visas}
               keyExtractor={(item) => item.Code}
               numColumns={2} // two items per row
@@ -241,7 +241,39 @@ export default function TabSelector() {
                 </TouchableOpacity>
               )}
               contentContainerStyle={{ paddingVertical: 10 }}
+            /> */}
+            <FlatList
+              data={visas}
+              keyExtractor={(item) => item.Code}
+              numColumns={2}
+              columnWrapperStyle={
+                visas.length < 2
+                  ? { justifyContent: 'center' } // center single item
+                  : { justifyContent: 'flex-start' } // normal spacing for 2+
+              }
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={[
+                    styles.visaChip,
+                    { margin: 5 },
+                  ]}
+                  onPress={() => console.log(item)}
+                >
+                  <View style={styles.visaChipLeft}>
+                    <Image
+                      source={{ uri: item.Url }}
+                      style={styles.visaChipIcon}
+                    />
+                    <Text style={styles.visaChipText} numberOfLines={2}>
+                      {item.Name}
+                    </Text>
+                    <MaterialIcons name="chevron-right" size={18} color="#003669" />
+                  </View>
+                </TouchableOpacity>
+              )}
+              contentContainerStyle={{ paddingVertical: 10 }}
             />
+             
           </View>
         </View>
       </Modal>
@@ -287,7 +319,7 @@ export default function TabSelector() {
                 activeOpacity={0.8}
               >
                 <Text style={styles.searchInput} numberOfLines={1}>
-                  {"Search for country or city"}
+                  {"Search by country or city"}
                 </Text>
                 <Image
                   source={require('../../assets/search.png')}

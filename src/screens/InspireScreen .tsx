@@ -15,9 +15,11 @@ import { Fonts } from '../common/Fonts';
 import { useNavigation } from '@react-navigation/native';
 import Svg, {
   Text as SvgText,
-  Defs,
+  Defs, Rect,
   LinearGradient as SvgLinearGradient,
   Stop,
+  Circle,
+  RadialGradient,
 } from 'react-native-svg';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigations/AppNavigator';
@@ -25,6 +27,7 @@ import FastImage from 'react-native-fast-image';
 import { useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import { KeyboardAvoidingView, Platform } from 'react-native';
+
 
 const { width } = Dimensions.get('window');
 
@@ -144,21 +147,21 @@ const InspireScreen = () => {
 
   const handleScroll = (event: any) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-    
+
     // Show scroll indicator
     setScrollIndicatorVisible(true);
-    
+
     // Calculate scroll indicator position (percentage)
     // Since FlatList is inverted, we need to invert the scroll calculation
     const totalScrollableHeight = contentSize.height - layoutMeasurement.height;
     const scrollPercentage = Math.abs(contentOffset.y) / totalScrollableHeight;
     const maxScrollIndicatorOffset = layoutMeasurement.height - ScaleFont(60); // 60 is indicator height
-    
+
     // Invert the position since the list is inverted
     const indicatorPosition = maxScrollIndicatorOffset - (scrollPercentage * maxScrollIndicatorOffset);
-    
+
     setScrollIndicatorPosition(Math.max(0, Math.min(indicatorPosition, maxScrollIndicatorOffset)));
-    
+
     // Hide indicator after scrolling stops
     if (scrollTimeoutRef.current) {
       clearTimeout(scrollTimeoutRef.current);
@@ -248,7 +251,7 @@ const InspireScreen = () => {
         {/* Circular Icon */}
         {showOptions && !fromLauncher && (
           <View style={styles.iconContainer}>
-            <LinearGradient
+            {/* <LinearGradient
               colors={['#D536F6', '#0AB1BA']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
@@ -260,7 +263,42 @@ const InspireScreen = () => {
                   source={require('../assets/inspire_me.gif')}
                 />
               </View>
-            </LinearGradient>
+            </LinearGradient> */}
+            <View style={styles.gradientCircle}>
+              <Svg
+                height={ScaleFont(47)}
+                width={ScaleFont(47)}
+                style={{ position: 'absolute' }}
+              >
+                <Defs>
+                  <RadialGradient
+                    id="circleGradient"
+                    cx="50%"
+                    cy="50%"
+                    r="50%"
+                    fx="50%"
+                    fy="50%"
+                  >
+                    <Stop offset="50%" stopColor="#D536F6" />
+                    <Stop offset="50%" stopColor="#0AB1BA" />
+                  </RadialGradient>
+                </Defs>
+                <Circle
+                  cx={ScaleFont(47) / 2}
+                  cy={ScaleFont(47) / 2}
+                  r={ScaleFont(47) / 2}
+                  fill="url(#circleGradient)"
+                />
+              </Svg>
+
+              {/* Inner white circle with the image */}
+              <View style={styles.innerCircle}>
+                <FastImage
+                  style={styles.inspirelogo}
+                  source={require('../assets/inspire_me.gif')}
+                />
+              </View>
+            </View>
             <Svg height="50" width="250">
               <Defs>
                 <SvgLinearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
@@ -319,20 +357,20 @@ const InspireScreen = () => {
               data={
                 fromLauncher
                   ? [
-                      ...(showLauncherChips
-                        ? [{ type: 'chips', id: 'launcher-chips' }]
-                        : []),
-                      ...chatMessages.slice().reverse(),
-                      ...(showOlderChats
-                        ? [{ type: 'viewOlder', id: 'view-older' }]
-                        : []),
-                      ...(showOlderChats
-                        ? olderChatHistory.slice().reverse()
-                        : []),
-                      ...(!showOlderChats
-                        ? [{ type: 'viewOlder', id: 'view-older' }]
-                        : []),
-                    ]
+                    ...(showLauncherChips
+                      ? [{ type: 'chips', id: 'launcher-chips' }]
+                      : []),
+                    ...chatMessages.slice().reverse(),
+                    ...(showOlderChats
+                      ? [{ type: 'viewOlder', id: 'view-older' }]
+                      : []),
+                    ...(showOlderChats
+                      ? olderChatHistory.slice().reverse()
+                      : []),
+                    ...(!showOlderChats
+                      ? [{ type: 'viewOlder', id: 'view-older' }]
+                      : []),
+                  ]
                   : chatMessages.slice().reverse()
               }
               inverted
@@ -359,29 +397,7 @@ const InspireScreen = () => {
                     </View>
                   );
                 }
-                if (item.type === 'chips' && fromLauncher) {
-                  return (
-                    <View style={styles.chipsContainer}>
-                      {launcherChips.map((chip, index) => (
-                        <TouchableOpacity
-                          key={index}
-                          style={styles.chipButton}
-                          onPress={() => {
-                            setInput(chip);
-                            sendMessage(chip);
-                            setShowLauncherChips(false);
-                          }}
-                        >
-                          <Text style={styles.buttonText}>{chip}</Text>
-                          <Image
-                            source={require('../assets/arrow_top.png')}
-                            style={styles.icon}
-                          />
-                        </TouchableOpacity>
-                      ))}
-                    </View>
-                  );
-                }
+                 
                 return renderChatItem({ item });
               }}
               onContentSizeChange={() => {
@@ -410,18 +426,51 @@ const InspireScreen = () => {
         )}
 
         {/* Input Bar */}
-        <LinearGradient
-          colors={['#c28fff', '#91b0ff']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.gradientBorder}
-        >
-          <View style={styles.inputInner}>
+        <View style={{ marginVertical: ScaleFont(20), marginHorizontal: ScaleFont(10) }}>
+          {/* SVG Gradient Background */}
+          <Svg
+            height={ScaleFont(60)} // same as input container height
+            width="100%"
+            style={{ borderRadius: ScaleFont(16) }}
+          >
+            <Defs>
+              <SvgLinearGradient id="inputGradient" x1="0" y1="0" x2="1" y2="1">
+                <Stop offset="0" stopColor="#c28fff" />
+                <Stop offset="1" stopColor="#91b0ff" />
+              </SvgLinearGradient>
+            </Defs>
+
+            <Rect
+              x="0"
+              y="0"
+              width="100%"
+              height={ScaleFont(60)}
+              rx={ScaleFont(16)} // border radius
+              fill="url(#inputGradient)"
+            />
+          </Svg>
+
+          {/* Input & Button overlay */}
+          <View
+            style={{
+              position: 'absolute',
+              top: ScaleFont(2),
+              left: ScaleFont(2),
+              right: ScaleFont(2),
+              bottom: ScaleFont(2),
+              flexDirection: 'row',
+              alignItems: 'center',
+              backgroundColor: '#fff',
+              borderRadius: ScaleFont(14),
+              paddingHorizontal: ScaleFont(6),
+              paddingVertical: ScaleFont(5),
+            }}
+          >
             <TextInput
-              style={styles.input}
+              style={{ flex: 1, fontSize: ScaleFont(14) }}
               value={input}
               onChangeText={setInput}
-              cursorColor={'#000000'}
+              cursorColor="#000000"
             />
             <TouchableOpacity
               style={[
@@ -442,7 +491,7 @@ const InspireScreen = () => {
               />
             </TouchableOpacity>
           </View>
-        </LinearGradient>
+        </View>
       </LinearGradient>
     </KeyboardAvoidingView>
   );

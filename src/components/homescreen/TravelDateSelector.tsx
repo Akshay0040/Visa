@@ -39,13 +39,26 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
 
 
 
+  // useEffect(() => {
+  //   if (isVisible) {
+  //     const today = new Date().toISOString().split('T')[0];
+  //     setCurrentMonth(today);
+  //     setTempSelectedDate(selectedDate);
+  //   }
+  // }, [isVisible]);
   useEffect(() => {
-    if (isVisible) {
-      const today = new Date().toISOString().split('T')[0];
-      setCurrentMonth(today);
-      setTempSelectedDate(selectedDate);
-    }
-  }, [isVisible]);
+  if (isVisible) {
+    const defaultMonth = selectedDate
+      ? selectedDate.slice(0, 7) + '-01' // YYYY-MM-01
+      : new Date().toISOString().split('T')[0]; // today
+
+    setCurrentMonth(defaultMonth);
+    setTempSelectedDate(selectedDate);
+    setCalendarKey((prev) => prev + 1); // force calendar re-render
+  }
+}, [isVisible]);
+
+
 
   LocaleConfig.locales['custom'] = {
     monthNames: [
@@ -128,19 +141,37 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                 );
               }}
 
+              // onPressArrowLeft={(subtractMonth) => {
+              //   const newMonth = new Date(currentMonth);
+              //   newMonth.setMonth(newMonth.getMonth() - 1);
+
+              //   const today = new Date();
+              //   today.setDate(1); // first day of this month
+
+              //   // Prevent going to past months
+              //   if (newMonth >= today) {
+              //     subtractMonth();
+              //     setCurrentMonth(newMonth.toISOString().slice(0, 10));
+              //   }
+              // }}
               onPressArrowLeft={(subtractMonth) => {
                 const newMonth = new Date(currentMonth);
                 newMonth.setMonth(newMonth.getMonth() - 1);
 
-                const today = new Date();
-                today.setDate(1); // first day of this month
+                const minDate = new Date(); // today
+                minDate.setDate(1); // only compare months, not days
 
-                // Prevent going to past months
-                if (newMonth >= today) {
+                // Allow going back until current month (but not before)
+                if (
+                  newMonth.getFullYear() > minDate.getFullYear() ||
+                  (newMonth.getFullYear() === minDate.getFullYear() &&
+                    newMonth.getMonth() >= minDate.getMonth())
+                ) {
                   subtractMonth();
                   setCurrentMonth(newMonth.toISOString().slice(0, 10));
                 }
               }}
+
 
               onPressArrowRight={(addMonth) => {
                 const newMonth = new Date(currentMonth);

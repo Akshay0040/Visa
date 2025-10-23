@@ -230,9 +230,12 @@ const SearchDestinationModal: React.FC<Props> = ({
                             // ✅ Show “No destination found” when list is empty
                             ListEmptyComponent={() => (
                                 !isRequestDestination ? (
+                                    <View style={{flexDirection:'column'}}>
+                                         {/* <Text style={styles.noDestiationText}>No destination found</Text> */}
                                     <TouchableOpacity onPress={handleNoDestinationClick} activeOpacity={0.7}>
                                         <Text style={styles.noResultsText}>Can’t find your destination?</Text>
                                     </TouchableOpacity>
+                                    </View>
                                 ) : (
                                     <View /> // 👈 Empty view when isRequestDestination = false
                                 )
@@ -364,10 +367,18 @@ const styles = StyleSheet.create({
     },
     noResultsText: {
         textAlign: "center",
-        color: "#000000",
+        color: "#3F6B96",
+        marginTop: ScaleFont(10),
+        fontFamily: Fonts.PoppinsItalic,
+        fontSize: ScaleFont(13),
+        marginBottom: ScaleFont(30),
+    },
+     noDestiationText: {
+        textAlign: "center",
+        color: "#757779ff",
         marginTop: ScaleFont(10),
         fontFamily: Fonts.PoppinsRegular,
-        fontSize: ScaleFont(13),
+        fontSize: ScaleFont(10),
         marginBottom: ScaleFont(30),
     },
 });

@@ -191,18 +191,8 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
                         />
 
                     )}
-
-                    {/* Disabled Continue Button (for design consistency) */}
-                    <View
-                        style={[
-                            styles.continueButton,
-                            { backgroundColor: "#D3D3D3" },
-                        ]}
-                    >
-                        <Text style={styles.continueText}>Continue</Text>
-                    </View>
                 </View>
-            </View>
+            </View> 
         </Modal>
     );
 };

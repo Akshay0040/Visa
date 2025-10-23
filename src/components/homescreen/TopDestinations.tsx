@@ -94,10 +94,11 @@ const TopDestinations = () => {
         // );
 
         // setDestinations(mappedData);
-        // setLoading(false);
+        setDestinations(destinations1);
+        setLoading(false);
 
         // 2️⃣ Optional: fetch API and replace later
-        fetchTopDestinations();
+        // fetchTopDestinations();
 
     }, []);
 
@@ -208,7 +209,7 @@ const styles = StyleSheet.create({
     },
     column: {
         flexDirection: 'column',
-        marginRight: ScaleFont(5),
+        marginRight: ScaleFont(30),
         width: ScaleFont(180),
     },
     
