@@ -22,6 +22,17 @@ import StickyApplyNowBar from '../components/homescreen/StickyApplyNowBar';
 import HowToGetVisaSection from '../components/homescreen/HowToGetVisaSection';
 import WhatWillYouGetSection from '../components/homescreen/WhatWillYouGetSection';
 import CompanyHighlight from '../components/homescreen/CompanyHighlight';
+import CountryHeaderSkeleton from '../components/skeletons/CountryHeaderSkeleton';
+import HeaderRowSkeleton from '../components/skeletons/CountryHeaderRowSkeleton';
+import VisaInfoCardSkeleton from '../components/skeletons/VisaInfoCardSkeleton';
+import DocumentsRequiredCardSkeleton from '../components/skeletons/DocumentsRequiredCardSkeleton';
+import SecurityNoteSkeleton from '../components/skeletons/SecurityNoteSkeleton';
+import HowToGetVisaSectionSkeleton from '../components/skeletons/HowToGetVisaSectionSkeleton';
+import CompanyHighlightSkeleton from '../components/skeletons/CompanyHighlightSkeleton';
+import WhatWillYouGetSkeleton from '../components/skeletons/WhatWillYouGetSkeleton';
+import FaqSkeleton from '../components/skeletons/FaqSkeleton';
+import CountryFooterSkeleton from '../components/skeletons/CountryFooterSkeleton';
+
 
 const { height } = Dimensions.get('window');
 
@@ -43,10 +54,10 @@ const CountryScreen: React.FC = () => {
   const scrollViewRef = useRef<ScrollView>(null);
   const sectionYPositions = useRef<Record<string, number>>({});
   const sectionHeights = useRef<Record<string, number>>({});
-  
+
   // Animated value for scroll position
   const scrollY = useRef(new Animated.Value(0)).current;
-  
+
   // Interpolate scroll position to translate the content container upward
   // When scrollY = 0, translateY = 0 (initial position)
   // When scrollY = 150, translateY = -150 (moves up by 150px)
@@ -64,35 +75,35 @@ const CountryScreen: React.FC = () => {
   };
 
   // Handle scroll: show tabs once, track active section
- const handleScroll = Animated.event(
-  [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-  {
-    useNativeDriver: true,
-    listener: (event: any) => {
-      const scrollYValue = event.nativeEvent.contentOffset.y;
+  const handleScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+    {
+      useNativeDriver: true,
+      listener: (event: any) => {
+        const scrollYValue = event.nativeEvent.contentOffset.y;
 
-      if (!showTabs && scrollYValue > 50) {
-        setShowTabs(true);
-      }
-
-      // 👇 Show "Germany" title when user scrolls beyond ~150px
-      setShowHeaderTitle(scrollYValue > 150);
-
-      // determine active section
-      let activeIndex = 0;
-      for (let i = 0; i < SECTIONS.length; i++) {
-        const key = SECTIONS[i].key;
-        const y = sectionYPositions.current[key] || 0;
-        const h = sectionHeights.current[key] || 0;
-        if (scrollYValue >= y - 100 && scrollYValue < y + h - 50) {
-          activeIndex = i;
-          break;
+        if (!showTabs && scrollYValue > 50) {
+          setShowTabs(true);
         }
-      }
-      setActiveTab(activeIndex);
-    },
-  }
-);
+
+        // 👇 Show "Germany" title when user scrolls beyond ~150px
+        setShowHeaderTitle(scrollYValue > 150);
+
+        // determine active section
+        let activeIndex = 0;
+        for (let i = 0; i < SECTIONS.length; i++) {
+          const key = SECTIONS[i].key;
+          const y = sectionYPositions.current[key] || 0;
+          const h = sectionHeights.current[key] || 0;
+          if (scrollYValue >= y - 100 && scrollYValue < y + h - 50) {
+            activeIndex = i;
+            break;
+          }
+        }
+        setActiveTab(activeIndex);
+      },
+    }
+  );
 
   // Scroll to a section smoothly
   const scrollToSection = (index: number) => {
@@ -120,11 +131,34 @@ const CountryScreen: React.FC = () => {
   // Loading state
   if (loading || !data) {
     return (
-      <View>
-        <ActivityIndicator />
+      <View style={styles.container}>
+        {/* 🔝 Fixed header skeleton */}
+        <CountryHeaderSkeleton />
+
+        {/* 🧭 Scrollable skeletons */}
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.skeletonScrollContainer}
+        >
+          <HeaderRowSkeleton />
+          <VisaInfoCardSkeleton />
+          <DocumentsRequiredCardSkeleton />
+          <SecurityNoteSkeleton />
+          <HowToGetVisaSectionSkeleton />
+          <CompanyHighlightSkeleton />
+          <WhatWillYouGetSkeleton />
+          <FaqSkeleton />
+
+        </ScrollView>
+
+        {/* 🔚 Fixed sticky elements */}
+        <View style={styles.stickyBarContainer}>
+          <CountryFooterSkeleton />
+        </View>
       </View>
     );
   }
+
 
   // Mock documents (replace with real data if needed)
   const documents = [
@@ -164,6 +198,48 @@ const CountryScreen: React.FC = () => {
       desc: 'Auto scanned and auto filled',
       icon: require('../assets/passport_icon.png'),
     },
+    {
+      id: '7',
+      name: 'ID 6',
+      desc: 'Auto scanned and auto filled',
+      icon: require('../assets/passport_icon.png'),
+    },
+    {
+      id: '8',
+      name: 'ID 6',
+      desc: 'Auto scanned and auto filled',
+      icon: require('../assets/passport_icon.png'),
+    },
+    {
+      id: '9',
+      name: 'ID 6',
+      desc: 'Auto scanned and auto filled',
+      icon: require('../assets/passport_icon.png'),
+    },
+    {
+      id: '10',
+      name: 'ID 6',
+      desc: 'Auto scanned and auto filled',
+      icon: require('../assets/passport_icon.png'),
+    },
+    {
+      id: '11',
+      name: 'ID 6',
+      desc: 'Auto scanned and auto filled',
+      icon: require('../assets/passport_icon.png'),
+    },
+    {
+      id: '12',
+      name: 'ID 6',
+      desc: 'Auto scanned and auto filled',
+      icon: require('../assets/passport_icon.png'),
+    },
+    {
+      id: '13',
+      name: 'ID 6',
+      desc: 'Auto scanned and auto filled',
+      icon: require('../assets/passport_icon.png'),
+    },
   ];
 
   const handleComparePress = () => {
@@ -183,7 +259,7 @@ const CountryScreen: React.FC = () => {
       />
 
       {/* Scrollable Content */}
-      <Animated.View 
+      <Animated.View
         style={[
           styles.contentContainer,
           {
@@ -245,7 +321,8 @@ const CountryScreen: React.FC = () => {
               </View>
               <VisaInfoCard
                 price="₹2100"
-                visaType="Tourist e-Visa • 30 days stay • Single entry"
+                visaType="Tourist e-Visa  •  30 days stay  •  Single entry"
+                stayValidity="90 days within 180 days (rolling)"
                 getDate="Get on 11 Oct 2025"
                 validity="Validity: 60 days"
               />
@@ -323,7 +400,7 @@ const styles = StyleSheet.create({
     paddingTop: ScaleFont(15),
     paddingBottom: ScaleFont(0), // extra space to avoid sticky bar overlap
   },
-  scrollTabInner:{
+  scrollTabInner: {
     paddingBottom: ScaleFont(60), // extra space to avoid sticky bar overlap
   },
   contentSectionsWrapper: {
@@ -375,7 +452,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
   },
 
-  
+
   // Sticky UI
   stickyBarContainer: {
     position: 'absolute',
@@ -391,5 +468,11 @@ const styles = StyleSheet.create({
     bottom: 200,
     right: 10,
     zIndex: 10,
+  },
+  skeletonScrollContainer: {
+    // paddingHorizontal: ScaleFont(10),
+    // paddingTop: ScaleFont(10),
+    paddingBottom: ScaleFont(150), // space for sticky bottom
+    backgroundColor: '#fff',
   },
 });

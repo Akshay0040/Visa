@@ -1,0 +1,114 @@
+[
+    {
+        "id": "1",
+        "name": "Germany",
+        "price": "₹2100",
+        "time": "In 3 days",
+        "image": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f",
+        "visaType": "evisa"
+    },
+    {
+        "id": "2",
+        "name": "India",
+        "price": "₹2100",
+        "time": "In 3 days",
+        "image": "https://images.unsplash.com/photo-1548013146-72479768bada",
+        "visaType": "evisa"
+    },
+    {
+        "id": "3",
+        "name": "France",
+        "price": "₹2100",
+        "time": "In 3 days",
+        "image": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34",
+        "visaType": "evisa"
+    },
+    {
+        "id": "4",
+        "name": "Italy",
+        "price": "₹2100",
+        "time": "In 3 days",
+        "image": "https://images.unsplash.com/photo-1509358271058-acd22cc93898",
+        "visaType": "evisa"
+    },
+    {
+        "id": "5",
+        "name": "Spain",
+        "price": "₹2100",
+        "time": "In 3 days",
+        "image": "https://images.unsplash.com/photo-1528909514045-2fa4ac7a08ba",
+        "visaType": "evisa"
+    },
+    {
+        "id": "6",
+        "name": "Japan",
+        "price": "₹2100",
+        "time": "In 3 days",
+        "image": "https://images.unsplash.com/photo-1554774853-719586f82d77",
+        "visaType": "evisa"
+    },
+    {
+        "id": "7",
+        "name": "Singapore",
+        "price": "₹2100",
+        "time": "In 3 days",
+        "image": "https://images.unsplash.com/photo-1508697014387-db70aad34f4b",
+        "visaType": "evisa"
+    },
+    {
+        "id": "8",
+        "name": "Malaysia",
+        "price": "₹2100",
+        "time": "In 3 days",
+        "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+        "visaType": "evisa"
+    },
+    {
+        "id": "9",
+        "name": "Thailand",
+        "price": "₹2100",
+        "time": "In 3 days",
+        "image": "https://images.unsplash.com/photo-1505761671935-60b3a7427bad",
+        "visaType": "evisa"
+    },
+    {
+        "id": "10",
+        "name": "UAE",
+        "price": "₹2100",
+        "time": "In 3 days",
+        "image": "https://images.unsplash.com/photo-1501594907352-04cda38ebc29",
+        "visaType": "evisa"
+    },
+    {
+        "id": "11",
+        "name": "Australia",
+        "price": "₹2100",
+        "time": "In 3 days",
+        "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+        "visaType": "arrival"
+    },
+    {
+        "id": "12",
+        "name": "Indonesia",
+        "price": "₹2100",
+        "time": "In 3 days",
+        "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+        "visaType": "arrival"
+    },
+    {
+        "id": "13",
+        "name": "United Kingdom",
+        "price": "₹2100",
+        "time": "In 3 days",
+        "image": "https://images.unsplash.com/photo-1504215680853-026ed2a45def",
+        "visaType": "sticker"
+    },
+    {
+        "id": "14",
+        "name": "United States",
+        "price": "₹2100",
+        "time": "In 3 days",
+        "image": "https://images.unsplash.com/photo-1469474968028-56623f02e42e",
+        "visaType": "sticker"
+    }
+]

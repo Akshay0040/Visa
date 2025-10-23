@@ -10,6 +10,8 @@ import InspireScreen from "../screens/InspireScreen ";
 import TopDestinations from "../components/homescreen/TopDestinations";
 import CountryScreen from "../screens/countryScreen";
 import { Destination } from "../components/homescreen/RequestDestinationModal";
+import VisaModeScreen from "../screens/VisaModeScreen";
+import TravelDateScreen from "../screens/TravelDateScreen";
 
 export type RootStackParamList = {
     OnBoarding: undefined;
@@ -17,6 +19,8 @@ export type RootStackParamList = {
     InspireScreen: undefined;
     TopDestinations: undefined;
     CountryScreen: { selectedCountry: Destination };
+    VisaModeScreen: undefined;
+    TravelDateScreen: undefined;
 
 };
 
@@ -67,6 +71,8 @@ const AppNavigator = () => {
                 <Stack.Screen name="InspireScreen" component={InspireScreen} />
                 <Stack.Screen name="TopDestinations" component={TopDestinations} />
                 <Stack.Screen name="CountryScreen" component={CountryScreen} />
+                <Stack.Screen name="VisaModeScreen" component={VisaModeScreen} />
+                <Stack.Screen name="TravelDateScreen" component={TravelDateScreen} />
 
             </Stack.Navigator>
         </NavigationContainer>

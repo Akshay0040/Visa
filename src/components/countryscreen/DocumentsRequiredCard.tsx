@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
+import DocumentsModal from './DocumentsModal';
 
 interface DocumentItem {
   id: string;
@@ -22,9 +23,9 @@ interface Props {
 }
 
 const DocumentsRequiredCard: React.FC<Props> = ({ documents }) => {
-  const [showAll, setShowAll] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
 
-  const displayedDocs = showAll ? documents : documents.slice(0, 3);
+  const displayedDocs = documents.slice(0, 3);
   const totalDocs = documents.length;
 
   return (
@@ -44,17 +45,25 @@ const DocumentsRequiredCard: React.FC<Props> = ({ documents }) => {
 
         {totalDocs > 3 && (
           <TouchableOpacity
-            onPress={() => setShowAll(!showAll)}
+            onPress={() => setModalVisible(true)} // 👈 open modal instead of expanding
             activeOpacity={0.8}
           >
             <View style={styles.viewAllContainer}>
               <Text style={styles.viewAllText}>
-                {showAll ? 'View less' : `View all ${totalDocs} documents`}
+                {`View all ${totalDocs} documents`}
               </Text>
             </View>
           </TouchableOpacity>
         )}
       </View>
+
+      {/* 👇 Modal component */}
+      <DocumentsModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        documents={documents}
+        countryName="Germany"
+      />
     </View>
   );
 };

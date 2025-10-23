@@ -1,0 +1,204 @@
+import React from "react";
+import {
+    View,
+    Text,
+    FlatList,
+    StyleSheet,
+    Dimensions,
+    Image,
+    TouchableOpacity,
+} from "react-native";
+import DestinationCard from "./DestinationCard";
+import { Fonts } from "../../common/Fonts";
+import { ScaleFont } from "../../common/ScaleFonts";
+
+const { width } = Dimensions.get("window");
+
+interface Destination {
+    id: string;
+    name: string;
+    price: string;
+    time: string;
+    image: string;
+    visaType: string;
+}
+
+interface Country {
+    name: string;
+    flag: string;
+}
+
+interface Props {
+    data: Destination[];
+    nationality: Country | null;
+    residency: Country | null;
+    onEditPress?: () => void; // 👈 optional callback for pencil icon
+}
+
+const CARD_MARGIN = 8;
+const CARD_WIDTH = (width - 16 * 2 - CARD_MARGIN) / 2;
+
+const DestinationGrid: React.FC<Props> = ({
+    data,
+    nationality,
+    residency,
+    onEditPress,
+}) => {
+    return (
+        <View style={styles.container}>
+            {/* ==== Nationality & Residency Info ==== */}
+            <View style={styles.infoContainer}>
+                {/* === Top Line === */}
+                <View style={styles.topRow}>
+                    <Text style={styles.label}>Based on your nationality & residency</Text>
+                    <Text style={styles.dot}> • </Text>
+                    <Text style={styles.count}>{data.length} destinations</Text>
+                </View>
+
+                {/* === Bottom Line === */}
+                <View style={styles.bottomRow}>
+                    <View style={styles.leftRow}>
+                        {nationality && (
+                            <View style={styles.inline}>
+                                {nationality.flag && (
+                                    <Image
+                                        source={{ uri: nationality.flag }}
+                                        style={styles.flagImage}
+                                        resizeMode="stretch"
+                                    />
+                                )}
+                                <Text style={styles.text}>{nationality.name} passport</Text>
+                            </View>
+                        )}
+
+                        {nationality && residency && <Text style={styles.flagDot}> • </Text>}
+
+                        {residency && (
+                            <View style={styles.inline}>
+                                {residency.flag && (
+                                    <Image
+                                        source={{ uri: residency.flag }}
+                                        style={styles.flagImage}
+                                        resizeMode="stretch"
+                                    />
+                                )}
+                                <Text style={styles.text}>{residency.name} resident</Text>
+                            </View>
+                        )}
+                    </View>
+
+                    {/* ✏️ Pencil icon aligned to right & now pressable */}
+                    <TouchableOpacity
+                        activeOpacity={0.7}
+                        onPress={onEditPress}
+                        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                    >
+                        <Image
+                            source={require("../../assets/pencil_icon.png")}
+                            style={styles.pencilIcon}
+                            resizeMode="contain"
+                        />
+                    </TouchableOpacity>
+                </View>
+            </View>
+
+            {/* ==== Scrollable Cards ==== */}
+            <FlatList
+                data={data}
+                numColumns={2}
+                keyExtractor={(item) => item.id}
+                columnWrapperStyle={{ justifyContent: "space-between" }}
+                renderItem={({ item }) => (
+                    <View style={styles.cardContainer}>
+                        <DestinationCard
+                            image={item.image}
+                            name={item.name}
+                            price={item.price}
+                            time={item.time}
+                            width={CARD_WIDTH}
+                        />
+                    </View>
+                )}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: 60, paddingTop: 10 }}
+                style={{ flexGrow: 0 }}
+            />
+        </View>
+    );
+};
+
+export default DestinationGrid;
+
+const styles = StyleSheet.create({
+    container: {
+        marginHorizontal: ScaleFont(16),
+        flex: 1,
+        marginTop: ScaleFont(15),
+    },
+    infoContainer: {
+        marginBottom: ScaleFont(10),
+    },
+    topRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        flexWrap: "wrap",
+    },
+    bottomRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between", // ✅ keeps pencil to right
+        marginTop: -ScaleFont(4),
+    },
+    leftRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        flexWrap: "wrap",
+        flexShrink: 1,
+    },
+    label: {
+        color: "#00366B",
+        fontSize: ScaleFont(10),
+        fontFamily: Fonts.PoppinsRegular
+    },
+    count: {
+        color: "#707478",
+        fontSize: ScaleFont(10),
+        fontFamily: Fonts.PoppinsRegular
+    },
+    dot: {
+        color: "#EAEAEB",
+        transform: [{ translateY: -2 }],
+        marginHorizontal: -ScaleFont(2),
+        fontSize: ScaleFont(24),
+    },
+    flagDot: {
+        color: "#00366B",
+        marginHorizontal: ScaleFont(1),
+        fontSize: ScaleFont(15),
+    },
+    inline: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
+    flagImage: {
+        width: ScaleFont(10),
+        height: ScaleFont(10),
+        borderRadius: ScaleFont(6),
+        marginRight: ScaleFont(4),
+    },
+    text: {
+        fontSize: ScaleFont(10),
+        marginTop: ScaleFont(2),
+        color: "#00366B",
+        fontFamily: Fonts.PoppinsRegular
+    },
+    pencilIcon: {
+        width: ScaleFont(13),
+        height: ScaleFont(13),
+        marginRight: ScaleFont(5),
+        tintColor: "#0080FF",
+    },
+    cardContainer: {
+        marginBottom: ScaleFont(10),
+    },
+});
