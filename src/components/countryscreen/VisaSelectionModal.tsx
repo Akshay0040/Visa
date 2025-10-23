@@ -239,7 +239,21 @@ const VisaSelectionModal: React.FC<Props> = ({
               // { width: ScaleFont(280) }, // keeps box width same
             ]}
           >
-            {/* Triangle Outline */}
+            {/* Tooltip Box shifted to right with 20px padding from screen */}
+            <View style={[styles.tooltipBox, { left: 50 }]}>
+              {/* White gap to hide border where triangle connects */}
+              <View style={[
+                styles.tooltipTopGap,
+                { 
+                  left: (infoButtonPositions[category.id] || 0) - 50 + ScaleFont(5),
+                  width: ScaleFont(16)
+                }
+              ]} />
+              
+              <Text style={styles.tooltipText}>{category.description}</Text>
+            </View>
+
+            {/* Triangle Border */}
             <View
               style={[
                 styles.tooltipArrowBorder,
@@ -258,11 +272,6 @@ const VisaSelectionModal: React.FC<Props> = ({
                 },
               ]}
             />
-
-            {/* Tooltip Box shifted to right with 20px padding from screen */}
-            <View style={[styles.tooltipBox, { left: 50 }]}>
-              <Text style={styles.tooltipText}>{category.description}</Text>
-            </View>
           </View>
         )}
 
@@ -369,22 +378,24 @@ const VisaSelectionModal: React.FC<Props> = ({
             )}
 
             {!loading && visaCategories.map(renderCategory)}
+            {/* Footer */}
+            <View style={styles.footer}>
+              <TouchableOpacity
+                style={[
+                  styles.continueButton,
+                  loading && styles.disabledButton,
+                ]}
+                onPress={handleContinue}
+                disabled={loading}
+              >
+                {loading ? (
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                ) : (
+                  <Text style={styles.continueButtonText}>Continue</Text>
+                )}
+              </TouchableOpacity>
+            </View>
           </ScrollView>
-
-          {/* Footer */}
-          <View style={styles.footer}>
-            <TouchableOpacity
-              style={[styles.continueButton, loading && styles.disabledButton]}
-              onPress={handleContinue}
-              disabled={loading}
-            >
-              {loading ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                <Text style={styles.continueButtonText}>Continue</Text>
-              )}
-            </TouchableOpacity>
-          </View>
         </View>
       </View>
     </Modal>
@@ -529,15 +540,15 @@ const styles = StyleSheet.create({
     width: ScaleFont(15),
     height: ScaleFont(15),
     marginLeft: ScaleFont(6),
-    marginBottom: ScaleFont(1), // ✅ aligns vertically with text baseline
-    tintColor: '#00366B', // ✅ ensures consistent color with text
+    marginBottom: ScaleFont(1),
+    tintColor: '#00366B',
   },
   tooltipContainer: {
     position: 'absolute',
     top: ScaleFont(28),
     zIndex: 10,
     alignItems: 'flex-start',
-    marginRight: ScaleFont(50)
+    marginRight: ScaleFont(50),
   },
   tooltipArrowBorder: {
     position: 'absolute',
@@ -549,12 +560,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: ScaleFont(8),
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderBottomColor: '#00366B', // Blue outline
-    zIndex: 1,
+    borderBottomColor: '#00366B',
+    zIndex: 5,
   },
   tooltipArrow: {
     position: 'absolute',
-    top: ScaleFont(-7),
+    top: ScaleFont(-6.5),
     width: 0,
     height: 0,
     borderLeftWidth: ScaleFont(7),
@@ -562,8 +573,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: ScaleFont(7),
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderBottomColor: '#fff', // Inner white
-    zIndex: 2,
+    borderBottomColor: '#fff',
+    zIndex: 6,
   },
   tooltipBox: {
     backgroundColor: '#FFFFFF',
@@ -572,6 +583,53 @@ const styles = StyleSheet.create({
     borderWidth: ScaleFont(0.4),
     borderColor: '#00366B',
     zIndex: 3,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  tooltipBorderLeft: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: ScaleFont(0.4),
+    backgroundColor: '#00366B',
+  },
+  tooltipBorderRight: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: ScaleFont(0.4),
+    backgroundColor: '#00366B',
+  },
+  tooltipBorderBottom: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: ScaleFont(0.4),
+    backgroundColor: '#00366B',
+  },
+  tooltipBorderTopLeft: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    height: ScaleFont(0.4),
+    backgroundColor: '#00366B',
+  },
+  tooltipBorderTopRight: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    height: ScaleFont(0.4),
+    backgroundColor: '#00366B',
+  },
+  tooltipTopGap: {
+    position: 'absolute',
+    top: -ScaleFont(0.4),
+    height: ScaleFont(0.8),
+    backgroundColor: '#FFFFFF',
+    zIndex: 4,
   },
   tooltipText: {
     fontSize: ScaleFont(12),
@@ -625,7 +683,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
   },
   footer: {
-    padding: ScaleFont(20),
+    paddingBottom: ScaleFont(20),
     backgroundColor: '#FFFFFF',
   },
   continueButton: {
