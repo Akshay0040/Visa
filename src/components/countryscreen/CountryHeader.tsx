@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Platform,
   Image,
+  Share,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
@@ -35,6 +36,34 @@ const CountryHeader: React.FC<Props> = ({
   const handleFavoritePress = () => {
     setIsFavorite(prev => !prev);
   };
+
+  const handleSharePress = async () => {
+    try {
+      const shareUrl = `https://example.com/${countryName.replace(/\s+/g, '-').toLowerCase()}`;
+      const message = `Check out this amazing destination: ${countryName}! 🌍\n${subtitle}\n\nLearn more here:\n${shareUrl}\n\nDownload our app or visit our site to explore more places.`;
+
+      const result = await Share.share({
+        title: `Explore ${countryName}`,
+        message,
+        url: shareUrl, // works on iOS, safe to keep
+      });
+
+      if (result.action === Share.sharedAction) {
+        if (result.activityType) {
+          console.log('Shared with activity type: ', result.activityType);
+        } else {
+          console.log('Content shared successfully');
+        }
+      } else if (result.action === Share.dismissedAction) {
+        console.log('Share dismissed');
+      }
+    } catch (error: any) {
+      console.error('Error sharing:', error.message);
+    }
+  };
+
+
+
 
   return (
     <View style={styles.headerContainer}>
@@ -85,7 +114,7 @@ const CountryHeader: React.FC<Props> = ({
                 style={{ marginRight: ScaleFont(15) }}
               />
             </TouchableOpacity>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={handleSharePress}>
               <Image
                 source={require('../../assets/share_icon.png')}
                 style={styles.shareIcon}
@@ -107,7 +136,7 @@ const CountryHeader: React.FC<Props> = ({
             <Image
               source={require('../../assets/banner_left_tail.png')}
               style={styles.bannerLeftTail}
-              // resizeMode="stretch"
+            // resizeMode="stretch"
             />
 
             {/* Center Gradient Box */}
@@ -124,7 +153,7 @@ const CountryHeader: React.FC<Props> = ({
             <Image
               source={require('../../assets/banner_right_tail.png')}
               style={styles.bannerRightTail}
-              // resizeMode="contain"
+            // resizeMode="contain"
             />
           </View>
         </View>

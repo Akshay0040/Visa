@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
@@ -7,7 +7,11 @@ import { Fonts } from '../../common/Fonts';
 const SecurityNote: React.FC = () => {
   return (
     <View style={styles.securitySection}>
-      <Icon name="shield-checkmark-outline" size={26} color="#00A3FF" />
+      <Image
+        source={require('../../assets/security_icon.png')}
+        style={styles.securityIcon}
+        resizeMode="contain"
+      />
       <Text style={styles.securityText}>
         Your documents are protected with bank-grade AES-256 encryption
       </Text>
@@ -24,6 +28,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(10),
     marginVertical: ScaleFont(10),
+  },
+  securityIcon: {
+    width: ScaleFont(46),
+    height: ScaleFont(46),
   },
   securityText: {
     color: '#007AFF',

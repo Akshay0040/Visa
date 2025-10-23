@@ -1,0 +1,107 @@
+import React, { useState, useEffect } from "react";
+import {
+    View,
+    Text,
+    TouchableOpacity,
+    Image,
+    ScrollView,
+    StyleSheet,
+} from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import visaDestinations from "../visaData/mockVisaData.json";
+import { useFilteredDestinations } from "../hooks/useFilteredDestinations";
+import SelectableTabs from "../components/searchResultsScreen/SelectableTabs";
+import DestinationGrid from "../components/searchResultsScreen/DestinationGrid";
+import { getUserData } from "../utils/onBoardStorage";
+import { Fonts } from '../common/Fonts';
+import { ScaleFont } from '../common/ScaleFonts';
+
+const visaTabs = [
+    { id: "evisa", label: "e-Visa", icon: require("../assets/evisa.png") },
+    { id: "arrival", label: "Visa on Arrival", icon: require("../assets/voa.png") },
+    { id: "sticker", label: "Sticker Visa", icon: require("../assets/sticker.png") },
+    // { id: "tourist", label: "Tourist Visa", icon: require("../assets/tourist_icon.png") },
+    // { id: "transit", label: "Transit Visa", icon: require("../assets/transit_icon.png") },
+    // { id: "business", label: "Business Visa", icon: require("../assets/business_icon.png") },
+];
+
+const VisaModeScreen = () => {
+    const navigation = useNavigation();
+    const [selectedTab, setSelectedTab] = useState("evisa");
+
+    const [nationality, setNationality] = useState<any>(null);
+    const [residency, setResidency] = useState<any>(null);
+
+    const filteredData = useFilteredDestinations(
+        visaDestinations,
+        "visa",
+        selectedTab
+    );
+
+    // ✅ Fetch nationality and residency from AsyncStorage
+    useEffect(() => {
+        const fetchUserData = async () => {
+            const { nationality, residency } = await getUserData();
+            setNationality(nationality);
+            setResidency(residency);
+        };
+        fetchUserData();
+    }, []);
+
+    return (
+        <View style={styles.container}>
+            {/* ==== Header ==== */}
+            <View style={styles.headerContainer}>
+                <TouchableOpacity onPress={() => navigation.goBack()}>
+                    <Image
+                        source={require("../assets/back_arrow_black.png")}
+                        style={styles.backIcon}
+                    />
+                </TouchableOpacity>
+                <Text style={styles.headerTitle}>Visa mode</Text>
+            </View>
+
+            {/* ==== Tabs ==== */}
+            <SelectableTabs
+                tabs={visaTabs}
+                onSelect={setSelectedTab}
+                defaultSelected="evisa"
+            />
+
+            {/* ==== Grid + Info ==== */}
+            <ScrollView showsVerticalScrollIndicator={false}>
+                <DestinationGrid
+                    data={filteredData}
+                    nationality={nationality}
+                    residency={residency}
+                />
+            </ScrollView>
+        </View>
+    );
+};
+
+export default VisaModeScreen;
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: "#FFFFFF",
+    },
+    headerContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        paddingHorizontal: ScaleFont(16),
+        paddingTop: ScaleFont(20),
+    },
+    backIcon: {
+        width: ScaleFont(24),
+        height: ScaleFont(24),
+        resizeMode: "contain",
+    },
+    headerTitle: {
+        fontSize: ScaleFont(16),
+        color: "#000000",
+        marginLeft: ScaleFont(20),
+        fontFamily: Fonts.PoppinsMedium
+    },
+});

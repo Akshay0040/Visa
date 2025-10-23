@@ -11,6 +11,7 @@ interface VisaDetails {
   getDate: string;
   validity: string;
   processingTime: string;
+  stayValidity: string;
 }
 
 interface Props {
@@ -18,6 +19,7 @@ interface Props {
   visaType: string;
   getDate: string;
   validity: string;
+  stayValidity: string;
   onVisaUpdate?: (visa: VisaDetails) => void;
 }
 
@@ -26,6 +28,7 @@ const VisaInfoCard: React.FC<Props> = ({
   visaType,
   getDate,
   validity,
+  stayValidity,
   onVisaUpdate,
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -34,6 +37,7 @@ const VisaInfoCard: React.FC<Props> = ({
     visaType,
     getDate,
     validity,
+    stayValidity,
     processingTime: '3 days',
   });
 
@@ -49,6 +53,7 @@ const VisaInfoCard: React.FC<Props> = ({
   const handleModalClose = () => {
     setModalVisible(false);
   };
+
   return (
     <View style={styles.container}>
       <View style={styles.cardContainer}>
@@ -65,7 +70,10 @@ const VisaInfoCard: React.FC<Props> = ({
           {/* Top Row */}
           <View style={styles.rowBetween}>
             <Text style={styles.priceText}>{currentVisa.price}</Text>
-            <TouchableOpacity style={styles.editIconWrapper} onPress={handleEditPress}>
+            <TouchableOpacity
+              style={styles.editIconWrapper}
+              onPress={handleEditPress}
+            >
               <Image
                 source={require('../../assets/pencil_country_screen.png')}
                 style={styles.penciletIcon}
@@ -74,8 +82,13 @@ const VisaInfoCard: React.FC<Props> = ({
             </TouchableOpacity>
           </View>
 
-          {/* Visa type */}
-          <Text style={styles.visaTypeText}>{currentVisa.visaType}</Text>
+          {/* Visa type + Stay Validity */}
+          <View style={styles.visaTypeWrapper}>
+            <Text style={styles.visaTypeText}>{currentVisa.visaType}</Text>
+            <Text style={styles.subVisaInfoText}>
+              {currentVisa.stayValidity}
+            </Text>
+          </View>
 
           {/* Dotted Divider */}
           <View style={styles.dottedDivider} />
@@ -158,11 +171,19 @@ const styles = StyleSheet.create({
     width: ScaleFont(28),
     height: ScaleFont(28),
   },
+  visaTypeWrapper: {
+    marginTop: ScaleFont(4),
+  },
   visaTypeText: {
     fontSize: ScaleFont(12),
     color: '#00366B',
-    marginTop: ScaleFont(4),
     fontFamily: Fonts.PoppinsRegular,
+  },
+  subVisaInfoText: {
+    fontSize: ScaleFont(12),
+    color: '#00366B',
+    fontFamily: Fonts.PoppinsRegular,
+    marginTop: ScaleFont(2),
   },
   dottedDivider: {
     borderBottomColor: '#C7D7E6',
