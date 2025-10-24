@@ -18,16 +18,17 @@ const CompanyHighlight = () => {
     trustBanner: 'Trusted by 50,000+ travelers for faster visa approvals',
     valuePropositions: [
       {
-        title: 'Step by step guidance',
-        description: 'From eligibility, we guide you throughout the process',
+        title: 'Document Review',
+        description: 'We verify your documents to reduce rejection risk.',
       },
       {
-        title: 'Fast track documents',
-        description: 'Our AI-powered system speeds up your application',
+        title: 'Step-by-Step Guidance',
+        description:
+          'From eligibility to submission, we guide you throughout the process.',
       },
       {
-        title: '100% safe & secure',
-        description: 'Your data is protected with bank-level encryption',
+        title: 'Faster Approvals',
+        description: 'Our optimized process speeds up your application.',
       },
     ],
     contactDetails: {
@@ -125,32 +126,32 @@ const CompanyHighlight = () => {
         </View>
       </LinearGradient>
 
-       {/* ✅ Full-width Trust Banner — OUTSIDE gradient */}
-       <View style={styles.trustBannerContainer}>
-         <View style={styles.trustBanner}>
-           <Image
-             source={require('../../assets/yellow_star.png')}
-             style={styles.starIcon}
-           />
-           <Text style={styles.trustBannerText}>{brandingData.trustBanner}</Text>
-           <Image
-             source={require('../../assets/yellow_star.png')}
-             style={styles.starIcon}
-           />
-         </View>
-       </View>
+      {/* ✅ Full-width Trust Banner — OUTSIDE gradient */}
+      <View style={styles.trustBannerContainer}>
+        <View style={styles.trustBanner}>
+          <Image
+            source={require('../../assets/yellow_star.png')}
+            style={styles.starIcon}
+          />
+          <Text style={styles.trustBannerText}>{brandingData.trustBanner}</Text>
+          <Image
+            source={require('../../assets/yellow_star.png')}
+            style={styles.starIcon}
+          />
+        </View>
+      </View>
 
-       {/* Left Polygon */}
-       <Image
-         source={require('../../assets/polygon1.png')}
-         style={styles.leftPolygon}
-       />
+      {/* Left Polygon */}
+      <Image
+        source={require('../../assets/polygon1.png')}
+        style={styles.leftPolygon}
+      />
 
-       {/* Right Polygon */}
-       <Image
-         source={require('../../assets/polygon2.png')}
-         style={styles.rightPolygon}
-       />
+      {/* Right Polygon */}
+      <Image
+        source={require('../../assets/polygon2.png')}
+        style={styles.rightPolygon}
+      />
     </View>
   );
 };
@@ -236,7 +237,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
     color: '#00366B',
     textAlign: 'center',
-    paddingHorizontal: 0, 
+    paddingHorizontal: 0,
     lineHeight: ScaleFont(18),
     // flexShrink: 1, // ensure text doesn't push stars away
   },
