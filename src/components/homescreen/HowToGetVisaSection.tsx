@@ -45,9 +45,7 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName }) => {
 
   const sectionTitle = useMemo(() => {
     const resolvedName = countryName || data?.countryName || '';
-    return `How to get ${
-      resolvedName ? resolvedName.toLowerCase() + ' ' : ''
-    }visa?`;
+    return `How to get ${resolvedName ? resolvedName + ' ' : ''}visa?`;
   }, [countryName, data?.countryName]);
 
   if (error) {
@@ -62,10 +60,7 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName }) => {
   const totalSteps = steps.length;
 
   // Determine which steps to show
-  const visibleSteps =
-    totalSteps <= 4 || showAll
-      ? steps
-      : [...steps.slice(0, 2), ...steps.slice(-2)];
+  const visibleSteps = totalSteps <= 4 || showAll ? steps : steps.slice(0, 4);
 
   const handleToggle = () => setShowAll(!showAll);
 
@@ -76,10 +71,7 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName }) => {
 
         <View style={styles.listWrap}>
           {visibleSteps.map((step, index) => {
-            const realIndex =
-              totalSteps > 4 && !showAll && index >= 2
-                ? totalSteps - 2 + (index - 2)
-                : index;
+            const realIndex = index;
 
             return (
               <View key={`${realIndex}-${step.title}`}>
@@ -98,33 +90,17 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName }) => {
                     </LinearGradient>
 
                     {/* Connector */}
-                    {(() => {
-                      // Get real index of next step
-                      const nextStepIndex = realIndex + 1;
-
-                      // In collapsed mode, only show connector if next step is also visible
-                      if (!showAll && totalSteps > 4) {
-                        // In collapsed view, visible steps are first 2 and last 2
-                        if (index === 1 || index === visibleSteps.length - 1) {
-                          return null; // no connector after 2nd or last visible step
+                    {index < visibleSteps.length - 1 && (
+                      <Image
+                        source={
+                          index % 2 === 0
+                            ? require('../../assets/step_connector1.png')
+                            : require('../../assets/step_connector2.png')
                         }
-                      }
-
-                      // In expanded mode, don't show connector after last step
-                      if (nextStepIndex >= totalSteps) return null;
-
-                      return (
-                        <Image
-                          source={
-                            realIndex % 2 === 0
-                              ? require('../../assets/step_connector1.png')
-                              : require('../../assets/step_connector2.png')
-                          }
-                          style={styles.connector}
-                          resizeMode="contain"
-                        />
-                      );
-                    })()}
+                        style={styles.connector}
+                        resizeMode="contain"
+                      />
+                    )}
                   </View>
 
                   {/* Right column */}
@@ -133,17 +109,13 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName }) => {
                     <Text style={styles.desc}>{step.description}</Text>
                   </View>
                 </View>
-
               </View>
             );
           })}
 
           {/* Show "View all" / "View less" button at the bottom */}
           {totalSteps > 4 && (
-            <TouchableOpacity
-              onPress={handleToggle}
-              activeOpacity={0.8}
-            >
+            <TouchableOpacity onPress={handleToggle} activeOpacity={0.8}>
               <View style={styles.viewAllContainer}>
                 <Text style={styles.viewAllText}>
                   {showAll ? 'View less' : `View all ${totalSteps} steps`}
