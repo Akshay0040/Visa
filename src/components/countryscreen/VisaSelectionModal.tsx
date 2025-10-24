@@ -65,7 +65,6 @@ const VisaSelectionModal: React.FC<Props> = ({
   const [infoButtonPositions, setInfoButtonPositions] = useState<
     Record<string, number>
   >({});
-
   // Load data from mock data file
   const visaCategories: VisaCategory[] = visaSelectionMockData.visaCategories;
 
@@ -275,13 +274,13 @@ const VisaSelectionModal: React.FC<Props> = ({
           </View>
         )}
 
-        <View style={styles.optionsContainer}>
+        <View style={styles.optionsContainer} key={`${category.id}-${JSON.stringify(selectedOptions)}`}>
           {validOptions.map(option => (
             <TouchableOpacity
-              key={option.id}
+              key={`${option.id}-${option.disabled}`}
               style={[
                 styles.optionChip,
-                selectedValue === option.value && styles.selectedChip,
+                selectedValue === option.value && !option.disabled && styles.selectedChip,
                 option.disabled && styles.disabledChip,
               ]}
               onPress={() =>
@@ -293,7 +292,7 @@ const VisaSelectionModal: React.FC<Props> = ({
               <Text
                 style={[
                   styles.optionText,
-                  selectedValue === option.value && styles.selectedOptionText,
+                  selectedValue === option.value && !option.disabled && styles.selectedOptionText,
                   option.disabled && styles.disabledOptionText,
                 ]}
               >
