@@ -168,6 +168,8 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(24),
     overflow: 'hidden',
     paddingVertical: ScaleFont(20),
+    borderWidth: ScaleFont(1),
+    borderColor: "#F2F2F8"
   },
   brandingSection: {
     paddingHorizontal: ScaleFont(24),
