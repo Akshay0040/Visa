@@ -7,7 +7,7 @@ import {
     ScrollView,
     StyleSheet,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import visaDestinations from "../visaData/mockVisaData.json";
 import { useFilteredDestinations } from "../hooks/useFilteredDestinations";
 import SelectableTabs from "../components/searchResultsScreen/SelectableTabs";
@@ -15,11 +15,14 @@ import DestinationGrid from "../components/searchResultsScreen/DestinationGrid";
 import { getUserData } from "../utils/onBoardStorage";
 import { Fonts } from '../common/Fonts';
 import { ScaleFont } from '../common/ScaleFonts';
+import type { RouteProp } from "@react-navigation/native";
+import type { RootStackParamList } from "../navigations/AppNavigator";
+
 
 const visaTabs = [
     { id: "evisa", label: "e-Visa", icon: require("../assets/evisa.png") },
-    { id: "arrival", label: "Visa on Arrival", icon: require("../assets/voa.png") },
-    { id: "sticker", label: "Sticker Visa", icon: require("../assets/sticker.png") },
+    { id: "visaonarrival", label: "Visa on Arrival", icon: require("../assets/voa.png") },
+    { id: "stickervisa", label: "Sticker Visa", icon: require("../assets/sticker.png") },
     // { id: "tourist", label: "Tourist Visa", icon: require("../assets/tourist_icon.png") },
     // { id: "transit", label: "Transit Visa", icon: require("../assets/transit_icon.png") },
     // { id: "business", label: "Business Visa", icon: require("../assets/business_icon.png") },
@@ -27,16 +30,31 @@ const visaTabs = [
 
 const VisaModeScreen = () => {
     const navigation = useNavigation();
-    const [selectedTab, setSelectedTab] = useState("evisa");
+    const route = useRoute<RouteProp<RootStackParamList, "VisaModeScreen">>();
+    const initialTabFromHome = route.params?.initialTab || "eVisa";
+    const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
+
 
     const [nationality, setNationality] = useState<any>(null);
     const [residency, setResidency] = useState<any>(null);
+
+    // const filteredData = useFilteredDestinations(
+    //     visaDestinations,
+    //     "visa",
+    //     selectedTab
+    // );
+    useEffect(() => {
+        if (route.params?.initialTab && route.params.initialTab.toLowerCase() !== selectedTab) {
+            setSelectedTab(route.params.initialTab.toLowerCase());
+        }
+    }, [route.params?.initialTab]);
 
     const filteredData = useFilteredDestinations(
         visaDestinations,
         "visa",
         selectedTab
     );
+
 
     // ✅ Fetch nationality and residency from AsyncStorage
     useEffect(() => {
@@ -65,8 +83,9 @@ const VisaModeScreen = () => {
             <SelectableTabs
                 tabs={visaTabs}
                 onSelect={setSelectedTab}
-                defaultSelected="evisa"
+                selectedTab={selectedTab}
             />
+
 
             {/* ==== Grid + Info ==== */}
             <ScrollView showsVerticalScrollIndicator={false}>

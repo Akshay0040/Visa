@@ -13,6 +13,10 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../../navigations/AppNavigator';
+
 
 interface Props {
   countryName: string;
@@ -32,6 +36,8 @@ const CountryHeader: React.FC<Props> = ({
   showHeaderTitle,
 }) => {
   const [isFavorite, setIsFavorite] = useState(false);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
 
   const handleFavoritePress = () => {
     setIsFavorite(prev => !prev);
@@ -92,7 +98,7 @@ const CountryHeader: React.FC<Props> = ({
 
         <View style={styles.headerTop}>
           <View style={styles.leftGroup}>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => navigation.navigate('DashBoard')}>
               <Image
                 source={require('../../assets/arrow_left_white.png')}
                 style={styles.arrowLeftIcon}

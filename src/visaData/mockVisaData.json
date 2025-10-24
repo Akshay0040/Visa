@@ -85,7 +85,7 @@
         "price": "₹2100",
         "time": "In 3 days",
         "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
-        "visaType": "arrival"
+        "visaType": "visaonarrival"
     },
     {
         "id": "12",
@@ -93,7 +93,7 @@
         "price": "₹2100",
         "time": "In 3 days",
         "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
-        "visaType": "arrival"
+        "visaType": "visaonarrival"
     },
     {
         "id": "13",
@@ -101,7 +101,7 @@
         "price": "₹2100",
         "time": "In 3 days",
         "image": "https://images.unsplash.com/photo-1504215680853-026ed2a45def",
-        "visaType": "sticker"
+        "visaType": "stickervisa"
     },
     {
         "id": "14",
@@ -109,6 +109,6 @@
         "price": "₹2100",
         "time": "In 3 days",
         "image": "https://images.unsplash.com/photo-1469474968028-56623f02e42e",
-        "visaType": "sticker"
+        "visaType": "stickervisa"
     }
 ]

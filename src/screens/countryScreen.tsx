@@ -6,7 +6,6 @@ import {
   Dimensions,
   Text,
   TouchableOpacity,
-  ActivityIndicator,
   Animated,
 } from 'react-native';
 import CountryHeader from '../components/countryscreen/CountryHeader';
@@ -32,7 +31,7 @@ import CompanyHighlightSkeleton from '../components/skeletons/CompanyHighlightSk
 import WhatWillYouGetSkeleton from '../components/skeletons/WhatWillYouGetSkeleton';
 import FaqSkeleton from '../components/skeletons/FaqSkeleton';
 import CountryFooterSkeleton from '../components/skeletons/CountryFooterSkeleton';
-
+import { useRoute } from '@react-navigation/native';
 
 const { height } = Dimensions.get('window');
 
@@ -41,10 +40,14 @@ const SECTIONS = [
   { key: 'about', label: 'About visa' },
   { key: 'documents', label: 'Documents' },
   { key: 'howToGet', label: 'How to get German visa?' },
+  { key: 'companyHighlights', label: 'Company highlights' },
+  { key: 'sampleVisa', label: 'Sample visa' },
   { key: 'faq', label: 'FAQs' },
 ];
 
 const CountryScreen: React.FC = () => {
+  const route = useRoute();
+  const { selectedCountry }: any = route.params || {};
   const [data, setData] = useState<VisaInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [showTabs, setShowTabs] = useState(false); // Only becomes true once scrolled
@@ -52,8 +55,10 @@ const CountryScreen: React.FC = () => {
   const [showHeaderTitle, setShowHeaderTitle] = useState(false);
 
   const scrollViewRef = useRef<ScrollView>(null);
+  const tabScrollViewRef = useRef<ScrollView>(null); // 👈 NEW: Reference for horizontal tab scroll
   const sectionYPositions = useRef<Record<string, number>>({});
   const sectionHeights = useRef<Record<string, number>>({});
+  const tabXPositions = useRef<Record<number, number>>({}); // 👈 NEW: Store X positions of tabs
 
   // Animated value for scroll position
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -74,6 +79,20 @@ const CountryScreen: React.FC = () => {
     sectionHeights.current[key] = height;
   };
 
+  // 👈 NEW: Capture X position of each tab
+  const handleTabLayout = (index: number) => (event: any) => {
+    const { x } = event.nativeEvent.layout;
+    tabXPositions.current[index] = x;
+  };
+
+  // 👈 NEW: Scroll tab into view
+  const scrollTabIntoView = (index: number) => {
+    const tabX = tabXPositions.current[index];
+    if (tabX !== undefined && tabScrollViewRef.current) {
+      tabScrollViewRef.current.scrollTo({ x: tabX - 50, animated: true });
+    }
+  };
+
   // Handle scroll: show tabs once, track active section
   const handleScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
@@ -82,27 +101,35 @@ const CountryScreen: React.FC = () => {
       listener: (event: any) => {
         const scrollYValue = event.nativeEvent.contentOffset.y;
 
-        if (!showTabs && scrollYValue > 50) {
-          setShowTabs(true);
+        // Show tabs if scrolled more than 50px, hide if less than 50px
+        if (scrollYValue > 50) {
+          if (!showTabs) setShowTabs(true);
+        } else {
+          if (showTabs) setShowTabs(false);
         }
 
-        // 👇 Show "Germany" title when user scrolls beyond ~150px
+        // Show "Germany" title when user scrolls beyond ~150px
         setShowHeaderTitle(scrollYValue > 150);
 
-        // determine active section
+        // 🔧 FIXED: Better section detection logic - loop backwards
         let activeIndex = 0;
-        for (let i = 0; i < SECTIONS.length; i++) {
+
+        // Find which section the user is currently viewing
+        for (let i = SECTIONS.length - 1; i >= 0; i--) {
           const key = SECTIONS[i].key;
           const y = sectionYPositions.current[key] || 0;
-          const h = sectionHeights.current[key] || 0;
-          if (scrollYValue >= y - 100 && scrollYValue < y + h - 50) {
+
+          // If scrolled past the start of this section (with offset)
+          if (scrollYValue >= y - 150) {
             activeIndex = i;
             break;
           }
         }
+
         setActiveTab(activeIndex);
+        scrollTabIntoView(activeIndex); // 👈 NEW: Auto-scroll tab into view
       },
-    }
+    },
   );
 
   // Scroll to a section smoothly
@@ -110,7 +137,8 @@ const CountryScreen: React.FC = () => {
     const key = SECTIONS[index].key;
     const y = sectionYPositions.current[key];
     if (y !== undefined && scrollViewRef.current) {
-      scrollViewRef.current.scrollTo({ y, animated: true });
+      scrollViewRef.current.scrollTo({ y: y - 10, animated: true });
+      scrollTabIntoView(index); // 👈 NEW: Ensure tab is visible when clicked
     }
   };
 
@@ -148,7 +176,6 @@ const CountryScreen: React.FC = () => {
           <CompanyHighlightSkeleton />
           <WhatWillYouGetSkeleton />
           <FaqSkeleton />
-
         </ScrollView>
 
         {/* 🔚 Fixed sticky elements */}
@@ -158,7 +185,6 @@ const CountryScreen: React.FC = () => {
       </View>
     );
   }
-
 
   // Mock documents (replace with real data if needed)
   const documents = [
@@ -170,76 +196,76 @@ const CountryScreen: React.FC = () => {
     },
     {
       id: '2',
-      name: 'ID 2',
+      name: 'Bank Statements',
       desc: 'Auto scanned and auto filled',
       icon: require('../assets/passport_icon.png'),
     },
     {
       id: '3',
-      name: 'ID 3',
+      name: 'Pay Slips',
       desc: 'Auto scanned and auto filled',
       icon: require('../assets/passport_icon.png'),
     },
     {
       id: '4',
-      name: 'ID 4',
+      name: 'Income Tax Returns',
       desc: 'Auto scanned and auto filled',
       icon: require('../assets/passport_icon.png'),
     },
     {
       id: '5',
-      name: 'ID 5',
+      name: 'ID Proof',
       desc: 'Auto scanned and auto filled',
       icon: require('../assets/passport_icon.png'),
     },
-    {
-      id: '6',
-      name: 'ID 6',
-      desc: 'Auto scanned and auto filled',
-      icon: require('../assets/passport_icon.png'),
-    },
-    {
-      id: '7',
-      name: 'ID 6',
-      desc: 'Auto scanned and auto filled',
-      icon: require('../assets/passport_icon.png'),
-    },
-    {
-      id: '8',
-      name: 'ID 6',
-      desc: 'Auto scanned and auto filled',
-      icon: require('../assets/passport_icon.png'),
-    },
-    {
-      id: '9',
-      name: 'ID 6',
-      desc: 'Auto scanned and auto filled',
-      icon: require('../assets/passport_icon.png'),
-    },
-    {
-      id: '10',
-      name: 'ID 6',
-      desc: 'Auto scanned and auto filled',
-      icon: require('../assets/passport_icon.png'),
-    },
-    {
-      id: '11',
-      name: 'ID 6',
-      desc: 'Auto scanned and auto filled',
-      icon: require('../assets/passport_icon.png'),
-    },
-    {
-      id: '12',
-      name: 'ID 6',
-      desc: 'Auto scanned and auto filled',
-      icon: require('../assets/passport_icon.png'),
-    },
-    {
-      id: '13',
-      name: 'ID 6',
-      desc: 'Auto scanned and auto filled',
-      icon: require('../assets/passport_icon.png'),
-    },
+    // {
+    //   id: '6',
+    //   name: 'ID 6',
+    //   desc: 'Auto scanned and auto filled',
+    //   icon: require('../assets/passport_icon.png'),
+    // },
+    // {
+    //   id: '7',
+    //   name: 'ID 6',
+    //   desc: 'Auto scanned and auto filled',
+    //   icon: require('../assets/passport_icon.png'),
+    // },
+    // {
+    //   id: '8',
+    //   name: 'ID 6',
+    //   desc: 'Auto scanned and auto filled',
+    //   icon: require('../assets/passport_icon.png'),
+    // },
+    // {
+    //   id: '9',
+    //   name: 'ID 6',
+    //   desc: 'Auto scanned and auto filled',
+    //   icon: require('../assets/passport_icon.png'),
+    // },
+    // {
+    //   id: '10',
+    //   name: 'ID 6',
+    //   desc: 'Auto scanned and auto filled',
+    //   icon: require('../assets/passport_icon.png'),
+    // },
+    // {
+    //   id: '11',
+    //   name: 'ID 6',
+    //   desc: 'Auto scanned and auto filled',
+    //   icon: require('../assets/passport_icon.png'),
+    // },
+    // {
+    //   id: '12',
+    //   name: 'ID 6',
+    //   desc: 'Auto scanned and auto filled',
+    //   icon: require('../assets/passport_icon.png'),
+    // },
+    // {
+    //   id: '13',
+    //   name: 'ID 6',
+    //   desc: 'Auto scanned and auto filled',
+    //   icon: require('../assets/passport_icon.png'),
+    // },
   ];
 
   const handleComparePress = () => {
@@ -250,7 +276,7 @@ const CountryScreen: React.FC = () => {
     <View style={styles.container}>
       {/* Fixed Country Header */}
       <CountryHeader
-        countryName="Germany"
+        countryName={selectedCountry?.name || 'Country'}
         backgroundImage="https://images.unsplash.com/photo-1505761671935-60b3a7427bad"
         subtitle="If applied before 8 Oct 25, 09:00 pm GST"
         badgeText="Get visa in 3 days"
@@ -270,7 +296,9 @@ const CountryScreen: React.FC = () => {
         <Animated.ScrollView
           ref={scrollViewRef}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={showTabs ? styles.scrollTabInner : styles.scrollInner}
+          contentContainerStyle={
+            showTabs ? styles.scrollTabInner : styles.scrollInner
+          }
           onScroll={handleScroll}
           scrollEventThrottle={16}
           stickyHeaderIndices={showTabs ? [0] : []} // 👈 Make tabs sticky
@@ -279,6 +307,7 @@ const CountryScreen: React.FC = () => {
           {showTabs && (
             <View style={styles.tabsContainer}>
               <ScrollView
+                ref={tabScrollViewRef} // 👈 NEW: Add reference
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 bounces={false}
@@ -292,6 +321,7 @@ const CountryScreen: React.FC = () => {
                       activeTab === index && styles.activeTabItem,
                     ]}
                     onPress={() => scrollToSection(index)}
+                    onLayout={handleTabLayout(index)} // 👈 NEW: Capture tab position
                   >
                     <Text
                       style={[
@@ -310,9 +340,7 @@ const CountryScreen: React.FC = () => {
           {/* === SECTIONS === */}
           <View style={showTabs && styles.contentSectionsWrapper}>
             {/* About Visa */}
-            <View
-              onLayout={handleSectionLayout('about')}
-            >
+            <View onLayout={handleSectionLayout('about')}>
               <View style={styles.headerRow}>
                 <Text style={styles.aboutText}>About visa</Text>
                 <TouchableOpacity onPress={handleComparePress}>
@@ -329,30 +357,29 @@ const CountryScreen: React.FC = () => {
             </View>
 
             {/* Documents Required */}
-            <View
-              onLayout={handleSectionLayout('documents')}
-            >
+            <View onLayout={handleSectionLayout('documents')}>
               <DocumentsRequiredCard documents={documents} />
             </View>
 
             <SecurityNote />
 
             {/* How to Get + Security + What You Get */}
-            <View
-              onLayout={handleSectionLayout('howToGet')}
-            >
+            <View onLayout={handleSectionLayout('howToGet')}>
               <HowToGetVisaSection />
             </View>
 
             {/* Company Highlight */}
-            <CompanyHighlight />
+            <View onLayout={handleSectionLayout('companyHighlights')}>
+              <CompanyHighlight />
+            </View>
 
-            <WhatWillYouGetSection />
+            {/* Sample Visa */}
+            <View onLayout={handleSectionLayout('sampleVisa')}>
+              <WhatWillYouGetSection />
+            </View>
 
             {/* FAQs */}
-            <View
-              onLayout={handleSectionLayout('faq')}
-            >
+            <View onLayout={handleSectionLayout('faq')}>
               <FaqSection items={data.faq} />
             </View>
           </View>
@@ -451,7 +478,6 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
   },
-
 
   // Sticky UI
   stickyBarContainer: {

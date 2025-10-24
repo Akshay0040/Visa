@@ -19,8 +19,8 @@ export type RootStackParamList = {
     InspireScreen: undefined;
     TopDestinations: undefined;
     CountryScreen: { selectedCountry: Destination };
-    VisaModeScreen: undefined;
-    TravelDateScreen: undefined;
+    VisaModeScreen: { initialTab?: string } | undefined; 
+    TravelDateScreen: { initialTab?: string } | undefined;
 
 };
 

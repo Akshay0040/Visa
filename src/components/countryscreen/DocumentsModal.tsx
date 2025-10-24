@@ -61,9 +61,9 @@ const DocumentsModal: React.FC<Props> = ({
                         {/* Header */}
                         <View style={styles.header}>
                             <Text style={styles.title}>Select visa for {countryName}</Text>
-                            <TouchableOpacity>
+                            {/* <TouchableOpacity>
                                 <Text style={styles.resetText}>Reset</Text>
-                            </TouchableOpacity>
+                            </TouchableOpacity> */}
                         </View>
 
                         {/* Scrollable Documents List */}
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
         borderColor: "#0868cf",
         paddingVertical: ScaleFont(16),
         borderRadius: ScaleFont(10),
-        marginTop: ScaleFont(25),
+        marginTop: -ScaleFont(10),
         borderBottomWidth: ScaleFont(6),
         elevation: ScaleFont(3),
     },
