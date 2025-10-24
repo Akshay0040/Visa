@@ -443,7 +443,7 @@ const NationalityWidget: React.FC = () => {
             onPress={() => setShowAllCountries(true)}
             style={styles.showAllButton}
           >
-            <Text style={styles.showAllText}>Show All</Text>
+            <Text style={styles.showAllText}>See All</Text>
           </TouchableOpacity>
         )}
       </View>
