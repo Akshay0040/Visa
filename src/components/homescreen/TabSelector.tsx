@@ -257,7 +257,16 @@ export default function TabSelector() {
                     styles.visaChip,
                     { margin: 5 },
                   ]}
-                  onPress={() => console.log(item)}
+                  // onPress={() => {
+                  //   setShowVisaModal(false);
+                  //   navigation.navigate("VisaModeScreen", { initialTab: item.Name });
+                  // }}
+                  onPress={() => {
+                    const value = item.Name.toLowerCase().replace(/\s+/g, '')
+                    setShowVisaModal(false);
+                    navigation.navigate("VisaModeScreen", { initialTab: value });
+                  }}
+
                 >
                   <View style={styles.visaChipLeft}>
                     <Image
@@ -374,7 +383,12 @@ export default function TabSelector() {
                     <TouchableOpacity
                       key={index + item.Code}
                       style={styles.visaChip}
-                      onPress={() => console.log(item)}
+                      // onPress={() => navigation.navigate("VisaModeScreen", { initialTab: item.Name.toLowerCase() })}
+                      onPress={() => {
+                        const value = item.Name.toLowerCase().replace(/\s+/g, '');
+                        navigation.navigate("VisaModeScreen", { initialTab: value });
+                      }}
+
                     >
                       <View style={styles.visaChipLeft}>
                         <Image source={{ uri: item.Url }} style={styles.visaChipIcon}
@@ -391,13 +405,13 @@ export default function TabSelector() {
                       onPress={() => setShowVisaModal(true)}
                     >
                       <View style={styles.visaChipLeft}>
-                        {/* // require('../../assets/others.png') */}
                         <Image source={require('../../assets/others.png')} style={styles.visaChipIcon} />
                         <Text style={styles.visaChipText}>Others</Text>
                         <MaterialIcons name="chevron-right" size={18} color="#003669" />
                       </View>
                     </TouchableOpacity>
                   )}
+
                 </>
               );
             })()}
@@ -438,7 +452,13 @@ export default function TabSelector() {
               <TouchableOpacity
                 key={index + item.label}
                 style={styles.dateChip}
-                onPress={() => handleDateClick(item.label)}
+                // onPress={() => handleDateClick(item.label)}
+                onPress={() => {
+                  const normalized = item.label.toLowerCase().replace(/\s+/g, '');
+                  console.log("👉 Navigating to TravelDateScreen with initialTab:", normalized);
+                  navigation.navigate("TravelDateScreen", { initialTab: normalized });
+                }}
+
               >
                 <View style={styles.dateChipLeft}>
                   <Image source={item.icon} style={styles.dateChipIcon} />

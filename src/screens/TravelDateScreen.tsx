@@ -7,7 +7,7 @@ import {
     ScrollView,
     StyleSheet,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { getUserData } from "../utils/onBoardStorage";
 import visaDestinations from "../visaData/mockVisaData.json";
 import { useFilteredDestinations } from "../hooks/useFilteredDestinations";
@@ -16,19 +16,24 @@ import DestinationGrid from "../components/searchResultsScreen/DestinationGrid";
 import TravelDateSelector from "../components/homescreen/TravelDateSelector";
 import { Fonts } from '../common/Fonts';
 import { ScaleFont } from '../common/ScaleFonts';
+import type { RootStackParamList } from "../navigations/AppNavigator";
+
 
 // Tabs for travel date filter
 const travelTabs = [
     { id: "rightaway", label: "Right away", icon: require("../assets/instant.png") },
     { id: "nextfewdays", label: "Next few days", icon: require("../assets/week.png") },
-    { id: "withinmonth", label: "Within a month", icon: require("../assets/month.png") },
+    { id: "thismonth", label: "Within a month", icon: require("../assets/month.png") },
     { id: "beyondmonth", label: "Beyond a month", icon: require("../assets/beyond_month.png") },
 ];
 
 
 const TravelDateScreen = () => {
     const navigation = useNavigation();
-    const [selectedTab, setSelectedTab] = useState("rightaway");
+    const route = useRoute<RouteProp<RootStackParamList, "TravelDateScreen">>();
+    const initialTabFromHome = route.params?.initialTab?.toLowerCase() || "rightaway";
+    const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
+
 
     const [isCalendarVisible, setIsCalendarVisible] = useState(false);
     const [headerDateRange, setHeaderDateRange] = useState<string>("");
@@ -93,6 +98,14 @@ const TravelDateScreen = () => {
         return "beyondmonth";
     };
 
+    useEffect(() => {
+        if (route.params?.initialTab && route.params.initialTab.toLowerCase() !== selectedTab) {
+            console.log("🔁 Updating selectedTab from route param:", route.params.initialTab);
+            setSelectedTab(route.params.initialTab.toLowerCase());
+        }
+    }, [route.params?.initialTab]);
+
+
     // Update header when tab changes
     useEffect(() => {
         setHeaderDateRange(getDateRangeForTab(selectedTab));
@@ -150,6 +163,7 @@ const TravelDateScreen = () => {
                 defaultSelected="rightaway"
                 selectedTab={selectedTab}
             />
+
 
 
 
