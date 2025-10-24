@@ -413,6 +413,7 @@ const styles = StyleSheet.create({
   optionDetails: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginLeft: ScaleFont(22),
   },
   proceedButton: {
