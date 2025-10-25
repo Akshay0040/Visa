@@ -25,7 +25,9 @@ type ApiCountry = Country & {
   visaType?: string;
   days?: string;
 };
-import CountrySelectorModal, { Country as ModalCountry } from '../../common/CountrySelectorModal'; // Import the modal
+import CountrySelectorModal, {
+  Country as ModalCountry,
+} from '../../common/CountrySelectorModal'; // Import the modal
 import { storeUserData, getUserData } from '../../utils/onBoardStorage'; // ✅ Import to READ from storage (one-way sync)
 import ApiService from '../../services/ApiService'; // ✅ Import ApiService
 
@@ -64,49 +66,95 @@ const NationalityWidget: React.FC = () => {
 
   // ✅ Mock data arrays for variety
   const mockPrices = [
-    'Starts ₹1200', 'Starts ₹2100', 'Starts ₹3500', 'Starts ₹1800', 
-    'Starts ₹4200', 'Starts ₹2800', 'Starts ₹1500', 'Starts ₹3200',
-    'Starts ₹2500', 'Starts ₹1900', 'Starts ₹4800', 'Starts ₹3800'
+    'Starts ₹1200',
+    'Starts ₹2100',
+    'Starts ₹3500',
+    'Starts ₹1800',
+    'Starts ₹4200',
+    'Starts ₹2800',
+    'Starts ₹1500',
+    'Starts ₹3200',
+    'Starts ₹2500',
+    'Starts ₹1900',
+    'Starts ₹4800',
+    'Starts ₹3800',
   ];
-  
+
   const mockVisaTypes = [
-    'Sticker visa', 'E-visa', 'VOA', 'Sticker visa', 'E-visa', 'VOA',
-    'Sticker visa', 'E-visa', 'VOA', 'Sticker visa', 'E-visa', 'VOA'
+    'Sticker visa',
+    'E-visa',
+    'VOA',
+    'Sticker visa',
+    'E-visa',
+    'VOA',
+    'Sticker visa',
+    'E-visa',
+    'VOA',
+    'Sticker visa',
+    'E-visa',
+    'VOA',
   ];
-  
+
   const mockDays = [
-    'In 2 days', 'In 3 days', 'In 5 days', 'In 1 day', 'In 4 days',
-    'In 6 days', 'In 2 days', 'In 7 days', 'In 3 days', 'In 4 days',
-    'In 5 days', 'In 2 days'
+    'In 2 days',
+    'In 3 days',
+    'In 5 days',
+    'In 1 day',
+    'In 4 days',
+    'In 6 days',
+    'In 2 days',
+    'In 7 days',
+    'In 3 days',
+    'In 4 days',
+    'In 5 days',
+    'In 2 days',
   ];
+
+  // Helper: Map display continent names to API expected names
+  const getApiContinentName = (displayName: string): string => {
+    const mapping: Record<string, string> = {
+      'North America': 'North America',
+      'South America': 'South America',
+      Europe: 'Europe',
+      Asia: 'Asia',
+      Africa: 'Africa',
+      Oceania: 'Oceania',
+      Antarctica: 'Antarctica',
+    };
+    return mapping[displayName] || displayName;
+  };
 
   // ✅ Fetch countries by continent from API
   const fetchCountriesByContinent = async (continentName: string) => {
     setCountriesLoading(true);
     try {
+      // Map display names to API expected names
+      const apiContinentName = getApiContinentName(continentName);
       const result: any = await ApiService.request(
-        `countries/destinations?continent=${continentName}&language=en-US`,
+        `countries/destinations?continent=${apiContinentName}&language=en-US`,
         '',
-        'GET'
+        'GET',
       );
 
       if (result?.Response && Array.isArray(result.Response)) {
-        const mappedCountries: ApiCountry[] = result.Response.map((item: any, index: number) => {
-          // Use modulo to cycle through mock data arrays
-          const priceIndex = index % mockPrices.length;
-          const visaIndex = index % mockVisaTypes.length;
-          const daysIndex = index % mockDays.length;
-          
-          return {
-            id: item.IsoCode2 || item.Id,
-            name: item.CountryName || '',
-            continent: item.Continent || '',
-            // Assign different mock data for each country
-            price: mockPrices[priceIndex],
-            visaType: mockVisaTypes[visaIndex],
-            days: mockDays[daysIndex],
-          };
-        });
+        const mappedCountries: ApiCountry[] = result.Response.map(
+          (item: any, index: number) => {
+            // Use modulo to cycle through mock data arrays
+            const priceIndex = index % mockPrices.length;
+            const visaIndex = index % mockVisaTypes.length;
+            const daysIndex = index % mockDays.length;
+
+            return {
+              id: item.IsoCode2 || item.Id,
+              name: item.CountryName || '',
+              continent: item.Continent || '',
+              // Assign different mock data for each country
+              price: mockPrices[priceIndex],
+              visaType: mockVisaTypes[visaIndex],
+              days: mockDays[daysIndex],
+            };
+          },
+        );
         setApiCountries(mappedCountries);
       } else {
         console.warn('⚠️ Invalid countries response:', result);
@@ -185,7 +233,11 @@ const NationalityWidget: React.FC = () => {
     const fetchDropdownCountries = async () => {
       setLoading(true);
       try {
-        const result: any = await ApiService.request('countries/all?language=en-US', '', 'GET');
+        const result: any = await ApiService.request(
+          'countries/all?language=en-US',
+          '',
+          'GET',
+        );
 
         if (result?.response && Array.isArray(result.response)) {
           const mapped = result.response.map((item: any) => ({
@@ -236,7 +288,7 @@ const NationalityWidget: React.FC = () => {
               setSelectedNationality(match);
             }
           }
-        } catch { }
+        } catch {}
       } catch (e) {
         // no-op for mock
       }
@@ -261,7 +313,7 @@ const NationalityWidget: React.FC = () => {
           if (match) {
             setSelectedNationality(match);
           }
-        } catch { }
+        } catch {}
       })();
       return () => {
         isActive = false;
@@ -285,7 +337,7 @@ const NationalityWidget: React.FC = () => {
           );
           if (match) setSelectedNationality(match);
         }
-      } catch { }
+      } catch {}
     }, 1500);
     return () => {
       isMounted = false;
@@ -312,11 +364,12 @@ const NationalityWidget: React.FC = () => {
           <Image
             source={{ uri: getFlagUrl(selectedNationality.id) }}
             style={styles.flagCircle}
-           resizeMode="stretch"
+            resizeMode="stretch"
           />
         )}
         <Text style={styles.nationalityText}>
-          {selectedNationality?.name ?? (loading ? 'Loading...' : 'Select nationality')}
+          {selectedNationality?.name ??
+            (loading ? 'Loading...' : 'Select nationality')}
         </Text>
         <Image
           source={require('../../assets/downArrow.png')}
@@ -386,7 +439,6 @@ const NationalityWidget: React.FC = () => {
     );
   };
 
-
   // Render countries
   const renderCountries = () => {
     if (!selectedContinent) return null;
@@ -401,9 +453,14 @@ const NationalityWidget: React.FC = () => {
     }
 
     // Use API countries if available, otherwise fall back to mock data
-    const countriesToShow = apiCountries.length > 0 
-      ? (showAllCountries ? apiCountries : apiCountries.slice(0, 4))
-      : (showAllCountries ? selectedContinent.countries : selectedContinent.countries.slice(0, 4));
+    const countriesToShow =
+      apiCountries.length > 0
+        ? showAllCountries
+          ? apiCountries
+          : apiCountries.slice(0, 4)
+        : showAllCountries
+        ? selectedContinent.countries
+        : selectedContinent.countries.slice(0, 4);
 
     return (
       <View style={styles.halfCircleWrapper}>
@@ -433,18 +490,24 @@ const NationalityWidget: React.FC = () => {
                 {/* Visa badge in TOP-LEFT */}
                 <View style={styles.visaBadgeContainer}>
                   <View style={styles.visaBadge}>
-                    <Text style={styles.visaText}>{(item as ApiCountry).visaType || 'Sticker visa'}</Text>
+                    <Text style={styles.visaText}>
+                      {(item as ApiCountry).visaType || 'Sticker visa'}
+                    </Text>
                   </View>
                 </View>
 
                 <View style={styles.overlay}>
                   <View style={styles.leftSide}>
                     <Text style={styles.country}>{item.name}</Text>
-                    <Text style={styles.price}>{(item as ApiCountry).price || 'Starts ₹2100'}</Text>
+                    <Text style={styles.price}>
+                      {(item as ApiCountry).price || 'Starts ₹2100'}
+                    </Text>
                   </View>
 
                   <View style={{ marginStart: 0 }}>
-                    <Text style={styles.duration}>{(item as ApiCountry).days || 'In 3 days'}</Text>
+                    <Text style={styles.duration}>
+                      {(item as ApiCountry).days || 'In 3 days'}
+                    </Text>
                   </View>
                 </View>
               </View>
@@ -457,14 +520,16 @@ const NationalityWidget: React.FC = () => {
         />
 
         {/* Show "Show All" button if more than 4 countries and not showing all */}
-        {!showAllCountries && (apiCountries.length > 4 || selectedContinent.countries.length > 4) && (
-          <TouchableOpacity
-            onPress={() => setShowAllCountries(true)}
-            style={styles.showAllButton}
-          >
-            <Text style={styles.showAllText}>See All</Text>
-          </TouchableOpacity>
-        )}
+        {!showAllCountries &&
+          (apiCountries.length > 4 ||
+            selectedContinent.countries.length > 4) && (
+            <TouchableOpacity
+              onPress={() => setShowAllCountries(true)}
+              style={styles.showAllButton}
+            >
+              <Text style={styles.showAllText}>See All</Text>
+            </TouchableOpacity>
+          )}
       </View>
     );
   };
@@ -475,7 +540,7 @@ const NationalityWidget: React.FC = () => {
       if (scrollViewRef?.current?.scrollToOffset) {
         scrollViewRef.current.scrollToOffset({ offset: 0, animated: false });
       }
-    } catch { }
+    } catch {}
   }, [selectedContinentIndex]);
 
   return (
@@ -615,12 +680,14 @@ const styles = StyleSheet.create({
   },
   continentPill: {
     backgroundColor: '#0087FA',
-    paddingVertical: ScaleFont(10),
+    paddingVertical: ScaleFont(3),
     borderRadius: ScaleFont(100),
     alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: ScaleFont(2),
     borderColor: '#fff',
     width: ScaleFont(85),
+    height: ScaleFont(50),
   },
   continentPillText: {
     color: '#fff',
@@ -631,7 +698,7 @@ const styles = StyleSheet.create({
   arrow: {
     width: ScaleFont(14),
     height: ScaleFont(14),
-    marginTop: ScaleFont(3),
+    marginTop: ScaleFont(1),
     objectFit: 'contain',
   },
   countriesContainer: {
@@ -716,7 +783,7 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(2),
     borderTopLeftRadius: ScaleFont(10),
     borderBottomLeftRadius: ScaleFont(10),
-    textAlign: "center",
+    textAlign: 'center',
     lineHeight: ScaleFont(14),
   },
   showAllButton: {
