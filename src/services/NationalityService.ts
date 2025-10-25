@@ -42,6 +42,32 @@ const countryToNationalityOverride: Record<string, string> = {
   Mexico: 'Mexican',
 };
 
+// Helper: Determine proper continent name based on country
+const getContinentName = (region: string, countryName: string): string => {
+  if (region === 'Americas') {
+    // South American countries
+    const southAmericanCountries = [
+      'Argentina', 'Bolivia', 'Brazil', 'Chile', 'Colombia', 'Ecuador', 
+      'Guyana', 'Paraguay', 'Peru', 'Suriname', 'Uruguay', 'Venezuela'
+    ];
+    
+    if (southAmericanCountries.some(country => countryName.includes(country))) {
+      return 'South America';
+    }
+    return 'North America';
+  }
+  
+  const regionMapping: Record<string, string> = {
+    'Europe': 'Europe',
+    'Asia': 'Asia', 
+    'Africa': 'Africa',
+    'Oceania': 'Oceania',
+    'Antarctic': 'Antarctica',
+  };
+  
+  return regionMapping[region] || region;
+};
+
 // Mock fetch that follows the existing json import pattern for easy swap to real API
 export const fetchNationalityData = async (): Promise<NationalityDataResponse> => {
   // Intentionally import visaInfo.json to adhere to the current mock-data pattern in the app
@@ -56,10 +82,13 @@ export const fetchNationalityData = async (): Promise<NationalityDataResponse> =
 
   const continentsMap = new Map<string, Continent>();
   for (const c of allCountries) {
-    if (!continentsMap.has(c.continent)) {
-      continentsMap.set(c.continent, { id: c.continent, name: c.continent, countries: [] });
+    const continentName = getContinentName(c.continent, c.name);
+    const continentKey = continentName; // Use continent name as key for proper separation
+    
+    if (!continentsMap.has(continentKey)) {
+      continentsMap.set(continentKey, { id: continentKey, name: continentName, countries: [] });
     }
-    continentsMap.get(c.continent)!.countries.push(c);
+    continentsMap.get(continentKey)!.countries.push(c);
   }
   const continents = Array.from(continentsMap.values());
 
