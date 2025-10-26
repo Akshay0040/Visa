@@ -150,7 +150,7 @@ export default function BannerSection({ loading = false }) {
                 /> */}
                 <FastImage
                   style={styles.gif}
-                  source={require('../../assets/inspireMeGif.gif')}
+                  source={require('../../assets/inspireme.gif')}
                   resizeMode={FastImage.resizeMode.contain}
                 />
 

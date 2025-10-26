@@ -137,6 +137,7 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                         </View>
 
                         {/* Country Dropdown */}
+                        <Text style={{ fontFamily: Fonts.PoppinsRegular,  color: "#00366B", }}>Destination</Text>
                         <TouchableOpacity
                             style={styles.inputBox}
                             onPress={() => {
@@ -274,11 +275,14 @@ const styles = StyleSheet.create({
         borderRadius: ScaleFont(12),
         paddingHorizontal: ScaleFont(12),
         paddingVertical: ScaleFont(10),
+        marginBottom:ScaleFont(10)
+        
     },
     inputLeft: {
         flexDirection: "row",
         alignItems: "center",
         gap: ScaleFont(8),
+
     },
     submitButton: {
         paddingVertical: ScaleFont(12),

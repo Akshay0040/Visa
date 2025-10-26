@@ -40,7 +40,7 @@ const SECTIONS = [
   { key: 'about', label: 'About visa' },
   { key: 'documents', label: 'Documents' },
   { key: 'howToGet', label: 'How to get German visa?' },
-  { key: 'companyHighlights', label: 'Company highlights' },
+  { key: 'companyHighlights', label: 'Why us?' },
   { key: 'sampleVisa', label: 'Sample visa' },
   { key: 'faq', label: 'FAQs' },
 ];

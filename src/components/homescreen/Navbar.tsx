@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { Image, StyleSheet, View, Text, TouchableOpacity } from "react-native";
+import { Image, StyleSheet, View, Text, TouchableOpacity, I18nManager, DevSettings } from "react-native";
 import { TouchableRipple } from "react-native-paper";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import NationalityResidencyModal from "./NationalityResidencyModal";
 import { getUserData } from "../../utils/onBoardStorage";
 import NavbarSkeleton from "../skeletons/NavbarSkeleton";
+import i18n from "../../assets/i18n/i18n";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function Navbar({ username = "A", loading = false }) {
   if (loading) {
@@ -14,6 +16,7 @@ export default function Navbar({ username = "A", loading = false }) {
   const [modalVisible, setModalVisible] = useState(false);
   const initial = username.trim().charAt(0).toUpperCase();
   const [residencyFlag, setResidencyFlag] = useState<string>("");
+  const [langVisible, setLangVisible] = useState(false);
 
   useEffect(() => {
 
@@ -33,6 +36,25 @@ export default function Navbar({ username = "A", loading = false }) {
     loadResidencyFlag();
 
   }, []);
+  const changeLanguages = async (lng: 'en' | 'ar') => {
+    if (i18n.language !== lng) {
+      console.log("lalsele",lng)
+      i18n.changeLanguage(lng);
+      await AsyncStorage.setItem('appLanguage', lng);
+      // Update RTL if Arabic
+      if (lng === "ar") {
+        I18nManager.allowRTL(true);
+        I18nManager.forceRTL(true);
+      } else {
+        I18nManager.allowRTL(false);
+        I18nManager.forceRTL(false);
+      }
+      DevSettings.reload();
+      // Reload app required for full RTL
+      // You can show a toast: "App needs restart to apply language"
+    }
+    setLangVisible(false);
+  };
 
   return (
     <>
@@ -43,6 +65,27 @@ export default function Navbar({ username = "A", loading = false }) {
           resizeMode="contain"
         />
         <View style={styles.rightGroup}>
+
+          {/* <View>
+            <TouchableOpacity
+              style={styles.langButton}
+              onPress={() => setLangVisible(!langVisible)}
+            >
+              <Text style={styles.langText}>{i18n.language.toUpperCase()}</Text>
+            </TouchableOpacity>
+
+            {langVisible && (
+              <View style={styles.langDropdown}>
+                <TouchableOpacity onPress={() => changeLanguages("en")} style={styles.langOption}>
+                  <Text>English</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => changeLanguages("ar")} style={styles.langOption}>
+                  <Text>العربية</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View> */}
+
           <TouchableOpacity
             style={styles.flagContainer}
             activeOpacity={0.7}
@@ -62,7 +105,7 @@ export default function Navbar({ username = "A", loading = false }) {
             </TouchableRipple>
             <View style={styles.blueDot} />
           </View>
-           
+
         </View>
       </View>
 
@@ -97,6 +140,29 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+  langButton: {
+    paddingHorizontal: ScaleFont(10),
+    paddingVertical: ScaleFont(5),
+    borderRadius: ScaleFont(6),
+    backgroundColor: "#f0f0f0",
+  },
+  langText: {
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsMedium,
+  },
+  langDropdown: {
+    position: "absolute",
+    top: ScaleFont(30),
+    left: 0,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: ScaleFont(6),
+    zIndex: 10,
+  },
+  langOption: {
+    padding: ScaleFont(8),
+  },
   logo: {
     width: ScaleFont(134),
     height: ScaleFont(28),
@@ -114,7 +180,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     elevation: ScaleFont(3),
-    
+
   },
   // flag: {
   //   width: ScaleFont(20),

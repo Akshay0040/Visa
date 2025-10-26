@@ -13,7 +13,7 @@ const NationalityWidgetSkeleton = () => {
     return (
         <View style={styles.container}>
             {/* 🩵 Gradient background layer */}
-            <Svg height="100%" width={width} style={styles.gradient}>
+            {/* <Svg height="100%" width={width} style={styles.gradient}>
                 <Defs>
                     <LinearGradient id="grad" x1="0%" y1="100%" x2="100%" y2="0%">
                         <Stop offset="0%" stopColor="#C7E2FF" stopOpacity="0.95" />
@@ -22,27 +22,24 @@ const NationalityWidgetSkeleton = () => {
                     </LinearGradient>
                 </Defs>
                 <Rect x="0" y="0" width={width} height="100%" fill="url(#grad)" />
-            </Svg>
+            </Svg> */}
 
             {/* Skeletons layered on top */}
             <View style={styles.content}>
-                <SkeletonPlaceholder
+                {/* <SkeletonPlaceholder
                     borderRadius={8}
                     backgroundColor="#E1E9EE"
                     highlightColor="#F2F8FC"
                     speed={1200}
                 >
-                    {/* Title */}
                     <View style={styles.title} />
 
-                    {/* Subtitle */}
                     <View style={styles.subtitle} />
                 </SkeletonPlaceholder>
 
-                {/* Reusable SearchBarSkeleton */}
                 <View style={styles.dropdownContainer}>
                     <SearchBarSkeleton />
-                </View>
+                </View> */}
 
                 <SkeletonPlaceholder
                     borderRadius={8}
@@ -51,7 +48,7 @@ const NationalityWidgetSkeleton = () => {
                     speed={1200}
                 >
                     {/* Continent Pill */}
-                    <View style={styles.continentPill} />
+                    {/* <View style={styles.continentPill} /> */}
 
                     {/* Country cards */}
                     <View style={styles.countryRow}>

@@ -125,7 +125,6 @@ const CompanyHighlight = () => {
           </TouchableOpacity>
         </View>
       </LinearGradient>
-
       {/* ✅ Full-width Trust Banner — OUTSIDE gradient */}
       <View style={styles.trustBannerContainer}>
         <View style={styles.trustBanner}>
@@ -164,16 +163,18 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(10),
     marginVertical: ScaleFont(10),
   },
+   
   gradientContainer: {
     borderRadius: ScaleFont(24),
     overflow: 'hidden',
-    paddingVertical: ScaleFont(20),
+    // paddingVertical: ScaleFont(20),
     borderWidth: ScaleFont(1),
-    borderColor: "#F2F2F8"
+    borderColor: "#F2F2F8",
   },
   brandingSection: {
     paddingHorizontal: ScaleFont(24),
     alignItems: 'center',
+     paddingTop:ScaleFont(20)
   },
   mainBrandingText: {
     fontSize: ScaleFont(16),
@@ -292,6 +293,7 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingHorizontal: ScaleFont(24),
     marginBottom: ScaleFont(5),
+    paddingBottom:ScaleFont(20)
   },
   iconButton: {
     backgroundColor: '#F0FFF1',

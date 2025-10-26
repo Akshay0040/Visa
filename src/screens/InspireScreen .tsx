@@ -397,7 +397,29 @@ const InspireScreen = () => {
                     </View>
                   );
                 }
-                 
+                if (item.type === 'chips' && fromLauncher) {
+                  return (
+                    <View style={styles.chipsContainer}>
+                      {launcherChips.map((chip, index) => (
+                        <TouchableOpacity
+                          key={index}
+                          style={styles.chipButton}
+                          onPress={() => {
+                            setInput(chip);
+                            sendMessage(chip);
+                            setShowLauncherChips(false);
+                          }}
+                        >
+                          <Text style={styles.buttonText}>{chip}</Text>
+                          <Image
+                            source={require('../assets/arrow_top.png')}
+                            style={styles.icon}
+                          />
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  );
+                }
                 return renderChatItem({ item });
               }}
               onContentSizeChange={() => {
@@ -591,6 +613,7 @@ const styles = StyleSheet.create({
   buttonsContainer: {
     marginTop: ScaleFont(30),
     paddingHorizontal: ScaleFont(10),
+    paddingVertical: ScaleFont(20),
     alignItems: 'center',
   },
   launcherButtonsContainer: {
