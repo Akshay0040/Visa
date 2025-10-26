@@ -16,6 +16,7 @@ import { Fonts } from '../../common/Fonts';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigations/AppNavigator';
+import { BlurView } from '@react-native-community/blur';
 
 
 interface Props {
@@ -82,6 +83,7 @@ const CountryHeader: React.FC<Props> = ({
         source={{ uri: backgroundImage }}
         style={styles.headerImage}
         resizeMode="cover"
+        blurRadius={10}
       >
         {/* Gradient overlay for better visibility */}
         <LinearGradient
@@ -89,16 +91,35 @@ const CountryHeader: React.FC<Props> = ({
           style={styles.overlay}
         />
 
-        <LinearGradient
-          colors={['transparent', 'rgba(153, 148, 148, 0.75)']} // or transparent→white if you want a white fade
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 1 }}
-          style={styles.bottomFade}
-        />
+        {/* === Progressive blur at bottom (lighter and lower) === */}
+        {/* <View style={styles.blurWrapper}>
+          <View style={styles.progressiveBlurContainer}>
+            <BlurView
+              style={StyleSheet.absoluteFill}
+              blurType="light"
+              blurAmount={1}
+              // reducedTransparencyFallbackColor="black"
+            />
+            <LinearGradient
+              colors={[
+                'rgba(255,255,255,0)',  // no effect near middle
+                'rgba(255,255,255,0.05)',
+                'rgba(255,255,255,0.15)',
+                'rgba(255,255,255,0.25)',
+                'rgba(255,255,255,0.35)',
+              ]}
+              start={{ x: 0.5, y: 0.55 }} // 👈 start fade lower (55% of height)
+              end={{ x: 0.5, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+          </View>
+        </View> */}
+
+
 
         <View style={styles.headerTop}>
           <View style={styles.leftGroup}>
-            <TouchableOpacity onPress={() => navigation.navigate('DashBoard')}>
+            <TouchableOpacity onPress={() => navigation.goBack()}>
               <Image
                 source={require('../../assets/arrow_left_white.png')}
                 style={styles.arrowLeftIcon}
@@ -177,10 +198,26 @@ const styles = StyleSheet.create({
   headerImage: {
     height: Platform.OS === 'android' ? ScaleFont(359) : ScaleFont(380),
     justifyContent: 'space-between',
+
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
   },
+  blurWrapper: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: '75%', // 👈 reduced from 75%
+    zIndex: 1, // over image, under text
+    overflow: 'hidden',
+  },
+  progressiveBlurContainer: {
+    flex: 1,
+  },
+
+
+
   bottomFade: {
     position: 'absolute',
     left: 0,
@@ -195,6 +232,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    zIndex: 5,
   },
   leftGroup: {
     flexDirection: 'row',
@@ -226,6 +264,7 @@ const styles = StyleSheet.create({
     left: ScaleFont(0),
     right: ScaleFont(0),
     alignItems: 'center',
+    zIndex: 5,
   },
   countryText: {
     color: '#ffffff',
@@ -276,8 +315,7 @@ const styles = StyleSheet.create({
     // zIndex:1
   },
   bannerCenter: {
-    paddingVertical: ScaleFont(6),
-    paddingHorizontal: ScaleFont(18),
+
     borderTopLeftRadius: ScaleFont(4),
     borderBottomLeftRadius: ScaleFont(4),
     borderTopRightRadius: ScaleFont(4),
@@ -293,6 +331,8 @@ const styles = StyleSheet.create({
   bannerText: {
     color: '#00366B',
     fontSize: ScaleFont(12),
+    paddingVertical: ScaleFont(6),
+    paddingHorizontal: ScaleFont(18),
     textAlign: 'center',
     fontFamily: Fonts.PoppinsRegular,
   },

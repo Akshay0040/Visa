@@ -7,7 +7,7 @@ import {
     ScrollView,
     StyleSheet,
 } from "react-native";
-import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
+import { useNavigation, useRoute, RouteProp, useFocusEffect } from "@react-navigation/native";
 import { getUserData } from "../utils/onBoardStorage";
 import visaDestinations from "../visaData/mockVisaData.json";
 import { useFilteredDestinations } from "../hooks/useFilteredDestinations";
@@ -32,11 +32,13 @@ const TravelDateScreen = () => {
     const navigation = useNavigation();
     const route = useRoute<RouteProp<RootStackParamList, "TravelDateScreen">>();
     const initialTabFromHome = route.params?.initialTab?.toLowerCase() || "rightaway";
+    const selectedDateFromHome = route.params?.selectedDate;
     const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
 
 
     const [isCalendarVisible, setIsCalendarVisible] = useState(false);
     const [headerDateRange, setHeaderDateRange] = useState<string>("");
+    const [selectedCalendarDate, setSelectedCalendarDate] = useState<Date | null>(null);
 
     const [nationality, setNationality] = useState<any>(null);
     const [residency, setResidency] = useState<any>(null);
@@ -77,7 +79,7 @@ const TravelDateScreen = () => {
                 return `${formatDate(today, true)}`; // 👈 include weekday
             case "nextfewdays":
                 return `${formatDate(today)} - ${formatDate(addDays(7))}`;
-            case "withinmonth":
+            case "thismonth":
                 return `${formatDate(today)} - ${formatDate(addDays(30))}`;
             case "beyondmonth":
                 return `After ${formatDate(addDays(30))}`;
@@ -98,18 +100,35 @@ const TravelDateScreen = () => {
         return "beyondmonth";
     };
 
+    // ✅ Always update tab + header after navigation param arrives
     useEffect(() => {
-        if (route.params?.initialTab && route.params.initialTab.toLowerCase() !== selectedTab) {
-            console.log("🔁 Updating selectedTab from route param:", route.params.initialTab);
-            setSelectedTab(route.params.initialTab.toLowerCase());
-        }
+        // Wait until params are defined
+        if (!route.params?.initialTab) return;
+
+        const normalized = route.params.initialTab.toLowerCase();
+
+        // ✅ Update selected tab (for UI)
+        setSelectedTab(normalized);
+
+        // ✅ Update header after a short delay (ensures UI mount first)
+        setTimeout(() => {
+            const range = getDateRangeForTab(normalized);
+            setHeaderDateRange(range);
+        }, 0);
     }, [route.params?.initialTab]);
+
+
+
 
 
     // Update header when tab changes
     useEffect(() => {
-        setHeaderDateRange(getDateRangeForTab(selectedTab));
-    }, [selectedTab]);
+        if (!selectedCalendarDate) {
+            setHeaderDateRange(getDateRangeForTab(selectedTab));
+        }
+    }, [selectedTab, selectedCalendarDate]);
+
+
 
     // Load user nationality/residency
     useEffect(() => {
@@ -125,6 +144,31 @@ const TravelDateScreen = () => {
     useEffect(() => {
         setHeaderDateRange(getDateRangeForTab("rightaway"));
     }, []);
+
+    useEffect(() => {
+        const fromDatePicker = route.params?.fromDatePicker || false;
+
+        if (selectedDateFromHome) {
+            const selected = new Date(selectedDateFromHome);
+            const formatted = formatDate(selected, true);
+
+            if (fromDatePicker) {
+                // 🟢 Case 1: Manual date selection → tabs inactive
+                setSelectedTab("");
+            } else {
+                // 🟢 Case 2: TabSelector tab → activate correct tab
+                const tabToActivate = getTabFromDateDifference(selected);
+                setSelectedTab(tabToActivate);
+            }
+
+            // ✅ Always update header + store selected date
+            setHeaderDateRange(formatted);
+            setSelectedCalendarDate(selected);
+        }
+    }, [selectedDateFromHome, route.params?.fromDatePicker]);
+
+
+
 
     return (
         <View style={styles.container}>
@@ -159,10 +203,14 @@ const TravelDateScreen = () => {
             {/* ==== Tabs ==== */}
             <SelectableTabs
                 tabs={travelTabs}
-                onSelect={setSelectedTab}
-                defaultSelected="rightaway"
                 selectedTab={selectedTab}
+                onSelect={(tabId) => {
+                    setSelectedTab(tabId);
+                    setSelectedCalendarDate(null); // ✅ reset manual date mode
+                }}
             />
+
+
 
 
 
@@ -181,27 +229,27 @@ const TravelDateScreen = () => {
                 isVisible={isCalendarVisible}
                 onClose={() => setIsCalendarVisible(false)}
                 onConfirm={(dateString) => {
+                    // Convert selected date
                     const selected = new Date(dateString);
-                    const tabToActivate = getTabFromDateDifference(selected);
 
-                    // Detect if user already picked a date before (second selection)
-                    setSelectedTab(tabToActivate);
+                    // 🟢 Clear the active tab
+                    setSelectedTab("");
 
-                    // 🧠 If user already opened calendar before, show exact date
-                    setHeaderDateRange((prevRange) => {
-                        if (!prevRange || prevRange.includes(" - ") || prevRange.startsWith("After")) {
-                            // First pick → show range
-                            return getDateRangeForTab(tabToActivate);
-                        } else {
-                            // Second pick → show only chosen date
-                            return formatDate(selected, tabToActivate === "rightaway");
-                        }
-                    });
+                    // 🟢 Show exact selected date in header
+                    const formattedDate = formatDate(selected, true);
+                    setHeaderDateRange(formattedDate);
 
+                    // 🟢 Optionally store it for persistence
+                    setSelectedCalendarDate(selected);
                     setIsCalendarVisible(false);
                 }}
-
             />
+
+
+
+
+
+
         </View>
     );
 };
