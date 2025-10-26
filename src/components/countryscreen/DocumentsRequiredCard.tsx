@@ -10,6 +10,7 @@ import {
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import DocumentsModal from './DocumentsModal';
+import { useRoute } from '@react-navigation/native';
 
 interface DocumentItem {
   id: string;
@@ -23,6 +24,8 @@ interface Props {
 }
 
 const DocumentsRequiredCard: React.FC<Props> = ({ documents }) => {
+  const route = useRoute();
+  const { selectedCountry }: any = route.params || {};
   const [modalVisible, setModalVisible] = useState(false);
 
   const displayedDocs = documents.slice(0, 3);
@@ -62,7 +65,7 @@ const DocumentsRequiredCard: React.FC<Props> = ({ documents }) => {
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
         documents={documents}
-        countryName="Germany"
+        countryName={selectedCountry?.name || 'Country'}
       />
     </View>
   );

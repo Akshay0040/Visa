@@ -17,6 +17,7 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width }) =
             source={{ uri: image }}
             style={[styles.card]}
             imageStyle={styles.image}
+            blurRadius={5}
         >
             <View style={styles.overlay}>
                 <View style={styles.centerContent}>

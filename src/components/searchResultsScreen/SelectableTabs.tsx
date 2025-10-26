@@ -32,24 +32,25 @@ const SelectableTabs: React.FC<Props> = ({
     defaultSelected,
     selectedTab,
 }) => {
-    const [selected, setSelected] = useState<string>(
-        defaultSelected || tabs[0]?.id
-    );
+    const [selected, setSelected] = useState<string>(selectedTab || defaultSelected || "");
+
+
     const scrollRef = useRef<ScrollView | null>(null);
     const positions = useRef<Record<string, { x: number; width: number }>>({});
 
     useEffect(() => {
-        if (selectedTab && selectedTab !== selected) {
+        if (selectedTab !== undefined && selectedTab !== selected) {
             setSelected(selectedTab);
-            requestAnimationFrame(() => scrollToTab(selectedTab));
+            if (selectedTab) requestAnimationFrame(() => scrollToTab(selectedTab));
         }
     }, [selectedTab]);
 
+
     const handlePress = (id: string) => {
-        setSelected(id);
         onSelect(id);
         requestAnimationFrame(() => scrollToTab(id));
     };
+
 
     const onTabLayout =
         (id: string) =>

@@ -282,7 +282,7 @@ export default function TabSelector() {
               )}
               contentContainerStyle={{ paddingVertical: 10 }}
             />
-             
+
           </View>
         </View>
       </Modal>
@@ -445,9 +445,9 @@ export default function TabSelector() {
 
           <View style={styles.dateOptionsRow}>
             {[
-              { icon: require('../../assets/instant.png'), label: 'Right away' },
-              { icon: require('../../assets/week.png'), label: 'Next few days' },
-              { icon: require('../../assets/month.png'), label: 'This month' },
+              { id: "rightaway", icon: require('../../assets/instant.png'), label: 'Right away' },
+              { id: "nextfewdays", icon: require('../../assets/week.png'), label: 'Next few days' },
+              { id: "thismonth", icon: require('../../assets/month.png'), label: 'This month' },
             ].map((item, index) => (
               <TouchableOpacity
                 key={index + item.label}
@@ -455,8 +455,7 @@ export default function TabSelector() {
                 // onPress={() => handleDateClick(item.label)}
                 onPress={() => {
                   const normalized = item.label.toLowerCase().replace(/\s+/g, '');
-                  console.log("👉 Navigating to TravelDateScreen with initialTab:", normalized);
-                  navigation.navigate("TravelDateScreen", { initialTab: normalized });
+                  navigation.navigate("TravelDateScreen", { initialTab: item.id });
                 }}
 
               >
@@ -474,10 +473,14 @@ export default function TabSelector() {
         isVisible={isCalendarVisible}
         onClose={() => setIsCalendarVisible(false)}
         onConfirm={(date) => {
-          setSelectedTravelDate(formatSelectedDate(date));
           setIsCalendarVisible(false);
+          navigation.navigate("TravelDateScreen", {
+            selectedDate: date,
+            fromDatePicker: true, // ✅ tells TravelDateScreen to show date only & deactivate tabs
+          });
         }}
       />
+
       <VisaModal
         visible={showVisaModal}
         visas={remainingVisas}       // pass all visa types

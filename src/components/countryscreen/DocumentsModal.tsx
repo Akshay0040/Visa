@@ -32,7 +32,7 @@ const DocumentsModal: React.FC<Props> = ({
     visible,
     onClose,
     documents,
-    countryName = "Germany",
+    countryName,
 }) => {
     const handleClose = () => {
         onClose();
@@ -60,7 +60,7 @@ const DocumentsModal: React.FC<Props> = ({
 
                         {/* Header */}
                         <View style={styles.header}>
-                            <Text style={styles.title}>Select visa for {countryName}</Text>
+                            <Text style={styles.title}>Documents required for {countryName} Visa</Text>
                             {/* <TouchableOpacity>
                                 <Text style={styles.resetText}>Reset</Text>
                             </TouchableOpacity> */}
