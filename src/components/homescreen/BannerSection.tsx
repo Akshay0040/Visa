@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   },
   gif: {
 
-    width: ScaleFont(30),   // adjust size as needed
+    width: ScaleFont(40),   // adjust size as needed
     height: ScaleFont(30),
     margin: ScaleFont(3),
     marginLeft: 8,

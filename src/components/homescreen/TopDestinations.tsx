@@ -174,7 +174,7 @@ const TopDestinations = () => {
                             source={{ uri: dest.image }}
                             // style={styles.bottomBlurImage}
                             style={[styles.bottomBlurImage, { transform: [{ scale: 2 }] }]}
-                            blurRadius={10} // adjust blur strength
+                            blurRadius={4} // adjust blur strength
                         />
 
                         {/* Overlay content on top of blur */}
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
         borderBottomLeftRadius: 12,
         borderBottomRightRadius: 12,
         overflow: 'hidden',
-        backgroundColor: 'rgba(0,0,0,0.3)',
+        // backgroundColor: 'rgba(0,0,0,0.3)',
     },
     leftSide: {
         flexDirection: 'column',
@@ -323,17 +323,16 @@ const styles = StyleSheet.create({
         paddingEnd:15,
     },
     card: {
-        width: Platform.OS === 'ios' ? 175 : 160, 
+        width: Platform.OS === 'ios' ? ScaleFont(180) : ScaleFont(175), 
         borderRadius: 20,
-        borderWidth: 1,
+        borderWidth: 3,
         borderColor: '#F2F2F8',
         overflow: 'hidden',
         marginBottom: 16,
-        elevation: 3,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
-        shadowRadius: 4,
+        // shadowRadius: 4,
         backgroundColor: '#fff',
     },
     header: {

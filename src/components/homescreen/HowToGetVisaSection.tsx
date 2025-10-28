@@ -160,13 +160,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   stepPill: {
-    paddingHorizontal: ScaleFont(12),
-    paddingVertical: ScaleFont(6),
+    // paddingHorizontal: ScaleFont(12),
+    // paddingVertical: ScaleFont(6),
     borderRadius: ScaleFont(16),
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepPillText: {
+    paddingHorizontal: ScaleFont(12),
+    paddingVertical: ScaleFont(6),
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
     color: '#00366B',

@@ -435,8 +435,8 @@ export default function TabSelector() {
                     : 'Select travel date'}
                 </Text>
                 <Image
-                  // source={require('../../assets/calendar.png')}
-                  source={require('../../assets/search.png')}
+                  source={require('../../assets/calendar.png')}
+                  // source={require('../../assets/search.png')}
                   style={styles.dateFieldIcon}
                 />
               </View>
@@ -674,8 +674,8 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
   },
   dateFieldIcon: {
-    width: ScaleFont(14),
-    height: ScaleFont(14),
+    width: ScaleFont(20),
+    height: ScaleFont(20),
   },
   dateOptionsRow: {
     flexDirection: 'row',

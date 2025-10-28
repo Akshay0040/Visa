@@ -21,15 +21,21 @@ import {
 
 // Extended Country type for API data
 type ApiCountry = Country & {
-  price?: string;
-  visaType?: string;
-  days?: string;
+  StartingPrice?: number;
+  VisaModeName?: string;
+  GetVisaDays?: number;
+  StartsPrefix?: string;
+  Symbol?: string;
+  CurrencyCode?: string;
+  Images?: Array<{ Filename: string }>;
 };
 import CountrySelectorModal, {
   Country as ModalCountry,
 } from '../../common/CountrySelectorModal'; // Import the modal
 import { storeUserData, getUserData } from '../../utils/onBoardStorage'; // ✅ Import to READ from storage (one-way sync)
 import ApiService from '../../services/ApiService'; // ✅ Import ApiService
+import SearchBarSkeleton from '../skeletons/SearchBarSkeleton';
+import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 
 const NationalityWidget: React.FC = () => {
   const panResponder = useRef(
@@ -64,51 +70,15 @@ const NationalityWidget: React.FC = () => {
   const getFlagUrl = (countryId: string) =>
     `https://flagcdn.com/w80/${countryId.toLowerCase()}.png`;
 
-  // ✅ Mock data arrays for variety
-  const mockPrices = [
-    'Starts ₹1200',
-    'Starts ₹2100',
-    'Starts ₹3500',
-    'Starts ₹1800',
-    'Starts ₹4200',
-    'Starts ₹2800',
-    'Starts ₹1500',
-    'Starts ₹3200',
-    'Starts ₹2500',
-    'Starts ₹1900',
-    'Starts ₹4800',
-    'Starts ₹3800',
-  ];
+  // Helper: Format price with currency symbol and prefix
+  const formatPrice = (price: number, symbol: string, prefix: string) => {
+    return `${prefix} ${symbol}${price}`;
+  };
 
-  const mockVisaTypes = [
-    'Sticker visa',
-    'E-visa',
-    'VOA',
-    'Sticker visa',
-    'E-visa',
-    'VOA',
-    'Sticker visa',
-    'E-visa',
-    'VOA',
-    'Sticker visa',
-    'E-visa',
-    'VOA',
-  ];
-
-  const mockDays = [
-    'In 2 days',
-    'In 3 days',
-    'In 5 days',
-    'In 1 day',
-    'In 4 days',
-    'In 6 days',
-    'In 2 days',
-    'In 7 days',
-    'In 3 days',
-    'In 4 days',
-    'In 5 days',
-    'In 2 days',
-  ];
+  // Helper: Format visa days
+  const formatVisaDays = (days: number) => {
+    return `In ${days} days`;
+  };
 
   // Helper: Map display continent names to API expected names
   const getApiContinentName = (displayName: string): string => {
@@ -130,28 +100,36 @@ const NationalityWidget: React.FC = () => {
     try {
       // Map display names to API expected names
       const apiContinentName = getApiContinentName(continentName);
+      
+      // Get isoCode from selected nationality
+      const isoCode = selectedNationality?.id;
+      if (!isoCode) {
+        console.warn('⚠️ No nationality selected, cannot fetch countries');
+        setApiCountries([]);
+        return;
+      }
+
       const result: any = await ApiService.request(
-        `countries/destinations?continent=${apiContinentName}&language=en-US`,
+        `countries/destinations?continent=${apiContinentName}&isoCode2=${isoCode}&language=en-US`,
         '',
         'GET',
       );
 
       if (result?.Response && Array.isArray(result.Response)) {
         const mappedCountries: ApiCountry[] = result.Response.map(
-          (item: any, index: number) => {
-            // Use modulo to cycle through mock data arrays
-            const priceIndex = index % mockPrices.length;
-            const visaIndex = index % mockVisaTypes.length;
-            const daysIndex = index % mockDays.length;
-
+          (item: any) => {
             return {
               id: item.IsoCode2 || item.Id,
               name: item.CountryName || '',
               continent: item.Continent || '',
-              // Assign different mock data for each country
-              price: mockPrices[priceIndex],
-              visaType: mockVisaTypes[visaIndex],
-              days: mockDays[daysIndex],
+              // Use dynamic API data instead of mock data
+              StartingPrice: item.StartingPrice,
+              VisaModeName: item.VisaModeName,
+              GetVisaDays: item.GetVisaDays,
+              StartsPrefix: item.StartsPrefix,
+              Symbol: item.Symbol,
+              CurrencyCode: item.CurrencyCode,
+              Images: item.Images,
             };
           },
         );
@@ -345,13 +323,13 @@ const NationalityWidget: React.FC = () => {
     };
   }, [nationalities, selectedNationality]);
 
-  // ✅ Fetch countries when continent changes
+  // ✅ Fetch countries when continent or nationality changes
   useEffect(() => {
-    if (selectedContinent?.name) {
+    if (selectedContinent?.name && selectedNationality?.id) {
       setShowAllCountries(false); // Reset show all when continent changes
       fetchCountriesByContinent(selectedContinent.name);
     }
-  }, [selectedContinentIndex, selectedContinent?.name]);
+  }, [selectedContinentIndex, selectedContinent?.name, selectedNationality?.id]);
 
   // Render dropdown trigger
   const renderNationalityDropdown = () => (
@@ -368,8 +346,7 @@ const NationalityWidget: React.FC = () => {
           />
         )}
         <Text style={styles.nationalityText}>
-          {selectedNationality?.name ??
-            (loading ? 'Loading...' : 'Select nationality')}
+          {selectedNationality?.name ?? (loading ? <SearchBarSkeleton /> : '')}
         </Text>
         <Image
           source={require('../../assets/downArrow.png')}
@@ -441,26 +418,44 @@ const NationalityWidget: React.FC = () => {
 
   // Render countries
   const renderCountries = () => {
+    const countryCards = [1, 2, 3]; // Simulate 3 country image cards
     if (!selectedContinent) return null;
 
     // Show loading indicator if fetching countries
     if (countriesLoading) {
       return (
         <View style={styles.halfCircleWrapper}>
-          <Text style={styles.loadingText}>Loading countries...</Text>
+          <SkeletonPlaceholder
+            borderRadius={8}
+            backgroundColor="#E1E9EE"
+            highlightColor="#F2F8FC"
+            speed={1200}
+          >
+            {/* Country cards */}
+            <View style={styles.countryRow}>
+              {countryCards.map((_, idx) => (
+                <View key={idx} style={styles.countryCard}>
+                  <View style={styles.imageBox} />
+                  <View style={styles.countryLine} />
+                </View>
+              ))}
+            </View>
+          </SkeletonPlaceholder>
         </View>
       );
     }
 
-    // Use API countries if available, otherwise fall back to mock data
-    const countriesToShow =
-      apiCountries.length > 0
-        ? showAllCountries
-          ? apiCountries
-          : apiCountries.slice(0, 4)
-        : showAllCountries
-        ? selectedContinent.countries
-        : selectedContinent.countries.slice(0, 4);
+    // Only show countries with complete API data
+    const countriesToShow = apiCountries.length > 0
+      ? showAllCountries
+        ? apiCountries
+        : apiCountries.slice(0, 4)
+      : [];
+
+    // Only render if there are countries to show
+    if (countriesToShow.length === 0) {
+      return null;
+    }
 
     return (
       <View style={styles.halfCircleWrapper}>
@@ -487,27 +482,39 @@ const NationalityWidget: React.FC = () => {
                   style={styles.countryImage}
                 />
 
-                {/* Visa badge in TOP-LEFT */}
-                <View style={styles.visaBadgeContainer}>
-                  <View style={styles.visaBadge}>
-                    <Text style={styles.visaText}>
-                      {(item as ApiCountry).visaType || 'Sticker visa'}
-                    </Text>
+                {/* Visa badge in TOP-LEFT - only show if VisaModeName exists */}
+                {(item as ApiCountry).VisaModeName && (
+                  <View style={styles.visaBadgeContainer}>
+                    <View style={styles.visaBadge}>
+                      <Text style={styles.visaText}>
+                        {(item as ApiCountry).VisaModeName}
+                      </Text>
+                    </View>
                   </View>
-                </View>
+                )}
 
                 <View style={styles.overlay}>
                   <View style={styles.leftSide}>
-                    <Text style={styles.country}>{item.name}</Text>
-                    <Text style={styles.price}>
-                      {(item as ApiCountry).price || 'Starts ₹2100'}
-                    </Text>
+                    <Text style={styles.country} numberOfLines={1} ellipsizeMode="tail">{item.name}</Text>
+                    {/* Only show price if all required fields exist */}
+                    {(item as ApiCountry).StartingPrice && (item as ApiCountry).Symbol && (item as ApiCountry).StartsPrefix && (
+                      <Text style={styles.price}>
+                        {formatPrice(
+                          (item as ApiCountry).StartingPrice!,
+                          (item as ApiCountry).Symbol!,
+                          (item as ApiCountry).StartsPrefix!
+                        )}
+                      </Text>
+                    )}
                   </View>
 
                   <View style={{ marginStart: 0 }}>
-                    <Text style={styles.duration}>
-                      {(item as ApiCountry).days || 'In 3 days'}
-                    </Text>
+                    {/* Only show duration if GetVisaDays exists */}
+                    {(item as ApiCountry).GetVisaDays && (
+                      <Text style={styles.duration}>
+                        {formatVisaDays((item as ApiCountry).GetVisaDays!)}
+                      </Text>
+                    )}
                   </View>
                 </View>
               </View>
@@ -520,16 +527,14 @@ const NationalityWidget: React.FC = () => {
         />
 
         {/* Show "Show All" button if more than 4 countries and not showing all */}
-        {!showAllCountries &&
-          (apiCountries.length > 4 ||
-            selectedContinent.countries.length > 4) && (
-            <TouchableOpacity
-              onPress={() => setShowAllCountries(true)}
-              style={styles.showAllButton}
-            >
-              <Text style={styles.showAllText}>See All</Text>
-            </TouchableOpacity>
-          )}
+        {!showAllCountries && apiCountries.length > 4 && (
+          <TouchableOpacity
+            onPress={() => setShowAllCountries(true)}
+            style={styles.showAllButton}
+          >
+            <Text style={styles.showAllText}>See All</Text>
+          </TouchableOpacity>
+        )}
       </View>
     );
   };
@@ -737,7 +742,7 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(4),
     backgroundColor: 'rgba(255, 255, 255, 0.39)',
     borderTopLeftRadius: 0,
-    borderBottomLeftRadius: 0,
+    borderBottomLeftRadius: ScaleFont(10),
     borderBottomRightRadius: ScaleFont(10),
   },
   visaText: {
@@ -796,12 +801,23 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsSemiBold,
   },
-  loadingText: {
-    color: '#003669',
-    fontSize: ScaleFont(14),
-    fontFamily: Fonts.PoppinsMedium,
-    textAlign: 'center',
-    marginTop: ScaleFont(20),
+  countryRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: ScaleFont(12),
+  },
+  imageBox: {
+    width: ScaleFont(120),
+    height: ScaleFont(120),
+    borderRadius: ScaleFont(20),
+    marginBottom: ScaleFont(10),
+  },
+  countryLine: {
+    width: ScaleFont(60),
+    height: ScaleFont(12),
+    borderRadius: ScaleFont(6),
+    marginBottom: ScaleFont(6),
   },
 });
 
