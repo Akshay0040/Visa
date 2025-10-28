@@ -80,7 +80,7 @@ const FaqItem: React.FC<{
       </TouchableOpacity>
 
       {/* Fade Animated container */}
-      <Animated.View
+      {/* <Animated.View
         style={[
           styles.animatedContainer,
           {
@@ -95,9 +95,9 @@ const FaqItem: React.FC<{
             ],
           },
         ]}
-      >
+      > */}
         {isOpen && <Text style={styles.answer}>{item.answer}</Text>}
-      </Animated.View>
+      {/* </Animated.View> */}
 
       <View style={styles.bottomBorder} />
     </View>
