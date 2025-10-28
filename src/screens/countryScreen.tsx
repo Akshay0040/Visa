@@ -32,6 +32,8 @@ import WhatWillYouGetSkeleton from '../components/skeletons/WhatWillYouGetSkelet
 import FaqSkeleton from '../components/skeletons/FaqSkeleton';
 import CountryFooterSkeleton from '../components/skeletons/CountryFooterSkeleton';
 import { useRoute } from '@react-navigation/native';
+import ApiService from '../services/ApiService';
+
 
 const { height } = Dimensions.get('window');
 
@@ -53,6 +55,10 @@ const CountryScreen: React.FC = () => {
   const [showTabs, setShowTabs] = useState(false); // Only becomes true once scrolled
   const [activeTab, setActiveTab] = useState(0);
   const [showHeaderTitle, setShowHeaderTitle] = useState(false);
+  const [faqData, setFaqData] = useState<any[]>([]);
+  const [faqLoading, setFaqLoading] = useState(true);
+  const [faqError, setFaqError] = useState<string | null>(null);
+
 
   const scrollViewRef = useRef<ScrollView>(null);
   const tabScrollViewRef = useRef<ScrollView>(null); // 👈 NEW: Reference for horizontal tab scroll
@@ -142,22 +148,57 @@ const CountryScreen: React.FC = () => {
     }
   };
 
+
+  //FAQ API
+  const fetchFaqData = async (countryCode: string) => {
+    console.log('📡 Fetching FAQs for:', countryCode);
+    try {
+      setFaqLoading(true);
+      const response = await ApiService.request<any>(
+        `countries/FAQs`,
+        { CountryCode: countryCode, Language: 'en-US' },
+        'GET'
+      );
+      console.log('✅ Raw FAQ API Response:', response);
+
+      const parsedFaqs =
+        response?.Response?.flatMap((section: any) =>
+          section.Items.map((item: any) => ({
+            question: item.Question,
+            answer: item.Answer,
+            category: section.Name,
+          }))
+        ) || [];
+      console.log('🧩 Parsed FAQs:', parsedFaqs);
+
+      setFaqData(parsedFaqs);
+      setFaqError(null);
+    } catch (error: any) {
+      console.log('❌ FAQ API Error:', error);
+      setFaqError(error?.message || 'Failed to load FAQs');
+    } finally {
+      setFaqLoading(false);
+      console.log('⏹️ FAQ Fetch Completed');
+    }
+  };
+
   // Fetch visa data
   useEffect(() => {
-    let mounted = true;
-    fetchVisaInfo().then(res => {
-      if (mounted) {
-        setData(res);
-        setLoading(false);
-      }
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
+    if (selectedCountry?.code) {
+      console.log('🌍 Country selected:', selectedCountry);
+      fetchFaqData(selectedCountry.code);
+    } else {
+      console.warn('⚠️ No country selected');
+      setFaqError('No country selected');
+      setFaqLoading(false);
+    }
+  }, [selectedCountry]);
+
+
 
   // Loading state
-  if (loading || !data) {
+  // ✅ NEW — Use your FAQ loading state instead
+  if (faqLoading) {
     return (
       <View style={styles.container}>
         {/* 🔝 Fixed header skeleton */}
@@ -185,6 +226,9 @@ const CountryScreen: React.FC = () => {
       </View>
     );
   }
+
+
+
 
   // Mock documents (replace with real data if needed)
   const documents = [
@@ -380,8 +424,15 @@ const CountryScreen: React.FC = () => {
 
             {/* FAQs */}
             <View onLayout={handleSectionLayout('faq')}>
-              <FaqSection items={data.faq} />
+              <FaqSection items={faqData} />
+
             </View>
+            {/* FAQs */}
+            {/* {faqData && faqData.length > 0 && (
+              <View onLayout={handleSectionLayout('faq')}>
+                <FaqSection items={faqData} />
+              </View>
+            )} */}
           </View>
         </Animated.ScrollView>
       </Animated.View>
