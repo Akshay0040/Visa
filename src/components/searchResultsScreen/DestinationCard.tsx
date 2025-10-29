@@ -9,9 +9,11 @@ interface Props {
     price: string;
     time: string;
     width: number;
+    module: string;
+    isEarliest?: boolean;
 }
 
-const DestinationCard: React.FC<Props> = ({ image, name, price, time, width }) => {
+const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, module,isEarliest }) => {
     return (
         <ImageBackground
             source={{ uri: image }}
@@ -20,6 +22,14 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width }) =
             blurRadius={5}
         >
             <View style={styles.overlay}>
+                {module === "TravelDate" && isEarliest ? (
+                    <View style={styles.topTagContainer}>
+                        <View style={styles.earliesttag}>
+                            <Text style={styles.earliestText}>Earliest</Text>
+                        </View>
+                    </View>
+                ) : null}
+
                 <View style={styles.centerContent}>
                     <Text style={styles.name}>{name}</Text>
                     <Text style={styles.price}>Starts {price}</Text>
@@ -44,6 +54,14 @@ const styles = StyleSheet.create({
         overflow: "hidden",
         backgroundColor: "#E0E0E0",
     },
+    topTagContainer: {
+        position: "absolute",
+        top: -ScaleFont(8),   // ⬅️ was 10 before — move closer to top
+        left: 0,
+        right: 0,
+        alignItems: "center",
+    },
+
     image: {
         borderRadius: ScaleFont(16),
     },
@@ -76,8 +94,21 @@ const styles = StyleSheet.create({
         paddingVertical: ScaleFont(4),
         marginTop: ScaleFont(8),
     },
+    earliesttag: {
+        backgroundColor: "rgba(255, 255, 255, 0.62)",
+        borderBottomEndRadius: ScaleFont(10),
+        borderBottomStartRadius: ScaleFont(10),
+        paddingHorizontal: ScaleFont(10),
+        paddingVertical: ScaleFont(4),
+        marginTop: ScaleFont(8),
+    },
     tagText: {
         color: "#fff",
+        fontSize: ScaleFont(10),
+        fontFamily: Fonts.PoppinsRegular
+    },
+    earliestText: {
+        color: "#3F6B96",
         fontSize: ScaleFont(10),
         fontFamily: Fonts.PoppinsRegular
     },

@@ -12,6 +12,10 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
+import { Animated, Dimensions } from 'react-native';
+import { useTranslation } from "react-i18next";
+
+
 import {
   fetchNationalityData,
   type Continent,
@@ -44,14 +48,22 @@ const NationalityWidget: React.FC = () => {
         Math.abs(gestureState.dx) > 20,
       onPanResponderRelease: (_, gestureState) => {
         if (gestureState.dx > 50) {
+          console.log("###Valuespre")
           handlePrevContinent();
         } else if (gestureState.dx < -50) {
+           console.log("###ValuesNext")
           handleNextContinent();
+        }else{
+           console.log("###kks")
         }
       },
     }),
   ).current;
-
+  const { width } = Dimensions.get('window');
+  const ITEM_SIZE = ScaleFont(160); // Width of each item
+  const flatListRef = useRef<FlatList>(null);
+  const { t } = useTranslation();
+  const scrollX = useRef(new Animated.Value(0)).current;
   const [nationalities, setNationalities] = useState<Nationality[]>([]);
   const [continents, setContinents] = useState<Continent[]>([]);
   const [selectedNationality, setSelectedNationality] =
@@ -100,7 +112,7 @@ const NationalityWidget: React.FC = () => {
     try {
       // Map display names to API expected names
       const apiContinentName = getApiContinentName(continentName);
-      
+
       // Get isoCode from selected nationality
       const isoCode = selectedNationality?.id;
       if (!isoCode) {
@@ -151,15 +163,21 @@ const NationalityWidget: React.FC = () => {
   const selectedContinent = availableContinents[selectedContinentIndex];
 
   const handlePrevContinent = () => {
+     console.log("###handlePrevContinent",continents)
+      if(availableContinents.length>0){
     setSelectedContinentIndex(prev =>
       prev > 0 ? prev - 1 : availableContinents.length - 1,
     );
+  }
   };
 
   const handleNextContinent = () => {
+     console.log("###handleNextContinent",continents)
+     if(availableContinents.length>0){
     setSelectedContinentIndex(prev =>
       prev < availableContinents.length - 1 ? prev + 1 : 0,
     );
+     }
   };
 
   const handleNationalitySelect = async (country: ModalCountry) => {
@@ -253,6 +271,7 @@ const NationalityWidget: React.FC = () => {
           await fetchNationalityData();
         if (!isMounted) return;
         setNationalities(nats);
+        console.log("##Added")
         setContinents(conts);
         // ✅ Hydrate nationality from storage (one-way sync from NationalityResidencyModal)
         try {
@@ -266,7 +285,7 @@ const NationalityWidget: React.FC = () => {
               setSelectedNationality(match);
             }
           }
-        } catch {}
+        } catch { }
       } catch (e) {
         // no-op for mock
       }
@@ -291,7 +310,7 @@ const NationalityWidget: React.FC = () => {
           if (match) {
             setSelectedNationality(match);
           }
-        } catch {}
+        } catch { }
       })();
       return () => {
         isActive = false;
@@ -315,13 +334,23 @@ const NationalityWidget: React.FC = () => {
           );
           if (match) setSelectedNationality(match);
         }
-      } catch {}
+      } catch { }
     }, 1500);
     return () => {
       isMounted = false;
       clearInterval(interval);
     };
   }, [nationalities, selectedNationality]);
+
+  useEffect(() => {
+    try {
+      flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+    } catch (e) {
+      console.log('Scroll reset failed:', e);
+    }
+  }, [selectedContinentIndex]);
+
+  
 
   // ✅ Fetch countries when continent or nationality changes
   useEffect(() => {
@@ -458,83 +487,202 @@ const NationalityWidget: React.FC = () => {
     }
 
     return (
+      // <View style={styles.halfCircleWrapper}>
+      //   <FlatList
+      //     ref={scrollViewRef}
+      //     data={countriesToShow}
+      //     keyExtractor={item => item.id}
+      //     key={selectedContinent.id}
+      //     horizontal
+      //     showsHorizontalScrollIndicator={false}
+      //     contentContainerStyle={styles.countriesContainer}
+      //     initialNumToRender={4}
+      //     windowSize={5}
+      //     maxToRenderPerBatch={5}
+      //     removeClippedSubviews
+      //     renderItem={({ item }) => (
+      //       <TouchableOpacity
+      //         style={styles.countryCard}
+      //         onPress={() => handleCountrySelect(item)}
+      //       >
+      //         <View style={styles.countryImageWrapper}>
+      //           <Image
+      //             source={require('../../assets/sample_country_img.jpg')}
+      //             style={styles.countryImage}
+      //           />
+
+      //           {/* Visa badge in TOP-LEFT - only show if VisaModeName exists */}
+      //           {(item as ApiCountry).VisaModeName && (
+      //             <View style={styles.visaBadgeContainer}>
+      //               <View style={styles.visaBadge}>
+      //                 <Text style={styles.visaText}>
+      //                   {(item as ApiCountry).VisaModeName}
+      //                 </Text>
+      //               </View>
+      //             </View>
+      //           )}
+
+      //           <View style={styles.overlay}>
+      //             <View style={styles.leftSide}>
+      //               <Text style={styles.country} numberOfLines={1} ellipsizeMode="tail">{item.name}</Text>
+      //               {/* Only show price if all required fields exist */}
+      //               {(item as ApiCountry).StartingPrice && (item as ApiCountry).Symbol && (item as ApiCountry).StartsPrefix && (
+      //                 <Text style={styles.price}>
+      //                   {formatPrice(
+      //                     (item as ApiCountry).StartingPrice!,
+      //                     (item as ApiCountry).Symbol!,
+      //                     (item as ApiCountry).StartsPrefix!
+      //                   )}
+      //                 </Text>
+      //               )}
+      //             </View>
+
+      //             <View style={{ marginStart: 0 }}>
+      //               {/* Only show duration if GetVisaDays exists */}
+      //               {(item as ApiCountry).GetVisaDays && (
+      //                 <Text style={styles.duration}>
+      //                   {formatVisaDays((item as ApiCountry).GetVisaDays!)}
+      //                 </Text>
+      //               )}
+      //             </View>
+      //           </View>
+      //         </View>
+      //       </TouchableOpacity>
+      //     )}
+      //     extraData={{
+      //       continentIndex: selectedContinentIndex,
+      //       showAllCountries,
+      //     }}
+      //   />
+
+      //   {/* Show "Show All" button if more than 4 countries and not showing all */}
+      //   {!showAllCountries && apiCountries.length > 4 && (
+      //     <TouchableOpacity
+      //       onPress={() => setShowAllCountries(true)}
+      //       style={styles.showAllButton}
+      //     >
+      //       <Text style={styles.showAllText}>See All</Text>
+      //     </TouchableOpacity>
+      //   )}
+      // </View>
+
       <View style={styles.halfCircleWrapper}>
-        <FlatList
-          ref={scrollViewRef}
+        <Animated.FlatList
+          ref={flatListRef}
           data={countriesToShow}
-          keyExtractor={item => item.id}
-          key={selectedContinent.id}
+          keyExtractor={(item) => item.id}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.countriesContainer}
-          initialNumToRender={4}
-          windowSize={5}
-          maxToRenderPerBatch={5}
-          removeClippedSubviews
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={styles.countryCard}
-              onPress={() => handleCountrySelect(item)}
-            >
-              <View style={styles.countryImageWrapper}>
-                <Image
-                  source={require('../../assets/sample_country_img.jpg')}
-                  style={styles.countryImage}
-                />
-
-                {/* Visa badge in TOP-LEFT - only show if VisaModeName exists */}
-                {(item as ApiCountry).VisaModeName && (
-                  <View style={styles.visaBadgeContainer}>
-                    <View style={styles.visaBadge}>
-                      <Text style={styles.visaText}>
-                        {(item as ApiCountry).VisaModeName}
-                      </Text>
-                    </View>
-                  </View>
-                )}
-
-                <View style={styles.overlay}>
-                  <View style={styles.leftSide}>
-                    <Text style={styles.country} numberOfLines={1} ellipsizeMode="tail">{item.name}</Text>
-                    {/* Only show price if all required fields exist */}
-                    {(item as ApiCountry).StartingPrice && (item as ApiCountry).Symbol && (item as ApiCountry).StartsPrefix && (
-                      <Text style={styles.price}>
-                        {formatPrice(
-                          (item as ApiCountry).StartingPrice!,
-                          (item as ApiCountry).Symbol!,
-                          (item as ApiCountry).StartsPrefix!
-                        )}
-                      </Text>
-                    )}
-                  </View>
-
-                  <View style={{ marginStart: 0 }}>
-                    {/* Only show duration if GetVisaDays exists */}
-                    {(item as ApiCountry).GetVisaDays && (
-                      <Text style={styles.duration}>
-                        {formatVisaDays((item as ApiCountry).GetVisaDays!)}
-                      </Text>
-                    )}
-                  </View>
-                </View>
-              </View>
-            </TouchableOpacity>
+          snapToInterval={ITEM_SIZE}
+          decelerationRate="fast"
+          bounces={false}
+          onScroll={Animated.event(
+            [{ nativeEvent: { contentOffset: { x: scrollX } } }],
+            { useNativeDriver: true }
           )}
-          extraData={{
-            continentIndex: selectedContinentIndex,
-            showAllCountries,
+          key={selectedContinentIndex}
+          // contentContainerStyle={{
+          //   paddingHorizontal: (width - ITEM_SIZE) / 3,
+          // }}
+          // getItemLayout={(data, index) => ({
+          //   length: ITEM_SIZE,
+          //   offset: ITEM_SIZE * index,
+          //   index,
+          // })}
+          // onLayout={() => {
+          //   flatListRef.current?.scrollToOffset({
+          //     offset: ITEM_SIZE / 2, // half scroll to make 1st card center
+          //     animated: false,
+          //   });
+          // }}
+
+          contentContainerStyle={{
+            paddingHorizontal: (width - ITEM_SIZE) / 3,
+          }}
+          renderItem={({ item, index }) => {
+            const inputRange = [
+              (index - 1) * ITEM_SIZE,
+              index * ITEM_SIZE,
+              (index + 1) * ITEM_SIZE,
+            ];
+
+            const scale = scrollX.interpolate({
+              inputRange,
+              outputRange: [0.8, 1, 0.8],
+              extrapolate: 'clamp',
+            });
+
+            const translateY = scrollX.interpolate({
+              inputRange,
+              outputRange: [20, 0, 20],
+              extrapolate: 'clamp',
+            });
+
+            const rotate = scrollX.interpolate({
+              inputRange,
+              outputRange: ['8deg', '0deg', '-8deg'],
+              extrapolate: 'clamp',
+            });
+
+            return (
+              <View style={{ width: ITEM_SIZE, }}>
+                <Animated.View
+                  style={[
+                    styles.countryCard,
+                    {
+                      transform: [{ scale }, { translateY },],
+                    },
+                  ]}
+                >
+                  <TouchableOpacity onPress={() => handleCountrySelect(item)}>
+                    <View style={styles.countryImageWrapper}>
+                      <Image
+                        source={require('../../assets/sample_country_img.jpg')}
+                        style={styles.countryImage}
+                        blurRadius={3}
+                      />
+                      {(item as ApiCountry).VisaModeName && (
+                        <View style={styles.visaBadgeContainer}>
+                          <View style={styles.visaBadge}>
+                            <Text style={styles.visaText}>
+                              {(item as ApiCountry).VisaModeName}
+                            </Text>
+                          </View>
+                        </View>
+                      )}
+                      <View style={styles.overlay}>
+                        <View style={styles.leftSide}>
+                          <Text style={styles.country} numberOfLines={1}>
+                            {item.name}
+                          </Text>
+                          {(item as ApiCountry).StartingPrice &&
+                            (item as ApiCountry).Symbol &&
+                            (item as ApiCountry).StartsPrefix && (
+                              <Text style={styles.price}>
+                                {formatPrice(
+                                  (item as ApiCountry).StartingPrice!,
+                                  (item as ApiCountry).Symbol!,
+                                  (item as ApiCountry).StartsPrefix!
+                                )}
+                              </Text>
+                            )}
+                          {(item as ApiCountry).GetVisaDays && (
+                            <Text style={styles.duration}>
+                              {formatVisaDays((item as ApiCountry).GetVisaDays!)}
+                            </Text>
+                          )}
+                        </View>
+
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+
+
+                </Animated.View>
+              </View>
+            );
           }}
         />
-
-        {/* Show "Show All" button if more than 4 countries and not showing all */}
-        {!showAllCountries && apiCountries.length > 4 && (
-          <TouchableOpacity
-            onPress={() => setShowAllCountries(true)}
-            style={styles.showAllButton}
-          >
-            <Text style={styles.showAllText}>See All</Text>
-          </TouchableOpacity>
-        )}
       </View>
     );
   };
@@ -545,19 +693,20 @@ const NationalityWidget: React.FC = () => {
       if (scrollViewRef?.current?.scrollToOffset) {
         scrollViewRef.current.scrollToOffset({ offset: 0, animated: false });
       }
-    } catch {}
+    } catch { }
   }, [selectedContinentIndex]);
 
   return (
     <View style={styles.container}>
       <View style={styles.widgetContainer}>
-        <Text style={styles.title}>Find your visa</Text>
+        <Text style={styles.title}>{t("find_your_visa")}</Text>
         <View style={styles.subtitleRow}>
           <Image
             style={styles.lineImage}
             source={require('../../assets/lineimage.png')}
           />
-          <Text style={styles.subtitle}>based on your nationality</Text>
+          
+          <Text style={styles.subtitle}>{t("based_on_your_nationality")}</Text>
           <Image
             style={styles.lineImage}
             source={require('../../assets/lineimage.png')}
@@ -615,7 +764,7 @@ const styles = StyleSheet.create({
   halfCircleWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: ScaleFont(30),
+    paddingHorizontal: ScaleFont(40),
   },
   dropdownWrapper: {
     paddingTop: ScaleFont(30),
@@ -654,7 +803,7 @@ const styles = StyleSheet.create({
   },
   continentStage: {
     width: ScaleFont(380),
-    height: ScaleFont(260),
+    height: ScaleFont(290),
     position: 'relative',
   },
   fullSize: {
@@ -709,19 +858,39 @@ const styles = StyleSheet.create({
   countriesContainer: {
     paddingHorizontal: ScaleFont(10),
   },
+  // countryCard: {
+  //   alignItems: 'center',
+  //   marginHorizontal: ScaleFont(10),
+  //   justifyContent: 'center',
+  // },
+  // countryImageWrapper: {
+  //   position: 'relative',
+  //   width: ScaleFont(140),
+  //   height: ScaleFont(140),
+  //   borderRadius: ScaleFont(20),
+  //   overflow: 'hidden',
+  //   borderWidth: ScaleFont(3),
+  //   borderColor: '#F2F2F8',
+  // },
   countryCard: {
     alignItems: 'center',
-    marginHorizontal: ScaleFont(10),
     justifyContent: 'center',
+    marginHorizontal: ScaleFont(10),
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowOffset: { width: 0, height: 5 },
+    shadowRadius: 10,
+    elevation: 5,
+
   },
   countryImageWrapper: {
-    position: 'relative',
-    width: ScaleFont(140),
-    height: ScaleFont(140),
+    width: ScaleFont(146),
+    height: ScaleFont(180),
     borderRadius: ScaleFont(20),
     overflow: 'hidden',
-    borderWidth: ScaleFont(3),
+    borderWidth: ScaleFont(2),
     borderColor: '#F2F2F8',
+    backgroundColor: '#fff',
   },
   countryImage: {
     width: '100%',
@@ -735,28 +904,34 @@ const styles = StyleSheet.create({
   },
   visaBadgeContainer: {
     position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center', // centers horizontally
     zIndex: 1,
+
   },
   visaBadge: {
     paddingHorizontal: ScaleFont(10),
     paddingVertical: ScaleFont(4),
-    backgroundColor: 'rgba(255, 255, 255, 0.39)',
+    backgroundColor: 'rgba(255, 255, 255, 0.53)',
     borderTopLeftRadius: 0,
     borderBottomLeftRadius: ScaleFont(10),
     borderBottomRightRadius: ScaleFont(10),
+
   },
   visaText: {
     color: '#3F6B96',
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
+
   },
-  overlay: {
+  overlay1: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     alignItems: 'center',
     paddingTop: ScaleFont(8),
     paddingStart: ScaleFont(8),
@@ -766,8 +941,23 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: 'rgba(0,0,0,0.3)',
   },
+  overlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingVertical: ScaleFont(10),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderBottomLeftRadius: ScaleFont(12),
+    borderBottomRightRadius: ScaleFont(12),
+
+  },
   leftSide: {
-    flexDirection: 'column',
+    // flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: ScaleFont(10)
   },
   country: {
     fontSize: ScaleFont(14),
@@ -785,9 +975,8 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
     backgroundColor: 'rgba(255, 255, 255, 0.53)',
     paddingHorizontal: ScaleFont(8),
-    paddingVertical: ScaleFont(2),
-    borderTopLeftRadius: ScaleFont(10),
-    borderBottomLeftRadius: ScaleFont(10),
+    paddingVertical: ScaleFont(5),
+    borderRadius: ScaleFont(12),
     textAlign: 'center',
     lineHeight: ScaleFont(14),
   },

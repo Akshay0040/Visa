@@ -20,6 +20,8 @@ import Icon from "react-native-vector-icons/MaterialIcons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../navigations/AppNavigator";
+import { useTranslation } from 'react-i18next';
+
 
 
 
@@ -66,6 +68,7 @@ export default function TabSelector() {
   const [selectedCountry, setSelectedCountry] = useState<string>("");
   const [countries, setCountries] = useState<Destination[]>([]);
   const [showVisaModal, setShowVisaModal] = useState(false);
+  const { t } = useTranslation();
 
 
 
@@ -298,19 +301,19 @@ export default function TabSelector() {
       {/* -------- Tabs -------- */}
       <View style={styles.tabsRow}>
         <TabButton
-          title="Destination"
+        title={t('destination')}
           active={active === 'destination'}
           onPress={() => setActive('destination')}
           icon={require('../../assets/destination.png')}
         />
         <TabButton
-          title="Visa mode"
+          title={t('visa_mode')}
           active={active === 'visa'}
           onPress={() => setActive('visa')}
           icon={require('../../assets/visaType.png')}
         />
         <TabButton
-          title="Travel date"
+          title={t('travel_date')}
           active={active === 'date'}
           onPress={() => setActive('date')}
           icon={require('../../assets/travelDate.png')}
@@ -328,7 +331,7 @@ export default function TabSelector() {
                 activeOpacity={0.8}
               >
                 <Text style={styles.searchInput} numberOfLines={1}>
-                  {"Search by country or city"}
+                  {t('search_by_country_or_city')}
                 </Text>
                 <Image
                   source={require('../../assets/search.png')}
@@ -445,9 +448,9 @@ export default function TabSelector() {
 
           <View style={styles.dateOptionsRow}>
             {[
-              { id: "rightaway", icon: require('../../assets/instant.png'), label: 'Right away' },
-              { id: "nextfewdays", icon: require('../../assets/week.png'), label: 'Next few days' },
-              { id: "thismonth", icon: require('../../assets/month.png'), label: 'This month' },
+              { id: "instantwith2week", icon: require('../../assets/instant.png'), label: 'Instant (within 2 weeks)' },
+              { id: "withinmonth", icon: require('../../assets/month.png'), label: 'Within a month' },
+              { id: "morethanmonth", icon: require('../../assets/calendar.png'), label: 'More than a month' },
             ].map((item, index) => (
               <TouchableOpacity
                 key={index + item.label}
@@ -679,9 +682,12 @@ const styles = StyleSheet.create({
   },
   dateOptionsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    justifyContent: 'center', // ✅ centers items if 1 row
     marginTop: ScaleFont(14),
     columnGap: ScaleFont(8),
+    rowGap: ScaleFont(10),
+    margin: ScaleFont(10)
   },
   dateChip: {
     flexDirection: 'row',
@@ -698,6 +704,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     columnGap: ScaleFont(2),
+    padding: ScaleFont(3)
   },
   dateChipIcon: {
     width: ScaleFont(16),
@@ -711,5 +718,6 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
     textAlignVertical: 'center',
     lineHeight: ScaleFont(16),
+
   },
 });

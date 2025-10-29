@@ -12,6 +12,7 @@ import CountryScreen from "../screens/countryScreen";
 import { Destination } from "../components/homescreen/RequestDestinationModal";
 import VisaModeScreen from "../screens/VisaModeScreen";
 import TravelDateScreen from "../screens/TravelDateScreen";
+import LoginScreen from "../screens/LoginScreen";
 
 export type RootStackParamList = {
     OnBoarding: undefined;
@@ -25,6 +26,8 @@ export type RootStackParamList = {
         selectedDate?: string;
         fromDatePicker?: boolean;
     };
+    LoginScreen: undefined;
+
 
 };
 
@@ -72,6 +75,7 @@ const AppNavigator = () => {
             >
                 <Stack.Screen name="OnBoarding" component={OnBoardingScreen} />
                 <Stack.Screen name="DashBoard" component={DashBoard} />
+                <Stack.Screen name="LoginScreen" component={LoginScreen} />
                 <Stack.Screen name="InspireScreen" component={InspireScreen} />
                 <Stack.Screen name="TopDestinations" component={TopDestinations} />
                 <Stack.Screen name="CountryScreen" component={CountryScreen} />

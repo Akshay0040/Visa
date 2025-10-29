@@ -4,13 +4,15 @@ import { Text } from 'react-native-paper';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import type { WhyChooseItem } from '../../services/visaInfoService';
+import { useTranslation } from "react-i18next";
 
 type Props = { items: WhyChooseItem[] };
 
 const WhyChooseSection: React.FC<Props> = ({ items }) => {
+  const { t } = useTranslation();
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Why Choose Musafir?</Text>
+      <Text style={styles.heading}> {t("why_choose_musafir")}</Text>
       <View style={styles.grid}>
         {items.map((item, idx) => (
           <InteractiveCard key={idx} item={item} />

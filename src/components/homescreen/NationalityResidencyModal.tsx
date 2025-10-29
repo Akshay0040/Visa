@@ -14,6 +14,7 @@ import { Fonts } from "../../common/Fonts";
 import CountrySelectorModal, { Country } from "../../common/CountrySelectorModal";
 import { getUserData, storeUserData } from "../../utils/onBoardStorage";
 import ApiService from "../../services/ApiService"; // ✅ Import ApiService
+import { useTranslation } from "react-i18next";
 
 type Props = {
     visible: boolean;
@@ -29,6 +30,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
     const [selectedResidency, setSelectedResidency] = useState<Country | null>(null);
     const [countries, setCountries] = useState<Country[]>([]);
     const [loading, setLoading] = useState(false);
+     const { t } = useTranslation();
 
     // ✅ Fetch countries from API
     useEffect(() => {
@@ -149,7 +151,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                                         ? selectedNationality.name
                                         : loading
                                             ? "Loading..."
-                                            : "Select nationality"}
+                                            : t("select_nationality")}
                                 </Text>
                             </View>
                             <Image
@@ -176,7 +178,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                                         ? selectedResidency.name
                                         : loading
                                             ? "Loading..."
-                                            : "Select residency"}
+                                            : t("select_residency")}
                                 </Text>
                             </View>
                             <Icon name="search" size={ScaleFont(18)} color="#8C8C8C" />
@@ -200,7 +202,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
             {/* ✅ Country Selector Modal */}
             <CountrySelectorModal
                 visible={countryModalVisible}
-                title={countryModalType === "nationality" ? "Search nationality" : "Search residency"}
+                title={countryModalType === "nationality" ? t("search_nationality") : t("select_residency")}
                 countries={getFilteredCountries()} // ✅ dynamic nationality/residency mapping
                 onClose={() => setCountryModalVisible(false)}
                 onSelect={handleCountrySelect}

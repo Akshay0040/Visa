@@ -3,10 +3,12 @@ import { FlatList, StyleSheet, View, Image } from 'react-native';
 import { Text } from 'react-native-paper';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
+import { useTranslation } from "react-i18next";
 
 type Testimonial = { name: string; text: string; rating: number };
 
 const TestimonialsCarousel: React.FC = () => {
+  const { t } = useTranslation();
   const data: Testimonial[] = useMemo(
     () => [
       {
@@ -71,7 +73,8 @@ const TestimonialsCarousel: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Testimonials</Text>
+      <Text style={styles.heading}>{t("testimonials")}</Text>
+      
       <FlatList
         ref={listRef}
         data={data}

@@ -12,6 +12,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import ApiService from '../../services/ApiService';
 import TopDestinationsSkeleton from '../skeletons/TopDestinationsSkeleton';
+import { useTranslation } from "react-i18next";
 
 
 interface DestinationItem {
@@ -33,6 +34,7 @@ const chunkArray = (arr: DestinationItem[], size: number) => {
 };
 
 const TopDestinations = () => {
+     const { t } = useTranslation();
     const destinations1: DestinationItem[] = [
         {
             id: '1',
@@ -185,7 +187,7 @@ const TopDestinations = () => {
                                     minimumFontScale={0.7}>{dest.country}</Text>
                                 <Text style={styles.price}>Starts ₹{dest.price}</Text>
                             </View>
-                            <View>
+                            <View style={{ marginBottom:ScaleFont(20)}}>
                                 <Text style={styles.duration}>In {dest.duration}</Text>
                             </View>
                         </View>
@@ -202,7 +204,7 @@ const TopDestinations = () => {
                 <TopDestinationsSkeleton />
             ) : (
                 <View>
-                    <Text style={styles.header}>Top destinations</Text>
+                    <Text style={styles.header}>{t("top_destination")}</Text>
                     <FlatList
                         data={chunks}
                         renderItem={renderColumn}
@@ -226,6 +228,7 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
         borderBottomLeftRadius: 20,
         borderBottomRightRadius: 20,
+        
     },
     bottomBlurImage: {
         position: 'absolute',
@@ -299,17 +302,21 @@ const styles = StyleSheet.create({
     },
     leftSide: {
         flexDirection: 'column',
+        marginBottom:ScaleFont(20)
     },
+
     country: {
         fontSize: ScaleFont(14),
         color: '#fff',
         fontFamily: Fonts.PoppinsMedium,
-        width: ScaleFont(100)
+        width: ScaleFont(100),
     },
     price: {
         color: '#fff',
         fontSize: ScaleFont(12),
         fontFamily: Fonts.PoppinsRegular,
+       
+
     },
     duration: {
         color: '#fff',
@@ -324,6 +331,7 @@ const styles = StyleSheet.create({
     },
     card: {
         width: Platform.OS === 'ios' ? ScaleFont(180) : ScaleFont(175), 
+         height: ScaleFont(212), 
         borderRadius: 20,
         borderWidth: 3,
         borderColor: '#F2F2F8',

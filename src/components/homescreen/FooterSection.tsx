@@ -5,12 +5,13 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import type { FooterData } from '../../services/visaInfoService';
+import { useTranslation } from "react-i18next";
 
 type Props = { data: FooterData };
 
 const FooterSection: React.FC<Props> = ({ data }) => {
   const TOP_CROP_PX = ScaleFont(140); // Crop top portion
-
+const { t } = useTranslation();
   const handleMusafirPress = () => {
     Linking.openURL('https://in.musafir.com/').catch(err =>
       console.error("Couldn't open Musafir link", err),
@@ -60,7 +61,9 @@ const FooterSection: React.FC<Props> = ({ data }) => {
         
         <View style={styles.poweredRow}>
           <View style={{ justifyContent: 'center' }}>
-            <Text style={styles.powered}>Powered by</Text>
+            <Text style={styles.powered}>
+             {t("powered_by")}
+              </Text>
           </View>
           <Image
             style={styles.subLogo}

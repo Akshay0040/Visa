@@ -18,6 +18,8 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../navigations/AppNavigator";
 import FastImage from 'react-native-fast-image';
 import BannerSkeleton from '../skeletons/BannerSkeleton';
+import { useTranslation } from 'react-i18next'; // ✅
+
 
 const { width } = Dimensions.get('window');
 const CORNER_RADIUS = 30; // Match your desired bottom radius
@@ -28,7 +30,7 @@ export default function BannerSection({ loading = false }) {
   }
   const [contentHeight, setContentHeight] = useState(0);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-
+  const { t } = useTranslation();
   // Generate SVG path for rectangle with only bottom corners rounded
   const getBottomRoundedPath = (w: number, h: number, r: number) => {
     return `
@@ -164,7 +166,7 @@ export default function BannerSection({ loading = false }) {
                   fontSize={ScaleFont(12)}
                   fontFamily={Fonts.PoppinsMedium}
                 >
-                  Inspire me
+                  {t('inspire_me')}
                 </SvgText>
               </Svg>
             </View>

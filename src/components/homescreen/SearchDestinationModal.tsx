@@ -20,6 +20,7 @@ import {
 } from "../../utils/recentDestinations";
 import RequestDestinationModal from "./RequestDestinationModal";
 import CustomToast from "../../common/CommonToast";
+import { useTranslation } from "react-i18next";
 
 export type Destination = {
     popularCities: never[];
@@ -54,7 +55,7 @@ const SearchDestinationModal: React.FC<Props> = ({
     const [recentSearches, setRecentSearches] = useState<Destination[]>([]);
     const [noDestinationModalVisible, setNoDestinationModalVisible] = useState(false);
     const [toastVisible, setToastVisible] = useState(false);
-
+const { t } = useTranslation();
     useEffect(() => {
         if (visible) loadRecent();
     }, [visible]);
@@ -181,14 +182,18 @@ const SearchDestinationModal: React.FC<Props> = ({
 
                         {/* Header */}
                         <View style={styles.header}>
-                            <Text style={styles.title}>{title}</Text>
+                            <Text style={styles.title}>
+                               {t("search_destination")}
+                                </Text>
+
                         </View>
 
                         {/* Search Field */}
                         <View style={styles.searchContainer}>
                             <TextInput
                                 style={styles.searchInput}
-                                placeholder="Search destination..."
+                                // placeholder="Search destination..."
+                                 placeholder={t("search_destination")}
                                 placeholderTextColor="#B5B5B5"
                                 value={searchQuery}
                                 onChangeText={setSearchQuery}
@@ -206,7 +211,7 @@ const SearchDestinationModal: React.FC<Props> = ({
                                 <>
                                     {recentSearches.length > 0 && searchQuery.trim().length === 0 && (
                                         <>
-                                            <Text style={styles.sectionTitle}>Recent searches</Text>
+                                            <Text style={styles.sectionTitle}>{t("recent_searches")}</Text>
                                             {recentSearches.map((item) => (
                                                 <View key={item.code}>{renderItem(item)}</View>
                                             ))}
@@ -216,7 +221,7 @@ const SearchDestinationModal: React.FC<Props> = ({
                                     {/* ✅ Only show “All destinations” if there are matches */}
                                     {filteredDestinations.length > 0 && (
                                         <Text style={[styles.sectionTitle, { marginTop: ScaleFont(15) }]}>
-                                            All destinations
+                                            {t("all_destinations")}
                                         </Text>
                                     )}
                                 </>

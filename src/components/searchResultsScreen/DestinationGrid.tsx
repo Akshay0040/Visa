@@ -21,6 +21,7 @@ interface Destination {
     time: string;
     image: string;
     visaType: string;
+    isEarliest?: boolean;
 }
 
 interface Country {
@@ -33,6 +34,7 @@ interface Props {
     nationality: Country | null;
     residency: Country | null;
     onEditPress?: () => void; // 👈 optional callback for pencil icon
+    module: string | null;
 }
 
 const CARD_MARGIN = 8;
@@ -43,6 +45,7 @@ const DestinationGrid: React.FC<Props> = ({
     nationality,
     residency,
     onEditPress,
+    module
 }) => {
     return (
         <View style={styles.container}>
@@ -116,6 +119,8 @@ const DestinationGrid: React.FC<Props> = ({
                             price={item.price}
                             time={item.time}
                             width={CARD_WIDTH}
+                            module={module}
+                            isEarliest={item.isEarliest} //
                         />
                     </View>
                 )}

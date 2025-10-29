@@ -1,0 +1,364 @@
+import React, { useState } from 'react';
+import {
+    View,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    StyleSheet,
+    SafeAreaView,
+    StatusBar,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    Image,
+} from 'react-native';
+import { ScaleFont } from '../common/ScaleFonts';
+import { Fonts } from '../common/Fonts';
+
+const LoginScreen = () => {
+    const [phoneOrEmail, setPhoneOrEmail] = useState('');
+    const [isChecked, setIsChecked] = useState(true);
+
+    const handleSendCode = () => {
+        console.log('Sending code to:', phoneOrEmail);
+    };
+    const TOP_CROP_PX = ScaleFont(140);
+    const handleGoogleSignIn = () => {
+        console.log('Continue with Google');
+    };
+
+    const handleAppleSignIn = () => {
+        console.log('Continue with Apple');
+    };
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+            <KeyboardAvoidingView
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                style={styles.keyboardView}
+            >
+                <ScrollView
+                    contentContainerStyle={styles.scrollContent}
+                    showsVerticalScrollIndicator={false}
+                >
+                    {/* Logo Section */}
+                    <View style={styles.logoContainer}>
+                        <View style={styles.logoSection}>
+                            <Image
+                                source={require("../assets/musafir_logo.png")}
+                                style={styles.logoImage}
+                                resizeMode="contain"
+                            />
+                        </View>
+                    </View>
+
+                    {/* <Image
+                        source={require('../../assets/footer_background.png')}
+                        style={[
+                            styles.backgroundImage,
+                            {
+                                top: 0, // Shift image up to crop top
+                                height: ScaleFont(220), // Reduced height but still shows bottom clouds
+                            }
+                        ]}
+                        resizeMode="cover"
+                    /> */}
+                    {/* Form Section */}
+                    <View style={styles.formContainer}>
+                        <Text style={styles.title}>What's your phone number or email?</Text>
+
+                        <View style={styles.searchContainer}>
+                            <TextInput
+                                style={styles.searchInput}
+                                placeholder={"Enter phone number or email"}
+                                placeholderTextColor="#B5B5B5"
+                            />
+                        </View>
+
+                        <Text style={styles.helperText}>
+                            We'll send you a 6-digit verification code to continue
+                        </Text>
+
+                        {/* <TouchableOpacity
+                            style={[
+                                styles.sendButton,
+                                // !phoneOrEmail && styles.sendButtonDisabled,
+                                {
+                                    backgroundColor: phoneOrEmail ? "#0080FF" : "#BDBFC1",
+                                    borderColor: phoneOrEmail ? "#0868cf" : "#7e7e7e",
+                                },
+                            ]}
+                            onPress={handleSendCode}
+                            disabled={!phoneOrEmail}
+                        >
+                            <Text style={styles.sendButtonText}>Send code</Text>
+                        </TouchableOpacity> */}
+
+                        <TouchableOpacity
+                            style={[
+                                styles.button,
+                                {
+                                    backgroundColor: phoneOrEmail ? "#0080FF" : "#BDBFC1",
+                                    borderColor: phoneOrEmail ? "#0868cf" : "#7e7e7e",
+                                },
+                            ]}
+                            disabled={!phoneOrEmail}
+                            onPress={async () => {
+
+                            }}
+                        >
+                            <Text style={styles.sendButtonText}>Send code</Text>
+                        </TouchableOpacity>
+
+                        {/* Divider */}
+                        <View style={styles.dividerContainer}>
+                            <View style={styles.dividerLine} />
+                            <Text style={styles.dividerText}>or</Text>
+                            <View style={styles.dividerLine} />
+                        </View>
+
+                        {/* Social Login Buttons */}
+                        <TouchableOpacity
+                            style={styles.socialButton}
+                            onPress={handleGoogleSignIn}
+                        >
+                            <Image
+                                source={require("../assets/googlelogo.png")}
+                                style={styles.socialLogo}
+                                resizeMode="contain"
+                            />
+                            <Text style={styles.socialButtonText}>Continue with Google</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={styles.socialButton}
+                            onPress={handleAppleSignIn}
+                        >
+                           <Image
+                                source={require("../assets/applelogo.png")}
+                                style={styles.socialLogo}
+                                resizeMode="contain"
+                            />
+                            <Text style={styles.socialButtonText}>Continue with Apple</Text>
+                        </TouchableOpacity>
+
+                        {/* Terms and Conditions */}
+                        <TouchableOpacity
+                            style={styles.checkboxContainer}
+                            onPress={() => setIsChecked(!isChecked)}
+                        >
+                            <View style={[styles.checkbox, isChecked && styles.checkboxChecked]}>
+                                {isChecked && <Text style={styles.checkmark}>✓</Text>}
+                            </View>
+                            <Text style={styles.termsText}>
+                                I have read & accept the{' '}
+                                <Text style={styles.link}>Privacy policy</Text> &{' '}
+                                <Text style={styles.link}>Terms & conditions</Text>
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
+                </ScrollView>
+            </KeyboardAvoidingView>
+        </SafeAreaView>
+    );
+};
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#fff',
+    },
+    keyboardView: {
+        flex: 1,
+    },
+    logoSection: { alignItems: "center" },
+    logoImage: { width: ScaleFont(160), height: ScaleFont(60), marginBottom: ScaleFont(15) },
+    socialLogo:
+    {
+        width: ScaleFont(15),
+        height: ScaleFont(15),
+        margin: ScaleFont(10)
+    },
+
+    scrollContent: {
+        flexGrow: 1,
+        paddingHorizontal: 24,
+        paddingTop: 40,
+        paddingBottom: 20,
+    },
+    searchContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        borderWidth: ScaleFont(2),
+        borderColor: "#F2F2F8",
+        borderRadius: ScaleFont(14),
+        paddingHorizontal: ScaleFont(12),
+        marginBottom: ScaleFont(10),
+        height: ScaleFont(46),
+    },
+
+    searchInput: {
+        flex: 1,
+        fontSize: ScaleFont(14),
+        color: "#3F6B96",
+
+    },
+    backgroundImage: {
+        position: 'absolute',
+        left: 0,
+        // width: '100%',
+        // Dynamic top and height applied inline
+    },
+    logoContainer: {
+        alignItems: 'center',
+        marginBottom: 60,
+    },
+    logoText: {
+        fontSize: 36,
+        fontWeight: 'bold',
+        marginBottom: 8,
+    },
+    logoBlue: {
+        color: '#0066CC',
+    },
+    logoOrange: {
+        color: '#FF9933',
+    },
+    tagline: {
+        fontSize: 18,
+        color: '#0066CC',
+        fontWeight: '500',
+    },
+    formContainer: {
+        flex: 1,
+    },
+    title: {
+        fontSize: ScaleFont(18),
+        fontFamily: Fonts.PoppinsMedium,
+        color: '#00366B',
+        marginBottom: 20,
+    },
+    input: {
+        backgroundColor: '#F5F5F5',
+        borderRadius: 8,
+        paddingHorizontal: 16,
+        paddingVertical: 16,
+        fontSize: 16,
+        color: '#333',
+        marginBottom: 12,
+    },
+    helperText: {
+        fontSize: ScaleFont(11),
+        fontFamily: Fonts.PoppinsRegular,
+        color: '#292F36',
+        marginBottom: 20,
+    },
+    sendButton: {
+        backgroundColor: '#0080FF',
+        borderRadius: ScaleFont(10),
+        paddingVertical: 16,
+        alignItems: 'center',
+        marginBottom: 24,
+    },
+    button: {
+        width: "100%",
+        paddingVertical: ScaleFont(16),
+        borderRadius: ScaleFont(10),
+        borderBottomWidth: ScaleFont(6),
+        elevation: ScaleFont(3),
+        alignItems: 'center',
+        marginBottom: ScaleFont(40)
+    },
+    sendButtonDisabled: {
+        backgroundColor: '#BDBFC1',
+    },
+    sendButtonText: {
+        color: '#fff',
+        fontSize: ScaleFont(14),
+        fontFamily: Fonts.PoppinsMedium,
+    },
+    dividerContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 24,
+
+    },
+    dividerLine: {
+        width: ScaleFont(50),
+        height: 2,
+        backgroundColor: '#E0E0E0',
+    },
+    dividerText: {
+        marginHorizontal: 16,
+        color: '#BDBFC1',
+        fontSize: ScaleFont(14),
+        fontFamily: Fonts.PoppinsMedium
+    },
+    socialButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderWidth: 1,
+        borderColor: '#707478',
+        borderRadius: ScaleFont(10),
+        paddingVertical: ScaleFont(6),
+        marginBottom: ScaleFont(12),
+        backgroundColor: '#fff',
+    },
+    googleIcon: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: '#4285F4',
+        marginRight: 8,
+    },
+    appleIcon: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: '#000',
+        marginRight: 8,
+    },
+    socialButtonText: {
+        fontSize: ScaleFont(14),
+        color: '#333',
+        fontFamily: Fonts.PoppinsMedium
+    },
+    checkboxContainer: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        marginTop: 20,
+    },
+    checkbox: {
+        width: 20,
+        height: 20,
+        borderWidth: 2,
+        borderColor: '#0066CC',
+        borderRadius: 4,
+        marginRight: 10,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 2,
+    },
+    checkboxChecked: {
+        backgroundColor: '#0066CC',
+    },
+    checkmark: {
+        color: '#fff',
+        fontSize: 12,
+        fontWeight: 'bold',
+    },
+    termsText: {
+        flex: 1,
+        fontSize: ScaleFont(12),
+        fontFamily:Fonts.PoppinsRegular,
+        color: '#00000',
+        lineHeight: 20,
+    },
+    link: {
+        color: '#0066CC',
+        textDecorationLine: 'underline',
+    },
+});
+
+export default LoginScreen;

@@ -11,12 +11,15 @@ import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import type { FaqItem } from '../../services/visaInfoService';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
 
 type Props = { items: FaqItem[] };
 
 const DURATION = 600;
 
 const FaqSection: React.FC<Props> = ({ items }) => {
+    const { t } = useTranslation();
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   const toggleItem = (index: number) => {
@@ -25,7 +28,7 @@ const FaqSection: React.FC<Props> = ({ items }) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>FAQs</Text>
+      <Text style={styles.heading}>{t("faqs")}</Text>
       {items.map((item, idx) => (
         <FaqItem
           key={idx}

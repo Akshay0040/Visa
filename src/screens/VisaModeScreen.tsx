@@ -93,6 +93,7 @@ const VisaModeScreen = () => {
                     data={filteredData}
                     nationality={nationality}
                     residency={residency}
+                     module="VisaMode"
                 />
             </ScrollView>
         </View>
@@ -105,6 +106,7 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: "#FFFFFF",
+        paddingTop:ScaleFont(25)
     },
     headerContainer: {
         flexDirection: "row",

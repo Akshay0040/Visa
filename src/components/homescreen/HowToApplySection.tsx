@@ -4,13 +4,14 @@ import { Text } from 'react-native-paper';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import type { HowToApplyItem } from '../../services/visaInfoService';
-
+import { useTranslation } from "react-i18next";
 type Props = { items: HowToApplyItem[] };
 
 const HowToApplySection: React.FC<Props> = ({ items }) => {
+  const { t } = useTranslation();
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>How to apply</Text>
+      <Text style={styles.heading}> {t("how_to_apply")}</Text>
       <View style={styles.grid}>
         {items.map((item, index) => (
           <View key={index} style={styles.card}>

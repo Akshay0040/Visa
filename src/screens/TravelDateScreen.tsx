@@ -21,19 +21,21 @@ import type { RootStackParamList } from "../navigations/AppNavigator";
 
 // Tabs for travel date filter
 const travelTabs = [
-    { id: "rightaway", label: "Right away", icon: require("../assets/instant.png") },
-    { id: "nextfewdays", label: "Next few days", icon: require("../assets/week.png") },
-    { id: "thismonth", label: "Within a month", icon: require("../assets/month.png") },
-    { id: "beyondmonth", label: "Beyond a month", icon: require("../assets/beyond_month.png") },
+    { id: "instantwith2week", label: "Instant (within 2 weeks)", icon: require("../assets/instant.png") },
+    { id: "withinmonth", label: "Within a month", icon: require("../assets/month.png") },
+    { id: "morethanmonth", label: "More than a month", icon: require("../assets/beyond_month.png") },
+    // { id: "beyondmonth", label: "Beyond a month", icon: require("../assets/beyond_month.png") },
 ];
 
 
 const TravelDateScreen = () => {
     const navigation = useNavigation();
     const route = useRoute<RouteProp<RootStackParamList, "TravelDateScreen">>();
-    const initialTabFromHome = route.params?.initialTab?.toLowerCase() || "rightaway";
+    const initialTabFromHome = route.params?.initialTab?.toLowerCase() || "instantwith2week";
     const selectedDateFromHome = route.params?.selectedDate;
     const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
+    console.log("###initialTabFromHome", initialTabFromHome)
+    console.log("###initialTabFromHome123", selectedDateFromHome)
 
 
     const [isCalendarVisible, setIsCalendarVisible] = useState(false);
@@ -66,27 +68,42 @@ const TravelDateScreen = () => {
     };
 
     // 🧮 Get range text for current tab
-    const getDateRangeForTab = (tabId: string): string => {
+    const getDateRangeForTab = (tabId: string, selectedDate?: Date): string => {
         const today = new Date();
+
         const addDays = (days: number) => {
             const newDate = new Date(today);
             newDate.setDate(today.getDate() + days);
             return newDate;
         };
+        console.log("###Tab", tabId)
+        // ✅ Case 1: Specific date selected
+        if (selectedDate) {
+            return `${formatDate(selectedDate)}`;
+        }
+
+        // ✅ Case 2: Based on tab selection
 
         switch (tabId) {
-            case "rightaway":
-                return `${formatDate(today, true)}`; // 👈 include weekday
-            case "nextfewdays":
-                return `${formatDate(today)} - ${formatDate(addDays(7))}`;
-            case "thismonth":
-                return `${formatDate(today)} - ${formatDate(addDays(30))}`;
-            case "beyondmonth":
-                return `After ${formatDate(addDays(30))}`;
+
+            case "instantwith2week": {
+                const endDate = addDays(14);
+                return `${formatDate(endDate)}`;
+            }
+            case "withinmonth": {
+                const endDate = addDays(30);
+                return `${formatDate(endDate)}`;
+            }
+            case "morethanmonth": {
+                const startDate = addDays(30);
+                return `${formatDate(startDate)}`;
+            }
             default:
-                return formatDate(today, true);
+                return `${formatDate(today)}`;
         }
     };
+
+
 
     // 🧮 Helper: get tab name based on selected date difference
     const getTabFromDateDifference = (selectedDate: Date): string => {
@@ -94,9 +111,9 @@ const TravelDateScreen = () => {
         const diffTime = selectedDate.getTime() - today.getTime();
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-        if (diffDays <= 1) return "rightaway";
-        if (diffDays <= 7) return "nextfewdays";
-        if (diffDays <= 30) return "withinmonth";
+        if (diffDays <= 1) return "instantwith2week";
+        if (diffDays <= 7) return "withinmonth";
+        if (diffDays <= 30) return "morethanmonth";
         return "beyondmonth";
     };
 
@@ -112,7 +129,7 @@ const TravelDateScreen = () => {
 
         // ✅ Update header after a short delay (ensures UI mount first)
         setTimeout(() => {
-            const range = getDateRangeForTab(normalized);
+            const range = getDateRangeForTab(normalized, selectedDateFromHome);
             setHeaderDateRange(range);
         }, 0);
     }, [route.params?.initialTab]);
@@ -142,7 +159,7 @@ const TravelDateScreen = () => {
 
     // Set today's date by default
     useEffect(() => {
-        setHeaderDateRange(getDateRangeForTab("rightaway"));
+        setHeaderDateRange(getDateRangeForTab("instantwith2week"));
     }, []);
 
     useEffect(() => {
@@ -181,7 +198,12 @@ const TravelDateScreen = () => {
                             style={styles.backIcon}
                         />
                     </TouchableOpacity>
-                    <Text style={styles.headerTitle}>Travel date</Text>
+                    <Text style={styles.headerTitle}>
+                        {selectedDateFromHome ? "Travel on" :
+                            selectedTab === "morethanmonth" ? "Travel after" :
+                                "Travel before"}
+                    </Text>
+
                 </View>
 
                 <TouchableOpacity
@@ -211,16 +233,13 @@ const TravelDateScreen = () => {
             />
 
 
-
-
-
-
             {/* ==== Grid ==== */}
             <ScrollView showsVerticalScrollIndicator={false}>
                 <DestinationGrid
                     data={filteredData}
                     nationality={nationality}
                     residency={residency}
+                    module="TravelDate"
                 />
             </ScrollView>
 
@@ -260,17 +279,19 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: "#FFFFFF",
+        paddingTop: ScaleFont(25)
     },
     headerContainer: {
         flexDirection: "row",
         alignItems: "center",
-        justifyContent: "space-between",
+        // justifyContent: "space-between",
         paddingHorizontal: ScaleFont(16),
         paddingTop: ScaleFont(20),
     },
     headerLeft: {
         flexDirection: "row",
         alignItems: "center",
+
     },
     backIcon: {
         width: ScaleFont(24),
@@ -286,8 +307,8 @@ const styles = StyleSheet.create({
     dateContainer: {
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: "#F9FAFB",
-        borderRadius: ScaleFont(16),
+        // backgroundColor: "#F9FAFB",
+        // borderRadius: ScaleFont(16),
         paddingHorizontal: ScaleFont(10),
         paddingVertical: ScaleFont(6),
     },

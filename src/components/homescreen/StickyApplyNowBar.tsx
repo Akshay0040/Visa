@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     borderColor: '#E6F2FF',
     paddingHorizontal: ScaleFont(20),
     paddingVertical: ScaleFont(16),
-    paddingBottom: ScaleFont(20),
+    // paddingBottom: ScaleFont(20),
   },
   optionPrice: {
     fontFamily: Fonts.PoppinsMedium,
@@ -376,7 +376,6 @@ const styles = StyleSheet.create({
   optionCard: {
     borderRadius: ScaleFont(8),
     width: (screenWidth - ScaleFont(60)) / 2,
-    marginBottom: ScaleFont(12),
   },
   optionCardInner: {
     borderRadius: ScaleFont(7),
@@ -435,7 +434,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     textAlign: 'center',
   },
-  seeMoreButton: { paddingBottom: ScaleFont(6), paddingTop: ScaleFont(4) },
+  seeMoreButton: { paddingTop: ScaleFont(4) },
   seeMoreButtonText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),

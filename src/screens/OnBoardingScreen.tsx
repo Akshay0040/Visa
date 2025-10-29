@@ -310,7 +310,6 @@ const styles = StyleSheet.create({
     label: {
         color: "#003669",
         fontSize: ScaleFont(14),
-        marginBottom: ScaleFont(8),
         fontFamily: Fonts.PoppinsRegular,
     },
     inputBox: {
