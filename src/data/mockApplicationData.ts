@@ -6,7 +6,7 @@ export interface ApplicationStep {
   progressPercentage: number; // Required completion percentage for this step (e.g., 100% for binary steps)
   isCompleted: boolean;
   isAvailable: boolean;
-  componentType: 'passport' | 'personalDetails' | 'documents' | 'payment' | 'review';
+  componentType: 'passport' | 'passportReview' | 'personalDetails' | 'documents' | 'payment' | 'review';
   stepType: 'binary' | 'incremental'; // Binary: 0% or 100%, Incremental: 0-100%
   totalFields?: number; // For incremental steps, total number of required fields
   completedFields?: number; // For incremental steps, number of completed fields
@@ -39,14 +39,14 @@ export const mockApplicationConfig: ApplicationConfig = {
     },
     {
       id: 2,
-      title: "Personal Details",
-      description: "Fill in your personal information",
-      progressPercentage: 0, // Current progress (0% initially)
+      title: "Review passport details",
+      description: "Verify and edit extracted passport details",
+      progressPercentage: 0,
       isCompleted: false,
       isAvailable: true,
-      componentType: 'personalDetails',
-      stepType: 'incremental', // Multi-input step: incremental progress (0-100%)
-      totalFields: 5, // Email, Phone, Marital Status, Occupation, Address
+      componentType: 'passportReview',
+      stepType: 'incremental',
+      totalFields: 5,
       completedFields: 0
     },
     {

@@ -32,9 +32,6 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
   stepTitle,
   progressPercentage,
   onBackPress,
-  stepType = 'binary',
-  completedFields,
-  totalFields,
   isSaving = false,
   isSaved = false,
 }) => {
@@ -79,13 +76,6 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
         {/* Step Title and Progress Info */}
         <View style={styles.stepInfoContainer}>
           <Text style={styles.stepTitle}>{stepTitle}</Text>
-          {stepType === 'incremental' &&
-            completedFields !== undefined &&
-            totalFields !== undefined && (
-              <Text style={styles.progressText}>
-                {completedFields}/{totalFields} fields completed
-              </Text>
-            )}
           {/* Saving/Saved Status */}
           {(isSaving || isSaved) && (
             <View style={styles.statusContainer}>
@@ -177,12 +167,6 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(18),
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
-  },
-  progressText: {
-    fontSize: ScaleFont(12),
-    fontFamily: Fonts.PoppinsRegular,
-    color: '#666666',
-    marginTop: ScaleFont(2),
   },
   statusContainer: {
     marginTop: ScaleFont(4),

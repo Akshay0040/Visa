@@ -6,12 +6,14 @@ import {
   Animated,
   Modal,
   TouchableOpacity,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ApplicationHeader,
   ApplicationFooter,
   AddPassportStep,
+  ReviewPassportStep,
 } from '../components/application';
 import {
   ApplicationService,
@@ -20,6 +22,7 @@ import {
 } from '../data/mockApplicationData';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
+import CommonToast from '../common/CommonToast';
 
 const ApplicationScreen: React.FC = () => {
   const [applicationConfig, setApplicationConfig] =
@@ -34,6 +37,11 @@ const ApplicationScreen: React.FC = () => {
   // Terms modal state
   const [isTermsAccepted, setIsTermsAccepted] = useState(false);
   const [isTermsModalVisible, setIsTermsModalVisible] = useState(true);
+
+  // Toast state
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const [toastType, setToastType] = useState<'success' | 'error' | 'info'>('success');
 
   // Animation values for collapsible header
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -137,6 +145,16 @@ const ApplicationScreen: React.FC = () => {
     }
   };
 
+  const handleShowToast = (message: string, type: 'success' | 'error' | 'info') => {
+    setToastMessage(message);
+    setToastType(type);
+    setToastVisible(true);
+  };
+
+  const handleToastHide = () => {
+    setToastVisible(false);
+  };
+
   const handleScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     {
@@ -205,8 +223,8 @@ const ApplicationScreen: React.FC = () => {
           progressPercentage={currentProgress}
           onBackPress={handleBackPress}
           stepType={currentStepData.stepType}
-          completedFields={currentStepData.completedFields}
-          totalFields={currentStepData.totalFields}
+          completedFields={currentStepData.componentType === 'passportReview' ? undefined : currentStepData.completedFields}
+          totalFields={currentStepData.componentType === 'passportReview' ? undefined : currentStepData.totalFields}
           isSaving={isSaving}
           isSaved={isSaved}
         />
@@ -221,10 +239,19 @@ const ApplicationScreen: React.FC = () => {
         onScroll={handleScroll}
         scrollEventThrottle={16}
       >
-        <AddPassportStep
-          onFileUploaded={handleFileUploaded}
-          onProgressUpdate={handleProgressUpdate}
-        />
+        {currentStepData.componentType === 'passport' && (
+          <AddPassportStep
+            onFileUploaded={handleFileUploaded}
+            onProgressUpdate={handleProgressUpdate}
+            onShowToast={handleShowToast}
+          />
+        )}
+        {currentStepData.componentType === 'passportReview' && (
+          <ReviewPassportStep
+            onProgressUpdate={(completedFields) => handleProgressUpdate(completedFields)}
+            onShowToast={handleShowToast}
+          />
+        )}
       </Animated.ScrollView>
 
       {/* Fixed Footer */}
@@ -258,7 +285,8 @@ const ApplicationScreen: React.FC = () => {
                 ]}
               >
                 {isTermsAccepted && (
-                  <Text style={styles.modalCheckmark}>✓</Text>
+                  // <Text style={styles.modalCheckmark}>✓</Text>
+                  <Image source={require('../assets/white_check.png')} style={styles.modalCheckmark} />
                 )}
               </View>
               <Text style={styles.modalTermsText}>
@@ -270,6 +298,14 @@ const ApplicationScreen: React.FC = () => {
           </View>
         </View>
       </Modal>
+
+      {/* Toast Notification */}
+      <CommonToast
+        visible={toastVisible}
+        type={toastType}
+        message={toastMessage}
+        onHide={handleToastHide}
+      />
     </SafeAreaView>
   );
 };
@@ -336,39 +372,40 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   modalCheckbox: {
-    width: ScaleFont(24),
-    height: ScaleFont(24),
+    width: ScaleFont(20),
+    height: ScaleFont(20),
     borderRadius: ScaleFont(4),
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: ScaleFont(16),
+    marginRight: ScaleFont(8),
     marginTop: ScaleFont(2),
     borderWidth: ScaleFont(1),
   },
   modalCheckboxChecked: {
-    backgroundColor: '#1976D2',
-    borderColor: '#1976D2',
+    backgroundColor: '#0080FF',
+    borderColor: '#0080FF',
   },
   modalCheckboxUnchecked: {
     backgroundColor: '#FFFFFF',
     borderColor: '#D1D5DB',
   },
   modalCheckmark: {
-    fontSize: ScaleFont(14),
-    color: '#FFFFFF',
-    fontWeight: 'bold',
+    width: ScaleFont(10),
+    height: ScaleFont(10),
+    resizeMode: 'contain'
   },
   modalTermsText: {
-    fontSize: ScaleFont(14),
+    fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#374151',
+    color: '#00366B',
     lineHeight: ScaleFont(20),
     flex: 1,
+    marginTop: ScaleFont(2)
   },
   modalLinkText: {
-    fontSize: ScaleFont(14),
-    fontFamily: Fonts.PoppinsMedium,
-    color: '#1976D2',
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#0080FF',
     textDecorationLine: 'underline',
   },
 });
