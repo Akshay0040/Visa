@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next'; // ✅
 
 const { width } = Dimensions.get('window');
 const CORNER_RADIUS = 30; // Match your desired bottom radius
+console.log("###Lan",useTranslation)
 
 export default function BannerSection({ loading = false }) {
   if (loading) {

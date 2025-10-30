@@ -18,6 +18,7 @@ import { storeUserData } from "../utils/onBoardStorage";
 import { ScaleFont } from "../common/ScaleFonts";
 import { Fonts } from "../common/Fonts";
 import ApiService from "../services/ApiService";
+import { useTranslation } from 'react-i18next';
 
 const OnBoardingScreen: React.FC = () => {
     const [countries, setCountries] = useState<any[]>([]);
@@ -29,6 +30,7 @@ const OnBoardingScreen: React.FC = () => {
     const [loadingResidency, setLoadingResidency] = useState<boolean>(true);
 
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+    const { t } = useTranslation();
 
     // ✅ Fetch countries for manual selection
     useEffect(() => {
@@ -163,12 +165,13 @@ const OnBoardingScreen: React.FC = () => {
                 </View>
 
                 <Text style={styles.desc}>
-                    Personalized visa info, prices and privileges for you.
+                     {t('personalized_visa_info')}
                 </Text>
 
                 <View style={styles.inputSection}>
                     {/* ---- Nationality ---- */}
-                    <Text style={styles.label}>Select your nationality</Text>
+                    
+                    <Text style={styles.label}>{t('select_your_nationality')}</Text>
                     <TouchableOpacity
                         style={styles.inputBox}
                         onPress={() => openModal("nationality")}
@@ -182,7 +185,8 @@ const OnBoardingScreen: React.FC = () => {
                                     </Text>
                                 </>
                             ) : (
-                                <Text style={styles.placeholderText}>Search  nationality</Text>
+                                
+                                <Text style={styles.placeholderText}>{t('search_nationality')}</Text>
                             )}
                         </View>
                         <Image
@@ -193,7 +197,7 @@ const OnBoardingScreen: React.FC = () => {
                     </TouchableOpacity>
 
                     {/* ---- Residency ---- */}
-                    <Text style={[styles.label, { marginTop: 20 }]}>Select your residency</Text>
+                    <Text style={[styles.label, { marginTop: 20 }]}>{t('select_your_residency')}</Text>
                     <TouchableOpacity
                         style={styles.inputBox}
                         onPress={() => openModal("residency")}
@@ -215,7 +219,8 @@ const OnBoardingScreen: React.FC = () => {
                                     </Text>
                                 </>
                             ) : (
-                                <Text style={styles.placeholderText}>Search  residency</Text>
+                                
+                                <Text style={styles.placeholderText}>{t('search_residency')}</Text>
                             )}
                         </View>
                         <Image
@@ -243,7 +248,7 @@ const OnBoardingScreen: React.FC = () => {
                         }
                     }}
                 >
-                    <Text style={styles.buttonText}>Continue</Text>
+                    <Text style={styles.buttonText}>{t('continue')}</Text>
                 </TouchableOpacity>
             </View>
 

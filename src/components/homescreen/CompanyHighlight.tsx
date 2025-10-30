@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   TouchableOpacity,
   Linking,
   StyleSheet,
   Image,
+  FlatList,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -66,17 +66,16 @@ const CompanyHighlight = () => {
           </Text>
         </View>
 
-        {/* Horizontal Scroller for Value Propositions */}
-        <ScrollView
+        {/* Horizontal FlatList for Value Propositions */}
+        <FlatList
+          data={brandingData.valuePropositions}
           horizontal
           showsHorizontalScrollIndicator={false}
+          keyExtractor={(_, index) => index.toString()}
           contentContainerStyle={styles.scrollViewContent}
-          snapToInterval={296}
-          decelerationRate="fast"
           style={[styles.scrollView, { marginTop: ScaleFont(60) }]}
-        >
-          {brandingData.valuePropositions.map((item, index) => (
-            <View key={index} style={styles.valueCard}>
+          renderItem={({ item }) => (
+            <View style={styles.valueCard}>
               <View style={styles.cardImageContainer}>
                 <Image
                   source={require('../../assets/stair_step.png')}
@@ -86,8 +85,8 @@ const CompanyHighlight = () => {
               <Text style={styles.cardTitle}>{item.title}</Text>
               <Text style={styles.cardDescription}>{item.description}</Text>
             </View>
-          ))}
-        </ScrollView>
+          )}
+        />
 
         {/* Communication Buttons */}
         <View style={styles.communicationButtons}>
@@ -163,18 +162,18 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(10),
     marginVertical: ScaleFont(10),
   },
-   
+
   gradientContainer: {
     borderRadius: ScaleFont(24),
     overflow: 'hidden',
     // paddingVertical: ScaleFont(20),
     borderWidth: ScaleFont(1),
-    borderColor: "#F2F2F8",
+    borderColor: '#F2F2F8',
   },
   brandingSection: {
     paddingHorizontal: ScaleFont(24),
     alignItems: 'center',
-     paddingTop:ScaleFont(20)
+    paddingTop: ScaleFont(20),
   },
   mainBrandingText: {
     fontSize: ScaleFont(16),
@@ -187,7 +186,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: ScaleFont(280), // 220 + 60 to compensate for the 60px margin added to cards
+    bottom: ScaleFont(300), // 220 + 60 to compensate for the 60px margin added to cards
     alignItems: 'center',
     zIndex: 5,
   },
@@ -217,7 +216,7 @@ const styles = StyleSheet.create({
   leftPolygon: {
     position: 'absolute',
     left: ScaleFont(12),
-    bottom: ScaleFont(320), // Position above the banner
+    bottom: ScaleFont(340), // Position above the banner
     width: ScaleFont(20),
     height: ScaleFont(20),
     resizeMode: 'contain',
@@ -225,7 +224,7 @@ const styles = StyleSheet.create({
   rightPolygon: {
     position: 'absolute',
     right: ScaleFont(12),
-    bottom: ScaleFont(320), // Position above the banner
+    bottom: ScaleFont(340), // Position above the banner
     width: ScaleFont(20),
     height: ScaleFont(20),
     resizeMode: 'contain',
@@ -293,7 +292,7 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingHorizontal: ScaleFont(24),
     marginBottom: ScaleFont(5),
-    paddingBottom:ScaleFont(20)
+    paddingBottom: ScaleFont(20),
   },
   iconButton: {
     backgroundColor: '#F0FFF1',

@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderTopLeftRadius: ScaleFont(30),
     borderTopRightRadius: ScaleFont(30),
-    height: '92%',
+    height: '80%',
     paddingTop: ScaleFont(30),
     paddingHorizontal: ScaleFont(10),
   },

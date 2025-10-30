@@ -8,6 +8,7 @@ import {
   Dimensions,
   ScrollView,
   Image,
+  Platform,
 } from 'react-native';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -119,7 +120,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={[
-                styles.optionCard,
+                styles.optionCard,  
                 selectedOption === option.id && { padding: ScaleFont(1) },
               ]}
             >
@@ -379,8 +380,8 @@ const styles = StyleSheet.create({
   },
   optionCardInner: {
     borderRadius: ScaleFont(7),
-    paddingHorizontal: ScaleFont(8),
-    paddingVertical: ScaleFont(6),
+    paddingHorizontal: Platform.OS === 'ios' ? ScaleFont(1) : ScaleFont(8),
+    paddingVertical: Platform.OS === 'ios' ? ScaleFont(1) : ScaleFont(8),
     backgroundColor: '#F8F9FA',
   },
   checkIconGradientBorder: {

@@ -14,10 +14,13 @@ import {
 } from 'react-native';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
+import { useTranslation } from 'react-i18next';
 
 const LoginScreen = () => {
     const [phoneOrEmail, setPhoneOrEmail] = useState('');
     const [isChecked, setIsChecked] = useState(true);
+    const { t } = useTranslation();
+
 
     const handleSendCode = () => {
         console.log('Sending code to:', phoneOrEmail);
@@ -54,30 +57,42 @@ const LoginScreen = () => {
                     </View>
 
                     {/* <Image
-                        source={require('../../assets/footer_background.png')}
+                        source={require('../assets/login_cloud.png')}
                         style={[
                             styles.backgroundImage,
-                            {
-                                top: 0, // Shift image up to crop top
-                                height: ScaleFont(220), // Reduced height but still shows bottom clouds
-                            }
                         ]}
                         resizeMode="cover"
                     /> */}
+                    {/* <View style={styles.backgroundContainer}>
+                        <Image
+                            source={require('../assets/login_cloud.png')}
+                            style={styles.backgroundImage}
+                            resizeMode="cover"
+                        />
+
+                        <Image
+                            source={require('../assets/gradient_background.png')}
+                            style={styles.gradientImage}
+                            resizeMode="cover"
+                        />
+
+
+                    </View> */}
+
                     {/* Form Section */}
                     <View style={styles.formContainer}>
-                        <Text style={styles.title}>What's your phone number or email?</Text>
+                        <Text style={styles.title}>{t('whats_your_phone_or_email')}</Text>
 
                         <View style={styles.searchContainer}>
                             <TextInput
                                 style={styles.searchInput}
-                                placeholder={"Enter phone number or email"}
+                                placeholder={t('enter_phone_or_email')}
                                 placeholderTextColor="#B5B5B5"
                             />
                         </View>
 
                         <Text style={styles.helperText}>
-                            We'll send you a 6-digit verification code to continue
+                            {t('verification_helper')}
                         </Text>
 
                         {/* <TouchableOpacity
@@ -108,13 +123,13 @@ const LoginScreen = () => {
 
                             }}
                         >
-                            <Text style={styles.sendButtonText}>Send code</Text>
+                            <Text style={styles.sendButtonText}>{t('send_code')}</Text>
                         </TouchableOpacity>
 
                         {/* Divider */}
                         <View style={styles.dividerContainer}>
                             <View style={styles.dividerLine} />
-                            <Text style={styles.dividerText}>or</Text>
+                            <Text style={styles.dividerText}>{t('or')}</Text>
                             <View style={styles.dividerLine} />
                         </View>
 
@@ -128,19 +143,20 @@ const LoginScreen = () => {
                                 style={styles.socialLogo}
                                 resizeMode="contain"
                             />
-                            <Text style={styles.socialButtonText}>Continue with Google</Text>
+                            <Text style={styles.socialButtonText}>{t('continue_with_google')}</Text>
+
                         </TouchableOpacity>
 
                         <TouchableOpacity
                             style={styles.socialButton}
                             onPress={handleAppleSignIn}
                         >
-                           <Image
+                            <Image
                                 source={require("../assets/applelogo.png")}
                                 style={styles.socialLogo}
                                 resizeMode="contain"
                             />
-                            <Text style={styles.socialButtonText}>Continue with Apple</Text>
+                            <Text style={styles.socialButtonText}>{t('continue_with_apple')}</Text>
                         </TouchableOpacity>
 
                         {/* Terms and Conditions */}
@@ -151,10 +167,16 @@ const LoginScreen = () => {
                             <View style={[styles.checkbox, isChecked && styles.checkboxChecked]}>
                                 {isChecked && <Text style={styles.checkmark}>✓</Text>}
                             </View>
-                            <Text style={styles.termsText}>
+                            {/* <Text style={styles.termsText}>
                                 I have read & accept the{' '}
                                 <Text style={styles.link}>Privacy policy</Text> &{' '}
                                 <Text style={styles.link}>Terms & conditions</Text>
+                            </Text> */}
+                            <Text style={styles.termsText}>
+                                {t('terms_prefix')}{' '}
+                                <Text style={styles.link}>{t('privacy_policy')}</Text>{' '}
+                                {t('and')}{' '}
+                                <Text style={styles.link}>{t('terms_conditions')}</Text>
                             </Text>
                         </TouchableOpacity>
                     </View>
@@ -180,7 +202,28 @@ const styles = StyleSheet.create({
         height: ScaleFont(15),
         margin: ScaleFont(10)
     },
-
+    backgroundContainer: {
+        flex: 1,
+        width: "100%",
+        height: 100,
+    },
+    backgroundImage: {
+        width: "100%",
+        height: 100,
+        zIndex: 0,
+    },
+    gradientImage: {
+        ...StyleSheet.absoluteFillObject,
+        width: "100%",
+        height: 100,
+        zIndex: 1,
+    },
+    contentContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        zIndex: 2,
+    },
     scrollContent: {
         flexGrow: 1,
         paddingHorizontal: 24,
@@ -204,12 +247,13 @@ const styles = StyleSheet.create({
         color: "#3F6B96",
 
     },
-    backgroundImage: {
-        position: 'absolute',
-        left: 0,
-        // width: '100%',
-        // Dynamic top and height applied inline
-    },
+    // backgroundImage: {
+    //     // position: 'absolute',
+    //     height: ScaleFont(40),
+    //     width: "100%"
+
+
+    // },
     logoContainer: {
         alignItems: 'center',
         marginBottom: 60,
@@ -264,7 +308,7 @@ const styles = StyleSheet.create({
     button: {
         width: "100%",
         paddingVertical: ScaleFont(16),
-        borderRadius: ScaleFont(10),
+        borderRadius: ScaleFont(12),
         borderBottomWidth: ScaleFont(6),
         elevation: ScaleFont(3),
         alignItems: 'center',
@@ -351,7 +395,7 @@ const styles = StyleSheet.create({
     termsText: {
         flex: 1,
         fontSize: ScaleFont(12),
-        fontFamily:Fonts.PoppinsRegular,
+        fontFamily: Fonts.PoppinsRegular,
         color: '#00000',
         lineHeight: 20,
     },

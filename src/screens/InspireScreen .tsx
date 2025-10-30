@@ -8,6 +8,7 @@ import {
   FlatList,
   Dimensions,
   Image,
+  LayoutChangeEvent,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../common/ScaleFonts';
@@ -122,14 +123,19 @@ const InspireScreen = () => {
         setChatMessages(prev => [
           ...prev,
           {
-            text: 'Here’s a suggestion for you! Based on your request, we recommend exploring visa options that match your interests and travel goals.',
+            text: 'Here’s a suggestion for you! Based on your request',
             sender: 'bot',
           },
         ]);
       }, 500);
     }
   };
+const [bubbleHeight, setBubbleHeight] = useState(0);
 
+  const onLayout = (event: LayoutChangeEvent) => {
+    const { height } = event.nativeEvent.layout;
+    setBubbleHeight(height + ScaleFont(6)); // extra padding for outer border
+  };
   const sendMessage = (message: string) => {
     setChatMessages(prev => [...prev, { text: message, sender: 'user' }]);
     setShowOptions(false);
@@ -138,7 +144,7 @@ const InspireScreen = () => {
       setChatMessages(prev => [
         ...prev,
         {
-          text: "Here's a suggestion for you! Based on your request, we recommend exploring visa options that match your interests and travel goals.",
+          text: "Here's a suggestion for you! Based on your request",
           sender: 'bot',
         },
       ]);
@@ -184,17 +190,62 @@ const InspireScreen = () => {
       );
     } else {
       return (
-        <LinearGradient
-          colors={['#D536F6', '#0AB1BA']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.chatBotrGradientContainer}
-        >
-          <View style={styles.chatBotContainer}>
-            <Text style={styles.chatBotText}>{item.text}</Text>
+        // <LinearGradient
+        //   colors={['#D536F6', '#0AB1BA']}
+        //   start={{ x: 0, y: 0 }}
+        //   end={{ x: 1, y: 1 }}
+        //   style={styles.chatBotrGradientContainer}
+        // >
+        //   <View style={styles.chatBotContainer}>
+        //     <Text style={styles.chatBotText}>{item.text}</Text>
+        //   </View>
+        // </LinearGradient>
+        <View style={{ marginVertical: ScaleFont(20), marginHorizontal: ScaleFont(10) }}>
+          {/* SVG Gradient Background */}
+          <Svg
+            height={bubbleHeight || ScaleFont(60)}// same as input container height
+            width="100%"
+            style={{ borderRadius: ScaleFont(16) }}
+          >
+            <Defs>
+              <SvgLinearGradient id="inputGradient" x1="0" y1="0" x2="1" y2="1">
+                <Stop offset="0" stopColor="#c28fff" />
+                <Stop offset="1" stopColor="#91b0ff" />
+              </SvgLinearGradient>
+            </Defs>
+
+            <Rect
+              x="0"
+              y="0"
+              width="100%"
+             height={bubbleHeight || ScaleFont(60)}
+              rx={ScaleFont(16)} // border radius
+              fill="url(#inputGradient)"
+            />
+          </Svg>
+
+          {/* Input & Button overlay */}
+          <View
+            style={{
+              position: 'absolute',
+              top: ScaleFont(1.5),
+              left: ScaleFont(1.5),
+              right: ScaleFont(1.5),
+              bottom: ScaleFont(1.5),
+              flexDirection: 'row',
+              backgroundColor: '#fff',
+              borderRadius: ScaleFont(14),
+              alignSelf: 'flex-start',
+
+            }}
+          >
+            <View style={styles.chatBotContainer}>
+              <Text style={styles.chatBotText}>{item.text}</Text>
+              /  </View>
           </View>
-        </LinearGradient>
+        </View>
       );
+
     }
   };
 
@@ -202,7 +253,7 @@ const InspireScreen = () => {
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: '#D7F0FF' }}
       behavior='padding'
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
     >
       <LinearGradient colors={['#F3E8FF', '#D7F0FF']} style={styles.container}>
         {/* Header */}
@@ -577,16 +628,31 @@ const styles = StyleSheet.create({
     marginVertical: ScaleFont(5),
     alignSelf: 'flex-start',
   },
+  // chatBotContainer: {
+  //   backgroundColor: '#fff',
+  //   borderRadius: ScaleFont(10),
+  //   padding: ScaleFont(9),
+  //   maxWidth: '70%',
+  // },
+  // chatBotText: {
+  //   textAlign: 'left',
+  //   color: '#00366B',
+  //   fontFamily: Fonts.PoppinsRegular,
+  // },
+  wrapper: {
+    borderRadius: 16,
+    overflow: 'hidden',
+    padding: 2, // ensures text doesn’t overlap border
+  },
   chatBotContainer: {
-    backgroundColor: '#fff',
-    borderRadius: ScaleFont(10),
-    padding: ScaleFont(9),
-    maxWidth: '70%',
+    backgroundColor: '#fff', // inner background color
+    borderRadius: 14,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
   },
   chatBotText: {
-    textAlign: 'left',
-    color: '#00366B',
-    fontFamily: Fonts.PoppinsRegular,
+    color: '#000',
+    fontSize: 14,
   },
   input: {
     flex: 1,

@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
         borderTopRightRadius: ScaleFont(30),
         paddingHorizontal: ScaleFont(20),
         paddingTop: ScaleFont(35),
-        maxHeight: "85%",
+        maxHeight: "80%",
     },
     closeWrapper: {
         alignItems: "center",
