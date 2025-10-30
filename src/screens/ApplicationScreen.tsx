@@ -9,16 +9,16 @@ import {
   Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  ApplicationHeader,
-  ApplicationFooter,
-  AddPassportStep,
-  ReviewPassportStep,
-} from '../components/application';
+import ApplicationHeader from '../components/application/ApplicationHeader';
+import ApplicationFooter from '../components/application/ApplicationFooter';
+import AddPassportStep from '../components/application/steps/AddPassportStep';
+import ReviewPassportStep from '../components/application/steps/ReviewPassportStep';
+import DynamicFormRenderer from '../components/application/DynamicFormRenderer';
 import {
   ApplicationService,
   ApplicationConfig,
   ApplicationStep,
+  ScreenConfig,
 } from '../data/mockApplicationData';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
@@ -29,10 +29,16 @@ const ApplicationScreen: React.FC = () => {
     useState<ApplicationConfig | null>(null);
   const [currentStepData, setCurrentStepData] =
     useState<ApplicationStep | null>(null);
+  const [currentScreen, setCurrentScreen] = useState<ScreenConfig | null>(null);
   const [currentProgress, setCurrentProgress] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
+
+  // Form data for dynamic fields
+  const [formData, setFormData] = useState<Record<string, any>>({});
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [totalCompletedFields, setTotalCompletedFields] = useState(0);
 
   // Terms modal state
   const [isTermsAccepted, setIsTermsAccepted] = useState(false);
@@ -41,30 +47,60 @@ const ApplicationScreen: React.FC = () => {
   // Toast state
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
-  const [toastType, setToastType] = useState<'success' | 'error' | 'info'>('success');
+  const [toastType, setToastType] = useState<'success' | 'error' | 'info'>(
+    'success',
+  );
 
   // Animation values for collapsible header
   const scrollY = useRef(new Animated.Value(0)).current;
   const lastScrollY = useRef(0);
   const headerTranslateY = useRef(new Animated.Value(0)).current;
 
+  // Load application configuration
   useEffect(() => {
     const loadApplicationConfig = async () => {
       try {
         setIsLoading(true);
         const config = await ApplicationService.getApplicationConfig();
-        setApplicationConfig(config);
-
-        const currentStep = config.steps.find(
-          step => step.id === config.currentStep,
+        // ✅ Always sort by stepNumber before using
+        config.steps = [...config.steps].sort(
+          (a, b) => a.stepNumber - b.stepNumber,
         );
-        setCurrentStepData(currentStep || null);
+
+        // ✅ Pick the first available step based on stepNumber
+        const currentStep =
+          config.steps.find(step => step.isAvailable && !step.isCompleted) ||
+          config.steps[0];
+
+        // 🔧 Debug check
+        console.log(
+          'Current Step Loaded:',
+          currentStep.title,
+          currentStep.stepNumber,
+        );
+
+        setApplicationConfig(config);
+        setCurrentStepData(currentStep);
 
         if (currentStep) {
+          const screen = ApplicationService.getCurrentScreen(currentStep);
+          setCurrentScreen(screen);
           setCurrentProgress(currentStep.progressPercentage);
+
+          // Initialize form data with default values
+          if (screen?.fields) {
+            const initialData: Record<string, any> = {};
+            screen.fields.forEach(field => {
+              if (field.defaultValue) {
+                initialData[field.id] = field.defaultValue;
+              }
+            });
+            setFormData(initialData);
+          }
         }
       } catch (error) {
         console.error('Error loading application config:', error);
+        handleShowToast('Failed to load application', 'error');
       } finally {
         setIsLoading(false);
       }
@@ -73,32 +109,203 @@ const ApplicationScreen: React.FC = () => {
     loadApplicationConfig();
   }, []);
 
+  // Calculate completed fields whenever form data changes
+  useEffect(() => {
+    if (currentScreen?.fields) {
+      const completed = currentScreen.fields.filter(field => {
+        const value = formData[field.id];
+        return value && value.toString().trim() !== '';
+      }).length;
+      setTotalCompletedFields(completed);
+    }
+  }, [formData, currentScreen]);
+
   const handleBackPress = () => {
     console.log('Back pressed');
+    // Handle navigation back
+  };
+
+  const handleFieldChange = (fieldId: string, value: any) => {
+    setFormData(prevData => {
+      const updated = { ...prevData, [fieldId]: value };
+
+      // ✅ Recalculate Next button enablement
+      const requiredFields =
+        currentScreen?.fields?.filter(f => f.required) || [];
+      const completedCount = requiredFields.filter(f => {
+        const val = updated[f.id];
+        return val !== undefined && val !== '' && val !== null;
+      }).length;
+
+      // Optional: if you have a state for isNextEnabled
+      // setIsNextEnabled(completedCount === requiredFields.length);
+
+      return updated;
+    });
+  };
+
+  const handleFieldBlur = (fieldId: string) => {
+    const field = currentScreen?.fields?.find(f => f.id === fieldId);
+    if (field) {
+      const error = ApplicationService.validateField(field, formData[fieldId]);
+      if (error) {
+        setFormErrors(prev => ({ ...prev, [fieldId]: error }));
+      }
+    }
+  };
+
+  const handleAutoSave = async (fieldId: string, value: any) => {
+    if (!currentStepData || !currentScreen) return;
+
+    try {
+      setIsSaving(true);
+      setIsSaved(false);
+
+      // Save to backend
+      await ApplicationService.saveScreenData(
+        currentStepData.id,
+        currentScreen.id,
+        {
+          [fieldId]: value,
+        },
+      );
+
+      // Calculate progress
+      const allFieldsCount = currentStepData.totalFields || 0;
+      const completedFieldsCount = totalCompletedFields;
+
+      await ApplicationService.updateStepFields(
+        currentStepData.id,
+        completedFieldsCount,
+      );
+
+      const progress = ApplicationService.calculateStepProgress(
+        currentStepData,
+        completedFieldsCount,
+      );
+      setCurrentProgress(progress);
+
+      await new Promise(resolve => setTimeout(resolve, 800));
+      setIsSaving(false);
+      setIsSaved(true);
+
+      setTimeout(() => {
+        setIsSaved(false);
+      }, 2000);
+    } catch (error) {
+      console.error('Error auto-saving:', error);
+      setIsSaving(false);
+      setIsSaved(false);
+    }
+  };
+
+  const validateCurrentScreen = (): boolean => {
+    if (!currentScreen?.fields) return true;
+
+    const errors: Record<string, string> = {};
+    let isValid = true;
+
+    currentScreen.fields.forEach(field => {
+      const error = ApplicationService.validateField(field, formData[field.id]);
+      if (error) {
+        errors[field.id] = error;
+        isValid = false;
+      }
+    });
+
+    setFormErrors(errors);
+    return isValid;
   };
 
   const handleNextPress = async () => {
-    if (!currentStepData || !applicationConfig) return;
+    if (!applicationConfig || !currentStepData || !currentScreen) return;
 
-    if (currentProgress >= 100) {
-      await ApplicationService.completeStep(currentStepData.id);
+    // ✅ Validate current screen fields before moving
+    if (!validateCurrentScreen()) {
+      handleShowToast('Please fill in all required fields correctly', 'error');
+      return;
+    }
 
-      const nextStep = applicationConfig.steps.find(
-        step => step.id === currentStepData.id + 1 && step.isAvailable,
+    try {
+      // ✅ Step 1: Get all steps sorted by stepNumber
+      const sortedSteps = [...applicationConfig.steps].sort(
+        (a, b) => a.stepNumber - b.stepNumber,
+      );
+
+      // ✅ Step 2: Find current step index
+      const currentIndex = sortedSteps.findIndex(
+        step => step.id === currentStepData.id,
+      );
+
+      // ✅ Step 3: Check if current step has another screen
+      const currentScreens = currentStepData.screens || [];
+      const currentScreenIndex = currentScreens.findIndex(
+        s => s.id === currentScreen.id,
+      );
+      const hasNextScreen = currentScreenIndex < currentScreens.length - 1;
+
+      if (hasNextScreen) {
+        // ✅ Move to next screen within same step
+        const nextScreen = currentScreens[currentScreenIndex + 1];
+        console.log('➡️ Moving to next screen:', nextScreen.title);
+
+        setCurrentScreen(nextScreen);
+
+        // Re-init form data
+        const initialData: Record<string, any> = {};
+        nextScreen.fields?.forEach(field => {
+          if (field.defaultValue) initialData[field.id] = field.defaultValue;
+        });
+        setFormData(initialData);
+        setFormErrors({});
+        setTotalCompletedFields(0);
+        handleShowToast('Moving to next section', 'info');
+        return;
+      }
+
+      // ✅ Step 4: If no more screens, go to next step
+      const nextStep = sortedSteps.find(
+        (step, index) => index > currentIndex && step.isAvailable,
       );
 
       if (nextStep) {
+        console.log(
+          `➡️ Moving from "${currentStepData.title}" → "${nextStep.title}" (step ${nextStep.stepNumber})`,
+        );
+
         setCurrentStepData(nextStep);
+        const firstScreen = nextStep.screens[nextStep.currentScreenIndex || 0];
+        setCurrentScreen(firstScreen);
+
+        const initialData: Record<string, any> = {};
+        firstScreen.fields?.forEach(field => {
+          if (field.defaultValue) initialData[field.id] = field.defaultValue;
+        });
+
+        setFormData(initialData);
+        setFormErrors({});
+        setTotalCompletedFields(0);
         setCurrentProgress(nextStep.progressPercentage);
-        console.log(`Moving to step ${nextStep.id}: ${nextStep.title}`);
+
+        handleShowToast('Step completed successfully!', 'success');
       } else {
-        console.log('No more steps available');
+        console.log('✅ No more steps — Application completed');
+        handleShowToast('Application completed!', 'success');
       }
+    } catch (error) {
+      console.error('Error moving to next:', error);
+      handleShowToast('Failed to proceed', 'error');
     }
   };
 
   const handleFileUploaded = async (file: any) => {
     console.log('File uploaded:', file);
+    if (currentStepData) {
+      await handleAutoSave('passport-file', file);
+
+      // ✅ Update progress to 100 after successful upload
+      setCurrentProgress(100);
+    }
   };
 
   const handleProgressUpdate = async (completedFields: number) => {
@@ -115,19 +322,14 @@ const ApplicationScreen: React.FC = () => {
       setCurrentProgress(progressPercentage);
 
       await new Promise(resolve => setTimeout(resolve, 1000));
-
       setIsSaving(false);
       setIsSaved(true);
 
       setTimeout(() => {
         setIsSaved(false);
       }, 2000);
-
-      console.log(
-        `Step ${currentStepData.id}: ${completedFields}/${currentStepData.totalFields} fields completed (${progressPercentage}%)`,
-      );
     } catch (error) {
-      console.error('Error updating step progress:', error);
+      console.error('Error updating progress:', error);
       setIsSaving(false);
       setIsSaved(false);
     }
@@ -137,15 +339,17 @@ const ApplicationScreen: React.FC = () => {
     const newValue = !isTermsAccepted;
     setIsTermsAccepted(newValue);
 
-    // Close modal only when checkbox is checked
     if (newValue) {
       setTimeout(() => {
         setIsTermsModalVisible(false);
-      }, 300); // Small delay for better UX
+      }, 300);
     }
   };
 
-  const handleShowToast = (message: string, type: 'success' | 'error' | 'info') => {
+  const handleShowToast = (
+    message: string,
+    type: 'success' | 'error' | 'info',
+  ) => {
     setToastMessage(message);
     setToastType(type);
     setToastVisible(true);
@@ -163,17 +367,14 @@ const ApplicationScreen: React.FC = () => {
         const currentScrollY = event.nativeEvent.contentOffset.y;
         const scrollDiff = currentScrollY - lastScrollY.current;
 
-        // Only start hiding after scrolling past threshold
         if (currentScrollY > 50) {
           if (scrollDiff > 0) {
-            // Scrolling down - hide header
             Animated.timing(headerTranslateY, {
-              toValue: -150, // Adjust based on actual header height
+              toValue: -150,
               duration: 200,
               useNativeDriver: true,
             }).start();
           } else if (scrollDiff < -5) {
-            // Scrolling up (with small threshold) - show header
             Animated.timing(headerTranslateY, {
               toValue: 0,
               duration: 200,
@@ -181,7 +382,6 @@ const ApplicationScreen: React.FC = () => {
             }).start();
           }
         } else if (currentScrollY <= 50) {
-          // Near top - always show header
           Animated.timing(headerTranslateY, {
             toValue: 0,
             duration: 200,
@@ -194,7 +394,111 @@ const ApplicationScreen: React.FC = () => {
     },
   );
 
-  if (isLoading || !applicationConfig || !currentStepData) {
+  // Render screen content based on screen type
+  const renderScreenContent = () => {
+    if (!currentScreen) return null;
+
+    switch (currentScreen.screenType) {
+      case 'upload':
+        // For passport upload specifically
+        if (currentScreen.id === 'passport-upload') {
+          return (
+            <AddPassportStep
+              onFileUploaded={handleFileUploaded}
+              onProgressUpdate={handleProgressUpdate}
+              onFieldChange={handleFieldChange}
+              onShowToast={handleShowToast}
+            />
+          );
+        }
+        // For documents upload (you can create DocumentsUploadStep component with same UI)
+        if (currentScreen.id === 'documents-upload') {
+          return (
+            <DocumentsUploadStep
+              fields={currentScreen.fields || []}
+              onFileUploaded={handleFileUploaded}
+              onProgressUpdate={handleProgressUpdate}
+              onShowToast={handleShowToast}
+            />
+          );
+        }
+        // For any other generic file upload
+        return <Text>Generic Upload Screen</Text>;
+
+      case 'review':
+        // For passport review specifically
+        if (currentScreen.id === 'passport-review') {
+          return (
+            <ReviewPassportStep
+              onProgressUpdate={handleProgressUpdate}
+              onShowToast={handleShowToast}
+            />
+          );
+        }
+        // For any other review screens, use dynamic form
+        return (
+          <View style={styles.formWrapper}>
+            {currentScreen.description && (
+              <View style={styles.successBanner}>
+                <Image
+                  source={require('../assets/passport_autofill.png')}
+                  style={styles.successBannerIcon}
+                />
+                <View style={styles.successTextContainer}>
+                  <Text style={styles.successBannerTitle}>
+                    {currentScreen.title}
+                  </Text>
+                  <Text style={styles.successSubtitle}>
+                    {currentScreen.description}
+                  </Text>
+                </View>
+              </View>
+            )}
+            <DynamicFormRenderer
+              fields={currentScreen.fields || []}
+              formData={formData}
+              errors={formErrors}
+              onFieldChange={handleFieldChange}
+              onFieldBlur={handleFieldBlur}
+            />
+          </View>
+        );
+
+      case 'form':
+        // Render dynamic form for any form screen
+        return (
+          <View style={styles.formWrapper}>
+            {currentScreen.description && (
+              <Text style={styles.screenDescription}>
+                {currentScreen.description}
+              </Text>
+            )}
+            <DynamicFormRenderer
+              fields={currentScreen.fields || []}
+              formData={formData}
+              errors={formErrors}
+              onFieldChange={handleFieldChange}
+              onFieldBlur={handleFieldBlur}
+            />
+          </View>
+        );
+
+      case 'summary':
+        return (
+          <View style={styles.summaryContainer}>
+            <Text style={styles.summaryTitle}>Review your application</Text>
+            <Text style={styles.summaryText}>
+              Please review all details before submitting
+            </Text>
+          </View>
+        );
+
+      default:
+        return <Text>Unknown screen type</Text>;
+    }
+  };
+
+  if (isLoading || !applicationConfig || !currentStepData || !currentScreen) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
@@ -204,9 +508,14 @@ const ApplicationScreen: React.FC = () => {
     );
   }
 
+  // Check if next button should be enabled
+  const isNextEnabled =
+    currentScreen.screenType === 'upload'
+      ? currentProgress >= 100
+      : ApplicationService.isScreenComplete(currentScreen, formData);
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Collapsible Header */}
       <Animated.View
         style={[
           styles.headerContainer,
@@ -217,20 +526,17 @@ const ApplicationScreen: React.FC = () => {
       >
         <ApplicationHeader
           countryName={applicationConfig.countryName}
-          currentStep={currentStepData.id}
+          currentStep={currentStepData.stepNumber}
           totalSteps={applicationConfig.totalSteps}
-          stepTitle={currentStepData.title}
+          stepTitle={currentScreen.title}
           progressPercentage={currentProgress}
           onBackPress={handleBackPress}
           stepType={currentStepData.stepType}
-          completedFields={currentStepData.componentType === 'passportReview' ? undefined : currentStepData.completedFields}
-          totalFields={currentStepData.componentType === 'passportReview' ? undefined : currentStepData.totalFields}
           isSaving={isSaving}
           isSaved={isSaved}
         />
       </Animated.View>
 
-      {/* Scrollable Content */}
       <Animated.ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
@@ -239,26 +545,13 @@ const ApplicationScreen: React.FC = () => {
         onScroll={handleScroll}
         scrollEventThrottle={16}
       >
-        {currentStepData.componentType === 'passport' && (
-          <AddPassportStep
-            onFileUploaded={handleFileUploaded}
-            onProgressUpdate={handleProgressUpdate}
-            onShowToast={handleShowToast}
-          />
-        )}
-        {currentStepData.componentType === 'passportReview' && (
-          <ReviewPassportStep
-            onProgressUpdate={(completedFields) => handleProgressUpdate(completedFields)}
-            onShowToast={handleShowToast}
-          />
-        )}
+        {renderScreenContent()}
       </Animated.ScrollView>
 
-      {/* Fixed Footer */}
       <View style={styles.footerContainer}>
         <ApplicationFooter
           onNextPress={handleNextPress}
-          isNextEnabled={currentProgress >= 100}
+          isNextEnabled={isNextEnabled}
           nextButtonText="Next"
         />
       </View>
@@ -268,7 +561,7 @@ const ApplicationScreen: React.FC = () => {
         visible={isTermsModalVisible}
         transparent
         animationType="slide"
-        onRequestClose={() => {}} // Prevent closing by back button
+        onRequestClose={() => {}}
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
@@ -285,8 +578,10 @@ const ApplicationScreen: React.FC = () => {
                 ]}
               >
                 {isTermsAccepted && (
-                  // <Text style={styles.modalCheckmark}>✓</Text>
-                  <Image source={require('../assets/white_check.png')} style={styles.modalCheckmark} />
+                  <Image
+                    source={require('../assets/white_check.png')}
+                    style={styles.modalCheckmark}
+                  />
                 )}
               </View>
               <Text style={styles.modalTermsText}>
@@ -338,8 +633,8 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingTop: 130, // Space for header (adjust based on actual header height)
-    paddingBottom: 100, // Space for footer (adjust based on actual footer height)
+    paddingTop: 130,
+    paddingBottom: 100,
   },
   footerContainer: {
     position: 'absolute',
@@ -347,13 +642,42 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     backgroundColor: '#FFFFFF',
-    elevation: 8, // Android shadow
-    shadowColor: '#000', // iOS shadow
+    elevation: 8,
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: -2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
-  // Modal Styles
+  formWrapper: {
+    flex: 1,
+    paddingHorizontal: ScaleFont(30),
+  },
+  screenDescription: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#707478',
+    marginBottom: ScaleFont(20),
+    lineHeight: ScaleFont(20),
+  },
+  summaryContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: ScaleFont(30),
+  },
+  summaryTitle: {
+    fontSize: ScaleFont(20),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#00366B',
+    marginBottom: ScaleFont(12),
+    textAlign: 'center',
+  },
+  summaryText: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#707478',
+    textAlign: 'center',
+  },
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
@@ -392,7 +716,7 @@ const styles = StyleSheet.create({
   modalCheckmark: {
     width: ScaleFont(10),
     height: ScaleFont(10),
-    resizeMode: 'contain'
+    resizeMode: 'contain',
   },
   modalTermsText: {
     fontSize: ScaleFont(12),
@@ -400,7 +724,7 @@ const styles = StyleSheet.create({
     color: '#00366B',
     lineHeight: ScaleFont(20),
     flex: 1,
-    marginTop: ScaleFont(2)
+    marginTop: ScaleFont(2),
   },
   modalLinkText: {
     fontSize: ScaleFont(12),
@@ -408,4 +732,31 @@ const styles = StyleSheet.create({
     color: '#0080FF',
     textDecorationLine: 'underline',
   },
+    successBanner: {
+      flexDirection: 'row',
+      backgroundColor: '#E6F6EE',
+      paddingHorizontal: ScaleFont(16),
+      paddingVertical: ScaleFont(12),
+      borderRadius: ScaleFont(12),
+      marginBottom: ScaleFont(20),
+      width: '100%',
+    },
+    successBannerIcon: {
+      width: ScaleFont(20),
+      height: ScaleFont(20),
+      marginRight: ScaleFont(12),
+      alignSelf: 'center',
+    },
+    successTextContainer: { flex: 1 },
+    successBannerTitle: {
+      fontSize: ScaleFont(14),
+      fontFamily: Fonts.PoppinsMedium,
+      color: '#07A654',
+      marginBottom: ScaleFont(2),
+    },
+    successSubtitle: {
+      fontSize: ScaleFont(12),
+      fontFamily: Fonts.PoppinsRegular,
+      color: '#07A654',
+    },
 });
