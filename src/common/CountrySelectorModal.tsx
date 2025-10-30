@@ -14,6 +14,7 @@ import {
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { ScaleFont } from "../common/ScaleFonts";
 import { Fonts } from "../common/Fonts";
+import { useTranslation } from "react-i18next";
 
 export type Country = {
     id?: string;
@@ -42,6 +43,7 @@ const CountrySelectorModal: React.FC<Props> = ({
     onSelect,
 }) => {
     const [searchQuery, setSearchQuery] = useState("");
+    const { t } = useTranslation();
 
     // Clear search on modal close
     const handleClose = () => {
@@ -116,7 +118,7 @@ const CountrySelectorModal: React.FC<Props> = ({
                         <View style={styles.searchContainer}>
                             <TextInput
                                 style={styles.searchInput}
-                                placeholder={`Search ${isNationalityMode ? "nationality" : "residency"}...`}
+                                placeholder={`${t('search')} ${isNationalityMode ? t('nationality') : t('residency')}...`}
                                 placeholderTextColor="#7A7A7A"
                                 value={searchQuery}
                                 onChangeText={setSearchQuery}

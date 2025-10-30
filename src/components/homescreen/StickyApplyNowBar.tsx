@@ -14,6 +14,7 @@ import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import visaInfo from '../../data/visaInfo.json';
 import LinearGradient from 'react-native-linear-gradient';
+import { useTranslation } from 'react-i18next';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -42,6 +43,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
   const [options, setOptions] = useState<ProcessingOption[]>(initialOptions);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const { t } = useTranslation();
 
   const visibleOptions = options.slice(0, optionsCount);
 
@@ -95,7 +97,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
           onPress={handleApplyNow}
         >
           <Text style={styles.applyNowButtonText}>
-            Apply Now with {option.price}
+            {t('apply_now_with')} {option.price}
           </Text>
         </TouchableOpacity>
       </View>
@@ -184,14 +186,14 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
 
       {options.length > 2 && (
         <TouchableOpacity style={styles.seeMoreButton} onPress={openModal}>
-          <Text style={styles.seeMoreButtonText}>See more options</Text>
+          <Text style={styles.seeMoreButtonText}>{t('see_more_options')}</Text>
         </TouchableOpacity>
       )}
 
       {selectedOption && (
         <TouchableOpacity style={styles.proceedButton} onPress={handleApplyNow}>
           <Text style={styles.proceedButtonText}>
-            Apply now with{' '}
+            {t('apply_now_with')}{' '}
             {options.find(opt => opt.id === selectedOption)?.price}
           </Text>
         </TouchableOpacity>
@@ -202,7 +204,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
   const renderMultipleOptions = () => (
     <View style={styles.multipleOptionsContainer}>
       <TouchableOpacity style={styles.seeAllButton} onPress={openModal}>
-        <Text style={styles.seeAllButtonText}>See all options</Text>
+        <Text style={styles.seeAllButtonText}>{t('see_all_options')}</Text>
       </TouchableOpacity>
     </View>
   );

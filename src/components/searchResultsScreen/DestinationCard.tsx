@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, ImageBackground, StyleSheet } from "react-native";
 import { Fonts } from "../../common/Fonts";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { useTranslation } from "react-i18next";
 
 interface Props {
     image: string;
@@ -14,6 +15,8 @@ interface Props {
 }
 
 const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, module,isEarliest }) => {
+    const { t } = useTranslation();
+
     return (
         <ImageBackground
             source={{ uri: image }}
@@ -25,14 +28,14 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, mod
                 {module === "TravelDate" && isEarliest ? (
                     <View style={styles.topTagContainer}>
                         <View style={styles.earliesttag}>
-                            <Text style={styles.earliestText}>Earliest</Text>
+                            <Text style={styles.earliestText}>{t('earliest')}</Text>
                         </View>
                     </View>
                 ) : null}
 
                 <View style={styles.centerContent}>
                     <Text style={styles.name}>{name}</Text>
-                    <Text style={styles.price}>Starts {price}</Text>
+                    <Text style={styles.price}>{t('starts')} {price}</Text>
                     <View style={styles.tag}>
                         <Text style={styles.tagText}>{time}</Text>
                     </View>

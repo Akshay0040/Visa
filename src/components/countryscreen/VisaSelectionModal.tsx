@@ -13,6 +13,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import visaSelectionMockData from '../../data/visaSelectionMockData.json';
+import { useTranslation } from 'react-i18next';
 
 interface VisaOption {
   id: string;
@@ -65,6 +66,8 @@ const VisaSelectionModal: React.FC<Props> = ({
   const [infoButtonPositions, setInfoButtonPositions] = useState<
     Record<string, number>
   >({});
+  const { t } = useTranslation();
+  
   // Load data from mock data file
   const visaCategories: VisaCategory[] = visaSelectionMockData.visaCategories;
 
@@ -350,7 +353,7 @@ const VisaSelectionModal: React.FC<Props> = ({
           </View>
 
           {/* Selection Title */}
-          <Text style={styles.selectionTitle}>Select visa for Germany</Text>
+          <Text style={styles.selectionTitle}>{t('select_visa_for')} Germany</Text>
 
           {/* Content */}
           <ScrollView

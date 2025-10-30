@@ -127,14 +127,14 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                                 style={styles.flagIcon}
                                 resizeMode="cover"
                             />
-                            <Text style={styles.title}>Update your nationality and Residency</Text>
+                            <Text style={styles.title}>{t('update_nationality_residency')}</Text>
                             <Text style={styles.subtitle}>
-                                Get accurate visa info, pricing and privileges for your nationality and residency.
+                                {t('update_nationality_residency_subtext')}
                             </Text>
                         </View>
 
                         {/* Nationality Field */}
-                        <Text style={styles.label}>Select your nationality</Text>
+                        <Text style={styles.label}>{t('select_your_nationality')}</Text>
                         <TouchableOpacity
                             style={styles.inputBox}
                             onPress={() => {
@@ -161,7 +161,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                         </TouchableOpacity>
 
                         {/* Residency Field */}
-                        <Text style={[styles.label, { marginTop: ScaleFont(16) }]}>Select your residency</Text>
+                        <Text style={[styles.label, { marginTop: ScaleFont(16) }]}>{t('select_your_residency')}</Text>
                         <TouchableOpacity
                             style={styles.inputBox}
                             onPress={() => {
@@ -193,7 +193,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                             disabled={!selectedNationality || !selectedResidency}
                             onPress={handleContinue}
                         >
-                            <Text style={styles.saveText}>Save</Text>
+                            <Text style={styles.saveText}>{t('save')}</Text>
                         </TouchableOpacity>
                     </View>
                 </View>

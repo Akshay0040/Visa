@@ -38,16 +38,6 @@ import { useTranslation } from 'react-i18next';
 
 const { height } = Dimensions.get('window');
 
-// Define sections with labels
-const SECTIONS = [
-  { key: 'about', label: 'About visa' },
-  { key: 'documents', label: 'Documents' },
-  { key: 'howToGet', label: 'How to get German visa?' },
-  { key: 'companyHighlights', label: 'Why us?' },
-  { key: 'sampleVisa', label: 'Sample visa' },
-  { key: 'faq', label: 'FAQs' },
-];
-
 const CountryScreen: React.FC = () => {
   const route = useRoute();
   const { selectedCountry }: any = route.params || {};
@@ -78,6 +68,16 @@ const CountryScreen: React.FC = () => {
     outputRange: [0, -200],
     extrapolate: 'clamp',
   });
+
+  // Define sections with labels
+const SECTIONS = [
+  { key: 'about', label: t('about_visa') },
+  { key: 'documents', label: t('documents') },
+  { key: 'howToGet', label: `${t('how_to_get')} German ${t('small_visa')}?` },
+  { key: 'companyHighlights', label: t('why_us') },
+  { key: 'sampleVisa', label: t('sample_visa') },
+  { key: 'faq', label: t('faqs') },
+];
 
   // Capture layout (Y position & height) of each section
   const handleSectionLayout = (key: string) => (event: any) => {

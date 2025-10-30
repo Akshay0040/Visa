@@ -94,13 +94,13 @@ const NationalityWidget: React.FC = () => {
   // Helper: Map display continent names to API expected names
   const getApiContinentName = (displayName: string): string => {
     const mapping: Record<string, string> = {
-      'North America': 'North America',
-      'South America': 'South America',
-      Europe: 'Europe',
-      Asia: 'Asia',
-      Africa: 'Africa',
-      Oceania: 'Oceania',
-      Antarctica: 'Antarctica',
+      'North America': t('north_america'),
+      'South America': t('south_america'),
+      Europe: t('europe'),
+      Asia: t('asia'),
+      Africa: t('africa'),
+      Oceania: t('oceania'),
+      Antarctica: t('antarctica'),
     };
     return mapping[displayName] || displayName;
   };
@@ -387,7 +387,7 @@ const NationalityWidget: React.FC = () => {
       {/* Use CountrySelectorModal instead of custom modal */}
       <CountrySelectorModal
         visible={isDropdownVisible}
-        title="Select Nationality"
+        title={t('select_nationality')}
         countries={modalCountries}
         onClose={() => setIsDropdownVisible(false)}
         onSelect={handleNationalitySelect}
