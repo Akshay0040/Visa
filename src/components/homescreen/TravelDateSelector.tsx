@@ -15,6 +15,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import Icon from "react-native-vector-icons/MaterialIcons";
 import MonthYearPickerModal from './MonthYearPickerModal';
+import { useTranslation } from 'react-i18next';
 
 
 
@@ -36,7 +37,7 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
   const [tempSelectedDate, setTempSelectedDate] = useState('');
   const [showMonthYearModal, setShowMonthYearModal] = useState(false);
   const [calendarKey, setCalendarKey] = useState(0);
-
+  const { t } = useTranslation();
 
 
   // useEffect(() => {
@@ -81,7 +82,7 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
     <Modal visible={isVisible} transparent={true} animationType="slide" >
       <View style={styles.overlay}>
         <View style={styles.modalContent}>
-          <Text style={styles.headerTitle}>Select travel date</Text>
+          <Text style={styles.headerTitle}>{t('select_travel_date')}</Text>
           {/* Header */}
           <View style={styles.closeWrapper}>
             <TouchableOpacity
@@ -303,7 +304,7 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
             disabled={!tempSelectedDate}
 
           >
-            <Text style={styles.confirmButtonText}>Continue</Text>
+            <Text style={styles.confirmButtonText}>{t('continue')}</Text>
           </TouchableOpacity>
 
         </View>

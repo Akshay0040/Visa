@@ -28,6 +28,7 @@ import FastImage from 'react-native-fast-image';
 import { useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import { KeyboardAvoidingView, Platform } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 
 const { width } = Dimensions.get('window');
@@ -64,6 +65,7 @@ const InspireScreen = () => {
   const [scrollIndicatorVisible, setScrollIndicatorVisible] = useState(false);
   const [scrollIndicatorPosition, setScrollIndicatorPosition] = useState(0);
   const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { t } = useTranslation();
 
   // Stored older chat history
   const olderChatHistory = [
@@ -293,7 +295,7 @@ const [bubbleHeight, setBubbleHeight] = useState(0);
                 alignmentBaseline="middle"
                 fontFamily="Poppins-SemiBold"
               >
-                Inspire me
+                {t('inspire_me')}
               </SvgText>
             </Svg>
           )}
@@ -366,7 +368,7 @@ const [bubbleHeight, setBubbleHeight] = useState(0);
                 alignmentBaseline="middle"
                 fontFamily="Poppins-SemiBold"
               >
-                Inspire me
+                {t('inspire_me')}
               </SvgText>
             </Svg>
           </View>

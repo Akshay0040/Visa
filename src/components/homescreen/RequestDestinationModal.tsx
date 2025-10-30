@@ -15,6 +15,7 @@ import Icon from "react-native-vector-icons/MaterialIcons";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import SearchDestinationModal from "./SearchDestinationModal";
+import { useTranslation } from "react-i18next";
 
 export type Destination = {
     popularCities: never[];
@@ -47,6 +48,7 @@ export type Country = {
 const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, destinations }) => {
     const [country, setCountry] = useState<string>("");
     const [selectedNationality, setSelectedNationality] = useState<Country | null>(null);
+    const { t } = useTranslation();
 
     const [email, setEmail] = useState<string>("");
     const [message, setMessage] = useState<string>("");
@@ -133,11 +135,11 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
 
                         {/* Header */}
                         <View style={styles.header}>
-                            <Text style={styles.title}>Request for new destination</Text>
+                            <Text style={styles.title}>{t('request_for_new_destination')}</Text>
                         </View>
 
                         {/* Country Dropdown */}
-                        <Text style={{ fontFamily: Fonts.PoppinsRegular,  color: "#00366B", }}>Destination</Text>
+                        <Text style={{ fontFamily: Fonts.PoppinsRegular,  color: "#00366B", }}>{t('destination')}</Text>
                         <TouchableOpacity
                             style={styles.inputBox}
                             onPress={() => {
@@ -162,13 +164,13 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
 
                         {/* Email Input */}
                         <View style={{ marginVertical: ScaleFont(1) }}>
-                            <Text style={{ fontFamily: Fonts.PoppinsRegular,  color: "#00366B", }}>Email (optional)</Text>
+                            <Text style={{ fontFamily: Fonts.PoppinsRegular,  color: "#00366B", }}>{t('email_optional')}</Text>
                             <TextInput
                                 style={[
                                     styles.searchInput,
                                     { borderColor: emailError ? "red" : "#E0E0E0" },
                                 ]}
-                                placeholder="Enter your email to be notified"
+                                placeholder={t("Enter your email to be notified")}
                                 placeholderTextColor="#7A7A7A"
                                 value={email}
                                 onChangeText={handleEmailChange}
@@ -178,10 +180,10 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
 
                         {/* Message Input */}
                         <View style={{ marginVertical: ScaleFont(10) }}>
-                            <Text style={{ fontFamily: Fonts.PoppinsRegular, color: "#00366B", }}>Message (optional)</Text>
+                            <Text style={{ fontFamily: Fonts.PoppinsRegular, color: "#00366B", }}>{t('message_optional')}</Text>
                             <TextInput
                                 style={styles.searchMessageInput}
-                                placeholder="Tell us more (e.g., visa type or purpose of travel)"
+                                placeholder={t('tell_us_more')}
                                 placeholderTextColor="#7A7A7A"
                                 value={message}
                                 onChangeText={setMessage}
@@ -199,7 +201,7 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                             ]}
                             onPress={handleSubmit}
                         >
-                            <Text style={styles.submitButtonText}>Send Request</Text>
+                            <Text style={styles.submitButtonText}>{t('send_request')}</Text>
                         </TouchableOpacity>
                     </View>
 

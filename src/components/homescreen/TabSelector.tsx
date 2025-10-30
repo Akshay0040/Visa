@@ -409,7 +409,7 @@ export default function TabSelector() {
                     >
                       <View style={styles.visaChipLeft}>
                         <Image source={require('../../assets/others.png')} style={styles.visaChipIcon} />
-                        <Text style={styles.visaChipText}>Others</Text>
+                        <Text style={styles.visaChipText}>{t('others')}</Text>
                         <MaterialIcons name="chevron-right" size={18} color="#003669" />
                       </View>
                     </TouchableOpacity>

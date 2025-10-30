@@ -11,6 +11,7 @@ import {
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { Fonts } from "../../common/Fonts";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { useTranslation } from "react-i18next";
 
 type MonthYearPickerModalProps = {
     isVisible: boolean;
@@ -32,6 +33,7 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
     const [yearRangeStart, setYearRangeStart] = useState(
         Math.floor(initialYear / 10) * 10
     );
+    const { t } = useTranslation();
 
     const currentYear = new Date().getFullYear();
     const currentMonth = new Date().getMonth();
@@ -106,7 +108,7 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
                     </View>
 
                     {/* Header Title */}
-                    <Text style={styles.headerMainTitle}>Select travel date</Text>
+                    <Text style={styles.headerMainTitle}>{t('select_travel_date')}</Text>
 
                     {/* Year Header */}
                     <View style={styles.header}>

@@ -238,7 +238,7 @@ const { t } = useTranslation();
                                     <View style={{flexDirection:'column'}}>
                                          {/* <Text style={styles.noDestiationText}>No destination found</Text> */}
                                     <TouchableOpacity onPress={handleNoDestinationClick} activeOpacity={0.7}>
-                                        <Text style={styles.noResultsText}>Can’t find your destination?</Text>
+                                        <Text style={styles.noResultsText}>{t('cant_find_your_destination')}</Text>
                                     </TouchableOpacity>
                                     </View>
                                 ) : (
