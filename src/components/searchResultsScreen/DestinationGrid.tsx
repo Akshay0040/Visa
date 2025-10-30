@@ -11,6 +11,7 @@ import {
 import DestinationCard from "./DestinationCard";
 import { Fonts } from "../../common/Fonts";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { useTranslation } from "react-i18next";
 
 const { width } = Dimensions.get("window");
 
@@ -47,15 +48,17 @@ const DestinationGrid: React.FC<Props> = ({
     onEditPress,
     module
 }) => {
+    const { t } = useTranslation();
+
     return (
         <View style={styles.container}>
             {/* ==== Nationality & Residency Info ==== */}
             <View style={styles.infoContainer}>
                 {/* === Top Line === */}
                 <View style={styles.topRow}>
-                    <Text style={styles.label}>Based on your nationality & residency</Text>
+                    <Text style={styles.label}>{t('based_on_your_nationality_&_residency')}</Text>
                     <Text style={styles.dot}> • </Text>
-                    <Text style={styles.count}>{data.length} destinations</Text>
+                    <Text style={styles.count}>{data.length} {t('destinations')}</Text>
                 </View>
 
                 {/* === Bottom Line === */}
@@ -70,7 +73,7 @@ const DestinationGrid: React.FC<Props> = ({
                                         resizeMode="stretch"
                                     />
                                 )}
-                                <Text style={styles.text}>{nationality.name} passport</Text>
+                                <Text style={styles.text}>{nationality.name} {t('passport')}</Text>
                             </View>
                         )}
 
@@ -85,7 +88,7 @@ const DestinationGrid: React.FC<Props> = ({
                                         resizeMode="stretch"
                                     />
                                 )}
-                                <Text style={styles.text}>{residency.name} resident</Text>
+                                <Text style={styles.text}>{residency.name} {t('resident')}</Text>
                             </View>
                         )}
                     </View>
