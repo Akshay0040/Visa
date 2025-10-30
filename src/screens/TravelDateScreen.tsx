@@ -17,16 +17,7 @@ import TravelDateSelector from "../components/homescreen/TravelDateSelector";
 import { Fonts } from '../common/Fonts';
 import { ScaleFont } from '../common/ScaleFonts';
 import type { RootStackParamList } from "../navigations/AppNavigator";
-
-
-// Tabs for travel date filter
-const travelTabs = [
-    { id: "instantwith2week", label: "Instant (within 2 weeks)", icon: require("../assets/instant.png") },
-    { id: "withinmonth", label: "Within a month", icon: require("../assets/month.png") },
-    { id: "morethanmonth", label: "More than a month", icon: require("../assets/beyond_month.png") },
-    // { id: "beyondmonth", label: "Beyond a month", icon: require("../assets/beyond_month.png") },
-];
-
+import { useTranslation } from "react-i18next";
 
 const TravelDateScreen = () => {
     const navigation = useNavigation();
@@ -36,7 +27,15 @@ const TravelDateScreen = () => {
     const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
     console.log("###initialTabFromHome", initialTabFromHome)
     console.log("###initialTabFromHome123", selectedDateFromHome)
+    const { t } = useTranslation();
 
+    // Tabs for travel date filter
+    const travelTabs = [
+        { id: "instantwith2week", label: t("instant_(within_2_weeks)"), icon: require("../assets/instant.png") },
+        { id: "withinmonth", label: t("within_a_month"), icon: require("../assets/month.png") },
+        { id: "morethanmonth", label: t("more_than_a_month"), icon: require("../assets/beyond_month.png") },
+        // { id: "beyondmonth", label: "Beyond a month", icon: require("../assets/beyond_month.png") },
+    ];
 
     const [isCalendarVisible, setIsCalendarVisible] = useState(false);
     const [headerDateRange, setHeaderDateRange] = useState<string>("");
@@ -134,18 +133,12 @@ const TravelDateScreen = () => {
         }, 0);
     }, [route.params?.initialTab]);
 
-
-
-
-
     // Update header when tab changes
     useEffect(() => {
         if (!selectedCalendarDate) {
             setHeaderDateRange(getDateRangeForTab(selectedTab));
         }
     }, [selectedTab, selectedCalendarDate]);
-
-
 
     // Load user nationality/residency
     useEffect(() => {
@@ -184,9 +177,6 @@ const TravelDateScreen = () => {
         }
     }, [selectedDateFromHome, route.params?.fromDatePicker]);
 
-
-
-
     return (
         <View style={styles.container}>
             {/* ==== Header ==== */}
@@ -199,9 +189,9 @@ const TravelDateScreen = () => {
                         />
                     </TouchableOpacity>
                     <Text style={styles.headerTitle}>
-                        {selectedDateFromHome ? "Travel on" :
-                            selectedTab === "morethanmonth" ? "Travel after" :
-                                "Travel before"}
+                        {selectedDateFromHome ? t("travel_on") :
+                            selectedTab === "morethanmonth" ? t("travel_after") :
+                                t("travel_before")}
                     </Text>
 
                 </View>
@@ -231,7 +221,6 @@ const TravelDateScreen = () => {
                     setSelectedCalendarDate(null); // ✅ reset manual date mode
                 }}
             />
-
 
             {/* ==== Grid ==== */}
             <ScrollView showsVerticalScrollIndicator={false}>
@@ -263,12 +252,6 @@ const TravelDateScreen = () => {
                     setIsCalendarVisible(false);
                 }}
             />
-
-
-
-
-
-
         </View>
     );
 };

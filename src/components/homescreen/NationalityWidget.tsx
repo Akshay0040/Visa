@@ -13,8 +13,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { Animated, Dimensions } from 'react-native';
-import { useTranslation } from "react-i18next";
-
+import { useTranslation } from 'react-i18next';
 
 import {
   fetchNationalityData,
@@ -48,13 +47,13 @@ const NationalityWidget: React.FC = () => {
         Math.abs(gestureState.dx) > 20,
       onPanResponderRelease: (_, gestureState) => {
         if (gestureState.dx > 50) {
-          console.log("###Valuespre")
+          console.log('###Valuespre');
           handlePrevContinent();
         } else if (gestureState.dx < -50) {
-           console.log("###ValuesNext")
+          console.log('###ValuesNext');
           handleNextContinent();
-        }else{
-           console.log("###kks")
+        } else {
+          console.log('###kks');
         }
       },
     }),
@@ -163,21 +162,21 @@ const NationalityWidget: React.FC = () => {
   const selectedContinent = availableContinents[selectedContinentIndex];
 
   const handlePrevContinent = () => {
-     console.log("###handlePrevContinent",continents)
-      if(availableContinents.length>0){
-    setSelectedContinentIndex(prev =>
-      prev > 0 ? prev - 1 : availableContinents.length - 1,
-    );
-  }
+    console.log('###handlePrevContinent', continents);
+    if (availableContinents.length > 0) {
+      setSelectedContinentIndex(prev =>
+        prev > 0 ? prev - 1 : availableContinents.length - 1,
+      );
+    }
   };
 
   const handleNextContinent = () => {
-     console.log("###handleNextContinent",continents)
-     if(availableContinents.length>0){
-    setSelectedContinentIndex(prev =>
-      prev < availableContinents.length - 1 ? prev + 1 : 0,
-    );
-     }
+    console.log('###handleNextContinent', continents);
+    if (availableContinents.length > 0) {
+      setSelectedContinentIndex(prev =>
+        prev < availableContinents.length - 1 ? prev + 1 : 0,
+      );
+    }
   };
 
   const handleNationalitySelect = async (country: ModalCountry) => {
@@ -271,7 +270,7 @@ const NationalityWidget: React.FC = () => {
           await fetchNationalityData();
         if (!isMounted) return;
         setNationalities(nats);
-        console.log("##Added")
+        console.log('##Added');
         setContinents(conts);
         // ✅ Hydrate nationality from storage (one-way sync from NationalityResidencyModal)
         try {
@@ -285,7 +284,7 @@ const NationalityWidget: React.FC = () => {
               setSelectedNationality(match);
             }
           }
-        } catch { }
+        } catch {}
       } catch (e) {
         // no-op for mock
       }
@@ -310,7 +309,7 @@ const NationalityWidget: React.FC = () => {
           if (match) {
             setSelectedNationality(match);
           }
-        } catch { }
+        } catch {}
       })();
       return () => {
         isActive = false;
@@ -334,7 +333,7 @@ const NationalityWidget: React.FC = () => {
           );
           if (match) setSelectedNationality(match);
         }
-      } catch { }
+      } catch {}
     }, 1500);
     return () => {
       isMounted = false;
@@ -350,15 +349,17 @@ const NationalityWidget: React.FC = () => {
     }
   }, [selectedContinentIndex]);
 
-  
-
   // ✅ Fetch countries when continent or nationality changes
   useEffect(() => {
     if (selectedContinent?.name && selectedNationality?.id) {
       setShowAllCountries(false); // Reset show all when continent changes
       fetchCountriesByContinent(selectedContinent.name);
     }
-  }, [selectedContinentIndex, selectedContinent?.name, selectedNationality?.id]);
+  }, [
+    selectedContinentIndex,
+    selectedContinent?.name,
+    selectedNationality?.id,
+  ]);
 
   // Render dropdown trigger
   const renderNationalityDropdown = () => (
@@ -475,11 +476,12 @@ const NationalityWidget: React.FC = () => {
     }
 
     // Only show countries with complete API data
-    const countriesToShow = apiCountries.length > 0
-      ? showAllCountries
-        ? apiCountries
-        : apiCountries.slice(0, 4)
-      : [];
+    const countriesToShow =
+      apiCountries.length > 0
+        ? showAllCountries
+          ? apiCountries
+          : apiCountries.slice(0, 4)
+        : [];
 
     // Only render if there are countries to show
     if (countriesToShow.length === 0) {
@@ -570,7 +572,7 @@ const NationalityWidget: React.FC = () => {
         <Animated.FlatList
           ref={flatListRef}
           data={countriesToShow}
-          keyExtractor={(item) => item.id}
+          keyExtractor={item => item.id}
           horizontal
           showsHorizontalScrollIndicator={false}
           snapToInterval={ITEM_SIZE}
@@ -578,7 +580,7 @@ const NationalityWidget: React.FC = () => {
           bounces={false}
           onScroll={Animated.event(
             [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-            { useNativeDriver: true }
+            { useNativeDriver: true },
           )}
           key={selectedContinentIndex}
           // contentContainerStyle={{
@@ -625,12 +627,12 @@ const NationalityWidget: React.FC = () => {
             });
 
             return (
-              <View style={{ width: ITEM_SIZE, }}>
+              <View style={{ width: ITEM_SIZE }}>
                 <Animated.View
                   style={[
                     styles.countryCard,
                     {
-                      transform: [{ scale }, { translateY },],
+                      transform: [{ scale }, { translateY }],
                     },
                   ]}
                 >
@@ -641,6 +643,15 @@ const NationalityWidget: React.FC = () => {
                         style={styles.countryImage}
                         blurRadius={3}
                       />
+                      {/* <Image
+                        source={
+                          item.images?.length > 0 && item.images[0]?.filename
+                            ? { uri: item.images[0].filename } // ✅ backend image
+                            : require('../../assets/sample_country_img.jpg') // fallback
+                        }
+                        style={styles.countryImage}
+                        blurRadius={3}
+                      /> */}
                       {(item as ApiCountry).VisaModeName && (
                         <View style={styles.visaBadgeContainer}>
                           <View style={styles.visaBadge}>
@@ -662,22 +673,21 @@ const NationalityWidget: React.FC = () => {
                                 {formatPrice(
                                   (item as ApiCountry).StartingPrice!,
                                   (item as ApiCountry).Symbol!,
-                                  (item as ApiCountry).StartsPrefix!
+                                  (item as ApiCountry).StartsPrefix!,
                                 )}
                               </Text>
                             )}
                           {(item as ApiCountry).GetVisaDays && (
                             <Text style={styles.duration}>
-                              {formatVisaDays((item as ApiCountry).GetVisaDays!)}
+                              {formatVisaDays(
+                                (item as ApiCountry).GetVisaDays!,
+                              )}
                             </Text>
                           )}
                         </View>
-
                       </View>
                     </View>
                   </TouchableOpacity>
-
-
                 </Animated.View>
               </View>
             );
@@ -693,20 +703,20 @@ const NationalityWidget: React.FC = () => {
       if (scrollViewRef?.current?.scrollToOffset) {
         scrollViewRef.current.scrollToOffset({ offset: 0, animated: false });
       }
-    } catch { }
+    } catch {}
   }, [selectedContinentIndex]);
 
   return (
     <View style={styles.container}>
       <View style={styles.widgetContainer}>
-        <Text style={styles.title}>{t("find_your_visa")}</Text>
+        <Text style={styles.title}>{t('find_your_visa')}</Text>
         <View style={styles.subtitleRow}>
           <Image
             style={styles.lineImage}
             source={require('../../assets/lineimage.png')}
           />
-          
-          <Text style={styles.subtitle}>{t("based_on_your_nationality")}</Text>
+
+          <Text style={styles.subtitle}>{t('based_on_your_nationality')}</Text>
           <Image
             style={styles.lineImage}
             source={require('../../assets/lineimage.png')}
@@ -828,9 +838,17 @@ const styles = StyleSheet.create({
   },
   leftArrowTouch: {
     marginRight: ScaleFont(10),
+    // backgroundColor:'red',
+    paddingTop: 10,
+    paddingBottom: 10,
+    paddingStart: 10,
   },
   rightArrowTouch: {
     marginLeft: ScaleFont(10),
+    // backgroundColor:'red',
+    paddingTop: 10,
+    paddingEnd: 10,
+    paddingBottom: 10,
   },
   continentPill: {
     backgroundColor: '#0087FA',
@@ -881,7 +899,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 5 },
     shadowRadius: 10,
     elevation: 5,
-
   },
   countryImageWrapper: {
     width: ScaleFont(146),
@@ -908,7 +925,6 @@ const styles = StyleSheet.create({
     right: 0,
     alignItems: 'center', // centers horizontally
     zIndex: 1,
-
   },
   visaBadge: {
     paddingHorizontal: ScaleFont(10),
@@ -917,13 +933,11 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 0,
     borderBottomLeftRadius: ScaleFont(10),
     borderBottomRightRadius: ScaleFont(10),
-
   },
   visaText: {
     color: '#3F6B96',
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
-
   },
   overlay1: {
     position: 'absolute',
@@ -951,13 +965,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderBottomLeftRadius: ScaleFont(12),
     borderBottomRightRadius: ScaleFont(12),
-
   },
   leftSide: {
     // flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: ScaleFont(10)
+    marginBottom: ScaleFont(10),
   },
   country: {
     fontSize: ScaleFont(14),

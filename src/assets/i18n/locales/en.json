@@ -82,5 +82,19 @@
     "instant_(within_2_weeks)": "Instant (within 2 weeks)",
     "within_a_month": "Within a month",
     "more_than_a_month": "More than a month",
-    "find_destinations_by_how_their_visas_are_issued.": "Find destinations by how their visas are issued."
+    "find_destinations_by_how_their_visas_are_issued.": "Find destinations by how their visas are issued.",
+    "travel_on": "Travel on",
+    "travel_after": "Travel after",
+    "travel_before": "Travel before",
+    "based_on_your_nationality_&_residency": "Based on your nationality & residency",
+    "destinations": "destinations",
+    "passport": "passport",
+    "resident": "resident",
+    "north_america": "North America",
+    "south_america": "South America",
+    "europe": "Europe",
+    "asia": "Asia",
+    "africa": "Africa",
+    "oceania": "Oceania",
+    "antarctica": "Antarctica"
 }
