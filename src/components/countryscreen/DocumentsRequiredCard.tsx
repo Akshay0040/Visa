@@ -11,6 +11,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import DocumentsModal from './DocumentsModal';
 import { useRoute } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 
 interface DocumentItem {
   id: string;
@@ -30,11 +31,12 @@ const DocumentsRequiredCard: React.FC<Props> = ({ documents }) => {
 
   const displayedDocs = documents.slice(0, 3);
   const totalDocs = documents.length;
+  const { t } = useTranslation();
 
   return (
     <View style={styles.container}>
       <View style={styles.docsCard}>
-        <Text style={styles.docsTitle}>Documents required</Text>
+        <Text style={styles.docsTitle}>{t("documents_required")}</Text>
 
         {displayedDocs.map(item => (
           <View key={item.id} style={styles.docItem}>
@@ -53,7 +55,7 @@ const DocumentsRequiredCard: React.FC<Props> = ({ documents }) => {
           >
             <View style={styles.viewAllContainer}>
               <Text style={styles.viewAllText}>
-                {`View all ${totalDocs} documents`}
+                {t('view_all')} {totalDocs} {t('documents')}
               </Text>
             </View>
           </TouchableOpacity>

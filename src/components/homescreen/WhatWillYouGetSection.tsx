@@ -4,12 +4,14 @@ import { Text } from 'react-native-paper';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import visaInfo from '../../data/visaInfo.json';
+import { useTranslation } from 'react-i18next';
 
 const { width: screenWidth } = Dimensions.get('window');
 
 const WhatWillYouGetSection: React.FC = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const sampleVisa = visaInfo.sampleVisa;
+  const { t } = useTranslation();
 
   // Helper function to get image source based on path
   const getImageSource = (imagePath: string) => {
@@ -31,7 +33,7 @@ const WhatWillYouGetSection: React.FC = () => {
   return (
     <View style={styles.container}>
       <View style={styles.widgetContainer}>
-        <Text style={styles.heading}>{sampleVisa.heading}</Text>
+        <Text style={styles.heading}>{t('what_you_will_get')}</Text>
 
         <View style={styles.visaContainer}>
           <TouchableOpacity onPress={openGallery} style={styles.visaImageContainer}>

@@ -33,6 +33,7 @@ import FaqSkeleton from '../components/skeletons/FaqSkeleton';
 import CountryFooterSkeleton from '../components/skeletons/CountryFooterSkeleton';
 import { useRoute } from '@react-navigation/native';
 import ApiService from '../services/ApiService';
+import { useTranslation } from 'react-i18next';
 
 
 const { height } = Dimensions.get('window');
@@ -58,7 +59,7 @@ const CountryScreen: React.FC = () => {
   const [faqData, setFaqData] = useState<any[]>([]);
   const [faqLoading, setFaqLoading] = useState(true);
   const [faqError, setFaqError] = useState<string | null>(null);
-
+  const { t } = useTranslation();
 
   const scrollViewRef = useRef<ScrollView>(null);
   const tabScrollViewRef = useRef<ScrollView>(null); // 👈 NEW: Reference for horizontal tab scroll
@@ -386,9 +387,9 @@ const CountryScreen: React.FC = () => {
             {/* About Visa */}
             <View onLayout={handleSectionLayout('about')}>
               <View style={styles.headerRow}>
-                <Text style={styles.aboutText}>About visa</Text>
+                <Text style={styles.aboutText}>{t('about_visa')}</Text>
                 <TouchableOpacity onPress={handleComparePress}>
-                  <Text style={styles.compareText}>Compare</Text>
+                  <Text style={styles.compareText}>{t('Compare')}</Text>
                 </TouchableOpacity>
               </View>
               <VisaInfoCard
