@@ -23,6 +23,8 @@ import {
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
 import CommonToast from '../common/CommonToast';
+import DocumentsUploadStep from '../components/application/steps/AddDocumentsStep';
+import AddPersonalDetailsStep from '../components/application/steps/AddPersonalDetailsStep';
 
 const ApplicationScreen: React.FC = () => {
   const [applicationConfig, setApplicationConfig] =
@@ -298,14 +300,28 @@ const ApplicationScreen: React.FC = () => {
     }
   };
 
-  const handleFileUploaded = async (file: any) => {
-    console.log('File uploaded:', file);
-    if (currentStepData) {
-      await handleAutoSave('passport-file', file);
+  // const handleFileUploaded = async (file: any) => {
+  //   console.log('File uploaded:', file);
 
-      // ✅ Update progress to 100 after successful upload
-      setCurrentProgress(100);
-    }
+  //   if (currentStepData) {
+
+  //     await handleAutoSave('passport-file', file);
+  //     // ✅ Update progress to 100 after successful upload
+  //     setCurrentProgress(100);
+  //   }
+  // };
+
+  const handleFileUploaded = async ({ id, file }: any) => {
+    console.log('📎 Saving file to formData:', id);
+
+    setFormData(prev => ({
+      ...prev,
+      [id]: file, // ✅ store uploaded file as field value
+    }));
+
+    await handleAutoSave(id, file);
+
+    setCurrentProgress(prev => 100);
   };
 
   const handleProgressUpdate = async (completedFields: number) => {
@@ -412,16 +428,52 @@ const ApplicationScreen: React.FC = () => {
           );
         }
         // For documents upload (you can create DocumentsUploadStep component with same UI)
-        if (currentScreen.id === 'documents-upload') {
+        if (
+          currentScreen.screenType === 'upload' &&
+          currentScreen.id === 'documents-upload'
+        ) {
+          function handleNext() {
+            throw new Error('Function not implemented.');
+          }
+
           return (
             <DocumentsUploadStep
-              fields={currentScreen.fields || []}
+              fields={currentScreen.fields ?? []}
+              screenIcon={currentScreen.icon}
+              description={currentScreen.description}
               onFileUploaded={handleFileUploaded}
               onProgressUpdate={handleProgressUpdate}
               onShowToast={handleShowToast}
+              onUploadComplete={() => handleNext()}
             />
           );
         }
+
+        // ✅ Personal Details Step
+        if (currentScreen.id === 'personal-details') {
+          console.log('[Screen] Rendering personal-details', {
+            fields: currentScreen.fields?.map(f => ({
+              id: f.id,
+              type: f.fieldType,
+              req: f.required,
+            })),
+            stepId: currentStepData.id,
+            stepTotalFields: currentStepData.totalFields,
+          });
+
+          return (
+            <AddPersonalDetailsStep
+              fields={currentScreen.fields || []}
+              onFieldUpdate={(id, value) => {
+                console.log('[Screen] onFieldUpdate', { id, value });
+                const field = currentScreen.fields?.find(f => f.id === id);
+                if (field) field.defaultValue = value; // update mock config
+              }}
+              onProgressUpdate={handleProgressUpdate}
+            />
+          );
+        }
+
         // For any other generic file upload
         return <Text>Generic Upload Screen</Text>;
 
@@ -507,6 +559,20 @@ const ApplicationScreen: React.FC = () => {
       </SafeAreaView>
     );
   }
+
+  console.log('🧪 DEBUG → Next Button Check', {
+    screenType: currentScreen.screenType,
+    currentProgress,
+    isUpload: currentScreen.screenType === 'upload',
+    isScreenComplete: ApplicationService.isScreenComplete(
+      currentScreen,
+      formData,
+    ),
+    result:
+      currentScreen.screenType === 'upload'
+        ? currentProgress >= 100
+        : ApplicationService.isScreenComplete(currentScreen, formData),
+  });
 
   // Check if next button should be enabled
   const isNextEnabled =
@@ -732,31 +798,31 @@ const styles = StyleSheet.create({
     color: '#0080FF',
     textDecorationLine: 'underline',
   },
-    successBanner: {
-      flexDirection: 'row',
-      backgroundColor: '#E6F6EE',
-      paddingHorizontal: ScaleFont(16),
-      paddingVertical: ScaleFont(12),
-      borderRadius: ScaleFont(12),
-      marginBottom: ScaleFont(20),
-      width: '100%',
-    },
-    successBannerIcon: {
-      width: ScaleFont(20),
-      height: ScaleFont(20),
-      marginRight: ScaleFont(12),
-      alignSelf: 'center',
-    },
-    successTextContainer: { flex: 1 },
-    successBannerTitle: {
-      fontSize: ScaleFont(14),
-      fontFamily: Fonts.PoppinsMedium,
-      color: '#07A654',
-      marginBottom: ScaleFont(2),
-    },
-    successSubtitle: {
-      fontSize: ScaleFont(12),
-      fontFamily: Fonts.PoppinsRegular,
-      color: '#07A654',
-    },
+  successBanner: {
+    flexDirection: 'row',
+    backgroundColor: '#E6F6EE',
+    paddingHorizontal: ScaleFont(16),
+    paddingVertical: ScaleFont(12),
+    borderRadius: ScaleFont(12),
+    marginBottom: ScaleFont(20),
+    width: '100%',
+  },
+  successBannerIcon: {
+    width: ScaleFont(20),
+    height: ScaleFont(20),
+    marginRight: ScaleFont(12),
+    alignSelf: 'center',
+  },
+  successTextContainer: { flex: 1 },
+  successBannerTitle: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#07A654',
+    marginBottom: ScaleFont(2),
+  },
+  successSubtitle: {
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#07A654',
+  },
 });

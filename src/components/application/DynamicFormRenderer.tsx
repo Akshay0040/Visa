@@ -9,8 +9,9 @@ import {
 } from 'react-native';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
-import { FieldConfig } from '../../data/dmockApplicationData';
+import { FieldConfig } from '../../data/mockApplicationData';
 import CountrySelectorModal from '../../common/CountrySelectorModal';
+import AddPersonalDetailsStep from './steps/AddPersonalDetailsStep';
 
 interface DynamicFormRendererProps {
   fields: FieldConfig[];
@@ -103,6 +104,7 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
       case 'email':
       case 'number':
       case 'phone':
+      case 'upload':
         return (
           <View key={field.id} style={styles.fieldContainer}>
             <Text style={styles.fieldLabel}>
@@ -115,7 +117,9 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
                 value={value}
                 onChangeText={v => onFieldChange(field.id, v)}
                 onBlur={() => onFieldBlur?.(field.id)}
-                placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}`}
+                placeholder={
+                  field.placeholder || `Enter ${field.label.toLowerCase()}`
+                }
                 placeholderTextColor="#9CA3AF"
                 keyboardType={
                   field.fieldType === 'email'
@@ -156,6 +160,21 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
             {error && <Text style={styles.errorText}>{error}</Text>}
           </View>
         );
+
+      case 'upload':
+        if (currentScreen.id === 'personal-uploads') {
+          return (
+            <AddPersonalDetailsStep
+              fields={currentScreen.fields ?? []}
+              screenIcon={currentScreen.icon}
+              description={currentScreen.description}
+              onFileUploaded={handleFileUploaded}
+              onProgressUpdate={handleProgressUpdate}
+              onFieldChange={handleFieldChange}
+              onShowToast={handleShowToast}
+            />
+          );
+        }
 
       case 'dropdown':
         // For nationality and country fields, show country selector
@@ -209,7 +228,9 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
                 onSelect={country => {
                   onFieldChange(
                     field.id,
-                    field.id === 'nationality' ? country.nationality : country.name,
+                    field.id === 'nationality'
+                      ? country.nationality
+                      : country.name,
                   );
                   setModalVisible(null);
                 }}
