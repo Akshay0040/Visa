@@ -6,13 +6,23 @@ import {
   TouchableOpacity,
   Image,
   Alert,
+  Platform,
+  PermissionsAndroid,
 } from 'react-native';
+import * as DocumentPicker from '@react-native-documents/picker';
+import {
+  launchCamera,
+  MediaType,
+} from 'react-native-image-picker';
+import { request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 
 interface AddPassportStepProps {
   onFileUploaded: (file: any) => void;
   onProgressUpdate: (completedFields: number) => void;
+  onFieldChange?: (fieldId: string, value: any) => void; // ✅ Add this
+  onShowToast?: (message: string, type: 'success' | 'error' | 'info') => void;
 }
 
 interface UploadedFile {
@@ -25,38 +35,170 @@ interface UploadedFile {
 const AddPassportStep: React.FC<AddPassportStepProps> = ({
   onFileUploaded,
   onProgressUpdate,
+  onFieldChange,
+  onShowToast,
 }) => {
   const [isFileUploaded, setIsFileUploaded] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<UploadedFile | null>(null);
 
-  const handleUploadFromDevice = () => {
-    // Simulate file upload - in real implementation, this would open file picker
-    const mockFile: UploadedFile = {
-      type: 'image',
-      name: 'passport.jpg',
-      uri: 'https://via.placeholder.com/300x200/1976D2/FFFFFF?text=Passport+Image',
-      size: 1024000,
-    };
+  const requestCameraPermission = async (): Promise<boolean> => {
+    try {
+      if (Platform.OS === 'android') {
+        // Check if permission is already granted
+        const hasPermission = await PermissionsAndroid.check(
+          PermissionsAndroid.PERMISSIONS.CAMERA,
+        );
 
-    setIsFileUploaded(true);
-    setUploadedFile(mockFile);
-    onFileUploaded(mockFile);
-    onProgressUpdate(1); // Binary step - 1 field completed (passport uploaded)
+        if (hasPermission) {
+          return true;
+        }
+
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.CAMERA,
+          {
+            title: 'Camera Permission',
+            message: 'This app needs access to camera to scan passport',
+            buttonNeutral: 'Ask Me Later',
+            buttonNegative: 'Cancel',
+            buttonPositive: 'OK',
+          },
+        );
+        return granted === PermissionsAndroid.RESULTS.GRANTED;
+      } else {
+        const result = await request(PERMISSIONS.IOS.CAMERA);
+        return result === RESULTS.GRANTED;
+      }
+    } catch (error) {
+      console.error('Error requesting camera permission:', error);
+      return false;
+    }
   };
 
-  const handleScanWithCamera = () => {
-    // Simulate camera scan - in real implementation, this would open camera
-    const mockFile: UploadedFile = {
-      type: 'image',
-      name: 'passport_scan.jpg',
-      uri: 'https://via.placeholder.com/300x200/1976D2/FFFFFF?text=Camera+Scan',
-      size: 2048000,
-    };
+  const handleUploadFromDevice = async () => {
+    try {
+      console.log('Starting file upload process...');
 
-    setIsFileUploaded(true);
-    setUploadedFile(mockFile);
-    onFileUploaded(mockFile);
-    onProgressUpdate(1); // Binary step - 1 field completed (passport scanned)
+      // For DocumentPicker, we don't actually need storage permission on Android 13+
+      // Let's try without permission check first
+      const result = await DocumentPicker.pick({
+        type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
+        allowMultiSelection: false,
+      });
+
+      console.log('Document picker result:', result);
+
+      if (result && result.length > 0) {
+        const file = result[0];
+        console.log('Selected file:', file);
+
+        const uploadedFile: UploadedFile = {
+          type: file.type?.includes('pdf') ? 'pdf' : 'image',
+          name: file.name || 'passport',
+          uri: file.uri,
+          size: file.size || undefined,
+        };
+
+        setIsFileUploaded(true);
+        setUploadedFile(uploadedFile);
+        onFileUploaded(uploadedFile);
+        // ✅ Tell parent that passport-file is completed
+        onFieldChange?.('passport-file', uploadedFile);
+        onProgressUpdate(1);
+        onShowToast?.('Passport uploaded successfully', 'success');
+      }
+    } catch (error) {
+      console.error('Error picking document:', error);
+
+      // Check if user cancelled the picker
+      if (
+        error &&
+        typeof error === 'object' &&
+        'code' in error &&
+        (error as any).code === 'DOCUMENT_PICKER_CANCELED'
+      ) {
+        console.log('User cancelled document picker');
+        return;
+      }
+
+      // Check if it's a permission error
+      if (error && typeof error === 'object' && 'message' in error) {
+        const errorMessage = (error as any).message;
+        if (errorMessage && errorMessage.includes('permission')) {
+          Alert.alert(
+            'Permission Required',
+            'Please grant storage permission in your device settings to select files.',
+          );
+          return;
+        }
+      }
+
+      Alert.alert('Error', `Failed to select file: ${error}`);
+    }
+  };
+
+  const handleScanWithCamera = async () => {
+    try {
+      console.log('Starting camera process...');
+
+      const hasPermission = await requestCameraPermission();
+      console.log('Camera permission granted:', hasPermission);
+
+      if (!hasPermission) {
+        Alert.alert(
+          'Permission Required',
+          'Camera permission is required to scan passport. Please grant camera permission in your device settings.',
+        );
+        return;
+      }
+
+      const options = {
+        mediaType: 'photo' as MediaType,
+        quality: 0.8 as const,
+        includeBase64: false,
+      };
+
+      console.log('Launching camera with options:', options);
+
+      launchCamera(options, response => {
+        console.log('Camera response:', response);
+
+        if (response.didCancel) {
+          console.log('User cancelled camera');
+          return;
+        }
+
+        if (response.errorMessage) {
+          console.error('Camera error:', response.errorMessage);
+          Alert.alert('Camera Error', response.errorMessage);
+          return;
+        }
+
+        if (response.assets && response.assets.length > 0) {
+          const asset = response.assets[0];
+          console.log('Camera asset:', asset);
+
+          const uploadedFile: UploadedFile = {
+            type: 'image',
+            name: asset.fileName || 'passport_scan.jpg',
+            uri: asset.uri || '',
+            size: asset.fileSize,
+          };
+
+          setIsFileUploaded(true);
+          setUploadedFile(uploadedFile);
+          onFileUploaded(uploadedFile);
+          // ✅ Tell parent that passport-file is completed
+          onFieldChange?.('passport-file', uploadedFile);
+          onProgressUpdate(1);
+          onShowToast?.('Passport scanned successfully', 'success');
+        } else {
+          console.log('No assets returned from camera');
+        }
+      });
+    } catch (error) {
+      console.error('Error launching camera:', error);
+      Alert.alert('Error', `Failed to open camera: ${error}`);
+    }
   };
 
   const handleRemoveFile = () => {
@@ -75,6 +217,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
             setIsFileUploaded(false);
             setUploadedFile(null);
             onProgressUpdate(0); // Reset progress
+            onFieldChange?.('passport-file', null); // ✅ reset field to incomplete
           },
         },
       ],
@@ -93,7 +236,11 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         </View>
 
         {/* Title */}
-        {!isFileUploaded ? <Text style={styles.title}>Add passport</Text> : <Text style={styles.sucessTitle}>Passport added successfuly</Text>}
+        {!isFileUploaded ? (
+          <Text style={styles.title}>Add passport</Text>
+        ) : (
+          <Text style={styles.sucessTitle}>Passport added successfuly</Text>
+        )}
 
         {/* Helper Text */}
         <Text style={styles.helperText}>
