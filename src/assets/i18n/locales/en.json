@@ -96,5 +96,17 @@
     "asia": "Asia",
     "africa": "Africa",
     "oceania": "Oceania",
-    "antarctica": "Antarctica"
+    "antarctica": "Antarctica",
+    "about_visa": "About visa",
+    "Compare": "Compare",
+    "documents_required": "Documents required",
+    "documents": "وثائق",
+    "how_to_get": "How to get",
+    "small_visa": "visa",
+    "step": "Step",
+    "view_less": "View less",
+    "steps": "steps",
+    "documents_required_for": "Documents required for",
+    "got_it": "Got it",
+    "what_you_will_get": "What you will get"
 }

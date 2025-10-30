@@ -4,6 +4,7 @@ import { Text } from 'react-native-paper';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import LinearGradient from 'react-native-linear-gradient';
+import { useTranslation } from 'react-i18next';
 
 type StepItem = {
   icon: string;
@@ -24,6 +25,7 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName }) => {
   const [data, setData] = useState<HowToGetVisaData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const { t } = useTranslation();
 
   useEffect(() => {
     let isMounted = true;
@@ -45,7 +47,7 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName }) => {
 
   const sectionTitle = useMemo(() => {
     const resolvedName = countryName || data?.countryName || '';
-    return `How to get ${resolvedName ? resolvedName + ' ' : ''}visa?`;
+    return `${t('how_to_get')} ${resolvedName ? resolvedName + ' ' : ''}${t('visa')}?`;
   }, [countryName, data?.countryName]);
 
   if (error) {
@@ -84,7 +86,7 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName }) => {
                       end={{ x: 1, y: 1 }}
                       style={styles.stepPill}
                     >
-                      <Text style={styles.stepPillText}>{`Step ${
+                      <Text style={styles.stepPillText}>{`${t('step')} ${
                         realIndex + 1
                       }`}</Text>
                     </LinearGradient>
@@ -118,7 +120,7 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName }) => {
             <TouchableOpacity onPress={handleToggle} activeOpacity={0.8}>
               <View style={styles.viewAllContainer}>
                 <Text style={styles.viewAllText}>
-                  {showAll ? 'View less' : `View all ${totalSteps} steps`}
+                  { showAll ? t('view_less') : `${t('view_all')} ${totalSteps} ${t('steps')}` }
                 </Text>
               </View>
             </TouchableOpacity>

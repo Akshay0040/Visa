@@ -13,6 +13,7 @@ import {
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
+import { useTranslation } from "react-i18next";
 
 interface DocumentItem {
     id: string;
@@ -38,6 +39,8 @@ const DocumentsModal: React.FC<Props> = ({
         onClose();
     };
 
+    const { t } = useTranslation();
+
     return (
         <Modal
             visible={visible}
@@ -60,7 +63,7 @@ const DocumentsModal: React.FC<Props> = ({
 
                         {/* Header */}
                         <View style={styles.header}>
-                            <Text style={styles.title}>Documents required for {countryName} Visa</Text>
+                            <Text style={styles.title}>{`${t('documents_required_for')} ${countryName} ${t('visa')}`}</Text>
                             {/* <TouchableOpacity>
                                 <Text style={styles.resetText}>Reset</Text>
                             </TouchableOpacity> */}
@@ -84,7 +87,7 @@ const DocumentsModal: React.FC<Props> = ({
 
                         {/* Footer Button */}
                         <TouchableOpacity style={styles.gotItButton} onPress={onClose}>
-                            <Text style={styles.gotItText}>Got it</Text>
+                            <Text style={styles.gotItText}>{t('got_it')}</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
