@@ -363,7 +363,7 @@ export default function TabSelector() {
       {active === 'visa' && (
         <View style={styles.visaChipsContainer}>
           <Text style={styles.visaChipsHeading}>
-            Find destinations by how their visas are issued.
+            {t('find_destinations_by_how_their_visas_are_issued.')}
           </Text>
 
           <View style={styles.visaChipsWrap}>
@@ -435,7 +435,7 @@ export default function TabSelector() {
                 <Text style={styles.dateFieldPlaceholder}>
                   {selectedTravelDate
                     ? `${selectedTravelDate}`
-                    : 'Select travel date'}
+                    : t('select_travel_date')}
                 </Text>
                 <Image
                   source={require('../../assets/calendar.png')}
@@ -448,9 +448,9 @@ export default function TabSelector() {
 
           <View style={styles.dateOptionsRow}>
             {[
-              { id: "instantwith2week", icon: require('../../assets/instant.png'), label: 'Instant (within 2 weeks)' },
-              { id: "withinmonth", icon: require('../../assets/month.png'), label: 'Within a month' },
-              { id: "morethanmonth", icon: require('../../assets/calendar.png'), label: 'More than a month' },
+              { id: "instantwith2week", icon: require('../../assets/instant.png'), label: t('instant_(within_2_weeks)') },
+              { id: "withinmonth", icon: require('../../assets/month.png'), label: t('within_a_month') },
+              { id: "morethanmonth", icon: require('../../assets/calendar.png'), label: t('more_than_a_month') },
             ].map((item, index) => (
               <TouchableOpacity
                 key={index + item.label}

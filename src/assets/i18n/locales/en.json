@@ -78,5 +78,9 @@
     "enter_your_email_to_be_notified": "Enter your email to be notified",
     "tell_us_more": "Tell us more (e.g., visa type or purpose of travel)",
     "select_destination": "Select Destination",
-    "send_request": "Send Request"
+    "send_request": "Send Request",
+    "instant_(within_2_weeks)": "Instant (within 2 weeks)",
+    "within_a_month": "Within a month",
+    "more_than_a_month": "More than a month",
+    "find_destinations_by_how_their_visas_are_issued.": "Find destinations by how their visas are issued."
 }

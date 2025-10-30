@@ -78,5 +78,9 @@
     "select_destination": "اختر الوجهة",
     "send_request": "إرسال الطلب",
     "select_nationality": "اختر الجنسية",
-    "search_nationality": "ابحث عن الجنسية"
+    "search_nationality": "ابحث عن الجنسية",
+    "instant_(within_2_weeks)": "فوري (خلال اسبوعين)",
+    "within_a_month": "في غضون شهر",
+    "more_than_a_month": "أكثر من شهر",
+    "find_destinations_by_how_their_visas_are_issued.": "ابحث عن الوجهات حسب كيفية إصدار تأشيراتها."
 }
