@@ -137,5 +137,9 @@
   "starts": "Starts",
   "documents": "Documents",
   "why_us": "Why us?",
-  "sample_visa": "Sample visa"
+  "sample_visa": "Sample visa",
+  "detecting_residency": "Detecting your residency...",
+  "e_visa": "e-Visa",
+  "visa_on_arrival": "Visa on Arrival",
+  "sticker_visa": "Sticker Visa"
 }

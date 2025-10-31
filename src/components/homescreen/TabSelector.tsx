@@ -80,7 +80,7 @@ export default function TabSelector() {
       setLoading(true);
       try {
 
-        const result: any = await ApiService.request("countries/all?language=en-US", "", 'GET');
+        const result: any = await ApiService.request("countries/all", "", 'GET');
         if (result?.response && Array.isArray(result.response)) {
           const mappedCountries = result.response.map((item: any) => ({
             id: item.id || item.isoCode || Math.random().toString(), // fallback
@@ -115,7 +115,7 @@ export default function TabSelector() {
       setLoading(true);
 
       try {
-        const result: any = await ApiService.request("visa/visamodes?language=en-US", "", 'GET');
+        const result: any = await ApiService.request("visa/visamodes", "", 'GET');
         console.log("#Apiss", result.Response)
         if (result?.Response) {
           const formattedVisaModes = result.Response.map((item: VisaMode) => ({

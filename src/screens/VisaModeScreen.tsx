@@ -17,23 +17,23 @@ import { Fonts } from '../common/Fonts';
 import { ScaleFont } from '../common/ScaleFonts';
 import type { RouteProp } from "@react-navigation/native";
 import type { RootStackParamList } from "../navigations/AppNavigator";
-
-
-const visaTabs = [
-    { id: "evisa", label: "e-Visa", icon: require("../assets/evisa.png") },
-    { id: "visaonarrival", label: "Visa on Arrival", icon: require("../assets/voa.png") },
-    { id: "stickervisa", label: "Sticker Visa", icon: require("../assets/sticker.png") },
-    // { id: "tourist", label: "Tourist Visa", icon: require("../assets/tourist_icon.png") },
-    // { id: "transit", label: "Transit Visa", icon: require("../assets/transit_icon.png") },
-    // { id: "business", label: "Business Visa", icon: require("../assets/business_icon.png") },
-];
+import { useTranslation } from "react-i18next";
 
 const VisaModeScreen = () => {
     const navigation = useNavigation();
     const route = useRoute<RouteProp<RootStackParamList, "VisaModeScreen">>();
     const initialTabFromHome = route.params?.initialTab || "eVisa";
     const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
+    const { t } = useTranslation();
 
+    const visaTabs = [
+        { id: "evisa", label: t("e_visa"), icon: require("../assets/evisa.png") },
+        { id: "visaonarrival", label: t("visa_on_arrival"), icon: require("../assets/voa.png") },
+        { id: "stickervisa", label: t("sticker_visa"), icon: require("../assets/sticker.png") },
+        // { id: "tourist", label: "Tourist Visa", icon: require("../assets/tourist_icon.png") },
+        // { id: "transit", label: "Transit Visa", icon: require("../assets/transit_icon.png") },
+        // { id: "business", label: "Business Visa", icon: require("../assets/business_icon.png") },
+    ];
 
     const [nationality, setNationality] = useState<any>(null);
     const [residency, setResidency] = useState<any>(null);
@@ -76,7 +76,7 @@ const VisaModeScreen = () => {
                         style={styles.backIcon}
                     />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Visa mode</Text>
+                <Text style={styles.headerTitle}>{t('visa_mode')}</Text>
             </View>
 
             {/* ==== Tabs ==== */}
@@ -93,7 +93,7 @@ const VisaModeScreen = () => {
                     data={filteredData}
                     nationality={nationality}
                     residency={residency}
-                     module="VisaMode"
+                    module="VisaMode"
                 />
             </ScrollView>
         </View>

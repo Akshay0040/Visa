@@ -60,7 +60,7 @@ export const fetchVisaInfo = async (language: string = 'en-US'): Promise<VisaInf
 
     // Fetch dynamic content from API
     const data = await ApiService.request<StaticContentResponse>(
-      `meta/home/content?language=${language}`,
+      `meta/home/content?entityId=68df7149872198361965b962`,
       {},
       'GET'
     );

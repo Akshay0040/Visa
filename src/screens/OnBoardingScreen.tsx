@@ -36,7 +36,7 @@ const OnBoardingScreen: React.FC = () => {
     useEffect(() => {
         const fetchCountries = async () => {
             try {
-                const result: any = await ApiService.request("countries/all?language=en-US", "", "GET");
+                const result: any = await ApiService.request("countries/all", "", "GET");
                 if (result?.response && Array.isArray(result.response)) {
                     const mapped = result.response.map((item: any) => ({
                         id: item.id || item.isoCode || Math.random().toString(),
@@ -208,7 +208,7 @@ const OnBoardingScreen: React.FC = () => {
                                 <>
                                     <ActivityIndicator size="small" color="#007BFF" />
                                     <Text style={[styles.placeholderText, { marginLeft: 8 }]}>
-                                        Detecting your residency...
+                                        {t('detecting_residency')}
                                     </Text>
                                 </>
                             ) : residency ? (

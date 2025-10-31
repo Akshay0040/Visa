@@ -37,10 +37,13 @@ export default function Navbar({ username = "A", loading = false }) {
 
   }, []);
   const changeLanguages = async (lng: 'en' | 'ar') => {
+    const locale = lng === 'ar' ? 'ar-AE' : 'en-US';
+
     if (i18n.language !== lng) {
       console.log("lalsele",lng)
       i18n.changeLanguage(lng);
       await AsyncStorage.setItem('appLanguage', lng);
+      await AsyncStorage.setItem('apiLanguage', locale);
       // Update RTL if Arabic
       if (lng === "ar") {
         I18nManager.allowRTL(true);
@@ -66,7 +69,7 @@ export default function Navbar({ username = "A", loading = false }) {
         />
         <View style={styles.rightGroup}>
 
-          {/* <View>
+          <View>
             <TouchableOpacity
               style={styles.langButton}
               onPress={() => setLangVisible(!langVisible)}
@@ -84,7 +87,7 @@ export default function Navbar({ username = "A", loading = false }) {
                 </TouchableOpacity>
               </View>
             )}
-          </View> */}
+          </View>
 
           <TouchableOpacity
             style={styles.flagContainer}

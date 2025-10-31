@@ -2,7 +2,14 @@
 
 export interface FieldConfig {
   id: string;
-  fieldType: 'text' | 'date' | 'dropdown' | 'file' | 'number' | 'email' | 'phone';
+  fieldType:
+    | 'text'
+    | 'date'
+    | 'dropdown'
+    | 'file'
+    | 'number'
+    | 'email'
+    | 'phone';
   label: string;
   placeholder?: string;
   required: boolean;
@@ -15,6 +22,8 @@ export interface FieldConfig {
   options?: Array<{ label: string; value: string }>; // For dropdown fields
   defaultValue?: string;
   dependsOn?: string; // Field ID this depends on
+  icon?: any;
+  subtitle?: any;
 }
 
 export interface ScreenConfig {
@@ -26,6 +35,7 @@ export interface ScreenConfig {
   fields?: FieldConfig[]; // Dynamic fields for this screen
   allowSkip?: boolean;
   customValidation?: string; // Custom validation rules
+  icon?: any;
 }
 
 export interface ApplicationStep {
@@ -60,16 +70,16 @@ export interface ApplicationConfig {
 // Enhanced mock data with dynamic screens and fields
 export const mockApplicationConfig: ApplicationConfig = {
   applicationId: 'APP-2025-001',
-  countryName: "France",
-  visaType: "Tourist Visa",
-  totalSteps: 4,
+  countryName: 'France',
+  visaType: 'Tourist Visa',
+  totalSteps: 6,
   currentStepId: 1,
   steps: [
     {
       id: 1,
       stepNumber: 1,
-      title: "Passport verification",
-      description: "Upload and verify your passport details",
+      title: 'Passport verification',
+      description: 'Upload and verify your passport details',
       progressPercentage: 0,
       isCompleted: false,
       isAvailable: true,
@@ -91,10 +101,11 @@ export const mockApplicationConfig: ApplicationConfig = {
               label: 'Passport document',
               required: true,
               validation: {
-                customMessage: 'Please upload a valid passport document (JPG, PNG, or PDF)'
-              }
-            }
-          ]
+                customMessage:
+                  'Please upload a valid passport document (JPG, PNG, or PDF)',
+              },
+            },
+          ],
         },
         {
           id: 'passport-review',
@@ -111,8 +122,8 @@ export const mockApplicationConfig: ApplicationConfig = {
               defaultValue: 'Harsh Chaudhari',
               validation: {
                 minLength: 2,
-                customMessage: 'Full name must be at least 2 characters'
-              }
+                customMessage: 'Full name must be at least 2 characters',
+              },
             },
             {
               id: 'nationality',
@@ -120,7 +131,7 @@ export const mockApplicationConfig: ApplicationConfig = {
               label: 'Nationality',
               placeholder: 'Select nationality',
               required: true,
-              defaultValue: 'Emirati'
+              defaultValue: 'Emirati',
             },
             {
               id: 'passportNumber',
@@ -131,8 +142,8 @@ export const mockApplicationConfig: ApplicationConfig = {
               defaultValue: 'M7654321',
               validation: {
                 pattern: '^[A-Z0-9]{6,9}$',
-                customMessage: 'Invalid passport number format'
-              }
+                customMessage: 'Invalid passport number format',
+              },
             },
             {
               id: 'passportExpiry',
@@ -140,7 +151,7 @@ export const mockApplicationConfig: ApplicationConfig = {
               label: 'Passport expiry',
               placeholder: 'Select expiry date',
               required: true,
-              defaultValue: '09 Sep 2026'
+              defaultValue: '09 Sep 2026',
             },
             {
               id: 'dateOfBirth',
@@ -148,110 +159,110 @@ export const mockApplicationConfig: ApplicationConfig = {
               label: 'Date of birth',
               placeholder: 'Select date of birth',
               required: true,
-              defaultValue: '09 Sep 1996'
-            }
-          ]
-        }
-      ]
+              defaultValue: '09 Sep 1996',
+            },
+          ],
+        },
+      ],
     },
+    // {
+    //     id: 2,
+    //     stepNumber: 2,
+    //     title: "Personal details",
+    //     description: "Provide your personal information",
+    //     progressPercentage: 0,
+    //     isCompleted: false,
+    //     isAvailable: true,
+    //     stepType: 'incremental',
+    //     totalFields: 8,
+    //     completedFields: 0,
+    //     currentScreenIndex: 0,
+    //     screens: [
+    //         {
+    //             id: 'personal-info',
+    //             screenType: 'form',
+    //             title: 'Personal information',
+    //             description: 'Fill in your personal details',
+    //             fields: [
+    //                 {
+    //                     id: 'email',
+    //                     fieldType: 'email',
+    //                     label: 'Email address',
+    //                     placeholder: 'Enter email address',
+    //                     required: true,
+    //                     validation: {
+    //                         pattern: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$',
+    //                         customMessage: 'Please enter a valid email address'
+    //                     }
+    //                 },
+    //                 {
+    //                     id: 'phone',
+    //                     fieldType: 'phone',
+    //                     label: 'Phone number',
+    //                     placeholder: 'Enter phone number',
+    //                     required: true
+    //                 },
+    //                 {
+    //                     id: 'address',
+    //                     fieldType: 'text',
+    //                     label: 'Current address',
+    //                     placeholder: 'Enter your current address',
+    //                     required: true,
+    //                     validation: {
+    //                         minLength: 10,
+    //                         customMessage: 'Address must be at least 10 characters'
+    //                     }
+    //                 },
+    //                 {
+    //                     id: 'city',
+    //                     fieldType: 'text',
+    //                     label: 'City',
+    //                     placeholder: 'Enter city',
+    //                     required: true
+    //                 },
+    //                 {
+    //                     id: 'country',
+    //                     fieldType: 'dropdown',
+    //                     label: 'Country of residence',
+    //                     placeholder: 'Select country',
+    //                     required: true
+    //                 },
+    //                 {
+    //                     id: 'occupation',
+    //                     fieldType: 'text',
+    //                     label: 'Occupation',
+    //                     placeholder: 'Enter your occupation',
+    //                     required: true
+    //                 },
+    //                 {
+    //                     id: 'maritalStatus',
+    //                     fieldType: 'dropdown',
+    //                     label: 'Marital status',
+    //                     placeholder: 'Select marital status',
+    //                     required: true,
+    //                     options: [
+    //                         { label: 'Single', value: 'single' },
+    //                         { label: 'Married', value: 'married' },
+    //                         { label: 'Divorced', value: 'divorced' },
+    //                         { label: 'Widowed', value: 'widowed' }
+    //                     ]
+    //                 },
+    //                 {
+    //                     id: 'emergencyContact',
+    //                     fieldType: 'phone',
+    //                     label: 'Emergency contact',
+    //                     placeholder: 'Enter emergency contact number',
+    //                     required: false
+    //                 }
+    //             ]
+    //         }
+    //     ]
+    // },
     {
       id: 2,
       stepNumber: 2,
-      title: "Personal details",
-      description: "Provide your personal information",
-      progressPercentage: 0,
-      isCompleted: false,
-      isAvailable: true,
-      stepType: 'incremental',
-      totalFields: 8,
-      completedFields: 0,
-      currentScreenIndex: 0,
-      screens: [
-        {
-          id: 'personal-info',
-          screenType: 'form',
-          title: 'Personal information',
-          description: 'Fill in your personal details',
-          fields: [
-            {
-              id: 'email',
-              fieldType: 'email',
-              label: 'Email address',
-              placeholder: 'Enter email address',
-              required: true,
-              validation: {
-                pattern: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$',
-                customMessage: 'Please enter a valid email address'
-              }
-            },
-            {
-              id: 'phone',
-              fieldType: 'phone',
-              label: 'Phone number',
-              placeholder: 'Enter phone number',
-              required: true
-            },
-            {
-              id: 'address',
-              fieldType: 'text',
-              label: 'Current address',
-              placeholder: 'Enter your current address',
-              required: true,
-              validation: {
-                minLength: 10,
-                customMessage: 'Address must be at least 10 characters'
-              }
-            },
-            {
-              id: 'city',
-              fieldType: 'text',
-              label: 'City',
-              placeholder: 'Enter city',
-              required: true
-            },
-            {
-              id: 'country',
-              fieldType: 'dropdown',
-              label: 'Country of residence',
-              placeholder: 'Select country',
-              required: true
-            },
-            {
-              id: 'occupation',
-              fieldType: 'text',
-              label: 'Occupation',
-              placeholder: 'Enter your occupation',
-              required: true
-            },
-            {
-              id: 'maritalStatus',
-              fieldType: 'dropdown',
-              label: 'Marital status',
-              placeholder: 'Select marital status',
-              required: true,
-              options: [
-                { label: 'Single', value: 'single' },
-                { label: 'Married', value: 'married' },
-                { label: 'Divorced', value: 'divorced' },
-                { label: 'Widowed', value: 'widowed' }
-              ]
-            },
-            {
-              id: 'emergencyContact',
-              fieldType: 'phone',
-              label: 'Emergency contact',
-              placeholder: 'Enter emergency contact number',
-              required: false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: 3,
-      stepNumber: 3,
-      title: "Documents",
-      description: "Upload required supporting documents",
+      title: 'Documents',
+      description: 'Upload required supporting documents',
       progressPercentage: 0,
       isCompleted: false,
       isAvailable: true,
@@ -263,36 +274,90 @@ export const mockApplicationConfig: ApplicationConfig = {
         {
           id: 'documents-upload',
           screenType: 'upload',
-          title: 'Upload documents',
-          description: 'Upload all required supporting documents',
+          title: 'Add documents',
+          description:
+            'Upload your required documents securely to proceed with your visa application.',
+          icon: require('../assets/doc_icon.png'),
           fields: [
             {
               id: 'passport-photo',
               fieldType: 'file',
-              label: 'Passport-size photograph',
-              required: true
+              label: 'Add photo',
+              subtitle: 'Upload your photo for identification.',
+              required: false,
+              icon: require('../assets/upload_passport.png'),
             },
             {
               id: 'bank-statement',
               fieldType: 'file',
-              label: 'Bank statement (last 3 months)',
-              required: true
+              label: 'Add bank statement',
+              subtitle: 'Last 3 months required.',
+              required: true,
+              icon: require('../assets/bank_icon.png'),
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: 3,
+      stepNumber: 3,
+      title: 'Personal Documents',
+      description: 'Upload personal verification documents',
+      progressPercentage: 0,
+      isCompleted: false,
+      isAvailable: true,
+      stepType: 'incremental',
+      totalFields: 3, // email + 3 uploads
+      completedFields: 0,
+      currentScreenIndex: 0,
+      screens: [
+        {
+          id: 'personal-details',
+          screenType: 'upload', // custom upload UI
+          title: 'Personal details',
+          description:
+            'Your details are secure and will only be used for your visa application.',
+          icon: require('../assets/trust_icon.png'),
+          fields: [
+            {
+              id: 'email',
+              fieldType: 'email',
+              label: 'Email ID',
+              required: true,
+              defaultValue: 'test@email.com',
             },
             {
-              id: 'travel-insurance',
+              id: 'id-photo',
               fieldType: 'file',
-              label: 'Travel insurance',
-              required: false
-            }
-          ]
-        }
-      ]
+              label: 'Emirates ID',
+              required: true,
+              icon: require('../assets/upload_passport.png'),
+            },
+            // {
+            //   id: "address-proof",
+            //   fieldType: "file",
+            //   label: "Address proof",
+            //   required: true,
+            //   icon: require("../assets/bank_icon.png")
+            // },
+            // {
+            //     id: "extra-proof",
+            //     fieldType: "file",
+            //     label: "Additional proof",
+            //     required: false,
+            //     icon: require("../assets/bank_icon.png")
+            // }
+          ],
+        },
+      ],
     },
+
     {
       id: 4,
       stepNumber: 4,
-      title: "Review & submit",
-      description: "Review your application and submit",
+      title: 'Review & submit',
+      description: 'Review your application and submit',
       progressPercentage: 0,
       isCompleted: false,
       isAvailable: true,
@@ -306,16 +371,16 @@ export const mockApplicationConfig: ApplicationConfig = {
           screenType: 'summary',
           title: 'Review application',
           description: 'Please review all details before submitting',
-          fields: []
-        }
-      ]
-    }
+          fields: [],
+        },
+      ],
+    },
   ],
   metadata: {
     estimatedCompletionTime: '15-20 minutes',
     applicationFee: 80,
-    processingTime: '5-7 business days'
-  }
+    processingTime: '5-7 business days',
+  },
 };
 
 // Enhanced Application Service
@@ -323,7 +388,9 @@ export class ApplicationService {
   /**
    * Fetch application configuration from backend
    */
-  static async getApplicationConfig(applicationId?: string): Promise<ApplicationConfig> {
+  static async getApplicationConfig(
+    applicationId?: string,
+  ): Promise<ApplicationConfig> {
     await new Promise(resolve => setTimeout(resolve, 500));
     return mockApplicationConfig;
   }
@@ -345,11 +412,16 @@ export class ApplicationService {
   /**
    * Calculate progress for the entire step based on all screens and fields
    */
-  static calculateStepProgress(step: ApplicationStep, completedFields: number): number {
+  static calculateStepProgress(
+    step: ApplicationStep,
+    completedFields: number,
+  ): number {
     if (step.stepType === 'binary') {
       return completedFields >= step.totalFields! ? 100 : 0;
     } else {
-      const percentage = Math.round((completedFields / step.totalFields!) * 100);
+      const percentage = Math.round(
+        (completedFields / step.totalFields!) * 100,
+      );
       return Math.min(percentage, 100);
     }
   }
@@ -359,21 +431,26 @@ export class ApplicationService {
    */
   static async updateStepFields(
     stepId: number,
-    completedFields: number
+    completedFields: number,
   ): Promise<number> {
     await new Promise(resolve => setTimeout(resolve, 200));
-    
+
     const step = mockApplicationConfig.steps.find(s => s.id === stepId);
     if (!step) {
       throw new Error(`Step ${stepId} not found`);
     }
 
     step.completedFields = completedFields;
-    const progressPercentage = this.calculateStepProgress(step, completedFields);
+    const progressPercentage = this.calculateStepProgress(
+      step,
+      completedFields,
+    );
     step.progressPercentage = progressPercentage;
-    
-    console.log(`Step ${stepId}: ${completedFields}/${step.totalFields} fields completed (${progressPercentage}%)`);
-    
+
+    console.log(
+      `Step ${stepId}: ${completedFields}/${step.totalFields} fields completed (${progressPercentage}%)`,
+    );
+
     return progressPercentage;
   }
 
@@ -382,16 +459,18 @@ export class ApplicationService {
    */
   static async moveToNextScreen(stepId: number): Promise<boolean> {
     await new Promise(resolve => setTimeout(resolve, 300));
-    
+
     const step = mockApplicationConfig.steps.find(s => s.id === stepId);
     if (!step) return false;
 
     if (step.currentScreenIndex < step.screens.length - 1) {
       step.currentScreenIndex++;
-      console.log(`Moved to screen ${step.currentScreenIndex + 1} of step ${stepId}`);
+      console.log(
+        `Moved to screen ${step.currentScreenIndex + 1} of step ${stepId}`,
+      );
       return true;
     }
-    
+
     return false; // No more screens in this step
   }
 
@@ -400,16 +479,18 @@ export class ApplicationService {
    */
   static async moveToPreviousScreen(stepId: number): Promise<boolean> {
     await new Promise(resolve => setTimeout(resolve, 300));
-    
+
     const step = mockApplicationConfig.steps.find(s => s.id === stepId);
     if (!step) return false;
 
     if (step.currentScreenIndex > 0) {
       step.currentScreenIndex--;
-      console.log(`Moved back to screen ${step.currentScreenIndex + 1} of step ${stepId}`);
+      console.log(
+        `Moved back to screen ${step.currentScreenIndex + 1} of step ${stepId}`,
+      );
       return true;
     }
-    
+
     return false;
   }
 
@@ -418,7 +499,7 @@ export class ApplicationService {
    */
   static async completeStepAndMoveNext(): Promise<ApplicationStep | null> {
     await new Promise(resolve => setTimeout(resolve, 500));
-    
+
     const currentStep = this.getCurrentStep(mockApplicationConfig);
     if (!currentStep) return null;
 
@@ -428,12 +509,14 @@ export class ApplicationService {
 
     // Find next available step
     const nextStep = mockApplicationConfig.steps.find(
-      s => s.stepNumber === currentStep.stepNumber + 1 && s.isAvailable
+      s => s.stepNumber === currentStep.stepNumber + 1 && s.isAvailable,
     );
 
     if (nextStep) {
       mockApplicationConfig.currentStepId = nextStep.id;
-      console.log(`Completed step ${currentStep.id}, moving to step ${nextStep.id}`);
+      console.log(
+        `Completed step ${currentStep.id}, moving to step ${nextStep.id}`,
+      );
       return nextStep;
     }
 
@@ -447,7 +530,7 @@ export class ApplicationService {
   static async saveScreenData(
     stepId: number,
     screenId: string,
-    data: Record<string, any>
+    data: Record<string, any>,
   ): Promise<void> {
     await new Promise(resolve => setTimeout(resolve, 300));
     console.log(`Saving data for screen ${screenId} in step ${stepId}:`, data);
@@ -469,11 +552,17 @@ export class ApplicationService {
       }
 
       if (minLength && value.length < minLength) {
-        return customMessage || `${field.label} must be at least ${minLength} characters`;
+        return (
+          customMessage ||
+          `${field.label} must be at least ${minLength} characters`
+        );
       }
 
       if (maxLength && value.length > maxLength) {
-        return customMessage || `${field.label} must be no more than ${maxLength} characters`;
+        return (
+          customMessage ||
+          `${field.label} must be no more than ${maxLength} characters`
+        );
       }
     }
 
@@ -483,7 +572,10 @@ export class ApplicationService {
   /**
    * Check if current screen is complete
    */
-  static isScreenComplete(screen: ScreenConfig, formData: Record<string, any>): boolean {
+  static isScreenComplete(
+    screen: ScreenConfig,
+    formData: Record<string, any>,
+  ): boolean {
     if (!screen.fields) return true;
 
     return screen.fields
