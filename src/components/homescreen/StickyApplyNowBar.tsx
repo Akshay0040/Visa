@@ -122,7 +122,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={[
-                styles.optionCard,  
+                styles.optionCard,
                 selectedOption === option.id && { padding: ScaleFont(1) },
               ]}
             >
@@ -229,10 +229,38 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                   activeOpacity={0.8}
                   onPress={() => {
                     handleOptionSelect(option);
-                    setOptions(prev => [
-                      option,
-                      ...prev.filter(o => o.id !== option.id),
-                    ]);
+
+                    setOptions(prev => {
+                      const expressVisa = prev.find(o =>
+                        o.type.toLowerCase().includes('express'),
+                      );
+
+                      // Filter out duplicates: selected + express visa
+                      const filtered = prev.filter(
+                        o => o.id !== option.id && o.id !== expressVisa?.id,
+                      );
+
+                      // Build new ordered array
+                      let ordered: ProcessingOption[] = [];
+
+                      // If selected is express, still keep it second
+                      if (option.type.toLowerCase().includes('express')) {
+                        // Pick one item to stay first (previous first, or fallback)
+                        const firstOption = filtered[0] || option;
+                        ordered = [
+                          firstOption,
+                          option,
+                          ...filtered.filter(o => o.id !== firstOption.id),
+                        ];
+                      } else {
+                        ordered = [option];
+                        if (expressVisa) ordered.push(expressVisa);
+                        ordered = [...ordered, ...filtered];
+                      }
+
+                      return ordered;
+                    });
+
                     closeModal();
                   }}
                 >
@@ -339,7 +367,7 @@ const styles = StyleSheet.create({
     borderColor: '#E6F2FF',
     paddingHorizontal: ScaleFont(20),
     paddingVertical: ScaleFont(16),
-    // paddingBottom: ScaleFont(20),
+    paddingBottom: ScaleFont(20),
   },
   optionPrice: {
     fontFamily: Fonts.PoppinsMedium,
@@ -437,7 +465,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     textAlign: 'center',
   },
-  seeMoreButton: { paddingTop: ScaleFont(4) },
+  seeMoreButton: { paddingTop: ScaleFont(10) },
   seeMoreButtonText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
@@ -482,6 +510,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: ScaleFont(30),
     maxHeight: '80%',
     paddingTop: ScaleFont(30),
+    paddingBottom: ScaleFont(25),
   },
   closeButton: {
     alignSelf: 'center',
@@ -503,6 +532,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
+    rowGap: ScaleFont(20),
   },
   optionIconImage: {
     width: ScaleFont(18),
