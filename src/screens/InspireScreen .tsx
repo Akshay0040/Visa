@@ -34,7 +34,8 @@ import { useTranslation } from 'react-i18next';
 const { width } = Dimensions.get('window');
 
 const InspireScreen = () => {
-  const [input, setInput] = useState('Inspire me');
+  const { t } = useTranslation();
+  const [input, setInput] = useState(t('inspire_me'));
   const options = [
     'visa based on my interest',
     'family visa packages',
@@ -65,7 +66,6 @@ const InspireScreen = () => {
   const [scrollIndicatorVisible, setScrollIndicatorVisible] = useState(false);
   const [scrollIndicatorPosition, setScrollIndicatorPosition] = useState(0);
   const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { t } = useTranslation();
 
   // Stored older chat history
   const olderChatHistory = [

@@ -139,13 +139,12 @@ import ar from './locales/ar.json';
 
 // Load saved language or fallback
 const getSavedLanguage = async () => {
-  const savedLng = await AsyncStorage.getItem('appLanguage');
-  await AsyncStorage.setItem('appLanguage', "en");
-  // AsyncStorage.removeItem('appLanguage');
-
-  console.log("####Prfer",savedLng)
+const savedLng = await AsyncStorage.getItem('appLanguage');
+await AsyncStorage.setItem('appLanguage', "en");
+// AsyncStorage.removeItem('appLanguage');
  
-  return savedLng;
+console.log("####Prfer",savedLng)
+return savedLng;
 };
 
 const setRTLLayout = (lang: string) => {

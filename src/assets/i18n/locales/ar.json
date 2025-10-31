@@ -137,5 +137,10 @@
   "others": "أخرى",
   "starts": "يبدأ من",
   "why_us": "لماذا نحن؟",
-  "sample_visa": "نموذج التأشيرة"
+  "sample_visa": "نموذج التأشيرة",
+  "detecting_residency": "جارٍ اكتشاف مكان إقامتك...",
+  "e_visa": "تأشيرة إلكترونية",
+  "visa_on_arrival": "تأشيرة عند الوصول",
+  "sticker_visa": "تأشيرة ملصقة",
+  "select_residency": "اختر الإقامة"
 }
