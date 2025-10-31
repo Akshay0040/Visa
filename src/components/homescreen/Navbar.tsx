@@ -8,6 +8,7 @@ import { getUserData } from "../../utils/onBoardStorage";
 import NavbarSkeleton from "../skeletons/NavbarSkeleton";
 import i18n from "../../assets/i18n/i18n";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import Icon from 'react-native-vector-icons/MaterialIcons';
 
 export default function Navbar({ username = "A", loading = false }) {
   if (loading) {
@@ -71,10 +72,11 @@ export default function Navbar({ username = "A", loading = false }) {
 
           <View>
             <TouchableOpacity
-              style={styles.langButton}
+              // style={styles.langButton}
               onPress={() => setLangVisible(!langVisible)}
             >
-              <Text style={styles.langText}>{i18n.language.toUpperCase()}</Text>
+              {/* <Text style={styles.langText}>{i18n.language.toUpperCase()}</Text> */}
+              <Icon name="language" size={ScaleFont(25)} color="#0087FA" />
             </TouchableOpacity>
 
             {langVisible && (
@@ -143,12 +145,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  langButton: {
-    paddingHorizontal: ScaleFont(10),
-    paddingVertical: ScaleFont(5),
-    borderRadius: ScaleFont(6),
-    backgroundColor: "#f0f0f0",
-  },
   langText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
@@ -156,12 +152,11 @@ const styles = StyleSheet.create({
   langDropdown: {
     position: "absolute",
     top: ScaleFont(30),
-    left: 0,
+    left: -25,
     backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: "#ccc",
     borderRadius: ScaleFont(6),
     zIndex: 10,
+    width: ScaleFont(80)
   },
   langOption: {
     padding: ScaleFont(8),
