@@ -201,32 +201,8 @@ const ApplicationScreen: React.FC = () => {
     }
   };
 
-  const validateCurrentScreen = (): boolean => {
-    if (!currentScreen?.fields) return true;
-
-    const errors: Record<string, string> = {};
-    let isValid = true;
-
-    currentScreen.fields.forEach(field => {
-      const error = ApplicationService.validateField(field, formData[field.id]);
-      if (error) {
-        errors[field.id] = error;
-        isValid = false;
-      }
-    });
-
-    setFormErrors(errors);
-    return isValid;
-  };
-
   const handleNextPress = async () => {
     if (!applicationConfig || !currentStepData || !currentScreen) return;
-
-    // ✅ Validate current screen fields before moving
-    if (!validateCurrentScreen()) {
-      handleShowToast('Please fill in all required fields correctly', 'error');
-      return;
-    }
 
     try {
       // ✅ Step 1: Get all steps sorted by stepNumber
@@ -290,6 +266,7 @@ const ApplicationScreen: React.FC = () => {
         setCurrentProgress(nextStep.progressPercentage);
 
         handleShowToast('Step completed successfully!', 'success');
+        setCurrentProgress(100);
       } else {
         console.log('✅ No more steps — Application completed');
         handleShowToast('Application completed!', 'success');
@@ -576,9 +553,8 @@ const ApplicationScreen: React.FC = () => {
 
   // Check if next button should be enabled
   const isNextEnabled =
-    currentScreen.screenType === 'upload'
-      ? currentProgress >= 100
-      : ApplicationService.isScreenComplete(currentScreen, formData);
+    currentProgress >= 100 ||
+    ApplicationService.isScreenComplete(currentScreen, formData);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
