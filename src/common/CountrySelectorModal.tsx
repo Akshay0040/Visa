@@ -85,7 +85,7 @@ const CountrySelectorModal: React.FC<Props> = ({
     return (
         <Modal
             visible={visible}
-            animationType="slide"
+            animationType="none"
             transparent
             presentationStyle="overFullScreen"
         >

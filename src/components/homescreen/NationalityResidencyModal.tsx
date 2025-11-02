@@ -181,7 +181,10 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                                             : t("select_residency")}
                                 </Text>
                             </View>
-                            <Icon name="search" size={ScaleFont(18)} color="#8C8C8C" />
+                            {/* <Icon name="search" size={ScaleFont(18)} color="#8C8C8C" /> */}<Image
+                                source={require("../../assets/search.png")}
+                                style={styles.searchImage}
+                            />
                         </TouchableOpacity>
 
                         {/* Continue Button */}
@@ -226,8 +229,8 @@ const styles = StyleSheet.create({
         borderTopRightRadius: ScaleFont(30),
         paddingHorizontal: ScaleFont(20),
         paddingTop: ScaleFont(25),
-        paddingBottom: ScaleFont(5),
-        height: "65%",
+        // paddingBottom: ScaleFont(5),
+        // height: "65%",
         elevation: ScaleFont(10),
     },
     closeWrapper: {

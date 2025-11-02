@@ -1,8 +1,9 @@
-import React from "react";
-import { View, Text, ImageBackground, StyleSheet } from "react-native";
+import React, { useRef, useState } from "react";
+import { View, Text, ImageBackground, StyleSheet, Animated } from "react-native";
 import { Fonts } from "../../common/Fonts";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { useTranslation } from "react-i18next";
+import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 
 interface Props {
     image: string;
@@ -14,34 +15,60 @@ interface Props {
     isEarliest?: boolean;
 }
 
-const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, module,isEarliest }) => {
+const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, module, isEarliest }) => {
     const { t } = useTranslation();
 
+    const [loaded, setLoaded] = useState(false);
+    const fadeAnim = useRef(new Animated.Value(0)).current; // <-- stable
+
+    const reveal = () => {
+        if (!loaded) setLoaded(true);
+        Animated.timing(fadeAnim, { toValue: 1, duration: 250, useNativeDriver: true }).start();
+    };
+
     return (
-        <ImageBackground
-            source={{ uri: image }}
-            style={[styles.card]}
-            imageStyle={styles.image}
-            blurRadius={5}
-        >
-            <View style={styles.overlay}>
-                {module === "TravelDate" && isEarliest ? (
-                    <View style={styles.topTagContainer}>
-                        <View style={styles.earliesttag}>
-                            <Text style={styles.earliestText}>{t('earliest')}</Text>
+        <View style={styles.card /* parent container to layer skeleton */}>
+            {/* Skeleton absolutely on top until image is ready */}
+            {!loaded && (
+                <View style={StyleSheet.absoluteFill}>
+                    <SkeletonPlaceholder borderRadius={16}>
+                        <View style={styles.skeleton} />
+                    </SkeletonPlaceholder>
+                </View>
+            )}
+
+            {/* Fade-in ImageBackground */}
+            <Animated.View style={[StyleSheet.absoluteFill, { opacity: fadeAnim }]}>
+                <ImageBackground
+                    source={{ uri: image }}
+                    style={StyleSheet.absoluteFill}
+                    imageStyle={styles.image}
+                    blurRadius={5}
+                    // fire reveal on either event to be safe across platforms
+                    onLoad={reveal}
+                    onLoadEnd={reveal}
+                    // defaultSource={require("../../assets/placehrolder.png")} // optional local placeholder if you have one
+                >
+                    <View style={styles.overlay}>
+                        {module === "TravelDate" && isEarliest ? (
+                            <View style={styles.topTagContainer}>
+                                <View style={styles.earliesttag}>
+                                    <Text style={styles.earliestText}>{t("earliest")}</Text>
+                                </View>
+                            </View>
+                        ) : null}
+
+                        <View style={styles.centerContent}>
+                            <Text style={styles.name}>{name}</Text>
+                            <Text style={styles.price}>{t("starts")} {price}</Text>
+                            <View style={styles.tag}>
+                                <Text style={styles.tagText}>{time}</Text>
+                            </View>
                         </View>
                     </View>
-                ) : null}
-
-                <View style={styles.centerContent}>
-                    <Text style={styles.name}>{name}</Text>
-                    <Text style={styles.price}>{t('starts')} {price}</Text>
-                    <View style={styles.tag}>
-                        <Text style={styles.tagText}>{time}</Text>
-                    </View>
-                </View>
-            </View>
-        </ImageBackground>
+                </ImageBackground>
+            </Animated.View>
+        </View>
     );
 };
 
@@ -57,14 +84,18 @@ const styles = StyleSheet.create({
         overflow: "hidden",
         backgroundColor: "#E0E0E0",
     },
+    skeleton: {
+        height: "100%",
+        width: "100%",
+        borderRadius: ScaleFont(20),
+    },
     topTagContainer: {
         position: "absolute",
-        top: -ScaleFont(8),   // ⬅️ was 10 before — move closer to top
+        top: -ScaleFont(8),
         left: 0,
         right: 0,
         alignItems: "center",
     },
-
     image: {
         borderRadius: ScaleFont(16),
     },
@@ -82,16 +113,16 @@ const styles = StyleSheet.create({
         color: "#fff",
         fontSize: ScaleFont(14),
         textAlign: "center",
-        fontFamily: Fonts.PoppinsMedium
+        fontFamily: Fonts.PoppinsMedium,
     },
     price: {
         color: "#fff",
         fontSize: ScaleFont(12),
         textAlign: "center",
-        fontFamily: Fonts.PoppinsRegular
+        fontFamily: Fonts.PoppinsRegular,
     },
     tag: {
-        backgroundColor: "rgba(255,255,255,0.25)",
+        backgroundColor: "rgba(255,255,255,0.45)",
         borderRadius: ScaleFont(20),
         paddingHorizontal: ScaleFont(10),
         paddingVertical: ScaleFont(4),
@@ -108,11 +139,11 @@ const styles = StyleSheet.create({
     tagText: {
         color: "#fff",
         fontSize: ScaleFont(10),
-        fontFamily: Fonts.PoppinsRegular
+        fontFamily: Fonts.PoppinsRegular,
     },
     earliestText: {
         color: "#3F6B96",
         fontSize: ScaleFont(10),
-        fontFamily: Fonts.PoppinsRegular
+        fontFamily: Fonts.PoppinsRegular,
     },
 });

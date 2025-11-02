@@ -70,14 +70,14 @@ const CountryScreen: React.FC = () => {
   });
 
   // Define sections with labels
-const SECTIONS = [
-  { key: 'about', label: t('about_visa') },
-  { key: 'documents', label: t('documents') },
-  { key: 'howToGet', label: `${t('how_to_get')} German ${t('small_visa')}?` },
-  { key: 'companyHighlights', label: t('why_us') },
-  { key: 'sampleVisa', label: t('sample_visa') },
-  { key: 'faq', label: t('faqs') },
-];
+  const SECTIONS = [
+    { key: 'about', label: t('about_visa') },
+    { key: 'documents', label: t('documents') },
+    { key: 'howToGet', label: `${t('how_to_get')} German ${t('small_visa')}?` },
+    { key: 'companyHighlights', label: t('why_us') },
+    { key: 'sampleVisa', label: t('sample_visa') },
+    { key: 'faq', label: t('faqs') },
+  ];
 
   // Capture layout (Y position & height) of each section
   const handleSectionLayout = (key: string) => (event: any) => {
@@ -316,6 +316,24 @@ const SECTIONS = [
   const handleComparePress = () => {
     console.log('Compare pressed');
   };
+  // Get today's date and format it: DD Mon YY
+  const today = new Date();
+  const dateString = today.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: '2-digit',
+  });
+  const subtitleText = `If applied before ${dateString}, 09:00 pm GST`;
+
+  // ✅ Add this for Get Date (3 days from today)
+  const after3Days = new Date(today);
+  after3Days.setDate(after3Days.getDate() + 3);
+
+  const getDateText = `Get on ${after3Days.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric', // or '2-digit' if you want like 25
+  })}`;
 
   return (
     <View style={styles.container}>
@@ -323,7 +341,7 @@ const SECTIONS = [
       <CountryHeader
         countryName={selectedCountry?.name || 'Country'}
         backgroundImage="https://images.unsplash.com/photo-1505761671935-60b3a7427bad"
-        subtitle="If applied before 8 Oct 25, 09:00 pm GST"
+        subtitle={subtitleText}
         badgeText="Get visa in 3 days"
         bannerText="75,000 of Visas processed by Musafir"
         showHeaderTitle={showHeaderTitle}
@@ -396,7 +414,7 @@ const SECTIONS = [
                 price="₹2100"
                 visaType="Tourist e-Visa  •  30 days stay  •  Single entry"
                 stayValidity="90 days within 180 days (rolling)"
-                getDate="Get on 11 Oct 2025"
+                getDate={getDateText}
                 validity="Validity: 60 days"
               />
             </View>

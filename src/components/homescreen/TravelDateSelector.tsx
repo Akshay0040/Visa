@@ -48,16 +48,16 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
   //   }
   // }, [isVisible]);
   useEffect(() => {
-  if (isVisible) {
-    const defaultMonth = selectedDate
-      ? selectedDate.slice(0, 7) + '-01' // YYYY-MM-01
-      : new Date().toISOString().split('T')[0]; // today
+    if (isVisible) {
+      const defaultMonth = selectedDate
+        ? selectedDate.slice(0, 7) + '-01' // YYYY-MM-01
+        : new Date().toISOString().split('T')[0]; // today
 
-    setCurrentMonth(defaultMonth);
-    setTempSelectedDate(selectedDate);
-    setCalendarKey((prev) => prev + 1); // force calendar re-render
-  }
-}, [isVisible]);
+      setCurrentMonth(defaultMonth);
+      setTempSelectedDate(selectedDate);
+      setCalendarKey((prev) => prev + 1); // force calendar re-render
+    }
+  }, [isVisible]);
 
 
 
@@ -216,61 +216,131 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                   },
                 },
               }}
-              dayComponent={({ date, state }) => {
+              // dayComponent={({ date, state }) => {
+              //   if (!date) return null;
+              //   const isSelected = tempSelectedDate === date.dateString;
+              //   const isToday =
+              //     new Date().toISOString().split('T')[0] === date.dateString;
+              //   let textColor = '#000'; // default color
+              //   if (isToday) {
+              //     textColor = '#0087FA'; // ✅ White text
+              //   }
+              //   if (isSelected) {
+              //     textColor = 'white';
+              //   } else if (state === 'disabled') {
+              //     textColor = '#d9d9d9';
+              //   }
+              //   return (
+              //     <TouchableOpacity
+              //       disabled={state === 'disabled'}
+              //       style={{
+              //         alignItems: 'center',
+              //         justifyContent: 'center',
+              //         margin: 2,
+              //       }}
+              //       onPress={() => setTempSelectedDate(date.dateString)}
+              //     >
+              //       <View
+              //         style={{
+              //           width: 36,
+              //           height: 36,
+              //           backgroundColor: isSelected ? '#007AFF' : 'transparent',
+              //           justifyContent: 'center',
+              //           alignItems: 'center',
+              //           borderRadius: 4, // square highlight
+              //         }}
+              //       >
+
+
+              //         <Text
+              //           style={{
+              //             color: textColor,
+              //             fontFamily: Fonts.PoppinsRegular,
+              //           }}
+              //         >
+              //           {date.day}
+              //         </Text>
+
+              //       </View>
+
+              //       {/* small dot for today */}
+              //       {isToday && !isSelected && (
+              //         <View
+              //           style={{
+              //             width: 5,
+              //             height: 5,
+              //             borderRadius: 2.5,
+              //             backgroundColor: '#007AFF',
+              //             marginTop: -5,
+              //           }}
+              //         />
+              //       )}
+              //     </TouchableOpacity>
+              //   );
+              // }}
+              dayComponent={({ date }) => {
                 if (!date) return null;
+
                 const isSelected = tempSelectedDate === date.dateString;
-                const isToday =
-                  new Date().toISOString().split('T')[0] === date.dateString;
-                let textColor = '#000'; // default color
-                if (isToday) {
-                  textColor = '#0087FA'; // ✅ White text
-                }
-                if (isSelected) {
-                  textColor = 'white';
-                } else if (state === 'disabled') {
-                  textColor = '#d9d9d9';
-                }
+                const todayStr = new Date().toISOString().split("T")[0];
+                const isToday = todayStr === date.dateString;
+
+                const today = new Date(todayStr);
+                const current = new Date(date.dateString);
+
+                const isPast = current < today;
+
+                // ✅ Check if this day belongs to a different month
+                const isInCurrentMonth =
+                  new Date(currentMonth).getMonth() === current.getMonth();
+
+                // ✅ default color logic
+                let textColor = "#000";
+                if (!isInCurrentMonth) textColor = "#d9d9d9"; // next or prev month dates gray
+                if (isToday) textColor = "#0087FA";
+                if (isSelected) textColor = "white";
+                if (isPast) textColor = "#d9d9d9";
+
                 return (
                   <TouchableOpacity
-                    disabled={state === 'disabled'}
-                    style={{
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      margin: 2,
+                    disabled={isPast}
+                    onPress={() => {
+                      setTempSelectedDate(date.dateString);
+
+                      // ✅ if selected date belongs to next month, jump to next month
+                      if (!isInCurrentMonth && current > today) {
+                        const jumpMonth = `${current.getFullYear()}-${String(
+                          current.getMonth() + 1
+                        ).padStart(2, "0")}-01`;
+
+                        setCurrentMonth(jumpMonth);
+                        setCalendarKey((prev) => prev + 1);
+                      }
                     }}
-                    onPress={() => setTempSelectedDate(date.dateString)}
+                    style={{ alignItems: "center", justifyContent: "center", margin: 2 }}
                   >
                     <View
                       style={{
                         width: 36,
                         height: 36,
-                        backgroundColor: isSelected ? '#007AFF' : 'transparent',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        borderRadius: 4, // square highlight
+                        backgroundColor: isSelected ? "#007AFF" : "transparent",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        borderRadius: 4,
                       }}
                     >
-
-
-                      <Text
-                        style={{
-                          color: textColor,
-                          fontFamily: Fonts.PoppinsRegular,
-                        }}
-                      >
+                      <Text style={{ color: textColor, fontFamily: Fonts.PoppinsRegular }}>
                         {date.day}
                       </Text>
-
                     </View>
 
-                    {/* small dot for today */}
                     {isToday && !isSelected && (
                       <View
                         style={{
                           width: 5,
                           height: 5,
                           borderRadius: 2.5,
-                          backgroundColor: '#007AFF',
+                          backgroundColor: "#007AFF",
                           marginTop: -5,
                         }}
                       />

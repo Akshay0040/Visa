@@ -132,7 +132,7 @@ const InspireScreen = () => {
       }, 500);
     }
   };
-const [bubbleHeight, setBubbleHeight] = useState(0);
+  const [bubbleHeight, setBubbleHeight] = useState(0);
 
   const onLayout = (event: LayoutChangeEvent) => {
     const { height } = event.nativeEvent.layout;
@@ -202,48 +202,88 @@ const [bubbleHeight, setBubbleHeight] = useState(0);
         //     <Text style={styles.chatBotText}>{item.text}</Text>
         //   </View>
         // </LinearGradient>
-        <View style={{ marginVertical: ScaleFont(20), marginHorizontal: ScaleFont(10) }}>
-          {/* SVG Gradient Background */}
+        // <View style={{ marginVertical: ScaleFont(20), marginHorizontal: ScaleFont(10) }}>
+        //   {/* SVG Gradient Background */}
+        //   <Svg
+        //     height={bubbleHeight || ScaleFont(60)}// same as input container height
+        //     width="61%"
+        //     style={{ borderRadius: ScaleFont(16) }}
+        //   >
+        //     <Defs>
+        //       <SvgLinearGradient id="inputGradient" x1="0" y1="0" x2="1" y2="1">
+        //         <Stop offset="0" stopColor="#c28fff" />
+        //         <Stop offset="1" stopColor="#91b0ff" />
+        //       </SvgLinearGradient>
+        //     </Defs>
+
+        //     <Rect
+        //       x="0"
+        //       y="0"
+        //       width="100%"
+        //       height={bubbleHeight || ScaleFont(60)}
+        //       rx={ScaleFont(16)} // border radius
+        //       fill="url(#inputGradient)"
+        //     />
+        //   </Svg>
+
+        //   <View
+        //     style={{
+        //       position: 'absolute',
+        //       top: ScaleFont(1.5),
+        //       left: ScaleFont(1.5),
+        //       right: ScaleFont(1.5),
+        //       bottom: ScaleFont(1.5),
+        //       flexDirection: 'row',
+        //       backgroundColor: '#fff',
+        //       borderRadius: ScaleFont(14),
+        //       alignSelf: 'flex-start',
+        //       width:'60%'
+
+        //     }}
+        //   >
+        //     <View style={styles.chatBotContainer}>
+        //       <Text style={styles.chatBotText}>{item.text}</Text>
+        //       </View>
+        //   </View>
+
+        // </View>
+
+        <View style={{ marginVertical: ScaleFont(10), marginHorizontal: ScaleFont(10), alignSelf: 'flex-start', width: '70%' }}>
+          {/* Use fixed min height or estimate */}
           <Svg
-            height={bubbleHeight || ScaleFont(60)}// same as input container height
+            height={Math.max(60, item.text.length * 0.8)} // crude estimate
             width="100%"
             style={{ borderRadius: ScaleFont(16) }}
           >
             <Defs>
-              <SvgLinearGradient id="inputGradient" x1="0" y1="0" x2="1" y2="1">
+              <SvgLinearGradient id={`grad-${item.text}`} x1="0" y1="0" x2="1" y2="1">
                 <Stop offset="0" stopColor="#c28fff" />
                 <Stop offset="1" stopColor="#91b0ff" />
               </SvgLinearGradient>
             </Defs>
-
             <Rect
               x="0"
               y="0"
               width="100%"
-             height={bubbleHeight || ScaleFont(60)}
-              rx={ScaleFont(16)} // border radius
-              fill="url(#inputGradient)"
+              height={Math.max(60, item.text.length * 0.8)}
+              rx={ScaleFont(16)}
+              fill={`url(#grad-${item.text})`}
             />
           </Svg>
 
-          {/* Input & Button overlay */}
           <View
             style={{
               position: 'absolute',
-              top: ScaleFont(1.5),
-              left: ScaleFont(1.5),
-              right: ScaleFont(1.5),
-              bottom: ScaleFont(1.5),
-              flexDirection: 'row',
+              top: ScaleFont(2),
+              left: ScaleFont(2),
+              right: ScaleFont(2),
+              bottom: ScaleFont(2),
               backgroundColor: '#fff',
               borderRadius: ScaleFont(14),
-              alignSelf: 'flex-start',
-
+              padding: ScaleFont(10),
             }}
           >
-            <View style={styles.chatBotContainer}>
-              <Text style={styles.chatBotText}>{item.text}</Text>
-              /  </View>
+            <Text style={styles.chatBotText}>{item.text}</Text>
           </View>
         </View>
       );
@@ -324,7 +364,7 @@ const [bubbleHeight, setBubbleHeight] = useState(0);
                 style={{ position: 'absolute' }}
               >
                 <Defs>
-                  <RadialGradient
+                  {/* <RadialGradient
                     id="circleGradient"
                     cx="50%"
                     cy="50%"
@@ -334,6 +374,17 @@ const [bubbleHeight, setBubbleHeight] = useState(0);
                   >
                     <Stop offset="50%" stopColor="#D536F6" />
                     <Stop offset="50%" stopColor="#0AB1BA" />
+                  </RadialGradient> */}
+                  <RadialGradient
+                    id="circleGradient"
+                    cx="75%"
+                    cy="50%"
+                    r="100%"        // 👈 extend to full radius
+                    fx="25%"
+                    fy="50%"
+                  >
+                    <Stop offset="100%" stopColor="#D536F6" />
+                    <Stop offset="0%" stopColor="#0AB1BA" />
                   </RadialGradient>
                 </Defs>
                 <Circle
@@ -344,7 +395,6 @@ const [bubbleHeight, setBubbleHeight] = useState(0);
                 />
               </Svg>
 
-              {/* Inner white circle with the image */}
               <View style={styles.innerCircle}>
                 <FastImage
                   style={styles.inspirelogo}
@@ -575,7 +625,7 @@ const [bubbleHeight, setBubbleHeight] = useState(0);
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: ScaleFont(10),
+    // padding: ScaleFont(10),
   },
   gradientCircle: {
     width: ScaleFont(47),
@@ -655,13 +705,14 @@ const styles = StyleSheet.create({
   chatBotText: {
     color: '#000',
     fontSize: 14,
+
   },
   input: {
     flex: 1,
     fontSize: ScaleFont(14),
   },
   header: {
-    marginTop: ScaleFont(10),
+    marginTop: ScaleFont(30),
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: ScaleFont(15),

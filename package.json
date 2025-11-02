@@ -28,6 +28,7 @@
     "react-native-calendars": "^1.1303.0",
     "react-native-circular-progress": "^1.4.1",
     "react-native-fast-image": "^8.6.3",
+    "react-native-image-zoom-viewer": "^3.0.1",
     "react-native-linear-gradient": "^2.8.3",
     "react-native-localize": "^3.5.4",
     "react-native-paper": "^5.14.5",

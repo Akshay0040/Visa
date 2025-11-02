@@ -14,6 +14,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import visaSelectionMockData from '../../data/visaSelectionMockData.json';
 import { useTranslation } from 'react-i18next';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 
 interface VisaOption {
   id: string;
@@ -188,22 +189,26 @@ const VisaSelectionModal: React.FC<Props> = ({
     setShowInfo(showInfo === categoryId ? null : categoryId);
   };
 
-  const handleContinue = () => {
-    setLoading(true);
-    setError(null);
+  // const handleContinue = () => {
+  //   setLoading(true);
+  //   setError(null);
 
-    // Simulate API call with error handling
-    setTimeout(() => {
-      // Simulate random API failure for testing
-      if (Math.random() < 0.1) {
-        // 10% chance of failure
-        setError('Unable to fetch visa details. Please try again.');
-        setLoading(false);
-      } else {
-        setLoading(false);
-        onClose();
-      }
-    }, 500);
+  //   // Simulate API call with error handling
+  //   setTimeout(() => {
+  //     // Simulate random API failure for testing
+  //     if (Math.random() < 0.1) {
+  //       // 10% chance of failure
+  //       setError('Unable to fetch visa details. Please try again.');
+  //       setLoading(false);
+  //     } else {
+  //       setLoading(false);
+  //       onClose();
+  //     }
+  //   }, 500);
+  // };
+
+  const handleContinue = () => {
+    onClose();             // just close modal
   };
 
   const handleRetry = () => {
@@ -317,7 +322,8 @@ const VisaSelectionModal: React.FC<Props> = ({
     >
       <View style={styles.modalOverlay}>
         <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-          <Text style={styles.closeButtonText}>✕</Text>
+          {/* <Text style={styles.closeButtonText}>✕</Text> */}
+          <Icon name="close" size={24} color="#000000" />
         </TouchableOpacity>
         <View style={styles.modalContainer}>
           {/* Visa Details Card - matches VisaInfoCard design exactly */}
@@ -382,7 +388,10 @@ const VisaSelectionModal: React.FC<Props> = ({
             {!loading && visaCategories.map(renderCategory)}
             {/* Footer */}
             <View style={styles.footer}>
-              <TouchableOpacity
+              <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
+                <Text style={styles.continueButtonText}>Continue</Text>
+              </TouchableOpacity>
+              {/* <TouchableOpacity
                 style={[
                   styles.continueButton,
                   loading && styles.disabledButton,
@@ -395,7 +404,7 @@ const VisaSelectionModal: React.FC<Props> = ({
                 ) : (
                   <Text style={styles.continueButtonText}>Continue</Text>
                 )}
-              </TouchableOpacity>
+              </TouchableOpacity> */}
             </View>
           </ScrollView>
         </View>

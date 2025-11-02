@@ -323,14 +323,15 @@ export default function TabSelector() {
       {/* -------- Destination Tab -------- */}
       {active === 'destination' && (
         <>
-          <Card style={styles.searchCard}>
-            <View style={styles.searchRow}>
+         <Card style={styles.dateFieldCard}>
+              <View style={styles.dateFieldRow}>
+                {/* <Text style={styles.dateFieldPlaceholder}> */}
               <TouchableOpacity
                 style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}
                 onPress={() => setShowDestinationModal(true)}
                 activeOpacity={0.8}
               >
-                <Text style={styles.searchInput} numberOfLines={1}>
+                <Text style={styles.dateFieldPlaceholder} numberOfLines={1}>
                   {t('search_by_country_or_city')}
                 </Text>
                 <Image
@@ -603,7 +604,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   searchInput: {
-    color: '#3F6B96',
+    color: '#B5B5B5',
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
     width: "93%",

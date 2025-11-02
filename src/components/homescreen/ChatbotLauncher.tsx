@@ -144,8 +144,8 @@ const styles = StyleSheet.create({
     //   ? { shadowColor: '#D536F6', shadowRadius: 12 }
     //   : {}),
     position: 'absolute',
-    width: ScaleFont(70),
-    height: ScaleFont(70),
+    width: ScaleFont(65),
+    height: ScaleFont(65),
     borderRadius: ScaleFont(35),
     // backgroundColor: '#D536F6',
     opacity: Platform.OS === 'ios' ? 0.3 : 0.2,
@@ -185,8 +185,8 @@ const styles = StyleSheet.create({
     // overflow: 'hidden',
   },
   iconImage: {
-    width: ScaleFont(30),
-    height: ScaleFont(30),
+    width: ScaleFont(50),
+    height: ScaleFont(50),
   },
 });
 

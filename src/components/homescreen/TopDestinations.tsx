@@ -13,6 +13,8 @@ import { Fonts } from '../../common/Fonts';
 import ApiService from '../../services/ApiService';
 import TopDestinationsSkeleton from '../skeletons/TopDestinationsSkeleton';
 import { useTranslation } from "react-i18next";
+import TopDestinationCardSkeleton from '../skeletons/TopDestinationCardSkeleton';
+import LinearGradient from 'react-native-linear-gradient';
 
 
 interface DestinationItem {
@@ -32,9 +34,105 @@ const chunkArray = (arr: DestinationItem[], size: number) => {
     }
     return result;
 };
+const TopDestinationCard = ({ dest }: { dest: DestinationItem }) => {
+    const [imgLoaded, setImgLoaded] = React.useState(false);
 
+    return (
+        // <TouchableOpacity key={dest.id} style={styles.card}>
+
+        //     {!imgLoaded && <TopDestinationCardSkeleton />}
+
+        //     <Image
+        //         source={{ uri: dest.image }}
+        //         style={[
+        //             styles.image,
+        //             {
+        //                 position: imgLoaded ? "relative" : "absolute",
+        //                 opacity: imgLoaded ? 1 : 0,
+        //             },
+        //         ]}
+        //         onLoad={() => setImgLoaded(true)}
+        //     />
+
+        //     {imgLoaded && (
+        //         <>
+        //             {dest.visaType && (
+        //                 <View style={styles.visaBadgeContainer}>
+        //                     <View style={styles.visaBadge}>
+        //                         <Text style={styles.visaText}>{dest.visaType}</Text>
+        //                     </View>
+        //                 </View>
+        //             )}
+
+        //             {/* <View style={styles.bottomBlurContainer}>
+        //                 <Image
+        //                     source={{ uri: dest.image }}
+        //                     style={[styles.bottomBlurImage, { transform: [{ scale: 2 }] }]}
+        //                     blurRadius={4}
+        //                 />
+
+        //                 <View style={styles.bottomOverlayContent}>
+        //                     <View style={styles.leftSide}>
+        //                         <Text style={styles.country}>{dest.country}</Text>
+        //                         <Text style={styles.price}>Starts ₹{dest.price}</Text>
+        //                     </View>
+        //                     <View style={{ marginBottom: 20 }}>
+        //                         <Text style={styles.duration}>In {dest.duration}</Text>
+        //                     </View>
+        //                 </View>
+        //             </View> */}
+        //         </>
+        //     )}
+        // </TouchableOpacity>
+
+
+        <TouchableOpacity key={dest.id} style={styles.card}>
+            {!imgLoaded && <TopDestinationCardSkeleton />}
+            {/* <Image source={{ uri: dest.image }} style={styles.image} /> */}
+
+            <Image
+                source={{ uri: dest.image }}
+                style={[
+                    styles.image,
+                    {
+                        position: imgLoaded ? "relative" : "absolute",
+                        opacity: imgLoaded ? 1 : 0,
+                    },
+                ]}
+                onLoad={() => setImgLoaded(true)}
+            />
+
+            {dest.visaType && (
+                <View style={styles.visaBadgeContainer}>
+                    <View style={styles.visaBadge}>
+                        <Text style={styles.visaText}>{dest.visaType}</Text>
+                    </View>
+                </View>
+            )}
+
+            {/* Gradient overlay at the bottom */}
+            <LinearGradient
+                colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.5)', 'rgba(0,0,0,0.7)']}
+                locations={[0, 0.4878, 1]}
+                style={styles.gradientOverlay}
+            >
+                <View style={styles.overlay}>
+                    <View style={styles.leftSide}>
+                        <Text style={styles.country}  numberOfLines={1} adjustsFontSizeToFit
+                            minimumFontScale={0.9}>{dest.country}</Text>
+                        <Text style={styles.price}>Starts ₹{dest.price}</Text>
+                    </View>
+
+                    <View style={styles.durationBadge}>
+                        <Text style={styles.duration}>In {dest.duration}</Text>
+                    </View>
+                </View>
+            </LinearGradient>
+        </TouchableOpacity>
+    );
+};
 const TopDestinations = () => {
-     const { t } = useTranslation();
+    const { t } = useTranslation();
     const destinations1: DestinationItem[] = [
         {
             id: '1',
@@ -124,7 +222,7 @@ const TopDestinations = () => {
     const chunks = chunkArray(destinations, 2); // 2 cards per column
 
 
-    const renderColumn1 = ({ item }: { item: DestinationItem[] }) => (
+    const renderColumn2 = ({ item }: { item: DestinationItem[] }) => (
         <View style={styles.column}>
             {item.map((dest) => (
                 <TouchableOpacity key={dest.id} style={styles.card}>
@@ -152,47 +250,22 @@ const TopDestinations = () => {
             ))}
         </View>
     );
+    const renderColumn1 = ({ item }: { item: DestinationItem[] }) => (
+        <View style={styles.column}>
+            {item.map((dest) => (
 
+                <TopDestinationCard key={dest.id} dest={dest} />
+
+
+
+            ))}
+        </View>
+    );
     const renderColumn = ({ item }: { item: DestinationItem[] }) => (
         <View style={styles.column}>
             {item.map((dest) => (
-                <TouchableOpacity key={dest.id} style={styles.card}>
-                    {/* Main image */}
-                    <Image source={{ uri: dest.image }} style={styles.image} />
+                <TopDestinationCard key={dest.id} dest={dest} />
 
-                    {/* Visa badge */}
-                    {dest.visaType && (
-                        <View style={styles.visaBadgeContainer}>
-                            <View style={styles.visaBadge}>
-                                <Text style={styles.visaText}>{dest.visaType}</Text>
-                            </View>
-                        </View>
-                    )}
-
-                    {/* Bottom blur container */}
-                    <View style={styles.bottomBlurContainer}>
-                        {/* Blurred image */}
-                        <Image
-                            source={{ uri: dest.image }}
-                            // style={styles.bottomBlurImage}
-                            style={[styles.bottomBlurImage, { transform: [{ scale: 2 }] }]}
-                            blurRadius={4} // adjust blur strength
-                        />
-
-                        {/* Overlay content on top of blur */}
-                        <View style={styles.bottomOverlayContent}>
-                            <View style={styles.leftSide}>
-                                <Text style={styles.country} numberOfLines={1}
-                                    adjustsFontSizeToFit
-                                    minimumFontScale={0.7}>{dest.country}</Text>
-                                <Text style={styles.price}>Starts ₹{dest.price}</Text>
-                            </View>
-                            <View style={{ marginBottom:ScaleFont(20)}}>
-                                <Text style={styles.duration}>In {dest.duration}</Text>
-                            </View>
-                        </View>
-                    </View>
-                </TouchableOpacity>
             ))}
         </View>
     );
@@ -228,8 +301,26 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
         borderBottomLeftRadius: 20,
         borderBottomRightRadius: 20,
-        
+
     },
+    gradientOverlay: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: 90,
+    },
+    durationBadge: {
+        backgroundColor: 'rgba(255, 255, 255, 0.42)',
+        paddingHorizontal: 10,
+        // paddingVertical: 1,
+        borderTopLeftRadius: 20,
+        borderBottomLeftRadius: 20,
+        position: 'absolute',
+        marginBottom: 15,
+        right: 0,
+    },
+
     bottomBlurImage: {
         position: 'absolute',
         width: '100%',
@@ -264,7 +355,7 @@ const styles = StyleSheet.create({
     },
     image: {
         width: '100%',
-        height: 180,
+        height: "100%",
         resizeMode: 'cover',
     },
     visaBadgeContainer: {
@@ -285,53 +376,64 @@ const styles = StyleSheet.create({
         fontFamily: Fonts.PoppinsRegular,
     },
     overlay: {
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
+        // position: 'absolute',
+        // bottom: 0,
+        // left: 0,
+        // right: 0,
+        // flexDirection: 'row',
+        // justifyContent: 'space-between',
+        // alignItems: 'center',
+        // paddingTop: 8,
+        // paddingStart: 8,
+        // paddingBottom: 8,
+        // borderBottomLeftRadius: 12,
+        // borderBottomRightRadius: 12,
+        // overflow: 'hidden',
+        // // backgroundColor: 'rgba(0,0,0,0.3)',
+        flex: 1,
         flexDirection: 'row',
         justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingTop: 8,
-        paddingStart: 8,
-        paddingBottom: 8,
-        borderBottomLeftRadius: 12,
-        borderBottomRightRadius: 12,
-        overflow: 'hidden',
-        // backgroundColor: 'rgba(0,0,0,0.3)',
+        alignItems: 'flex-end',
+        padding: 10,
     },
     leftSide: {
-        flexDirection: 'column',
-        marginBottom:ScaleFont(20)
+        // flexDirection: 'column',
+        // marginBottom: ScaleFont(20),
+        flex: 1,
     },
 
     country: {
-        fontSize: ScaleFont(14),
-        color: '#fff',
-        fontFamily: Fonts.PoppinsMedium,
-        width: ScaleFont(100),
+        // fontSize: ScaleFont(14),
+        // color: '#fff',
+        // fontFamily: Fonts.PoppinsMedium,
+        width: ScaleFont(90),
+        fontFamily: 'Poppins',
+        fontWeight: '500',
+        fontSize: 14,
+        color: '#ffffff',
+        marginBottom: 4,
     },
     price: {
         color: '#fff',
         fontSize: ScaleFont(12),
         fontFamily: Fonts.PoppinsRegular,
-       
+
+
 
     },
     duration: {
         color: '#fff',
         fontSize: ScaleFont(12),
-        backgroundColor: 'rgba(255, 255, 255, 0.53)',
+        // backgroundColor: 'rgba(255, 255, 255, 0.53)',
         // paddingHorizontal: 8,
         paddingVertical: 6,
         borderTopLeftRadius: 20,
         borderBottomLeftRadius: 20,
-        paddingStart: 5,
-        paddingEnd:15,
+
     },
     card: {
-        width: Platform.OS === 'ios' ? ScaleFont(180) : ScaleFont(175), 
-         height: ScaleFont(212), 
+        width: Platform.OS === 'ios' ? ScaleFont(180) : ScaleFont(175),
+        height: ScaleFont(212),
         borderRadius: 20,
         borderWidth: 3,
         borderColor: '#F2F2F8',

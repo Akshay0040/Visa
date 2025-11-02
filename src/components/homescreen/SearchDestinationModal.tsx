@@ -156,7 +156,7 @@ const { t } = useTranslation();
     return (
         <Modal
             visible={visible}
-            animationType="slide"
+            animationType="none"
             transparent
             presentationStyle="overFullScreen"
 
