@@ -47,7 +47,6 @@ export interface ApplicationStep {
   isCompleted: boolean;
   isAvailable: boolean;
   stepType: 'binary' | 'incremental';
-  totalFields?: number;
   completedFields?: number;
   screens: ScreenConfig[]; // Multiple screens within a step
   currentScreenIndex: number; // Track which screen user is on
@@ -84,7 +83,6 @@ export const mockApplicationConfig: ApplicationConfig = {
       isCompleted: false,
       isAvailable: true,
       stepType: 'incremental',
-      totalFields: 6, // 1 file upload + 5 review fields
       completedFields: 0,
       currentScreenIndex: 0,
       screens: [
@@ -165,99 +163,6 @@ export const mockApplicationConfig: ApplicationConfig = {
         },
       ],
     },
-    // {
-    //     id: 2,
-    //     stepNumber: 2,
-    //     title: "Personal details",
-    //     description: "Provide your personal information",
-    //     progressPercentage: 0,
-    //     isCompleted: false,
-    //     isAvailable: true,
-    //     stepType: 'incremental',
-    //     totalFields: 8,
-    //     completedFields: 0,
-    //     currentScreenIndex: 0,
-    //     screens: [
-    //         {
-    //             id: 'personal-info',
-    //             screenType: 'form',
-    //             title: 'Personal information',
-    //             description: 'Fill in your personal details',
-    //             fields: [
-    //                 {
-    //                     id: 'email',
-    //                     fieldType: 'email',
-    //                     label: 'Email address',
-    //                     placeholder: 'Enter email address',
-    //                     required: true,
-    //                     validation: {
-    //                         pattern: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$',
-    //                         customMessage: 'Please enter a valid email address'
-    //                     }
-    //                 },
-    //                 {
-    //                     id: 'phone',
-    //                     fieldType: 'phone',
-    //                     label: 'Phone number',
-    //                     placeholder: 'Enter phone number',
-    //                     required: true
-    //                 },
-    //                 {
-    //                     id: 'address',
-    //                     fieldType: 'text',
-    //                     label: 'Current address',
-    //                     placeholder: 'Enter your current address',
-    //                     required: true,
-    //                     validation: {
-    //                         minLength: 10,
-    //                         customMessage: 'Address must be at least 10 characters'
-    //                     }
-    //                 },
-    //                 {
-    //                     id: 'city',
-    //                     fieldType: 'text',
-    //                     label: 'City',
-    //                     placeholder: 'Enter city',
-    //                     required: true
-    //                 },
-    //                 {
-    //                     id: 'country',
-    //                     fieldType: 'dropdown',
-    //                     label: 'Country of residence',
-    //                     placeholder: 'Select country',
-    //                     required: true
-    //                 },
-    //                 {
-    //                     id: 'occupation',
-    //                     fieldType: 'text',
-    //                     label: 'Occupation',
-    //                     placeholder: 'Enter your occupation',
-    //                     required: true
-    //                 },
-    //                 {
-    //                     id: 'maritalStatus',
-    //                     fieldType: 'dropdown',
-    //                     label: 'Marital status',
-    //                     placeholder: 'Select marital status',
-    //                     required: true,
-    //                     options: [
-    //                         { label: 'Single', value: 'single' },
-    //                         { label: 'Married', value: 'married' },
-    //                         { label: 'Divorced', value: 'divorced' },
-    //                         { label: 'Widowed', value: 'widowed' }
-    //                     ]
-    //                 },
-    //                 {
-    //                     id: 'emergencyContact',
-    //                     fieldType: 'phone',
-    //                     label: 'Emergency contact',
-    //                     placeholder: 'Enter emergency contact number',
-    //                     required: false
-    //                 }
-    //             ]
-    //         }
-    //     ]
-    // },
     {
       id: 2,
       stepNumber: 2,
@@ -267,7 +172,6 @@ export const mockApplicationConfig: ApplicationConfig = {
       isCompleted: false,
       isAvailable: true,
       stepType: 'incremental',
-      totalFields: 3,
       completedFields: 0,
       currentScreenIndex: 0,
       screens: [
@@ -308,7 +212,6 @@ export const mockApplicationConfig: ApplicationConfig = {
       isCompleted: false,
       isAvailable: true,
       stepType: 'incremental',
-      totalFields: 3, // email + 3 uploads
       completedFields: 0,
       currentScreenIndex: 0,
       screens: [
@@ -362,7 +265,6 @@ export const mockApplicationConfig: ApplicationConfig = {
       isCompleted: false,
       isAvailable: true,
       stepType: 'binary',
-      totalFields: 1,
       completedFields: 0,
       currentScreenIndex: 0,
       screens: [
@@ -385,6 +287,11 @@ export const mockApplicationConfig: ApplicationConfig = {
 
 // Enhanced Application Service
 export class ApplicationService {
+  static getRequiredFieldCount(screen: ScreenConfig): number {
+    if (!screen.fields) return 0;
+    return screen.fields.filter(field => field.required).length;
+  }
+
   /**
    * Fetch application configuration from backend
    */
@@ -413,17 +320,27 @@ export class ApplicationService {
    * Calculate progress for the entire step based on all screens and fields
    */
   static calculateStepProgress(
-    step: ApplicationStep,
-    completedFields: number,
+    screen: ScreenConfig,
+    formData: Record<string, any>,
   ): number {
-    if (step.stepType === 'binary') {
-      return completedFields >= step.totalFields! ? 100 : 0;
-    } else {
-      const percentage = Math.round(
-        (completedFields / step.totalFields!) * 100,
-      );
-      return Math.min(percentage, 100);
+    if (!screen.fields) return 0;
+
+    const requiredFields = screen.fields.filter(f => f.required);
+    if (requiredFields.length === 0) return 100; // No required fields means auto complete
+
+    let completedCount = 0;
+
+    for (const field of requiredFields) {
+      const value = formData[field.id];
+      if (value && value.toString().trim() !== '') {
+        completedCount++;
+      }
     }
+
+    const percentage = Math.round(
+      (completedCount / requiredFields.length) * 100,
+    );
+    return Math.min(percentage, 100);
   }
 
   /**
@@ -431,27 +348,33 @@ export class ApplicationService {
    */
   static async updateStepFields(
     stepId: number,
-    completedFields: number,
+    screenId: string,
+    formData: Record<string, any>,
   ): Promise<number> {
     await new Promise(resolve => setTimeout(resolve, 200));
 
     const step = mockApplicationConfig.steps.find(s => s.id === stepId);
-    if (!step) {
-      throw new Error(`Step ${stepId} not found`);
+    if (!step) throw new Error(`Step ${stepId} not found`);
+
+    const screen = step.screens.find(sc => sc.id === screenId);
+    if (!screen) throw new Error(`Screen ${screenId} not found`);
+
+    // Calculate progress dynamically
+    const progress = this.calculateStepProgress(screen, formData);
+
+    // Update step progress only for this screen
+    step.progressPercentage = progress;
+
+    // If this screen is 100% complete and it’s not the last one, reset to 0 when moving next
+    if (progress === 100 && step.currentScreenIndex < step.screens.length - 1) {
+      console.log(
+        `Screen ${screenId} completed (100%). On Next → reset progress to 0%.`,
+      );
     }
 
-    step.completedFields = completedFields;
-    const progressPercentage = this.calculateStepProgress(
-      step,
-      completedFields,
-    );
-    step.progressPercentage = progressPercentage;
+    console.log(`Step ${stepId} (${screenId}) progress: ${progress}%`);
 
-    console.log(
-      `Step ${stepId}: ${completedFields}/${step.totalFields} fields completed (${progressPercentage}%)`,
-    );
-
-    return progressPercentage;
+    return progress;
   }
 
   /**
@@ -465,13 +388,16 @@ export class ApplicationService {
 
     if (step.currentScreenIndex < step.screens.length - 1) {
       step.currentScreenIndex++;
+      step.progressPercentage = 0; // Reset circular progress
       console.log(
-        `Moved to screen ${step.currentScreenIndex + 1} of step ${stepId}`,
+        `Moved to screen ${
+          step.currentScreenIndex + 1
+        } of step ${stepId} — progress reset to 0%`,
       );
       return true;
     }
 
-    return false; // No more screens in this step
+    return false;
   }
 
   /**
