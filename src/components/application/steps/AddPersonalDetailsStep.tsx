@@ -9,12 +9,16 @@ interface AddPersonalStepProps {
   fields: any[];
   onFieldUpdate: (id: string, value: string) => void;
   onProgressUpdate?: (completedFields: number) => void; // <-- PARENT expects *count*, not percent
+  description?: string;     // ✅ new
+  screenIcon?: any;         // ✅ new
 }
 
 const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
   fields,
   onFieldUpdate,
   onProgressUpdate,
+  description,
+  screenIcon,
 }) => {
   // ✅ extract file fields
   const uploadItems = fields.filter(f => f.fieldType === 'file');
@@ -118,9 +122,11 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <InfoNote
-        text="Your details are secure and will only be used for your visa application."
-        icon={require('../../../assets/trust_icon.png')}
+        text={description || "Your details are secure and will only be used for your visa application."}
+        icon={screenIcon || require('../../../assets/trust_icon.png')}
+        iconSize={20}
       />
+
 
       {/* ✅ Dynamic Email/Phone Input */}
       {inputField && (
@@ -158,7 +164,7 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
         />
       ))}
 
-      <Text style={styles.footerText}>Supports .png, .jpg, .pdf</Text>
+      {/* <Text style={styles.footerText}>Supports .png, .jpg, .pdf</Text> */}
     </ScrollView>
   );
 };

@@ -35,6 +35,7 @@ import { useRoute } from '@react-navigation/native';
 import ApiService from '../services/ApiService';
 import { useTranslation } from 'react-i18next';
 import CommonToast from '../common/CommonToast';
+import { useApiLanguage } from '../hooks/useApiLanguage';
 
 const { height } = Dimensions.get('window');
 
@@ -49,7 +50,11 @@ const CountryScreen: React.FC = () => {
   const [faqData, setFaqData] = useState<any[]>([]);
   const [faqLoading, setFaqLoading] = useState(true);
   const [faqError, setFaqError] = useState<string | null>(null);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  const currentLang = useApiLanguage();
+
+  console.log("currentLang....", currentLang)
 
   const scrollViewRef = useRef<ScrollView>(null);
   const tabScrollViewRef = useRef<ScrollView>(null); // 👈 NEW: Reference for horizontal tab scroll
@@ -165,23 +170,27 @@ const CountryScreen: React.FC = () => {
     try {
       setFaqLoading(true);
       const response = await ApiService.request<any>(
-        `countries/FAQs`,
-        { CountryCode: countryCode, Language: 'en-US' },
+        `countries/FAQs?CountryCode=${countryCode}&Language=${currentLang}`,
+        {},
         'GET',
+        true // ✅ do NOT append language again
       );
-      console.log('✅ Raw FAQ API Response:', response);
+
+
+      console.log("✅ Raw FAQ API Response:", response);
 
       const parsedFaqs =
-        response?.Response?.flatMap((section: any) =>
-          section.Items.map((item: any) => ({
-            question: item.Question,
-            answer: item.Answer,
-            category: section.Name,
-          })),
+        response?.response?.flatMap((section: any) =>
+          section.items?.map((item: any) => ({
+            question: item.question,
+            answer: item.answer,
+            category: section.name,
+          })) || []
         ) || [];
-      console.log('🧩 Parsed FAQs:', parsedFaqs);
 
+      console.log("🧩 Parsed FAQs:", parsedFaqs);
       setFaqData(parsedFaqs);
+
       setFaqError(null);
     } catch (error: any) {
       console.log('❌ FAQ API Error:', error);
@@ -202,7 +211,7 @@ const CountryScreen: React.FC = () => {
       setFaqError('No country selected');
       setFaqLoading(false);
     }
-  }, [selectedCountry]);
+  }, [selectedCountry, i18n.language]);
 
   // Loading state
   // ✅ NEW — Use your FAQ loading state instead
@@ -420,7 +429,7 @@ const CountryScreen: React.FC = () => {
                 stayValidity="90 days within 180 days (rolling)"
                 getDate={getDateText}
                 validity="Validity: 60 days"
-                onShowToast={showToast} 
+                onShowToast={showToast}
                 countryName={selectedCountry?.name}
               />
             </View>

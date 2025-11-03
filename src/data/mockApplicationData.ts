@@ -219,8 +219,7 @@ export const mockApplicationConfig: ApplicationConfig = {
           id: 'personal-details',
           screenType: 'upload', // custom upload UI
           title: 'Personal details',
-          description:
-            'Your details are secure and will only be used for your visa application.',
+          description:'Your details are secure and will only be used for your visa application.',
           icon: require('../assets/trust_icon.png'),
           fields: [
             {
@@ -234,7 +233,7 @@ export const mockApplicationConfig: ApplicationConfig = {
               id: 'id-photo',
               fieldType: 'file',
               label: 'Emirates ID',
-              required: true,
+              required: false,
               icon: require('../assets/upload_passport.png'),
             },
             // {

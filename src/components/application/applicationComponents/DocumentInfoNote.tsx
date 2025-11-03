@@ -8,16 +8,20 @@ import { Fonts } from '../../../common/Fonts';
 interface InfoNoteProps {
     text: string; // message text
     icon?: any;   // optional icon source
+    iconSize?: number;
 }
 
-const DocumentInfoNote: React.FC<InfoNoteProps> = ({ text, icon }) => {
+const DocumentInfoNote: React.FC<InfoNoteProps> = ({ text, icon, iconSize }) => {
     return (
         <View style={styles.noteContainer}>
             {/* Document Icon Container */}
             <View style={styles.iconCircle}>
                 <Image
                     source={icon} // 👈 replace with your document icon
-                    style={styles.icon}
+                    style={[
+                        styles.icon,
+                        { width: ScaleFont(iconSize || 14), height: ScaleFont(iconSize || 14) }
+                    ]}
                 />
             </View>
 
@@ -32,10 +36,10 @@ export default DocumentInfoNote;
 const styles = StyleSheet.create({
     noteContainer: {
         flexDirection: "row",
-        alignItems: "center",
+        alignItems: "flex-start",
         backgroundColor: "#E8F2FF", // soft blue background
         borderRadius: ScaleFont(12),
-        padding: ScaleFont(12),
+        padding: ScaleFont(10),
         marginBottom: ScaleFont(20),
         width: "100%", // 👈 same width as upload container
     },
@@ -49,7 +53,7 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         alignItems: "center",
         marginRight: ScaleFont(10),
-        marginBottom: ScaleFont(30)
+        marginBottom: ScaleFont(10)
     },
     icon: {
         width: ScaleFont(14),
