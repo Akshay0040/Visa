@@ -16,7 +16,7 @@ type Props = {
 
 const CustomToast: React.FC<Props> = ({
   visible,
-  type = "success",
+  type,
   message,
   duration,
   onHide,
