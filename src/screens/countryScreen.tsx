@@ -428,7 +428,8 @@ const CountryScreen: React.FC = () => {
 
             {/* How to Get + Security + What You Get */}
             <View onLayout={handleSectionLayout('howToGet')}>
-              <HowToGetVisaSection />
+              <HowToGetVisaSection countryName={selectedCountry?.name} code={selectedCountry?.code} />
+
             </View>
 
             {/* Company Highlight */}

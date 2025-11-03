@@ -70,12 +70,11 @@ export default function Navbar({ username = "A", loading = false }) {
         />
         <View style={styles.rightGroup}>
 
-          <View>
+          {/* <View>
             <TouchableOpacity
               // style={styles.langButton}
               onPress={() => setLangVisible(!langVisible)}
             >
-              {/* <Text style={styles.langText}>{i18n.language.toUpperCase()}</Text> */}
               <Icon name="language" size={ScaleFont(25)} color="#0087FA" />
             </TouchableOpacity>
 
@@ -89,7 +88,7 @@ export default function Navbar({ username = "A", loading = false }) {
                 </TouchableOpacity>
               </View>
             )}
-          </View>
+          </View> */}
 
           <TouchableOpacity
             style={styles.flagContainer}

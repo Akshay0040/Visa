@@ -13,6 +13,7 @@ import { Destination } from "../components/homescreen/RequestDestinationModal";
 import VisaModeScreen from "../screens/VisaModeScreen";
 import TravelDateScreen from "../screens/TravelDateScreen";
 import LoginScreen from "../screens/LoginScreen";
+import { RegisterScreen } from "../components/login/RegisterScreen";
 
 export type RootStackParamList = {
     OnBoarding: undefined;
@@ -27,7 +28,9 @@ export type RootStackParamList = {
         fromDatePicker?: boolean;
     };
     LoginScreen: undefined;
-
+    RegisterScreen:undefined
+    // VerificationScreen: undefined;
+    // LoginDetails: undefined;
 
 };
 
@@ -42,7 +45,9 @@ const AppNavigator = () => {
                 const data = await getUserData();
                 if (data.nationality && data.residency) {
                     // ✅ User has already completed onboarding
+                    // setInitialRoute("RegisterScreen");
                     setInitialRoute("DashBoard");
+
                 } else {
                     // 🆕 New user — go to onboarding
                     setInitialRoute("OnBoarding");
@@ -81,6 +86,9 @@ const AppNavigator = () => {
                 <Stack.Screen name="CountryScreen" component={CountryScreen} />
                 <Stack.Screen name="VisaModeScreen" component={VisaModeScreen} />
                 <Stack.Screen name="TravelDateScreen" component={TravelDateScreen} />
+                {/* <Stack.Screen name="VerificationScreen" component={VerificationScreen} />
+                <Stack.Screen name="LoginDetails" component={LoginDetails} /> */}
+                <Stack.Screen name="RegisterScreen" component={RegisterScreen} />
 
             </Stack.Navigator>
         </NavigationContainer>

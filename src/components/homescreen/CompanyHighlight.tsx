@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -11,45 +11,73 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
+import ApiService from '../../services/ApiService'; // 👈 adjust path if needed
+import CompanyHighlightSkeleton from '../skeletons/CompanyHighlightSkeleton';
 
 const CompanyHighlight = () => {
-  const [brandingData] = useState({
-    mainBranding: '10+ years of visa expertise',
-    trustBanner: 'Trusted by 50,000+ travelers for faster visa approvals',
-    valuePropositions: [
-      {
-        title: 'Document Review',
-        description: 'We verify your documents to reduce rejection risk.',
-      },
-      {
-        title: 'Step-by-Step Guidance',
-        description:
-          'From eligibility to submission, we guide you throughout the process.',
-      },
-      {
-        title: 'Faster Approvals',
-        description: 'Our optimized process speeds up your application.',
-      },
-    ],
-    contactDetails: {
-      whatsapp: '+1234567890',
-      phone: '+1234567890',
-      email: 'support@visaservice.com',
-    },
-  });
+  const [brandingData, setBrandingData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleWhatsApp = () => {
-    const phoneNumber = brandingData.contactDetails.whatsapp.replace(/\+/g, '');
-    Linking.openURL(`whatsapp://send?phone=${phoneNumber}`);
+  useEffect(() => {
+    const fetchCompanyHighlight = async () => {
+      try {
+        const response = await ApiService.request<any>(
+          'countries/companyhighlights?EntityId=68df7149872198361965b962',
+          {},
+          'GET',
+        );
+
+        if (
+          response?.context?.statusCode === 200 &&
+          response?.response?.length
+        ) {
+          const aboutUs = response.response[0]?.aboutUs?.contents;
+          const localized = aboutUs?.localized?.['en-US'];
+
+          const formattedData = {
+            mainBranding: localized?.header || '',
+            trustBanner: localized?.subHeader || '',
+            valuePropositions: localized?.cards || [],
+            contactIcons: aboutUs?.contactUs || [],
+          };
+
+          setBrandingData(formattedData);
+        } else {
+          setError('No company highlight data found');
+        }
+      } catch (err: any) {
+        console.error('❌ API Fetch Error:', err);
+        setError('Failed to load company highlight');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCompanyHighlight();
+  }, []);
+
+  const handleContactPress = (iconName: string) => {
+    if (iconName.includes('whatsapp')) {
+      Linking.openURL('https://wa.me/1234567890');
+    } else if (iconName.includes('phone')) {
+      Linking.openURL('tel:+1234567890');
+    } else if (iconName.includes('email')) {
+      Linking.openURL('mailto:support@visaservice.com');
+    }
   };
 
-  const handleCall = () => {
-    Linking.openURL(`tel:${brandingData.contactDetails.phone}`);
-  };
+  if (loading) {
+    return <CompanyHighlightSkeleton />;
+  }
 
-  const handleEmail = () => {
-    Linking.openURL(`mailto:${brandingData.contactDetails.email}`);
-  };
+  if (error || !brandingData) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text style={styles.errorText}>{error || 'No data found'}</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -59,14 +87,14 @@ const CompanyHighlight = () => {
         end={{ x: 1, y: 1 }}
         style={styles.gradientContainer}
       >
-        {/* Main Branding */}
+        {/* Header */}
         <View style={styles.brandingSection}>
           <Text style={styles.mainBrandingText}>
             {brandingData.mainBranding}
           </Text>
         </View>
 
-        {/* Horizontal FlatList for Value Propositions */}
+        {/* Value Propositions */}
         <FlatList
           data={brandingData.valuePropositions}
           horizontal
@@ -88,43 +116,31 @@ const CompanyHighlight = () => {
           )}
         />
 
-        {/* Communication Buttons */}
+        {/* Contact Buttons */}
         <View style={styles.communicationButtons}>
-          <TouchableOpacity
-            onPress={handleWhatsApp}
-            style={styles.iconButton}
-            activeOpacity={0.7}
-          >
-            <Image
-              source={require('../../assets/whatsapp.png')}
-              style={styles.starIcon}
-            />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={handleCall}
-            style={styles.iconButton}
-            activeOpacity={0.7}
-          >
-            <Image
-              source={require('../../assets/phone.png')}
-              style={styles.starIcon}
-            />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={handleEmail}
-            style={styles.iconButton}
-            activeOpacity={0.7}
-          >
-            <Image
-              source={require('../../assets/email.png')}
-              style={styles.starIcon}
-            />
-          </TouchableOpacity>
+          {brandingData.contactIcons.map((item: any, index: number) => (
+            <TouchableOpacity
+              key={index}
+              onPress={() => handleContactPress(item.icon)}
+              style={styles.iconButton}
+              activeOpacity={0.7}
+            >
+              <Image
+                source={
+                  item.icon.includes('whatsapp')
+                    ? require('../../assets/whatsapp.png')
+                    : item.icon.includes('phone')
+                    ? require('../../assets/phone.png')
+                    : require('../../assets/email.png')
+                }
+                style={styles.starIcon}
+              />
+            </TouchableOpacity>
+          ))}
         </View>
       </LinearGradient>
-      {/* ✅ Full-width Trust Banner — OUTSIDE gradient */}
+
+      {/* Trust Banner */}
       <View style={styles.trustBannerContainer}>
         <View style={styles.trustBanner}>
           <Image
@@ -139,13 +155,11 @@ const CompanyHighlight = () => {
         </View>
       </View>
 
-      {/* Left Polygon */}
+      {/* Polygon Decorations */}
       <Image
         source={require('../../assets/polygon1.png')}
         style={styles.leftPolygon}
       />
-
-      {/* Right Polygon */}
       <Image
         source={require('../../assets/polygon2.png')}
         style={styles.rightPolygon}
@@ -162,7 +176,6 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(10),
     marginVertical: ScaleFont(10),
   },
-
   gradientContainer: {
     borderRadius: ScaleFont(24),
     overflow: 'hidden',
@@ -302,6 +315,16 @@ const styles = StyleSheet.create({
     height: ScaleFont(40),
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorText: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsRegular,
+    color: 'red',
   },
 });
 

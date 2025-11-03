@@ -44,7 +44,7 @@ interface VerificationScreenProps {
 }
 
 export const VerificationScreen: React.FC<VerificationScreenProps> = ({
-  infoBox,
+  infoBox="",
   inputType,
   defaultValue = '',
   onSendCode,
