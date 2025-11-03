@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   ScrollView,
   Image,
   ActivityIndicator,
+  Animated,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -37,6 +38,7 @@ interface VisaDetails {
   getDate: string;
   validity: string;
   processingTime: string;
+  stayValidity?: string;
 }
 
 interface Props {
@@ -44,13 +46,62 @@ interface Props {
   onClose: () => void;
   currentVisa: VisaDetails;
   onVisaUpdate: (visa: VisaDetails) => void;
+  currentSelections?: Record<string, string>;
+  onShowToast?: () => void;
+  countryName: string
 }
+
+// NEW: Shimmer Component
+const ShimmerPlaceholder: React.FC<{ width: number; height: number }> = ({
+  width,
+  height,
+}) => {
+  const animatedValue = new Animated.Value(0);
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(animatedValue, {
+          toValue: 1,
+          duration: 1000,
+          useNativeDriver: true,
+        }),
+        Animated.timing(animatedValue, {
+          toValue: 0,
+          duration: 1000,
+          useNativeDriver: true,
+        }),
+      ]),
+    ).start();
+  }, []);
+
+  const opacity = animatedValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.3, 0.7],
+  });
+
+  return (
+    <Animated.View
+      style={[
+        styles.shimmerBox,
+        {
+          width: ScaleFont(width),
+          height: ScaleFont(height),
+          opacity,
+        },
+      ]}
+    />
+  );
+};
 
 const VisaSelectionModal: React.FC<Props> = ({
   visible,
   onClose,
   currentVisa,
   onVisaUpdate,
+  currentSelections,
+  onShowToast,
+  countryName
 }) => {
   const [selectedOptions, setSelectedOptions] = useState<
     Record<string, string>
@@ -68,9 +119,61 @@ const VisaSelectionModal: React.FC<Props> = ({
     Record<string, number>
   >({});
   const { t } = useTranslation();
-  
+  const [previewVisa, setPreviewVisa] = useState<VisaDetails>(currentVisa);
+
   // Load data from mock data file
   const visaCategories: VisaCategory[] = visaSelectionMockData.visaCategories;
+
+  // NEW: Parse current visa to extract selections
+  const parseVisaToSelections = (visa: VisaDetails): Record<string, string> => {
+    const defaultSelections = {
+      purpose: 'tourist',
+      duration: '30',
+      validity: '60',
+      entry: 'single',
+      window: '90',
+    };
+
+    // If currentSelections are provided, use them directly
+    if (currentSelections) {
+      return currentSelections;
+    }
+
+    // Otherwise, try to parse from visaType string
+    const visaTypeLower = visa.visaType.toLowerCase();
+    const validityMatch = visa.validity.match(/\d+/);
+
+    // Extract purpose
+    if (visaTypeLower.includes('tourist')) {
+      defaultSelections.purpose = 'tourist';
+    } else if (visaTypeLower.includes('business')) {
+      defaultSelections.purpose = 'business';
+    } else if (visaTypeLower.includes('medical')) {
+      defaultSelections.purpose = 'medical';
+    } else if (visaTypeLower.includes('transit')) {
+      defaultSelections.purpose = 'transit';
+    }
+
+    // Extract duration
+    const durationMatch = visaTypeLower.match(/(\d+)\s*days/);
+    if (durationMatch) {
+      defaultSelections.duration = durationMatch[1];
+    }
+
+    // Extract entry type
+    if (visaTypeLower.includes('single')) {
+      defaultSelections.entry = 'single';
+    } else if (visaTypeLower.includes('multiple')) {
+      defaultSelections.entry = 'multiple';
+    }
+
+    // Extract validity
+    if (validityMatch) {
+      defaultSelections.validity = validityMatch[0];
+    }
+
+    return defaultSelections;
+  };
 
   // Pricing and details logic based on mock data
   const calculateVisaDetails = (
@@ -98,6 +201,11 @@ const VisaSelectionModal: React.FC<Props> = ({
     const getDate = new Date();
     getDate.setDate(getDate.getDate() + processingDays);
 
+    const validWindowOptions = getValidOptions('window', options);
+    const stayWindowOption = validWindowOptions.find(
+      opt => opt.value === options.window && !opt.disabled,
+    );
+
     return {
       price: `₹${price}`,
       visaType: `${
@@ -111,6 +219,7 @@ const VisaSelectionModal: React.FC<Props> = ({
       )} ${getDate.getFullYear()}`,
       validity: `Validity: ${options.validity} days`,
       processingTime: `${processingDays} days`,
+      stayValidity: stayWindowOption ? stayWindowOption.label : '',
     };
   };
 
@@ -180,35 +289,42 @@ const VisaSelectionModal: React.FC<Props> = ({
     const newSelections = { ...selectedOptions, [categoryId]: optionValue };
     setSelectedOptions(newSelections);
 
-    // Update visa details immediately
+    // Update modal's top card preview instantly
     const updatedVisa = calculateVisaDetails(newSelections);
-    onVisaUpdate(updatedVisa);
+    setPreviewVisa(updatedVisa);
   };
+
+  const resetToInitialState = () => {
+    const initialSelections = parseVisaToSelections(currentVisa);
+    setSelectedOptions(initialSelections);
+    setPreviewVisa(currentVisa);
+  };
+
+  // UPDATED: Initialize with current visa selections when modal opens
+  useEffect(() => {
+    if (visible) {
+      const initialSelections = parseVisaToSelections(currentVisa);
+      setSelectedOptions(initialSelections);
+      setPreviewVisa(currentVisa);
+    }
+  }, [visible, currentVisa]);
 
   const handleInfoPress = (categoryId: string) => {
     setShowInfo(showInfo === categoryId ? null : categoryId);
   };
 
-  // const handleContinue = () => {
-  //   setLoading(true);
-  //   setError(null);
-
-  //   // Simulate API call with error handling
-  //   setTimeout(() => {
-  //     // Simulate random API failure for testing
-  //     if (Math.random() < 0.1) {
-  //       // 10% chance of failure
-  //       setError('Unable to fetch visa details. Please try again.');
-  //       setLoading(false);
-  //     } else {
-  //       setLoading(false);
-  //       onClose();
-  //     }
-  //   }, 500);
-  // };
-
   const handleContinue = () => {
-    onClose();             // just close modal
+    setLoading(true);
+    const updatedVisa = calculateVisaDetails(selectedOptions);
+
+    // Update parent VisaInfoCard
+    onVisaUpdate(updatedVisa);
+
+    setTimeout(() => {
+      setLoading(false);
+      onClose();
+      onShowToast?.(); 
+    }, 1200);
   };
 
   const handleRetry = () => {
@@ -240,27 +356,23 @@ const VisaSelectionModal: React.FC<Props> = ({
         </View>
 
         {showInfo === category.id && (
-          <View
-            style={[
-              styles.tooltipContainer,
-              // { width: ScaleFont(280) }, // keeps box width same
-            ]}
-          >
-            {/* Tooltip Box shifted to right with 20px padding from screen */}
+          <View style={styles.tooltipContainer}>
             <View style={[styles.tooltipBox, { left: 50 }]}>
-              {/* White gap to hide border where triangle connects */}
-              <View style={[
-                styles.tooltipTopGap,
-                { 
-                  left: (infoButtonPositions[category.id] || 0) - 50 + ScaleFont(5),
-                  width: ScaleFont(16)
-                }
-              ]} />
-              
+              <View
+                style={[
+                  styles.tooltipTopGap,
+                  {
+                    left:
+                      (infoButtonPositions[category.id] || 0) -
+                      50 +
+                      ScaleFont(5),
+                    width: ScaleFont(16),
+                  },
+                ]}
+              />
               <Text style={styles.tooltipText}>{category.description}</Text>
             </View>
 
-            {/* Triangle Border */}
             <View
               style={[
                 styles.tooltipArrowBorder,
@@ -270,7 +382,6 @@ const VisaSelectionModal: React.FC<Props> = ({
               ]}
             />
 
-            {/* Inner White Triangle */}
             <View
               style={[
                 styles.tooltipArrow,
@@ -282,13 +393,18 @@ const VisaSelectionModal: React.FC<Props> = ({
           </View>
         )}
 
-        <View style={styles.optionsContainer} key={`${category.id}-${JSON.stringify(selectedOptions)}`}>
+        <View
+          style={styles.optionsContainer}
+          key={`${category.id}-${JSON.stringify(selectedOptions)}`}
+        >
           {validOptions.map(option => (
             <TouchableOpacity
               key={`${option.id}-${option.disabled}`}
               style={[
                 styles.optionChip,
-                selectedValue === option.value && !option.disabled && styles.selectedChip,
+                selectedValue === option.value &&
+                  !option.disabled &&
+                  styles.selectedChip,
                 option.disabled && styles.disabledChip,
               ]}
               onPress={() =>
@@ -300,7 +416,9 @@ const VisaSelectionModal: React.FC<Props> = ({
               <Text
                 style={[
                   styles.optionText,
-                  selectedValue === option.value && !option.disabled && styles.selectedOptionText,
+                  selectedValue === option.value &&
+                    !option.disabled &&
+                    styles.selectedOptionText,
                   option.disabled && styles.disabledOptionText,
                 ]}
               >
@@ -313,6 +431,22 @@ const VisaSelectionModal: React.FC<Props> = ({
     );
   };
 
+  // NEW: Render shimmer effect
+  const renderShimmer = () => (
+    <View style={styles.shimmerContainer}>
+      {[1, 2, 3, 4].map(index => (
+        <View key={index} style={styles.shimmerCategory}>
+          <ShimmerPlaceholder width={100} height={16} />
+          <View style={styles.shimmerOptionsRow}>
+            <ShimmerPlaceholder width={80} height={32} />
+            <ShimmerPlaceholder width={80} height={32} />
+            <ShimmerPlaceholder width={80} height={32} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+
   return (
     <Modal
       visible={visible}
@@ -322,7 +456,6 @@ const VisaSelectionModal: React.FC<Props> = ({
     >
       <View style={styles.modalOverlay}>
         <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-          {/* <Text style={styles.closeButtonText}>✕</Text> */}
           <Icon name="close" size={24} color="#000000" />
         </TouchableOpacity>
         <View style={styles.modalContainer}>
@@ -336,9 +469,15 @@ const VisaSelectionModal: React.FC<Props> = ({
             />
             <View style={styles.cardContent}>
               <View style={styles.priceRow}>
-                <Text style={styles.priceText}>{currentVisa.price}</Text>
+                <Text style={styles.priceText}>{previewVisa.price}</Text>
               </View>
-              <Text style={styles.visaTypeText}>{currentVisa.visaType}</Text>
+              <Text style={styles.visaTypeText}>{previewVisa.visaType}</Text>
+              {previewVisa.stayValidity ? (
+                <Text style={styles.subVisaInfoText}>
+                  {previewVisa.stayValidity}
+                </Text>
+              ) : null}
+
               <View style={styles.dottedDivider} />
               <View style={styles.bottomRow}>
                 <View style={styles.getVisaRow}>
@@ -347,19 +486,25 @@ const VisaSelectionModal: React.FC<Props> = ({
                     style={styles.productIcon}
                     resizeMode="contain"
                   />
-                  <Text style={styles.getVisaText}>{currentVisa.getDate}</Text>
+                  <Text style={styles.getVisaText}>{previewVisa.getDate}</Text>
                 </View>
                 <View style={styles.validityBadge}>
                   <Text style={styles.validityText}>
-                    {currentVisa.validity}
+                    {previewVisa.validity}
                   </Text>
                 </View>
               </View>
             </View>
           </View>
 
-          {/* Selection Title */}
-          <Text style={styles.selectionTitle}>{t('select_visa_for')} Germany</Text>
+          <View style={styles.selectionTitleContainer}>
+            <Text style={styles.selectionTitle}>
+              {t('select_visa_for')} {countryName}
+            </Text>
+            <TouchableOpacity onPress={resetToInitialState}>
+              <Text style={styles.resetText}>Reset</Text>
+            </TouchableOpacity>
+          </View>
 
           {/* Content */}
           <ScrollView
@@ -378,20 +523,12 @@ const VisaSelectionModal: React.FC<Props> = ({
               </View>
             )}
 
-            {loading && (
-              <View style={styles.loadingContainer}>
-                <ActivityIndicator size="large" color="#4A90E2" />
-                <Text style={styles.loadingText}>Fetching visa details...</Text>
-              </View>
-            )}
+            {/* NEW: Show shimmer when loading */}
+            {loading ? renderShimmer() : visaCategories.map(renderCategory)}
 
-            {!loading && visaCategories.map(renderCategory)}
             {/* Footer */}
             <View style={styles.footer}>
-              <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
-                <Text style={styles.continueButtonText}>Continue</Text>
-              </TouchableOpacity>
-              {/* <TouchableOpacity
+              <TouchableOpacity
                 style={[
                   styles.continueButton,
                   loading && styles.disabledButton,
@@ -404,7 +541,7 @@ const VisaSelectionModal: React.FC<Props> = ({
                 ) : (
                   <Text style={styles.continueButtonText}>Continue</Text>
                 )}
-              </TouchableOpacity> */}
+              </TouchableOpacity>
             </View>
           </ScrollView>
         </View>
@@ -526,6 +663,16 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsSemiBold,
     color: '#003669',
+  },
+  resetText: {
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#0080FF',
+  },
+  selectionTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginHorizontal: ScaleFont(20),
     marginBottom: ScaleFont(15),
   },
@@ -596,44 +743,6 @@ const styles = StyleSheet.create({
     zIndex: 3,
     position: 'relative',
     overflow: 'hidden',
-  },
-  tooltipBorderLeft: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    width: ScaleFont(0.4),
-    backgroundColor: '#00366B',
-  },
-  tooltipBorderRight: {
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    bottom: 0,
-    width: ScaleFont(0.4),
-    backgroundColor: '#00366B',
-  },
-  tooltipBorderBottom: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: ScaleFont(0.4),
-    backgroundColor: '#00366B',
-  },
-  tooltipBorderTopLeft: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    height: ScaleFont(0.4),
-    backgroundColor: '#00366B',
-  },
-  tooltipBorderTopRight: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    height: ScaleFont(0.4),
-    backgroundColor: '#00366B',
   },
   tooltipTopGap: {
     position: 'absolute',
@@ -710,7 +819,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   disabledButton: {
-    backgroundColor: '#CCCCCC',
+    backgroundColor: '#86bdfc',
+    borderBottomColor: '#6aa8f7',
   },
   continueButtonText: {
     fontSize: ScaleFont(14),
@@ -742,15 +852,26 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     color: '#FFFFFF',
   },
-  loadingContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: ScaleFont(40),
+  // NEW: Shimmer styles
+  shimmerContainer: {
+    marginBottom: ScaleFont(20),
   },
-  loadingText: {
-    fontSize: ScaleFont(14),
+  shimmerCategory: {
+    marginBottom: ScaleFont(20),
+  },
+  shimmerOptionsRow: {
+    flexDirection: 'row',
+    marginTop: ScaleFont(10),
+    gap: ScaleFont(10),
+  },
+  shimmerBox: {
+    backgroundColor: '#E0E0E0',
+    borderRadius: ScaleFont(8),
+  },
+  subVisaInfoText: {
+    fontSize: ScaleFont(12),
+    color: '#00366B',
     fontFamily: Fonts.PoppinsRegular,
-    color: '#666666',
-    marginTop: ScaleFont(12),
+    marginTop: ScaleFont(2),
   },
 });

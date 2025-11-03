@@ -21,6 +21,8 @@ interface Props {
   validity: string;
   stayValidity: string;
   onVisaUpdate?: (visa: VisaDetails) => void;
+  onShowToast?: () => void;
+  countryName: string;
 }
 
 const VisaInfoCard: React.FC<Props> = ({
@@ -30,6 +32,8 @@ const VisaInfoCard: React.FC<Props> = ({
   validity,
   stayValidity,
   onVisaUpdate,
+  onShowToast,
+  countryName
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [currentVisa, setCurrentVisa] = useState<VisaDetails>({
@@ -41,6 +45,17 @@ const VisaInfoCard: React.FC<Props> = ({
     processingTime: '3 days',
   });
 
+  // NEW: Track current selections
+  const [currentSelections, setCurrentSelections] = useState<
+    Record<string, string>
+  >({
+    purpose: 'tourist',
+    duration: '30',
+    validity: '60',
+    entry: 'single',
+    window: '90',
+  });
+
   const handleEditPress = () => {
     setModalVisible(true);
   };
@@ -48,6 +63,48 @@ const VisaInfoCard: React.FC<Props> = ({
   const handleVisaUpdate = (updatedVisa: VisaDetails) => {
     setCurrentVisa(updatedVisa);
     onVisaUpdate?.(updatedVisa);
+
+    // NEW: Parse and store selections from updated visa
+    const updatedSelections = parseVisaToSelections(updatedVisa);
+    setCurrentSelections(updatedSelections);
+  };
+
+  // NEW: Helper to parse visa details back to selections
+  const parseVisaToSelections = (visa: VisaDetails): Record<string, string> => {
+    const selections = { ...currentSelections };
+    const visaTypeLower = visa.visaType.toLowerCase();
+    const validityMatch = visa.validity.match(/\d+/);
+
+    // Extract purpose
+    if (visaTypeLower.includes('tourist')) {
+      selections.purpose = 'tourist';
+    } else if (visaTypeLower.includes('business')) {
+      selections.purpose = 'business';
+    } else if (visaTypeLower.includes('medical')) {
+      selections.purpose = 'medical';
+    } else if (visaTypeLower.includes('transit')) {
+      selections.purpose = 'transit';
+    }
+
+    // Extract duration
+    const durationMatch = visaTypeLower.match(/(\d+)\s*days/);
+    if (durationMatch) {
+      selections.duration = durationMatch[1];
+    }
+
+    // Extract entry type
+    if (visaTypeLower.includes('single')) {
+      selections.entry = 'single';
+    } else if (visaTypeLower.includes('multiple')) {
+      selections.entry = 'multiple';
+    }
+
+    // Extract validity
+    if (validityMatch) {
+      selections.validity = validityMatch[0];
+    }
+
+    return selections;
   };
 
   const handleModalClose = () => {
@@ -57,7 +114,7 @@ const VisaInfoCard: React.FC<Props> = ({
   return (
     <View style={styles.container}>
       <View style={styles.cardContainer}>
-        {/* ✅ Gradient only at top section */}
+        {/* Gradient only at top section */}
         <LinearGradient
           colors={['#E9F3FF', '#F7FBFF', '#FFFFFF']}
           start={{ x: 0, y: 0 }}
@@ -85,9 +142,11 @@ const VisaInfoCard: React.FC<Props> = ({
           {/* Visa type + Stay Validity */}
           <View style={styles.visaTypeWrapper}>
             <Text style={styles.visaTypeText}>{currentVisa.visaType}</Text>
-            <Text style={styles.subVisaInfoText}>
-              {currentVisa.stayValidity}
-            </Text>
+            {currentVisa.stayValidity ? (
+              <Text style={styles.subVisaInfoText}>
+                {currentVisa.stayValidity}
+              </Text>
+            ) : null}
           </View>
 
           {/* Dotted Divider */}
@@ -111,12 +170,15 @@ const VisaInfoCard: React.FC<Props> = ({
         </View>
       </View>
 
-      {/* Visa Selection Modal */}
+      {/* Visa Selection Modal - NOW passes currentSelections */}
       <VisaSelectionModal
         visible={modalVisible}
         onClose={handleModalClose}
         currentVisa={currentVisa}
         onVisaUpdate={handleVisaUpdate}
+        currentSelections={currentSelections}
+        onShowToast={onShowToast}
+        countryName={countryName}
       />
     </View>
   );
@@ -142,7 +204,7 @@ const styles = StyleSheet.create({
     top: ScaleFont(0),
     left: ScaleFont(0),
     right: ScaleFont(0),
-    height: '45%', // ✅ gradient covers only top portion
+    height: '45%',
     zIndex: 0,
   },
   contentWrapper: {

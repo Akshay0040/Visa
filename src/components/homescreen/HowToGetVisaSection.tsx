@@ -5,50 +5,85 @@ import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
+import ApiService from '../../services/ApiService'; // ✅ Use your API service
+import HowToGetVisaSectionSkeleton from '../skeletons/HowToGetVisaSectionSkeleton';
 
 type StepItem = {
-  icon: string;
+  order: number;
   title: string;
   description: string;
 };
 
 type HowToGetVisaData = {
-  countryName: string;
+  countryName?: string;
   steps: StepItem[];
 };
 
-type Props = {
+interface Props {
   countryName?: string;
-};
+  code?: string;
+}
 
-const HowToGetVisaSection: React.FC<Props> = ({ countryName }) => {
+const HowToGetVisaSection: React.FC<Props> = ({ countryName, code }) => {
   const [data, setData] = useState<HowToGetVisaData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
   const [showAll, setShowAll] = useState(false);
   const { t } = useTranslation();
 
   useEffect(() => {
     let isMounted = true;
-    (async () => {
+
+    const fetchVisaSteps = async () => {
       try {
-        const response = await import('../../data/howToGetVisa.mock.json');
-        if (!isMounted) return;
-        const json = (response as any).default as HowToGetVisaData;
-        setData(json);
-      } catch (e) {
-        if (!isMounted) return;
-        setError('Something went wrong. Please try again later.');
+        const response = await ApiService.request<any>(
+          `countries/visasteps?EntityId=68df7149872198361965b962&IsoCode2=${code}`,
+          {},
+          'GET'
+        );
+
+        if (
+          response?.context?.statusCode === 200 &&
+          Array.isArray(response?.response) &&
+          response.response.length > 0
+        ) {
+          const visaData = response.response[0];
+          const formattedData: HowToGetVisaData = {
+            countryName: countryName || '',
+            steps: visaData?.steps || [],
+          };
+
+          if (isMounted) setData(formattedData);
+        } else {
+          throw new Error('No visa steps data found.');
+        }
+      } catch (e: any) {
+        if (isMounted) setError('Failed to load visa steps. Please try again later.');
+        console.error('❌ Visa Steps API Error:', e);
+      } finally {
+        if (isMounted) setLoading(false);
       }
-    })();
+    };
+
+    fetchVisaSteps();
+
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [code, countryName]);
 
   const sectionTitle = useMemo(() => {
     const resolvedName = countryName || data?.countryName || '';
     return `${t('how_to_get')} ${resolvedName ? resolvedName + ' ' : ''}${t('visa')}?`;
   }, [countryName, data?.countryName]);
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <HowToGetVisaSectionSkeleton/>
+      </View>
+    );
+  }
 
   if (error) {
     return (
@@ -60,8 +95,6 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName }) => {
 
   const steps = data?.steps || [];
   const totalSteps = steps.length;
-
-  // Determine which steps to show
   const visibleSteps = totalSteps <= 4 || showAll ? steps : steps.slice(0, 4);
 
   const handleToggle = () => setShowAll(!showAll);
@@ -86,12 +119,9 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName }) => {
                       end={{ x: 1, y: 1 }}
                       style={styles.stepPill}
                     >
-                      <Text style={styles.stepPillText}>{`${t('step')} ${
-                        realIndex + 1
-                      }`}</Text>
+                      <Text style={styles.stepPillText}>{`${t('step')} ${realIndex + 1}`}</Text>
                     </LinearGradient>
 
-                    {/* Connector */}
                     {index < visibleSteps.length - 1 && (
                       <Image
                         source={
@@ -115,12 +145,12 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName }) => {
             );
           })}
 
-          {/* Show "View all" / "View less" button at the bottom */}
+          {/* View all / View less button */}
           {totalSteps > 4 && (
             <TouchableOpacity onPress={handleToggle} activeOpacity={0.8}>
               <View style={styles.viewAllContainer}>
                 <Text style={styles.viewAllText}>
-                  { showAll ? t('view_less') : `${t('view_all')} ${totalSteps} ${t('steps')}` }
+                  {showAll ? t('view_less') : `${t('view_all')} ${totalSteps} ${t('steps')}`}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -198,7 +228,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: 'red',
   },
   viewAllContainer: {
     backgroundColor: '#E6F2FF4D',
