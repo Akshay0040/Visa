@@ -36,17 +36,30 @@ const LoginScreen = () => {
 
     return (
         <SafeAreaView style={styles.container}>
-            <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+            <StatusBar barStyle="dark-content" />
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                 style={styles.keyboardView}
             >
+                <Image
+                    source={require("../assets/loginBackground.png")}
+                    style={[styles.logoBackground, { opacity:0.8 }]}
+                    resizeMode="cover"
+                />
                 <ScrollView
                     contentContainerStyle={styles.scrollContent}
                     showsVerticalScrollIndicator={false}
                 >
                     {/* Logo Section */}
                     <View style={styles.logoContainer}>
+                        {/* Background image behind the logo */}
+                        {/* <Image
+                            source={require("../assets/loginBackground.png")}
+                            style={styles.logoBackground}
+                            resizeMode="cover"
+                        /> */}
+
+                        {/* Logo on top */}
                         <View style={styles.logoSection}>
                             <Image
                                 source={require("../assets/musafir_logo.png")}
@@ -78,6 +91,8 @@ const LoginScreen = () => {
 
 
                     </View> */}
+
+
 
                     {/* Form Section */}
                     <View style={styles.formContainer}>
@@ -196,6 +211,15 @@ const styles = StyleSheet.create({
     },
     logoSection: { alignItems: "center" },
     logoImage: { width: ScaleFont(160), height: ScaleFont(60), marginBottom: ScaleFont(15) },
+    logoBackground: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: '100%',
+        height: '25%',
+    },
     socialLogo:
     {
         width: ScaleFont(15),
@@ -213,8 +237,9 @@ const styles = StyleSheet.create({
         zIndex: 0,
     },
     gradientImage: {
-        ...StyleSheet.absoluteFillObject,
-        width: "100%",
+        // ...StyleSheet.absoluteFillObject,
+        // width: "100%",
+        width: 100,
         height: 100,
         zIndex: 1,
     },
@@ -257,6 +282,7 @@ const styles = StyleSheet.create({
     logoContainer: {
         alignItems: 'center',
         marginBottom: 60,
+        flex: 1,
     },
     logoText: {
         fontSize: 36,
