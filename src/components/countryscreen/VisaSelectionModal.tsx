@@ -46,7 +46,9 @@ interface Props {
   onClose: () => void;
   currentVisa: VisaDetails;
   onVisaUpdate: (visa: VisaDetails) => void;
-  currentSelections?: Record<string, string>; // NEW: Pass current selections
+  currentSelections?: Record<string, string>;
+  onShowToast?: () => void;
+  countryName: string
 }
 
 // NEW: Shimmer Component
@@ -97,7 +99,9 @@ const VisaSelectionModal: React.FC<Props> = ({
   onClose,
   currentVisa,
   onVisaUpdate,
-  currentSelections, // NEW: Receive current selections
+  currentSelections,
+  onShowToast,
+  countryName
 }) => {
   const [selectedOptions, setSelectedOptions] = useState<
     Record<string, string>
@@ -319,6 +323,7 @@ const VisaSelectionModal: React.FC<Props> = ({
     setTimeout(() => {
       setLoading(false);
       onClose();
+      onShowToast?.(); 
     }, 1200);
   };
 
@@ -494,7 +499,7 @@ const VisaSelectionModal: React.FC<Props> = ({
 
           <View style={styles.selectionTitleContainer}>
             <Text style={styles.selectionTitle}>
-              {t('select_visa_for')} Germany
+              {t('select_visa_for')} {countryName}
             </Text>
             <TouchableOpacity onPress={resetToInitialState}>
               <Text style={styles.resetText}>Reset</Text>
