@@ -67,6 +67,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AppNavigator from "./src/navigations/AppNavigator";
 import OfflineScreen from './src/screens/OfflineScreen';
 import i18n from './src/assets/i18n/i18n';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useApiLanguage } from './src/hooks/useApiLanguage';
 
 
 const lang = i18n.language || 'en';
@@ -82,7 +84,13 @@ function App() {
   // Detect system theme (dark/light)
   const isDarkMode = useColorScheme() === 'dark';
   const [isConnected, setIsConnected] = useState<boolean | null>(true);
+  // const currentLang = useApiLanguage();
 
+  // useEffect(() => {
+  //   AsyncStorage.setItem('apiLanguage', currentLang);
+  //   console.log("🌐 API language synced:", currentLang);
+  // }, [currentLang]);
+  
   useEffect(() => {
     // Subscribe to network changes
     const unsubscribe = NetInfo.addEventListener((state) => {

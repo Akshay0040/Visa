@@ -34,7 +34,8 @@ import CountryFooterSkeleton from '../components/skeletons/CountryFooterSkeleton
 import { useRoute } from '@react-navigation/native';
 import ApiService from '../services/ApiService';
 import { useTranslation } from 'react-i18next';
-
+import CommonToast from '../common/CommonToast';
+import { useApiLanguage } from '../hooks/useApiLanguage';
 
 const { height } = Dimensions.get('window');
 
@@ -49,13 +50,27 @@ const CountryScreen: React.FC = () => {
   const [faqData, setFaqData] = useState<any[]>([]);
   const [faqLoading, setFaqLoading] = useState(true);
   const [faqError, setFaqError] = useState<string | null>(null);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  const currentLang = useApiLanguage();
+
+  console.log("currentLang....", currentLang)
 
   const scrollViewRef = useRef<ScrollView>(null);
   const tabScrollViewRef = useRef<ScrollView>(null); // 👈 NEW: Reference for horizontal tab scroll
   const sectionYPositions = useRef<Record<string, number>>({});
   const sectionHeights = useRef<Record<string, number>>({});
   const tabXPositions = useRef<Record<number, number>>({}); // 👈 NEW: Store X positions of tabs
+  const [toastVisible, setToastVisible] = useState(false);
+
+  const handleToastHide = () => {
+    setToastVisible(false);
+  };
+
+  const showToast = () => {
+    setToastVisible(true);
+    setTimeout(() => setToastVisible(false), 3000);
+  };
 
   // Animated value for scroll position
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -149,30 +164,33 @@ const CountryScreen: React.FC = () => {
     }
   };
 
-
   //FAQ API
   const fetchFaqData = async (countryCode: string) => {
     console.log('📡 Fetching FAQs for:', countryCode);
     try {
       setFaqLoading(true);
       const response = await ApiService.request<any>(
-        `countries/FAQs`,
-        { CountryCode: countryCode, Language: 'en-US' },
-        'GET'
+        `countries/FAQs?CountryCode=${countryCode}&Language=${currentLang}`,
+        {},
+        'GET',
+        true // ✅ do NOT append language again
       );
-      console.log('✅ Raw FAQ API Response:', response);
+
+
+      console.log("✅ Raw FAQ API Response:", response);
 
       const parsedFaqs =
-        response?.Response?.flatMap((section: any) =>
-          section.Items.map((item: any) => ({
-            question: item.Question,
-            answer: item.Answer,
-            category: section.Name,
-          }))
+        response?.response?.flatMap((section: any) =>
+          section.items?.map((item: any) => ({
+            question: item.question,
+            answer: item.answer,
+            category: section.name,
+          })) || []
         ) || [];
-      console.log('🧩 Parsed FAQs:', parsedFaqs);
 
+      console.log("🧩 Parsed FAQs:", parsedFaqs);
       setFaqData(parsedFaqs);
+
       setFaqError(null);
     } catch (error: any) {
       console.log('❌ FAQ API Error:', error);
@@ -193,9 +211,7 @@ const CountryScreen: React.FC = () => {
       setFaqError('No country selected');
       setFaqLoading(false);
     }
-  }, [selectedCountry]);
-
-
+  }, [selectedCountry, i18n.language]);
 
   // Loading state
   // ✅ NEW — Use your FAQ loading state instead
@@ -227,9 +243,6 @@ const CountryScreen: React.FC = () => {
       </View>
     );
   }
-
-
-
 
   // Mock documents (replace with real data if needed)
   const documents = [
@@ -416,6 +429,8 @@ const CountryScreen: React.FC = () => {
                 stayValidity="90 days within 180 days (rolling)"
                 getDate={getDateText}
                 validity="Validity: 60 days"
+                onShowToast={showToast}
+                countryName={selectedCountry?.name}
               />
             </View>
 
@@ -428,7 +443,10 @@ const CountryScreen: React.FC = () => {
 
             {/* How to Get + Security + What You Get */}
             <View onLayout={handleSectionLayout('howToGet')}>
-              <HowToGetVisaSection />
+              <HowToGetVisaSection
+                countryName={selectedCountry?.name}
+                code={selectedCountry?.code}
+              />
             </View>
 
             {/* Company Highlight */}
@@ -444,7 +462,6 @@ const CountryScreen: React.FC = () => {
             {/* FAQs */}
             <View onLayout={handleSectionLayout('faq')}>
               <FaqSection items={faqData} />
-
             </View>
             {/* FAQs */}
             {/* {faqData && faqData.length > 0 && (
@@ -463,6 +480,14 @@ const CountryScreen: React.FC = () => {
       <View style={styles.stickyBarContainer}>
         <StickyApplyNowBar />
       </View>
+
+      {/* Toast Notification */}
+      <CommonToast
+        visible={toastVisible}
+        message="Requirements updated. Please review before proceeding."
+        onHide={handleToastHide}
+        icon={require('../assets/info.png')}
+      />
     </View>
   );
 };

@@ -441,6 +441,8 @@ const ApplicationScreen: React.FC = () => {
           return (
             <AddPersonalDetailsStep
               fields={currentScreen.fields || []}
+              description={currentScreen.description}
+              screenIcon={currentScreen.icon}
               onFieldUpdate={(id, value) => {
                 console.log('[Screen] onFieldUpdate', { id, value });
                 const field = currentScreen.fields?.find(f => f.id === id);

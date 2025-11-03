@@ -70,6 +70,7 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
             <InfoNote
                 text={description || "Upload required documents for visa processing."}
                 icon={screenIcon}
+                iconSize={14}
             />
 
             {fields?.map((field) => (
@@ -85,7 +86,7 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
                 />
             ))}
 
-            <Text style={styles.footerText}>Supported files: .png, .jpg, .pdf</Text>
+            <Text style={styles.footerText}>File supported .png, .jpg & .pdf</Text>
         </ScrollView>
     );
 };
