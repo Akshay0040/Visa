@@ -19,6 +19,7 @@ import LoginDetails from "../components/login/LoginDetails";
 import CompareVisaScreen from "../screens/CompareVisaScreen";
 import { VerificationScreen } from "../components/login/VerificationScreen";
 import ApplicationScreen from "../screens/ApplicationScreen";
+import AccountScreen from "../screens/AccountScreen";
 
 export type RootStackParamList = {
     OnBoarding: undefined;
@@ -42,6 +43,7 @@ export type RootStackParamList = {
     } | undefined;
     LoginDetails: { inputType: 'email' | 'phone' };
     ApplicationScreen: undefined;
+    AccountScreen: undefined;
 
     CompareVisaScreen: { selectedCountry: Destination };
 
@@ -86,8 +88,8 @@ const AppNavigator = () => {
     return (
         <NavigationContainer>
             <Stack.Navigator
-                initialRouteName={initialRoute as keyof RootStackParamList}
-                // initialRouteName={"OnBoarding"}
+                // initialRouteName={initialRoute as keyof RootStackParamList}
+                initialRouteName={"DashBoard"}
 
                 screenOptions={{ headerShown: false }}
             >
@@ -105,11 +107,7 @@ const AppNavigator = () => {
                 <Stack.Screen name="LoginDetails" component={LoginDetails} />
                 <Stack.Screen name="CompareVisaScreen" component={CompareVisaScreen} />
                 <Stack.Screen name="ApplicationScreen" component={ApplicationScreen} />
-
-
-                
-
-
+                <Stack.Screen name="AccountScreen" component={AccountScreen} />
             </Stack.Navigator>
         </NavigationContainer>
     );
