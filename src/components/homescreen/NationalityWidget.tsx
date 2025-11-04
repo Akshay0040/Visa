@@ -913,7 +913,7 @@ const styles = StyleSheet.create({
   },
   emptyStateContainer: {
     width: '100%',
-    paddingHorizontal: ScaleFont(20),
+    paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(20),
     alignItems: 'center',
     justifyContent: 'center',
