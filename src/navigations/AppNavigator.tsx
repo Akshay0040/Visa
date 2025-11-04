@@ -18,6 +18,7 @@ import OTPVerificationScreen from "../components/login/OTPVerificationScreen";
 import LoginDetails from "../components/login/LoginDetails";
 import CompareVisaScreen from "../screens/CompareVisaScreen";
 import { VerificationScreen } from "../components/login/VerificationScreen";
+import ApplicationScreen from "../screens/ApplicationScreen";
 
 export type RootStackParamList = {
     OnBoarding: undefined;
@@ -33,13 +34,15 @@ export type RootStackParamList = {
     };
     LoginScreen: undefined;
     RegisterScreen: undefined;
-    OTPVerificationScreen: { email: string; inputType: 'email' | 'phone' };
+    OTPVerificationScreen: { email: string; inputType: 'email' | 'phone'; fromLoginDetails?: boolean };
     VerificationScreen: { 
         mode?: 'registration' | 'login';
         inputType?: 'phone' | 'email' | 'phoneOrEmail';
         defaultValue?: string;
     } | undefined;
     LoginDetails: { inputType: 'email' | 'phone' };
+    ApplicationScreen: undefined;
+
     CompareVisaScreen: { selectedCountry: Destination };
 
 };
@@ -56,7 +59,7 @@ const AppNavigator = () => {
                 if (data.nationality && data.residency) {
                     // ✅ User has already completed onboarding
                     // setInitialRoute("DashBoard");
-                    setInitialRoute("VerificationScreen");
+                    setInitialRoute("ApplicationScreen");
 
                 } else {
                     // 🆕 New user — go to onboarding
@@ -101,6 +104,8 @@ const AppNavigator = () => {
                 <Stack.Screen name="RegisterScreen" component={RegisterScreen} />
                 <Stack.Screen name="LoginDetails" component={LoginDetails} />
                 <Stack.Screen name="CompareVisaScreen" component={CompareVisaScreen} />
+                <Stack.Screen name="ApplicationScreen" component={ApplicationScreen} />
+
 
                 
 

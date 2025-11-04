@@ -106,9 +106,9 @@ export default function Navbar({ username = "A", loading = false }) {
 
           {/* Profile Button with Blue Dot */}
           <View style={styles.profileWrapper}>
-            <TouchableRipple borderless style={styles.profileButton}>
+            {/* <TouchableRipple borderless style={styles.profileButton}>
               <Text style={styles.profileText}>{initial}</Text>
-            </TouchableRipple>
+            </TouchableRipple> */}
             <TouchableOpacity
               style={styles.flagContainer}
               activeOpacity={0.7}

@@ -25,8 +25,11 @@ const LoginScreen = () => {
     const [phoneOrEmail, setPhoneOrEmail] = useState('');
     const [isChecked, setIsChecked] = useState(true);
     const [isValid, setIsValid] = useState(false);
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const navigation = useNavigation<NavigationProp>();
+
+    // Check if current language is Arabic (RTL)
+    const isRTL = i18n.language === 'ar';
 
 
     // Helper function to detect if input is email or phone
@@ -141,13 +144,17 @@ const LoginScreen = () => {
 
                         <View style={styles.searchContainer}>
                             <TextInput
-                                style={styles.searchInput}
+                                style={[
+                                    styles.searchInput,
+                                    isRTL && styles.searchInputRTL
+                                ]}
                                 value={phoneOrEmail}
                                 onChangeText={handleInputChange}
                                 placeholder={t('enter_phone_or_email')}
                                 placeholderTextColor="#B5B5B5"
                                 keyboardType="default"
                                 autoCapitalize="none"
+                                textAlign={isRTL ? 'right' : 'left'}
                             />
                         </View>
 
@@ -314,6 +321,9 @@ const styles = StyleSheet.create({
         fontSize: ScaleFont(14),
         color: "#3F6B96",
         fontFamily: Fonts.PoppinsRegular,
+    },
+    searchInputRTL: {
+        textAlign: 'right',
     },
     // backgroundImage: {
     //     // position: 'absolute',

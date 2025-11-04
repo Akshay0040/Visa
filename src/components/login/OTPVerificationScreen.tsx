@@ -48,6 +48,7 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
   // Get email and inputType from route params or props
   const email = (route?.params?.email) || propEmail || '';
   const inputType = (route?.params?.inputType) || (propEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(propEmail) ? 'email' : 'phone') || 'email';
+  const fromLoginDetails = (route?.params?.fromLoginDetails) || false;
   const routeIsOtpError = (route?.params as any)?.isOtpError || false;
   
   const [otp, setOtp] = useState<string[]>(Array(otpLength).fill(''));
@@ -180,11 +181,19 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
       propOnVerify(otpCode);
     } else {
       console.log('OTP verified:', otpCode);
-      // Navigate to LoginDetails with the opposite input type
-      // If user logged in with email, show phone input in LoginDetails
-      // If user logged in with phone, show email input in LoginDetails
-      const nextInputType = inputType === 'email' ? 'phone' : 'email';
-      navigation.navigate('LoginDetails', { inputType: nextInputType });
+      
+      // If we came from LoginDetails, it means we already completed email OTP
+      // and now completed phone OTP, so navigate to ApplicationScreen
+      if (fromLoginDetails) {
+        console.log('Both email and phone OTP verified, navigating to ApplicationScreen');
+        navigation.navigate('ApplicationScreen');
+      } else {
+        // Navigate to LoginDetails with the opposite input type
+        // If user logged in with email, show phone input in LoginDetails
+        // If user logged in with phone, show email input in LoginDetails
+        const nextInputType = inputType === 'email' ? 'phone' : 'email';
+        navigation.navigate('LoginDetails', { inputType: nextInputType });
+      }
     }
   };
 

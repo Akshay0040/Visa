@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -14,7 +14,7 @@ import {
   Image,
 } from 'react-native';
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { useTranslation } from 'react-i18next';
 import { Fonts } from '../../common/Fonts';
@@ -94,15 +94,20 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
   mode: propMode,
 }) => {
   const route = useRoute<VerificationScreenRouteProp>();
-  const navigation = useNavigation<StackNavigationProp<any>>();
-  const { t } = useTranslation();
+  const navigation = useNavigation<NativeStackNavigationProp<any>>();
+  const { t , i18n} = useTranslation();
+  const isRTL = i18n.language === 'ar';
+
   // Get values from route params or props (route params take precedence)
   const mode = route?.params?.mode || propMode || 'registration';
   const routeInputType = route?.params?.inputType;
   const routeDefaultValue = route?.params?.defaultValue;
   const routeInfoBox = route?.params?.infoBox;
 
-  const inputType = routeInputType || propInputType || (mode === 'registration' ? 'phone' : 'phoneOrEmail');
+  // ✅ Override inputType based on mode:
+  // - registration: force phone only
+  // - login: allow phone or email (toggle between both)
+  const inputType = mode === 'registration' ? 'phone' : mode === 'login' ? 'phoneOrEmail' : (routeInputType || propInputType || 'phoneOrEmail');
   const defaultValue = routeDefaultValue || propDefaultValue || '';
 
   // Default info boxes for each mode
@@ -123,38 +128,107 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
   const infoBox = routeInfoBox || propInfoBox || (mode === 'registration' ? defaultRegistrationInfoBox : defaultLoginInfoBox);
 
   const [value, setValue] = useState(defaultValue);
-  const [selectedInputType, setSelectedInputType] = useState<'phone' | 'email'>(
-    inputType === 'phone' ? 'phone' : inputType === 'email' ? 'email' : 'email'
-  );
+  
+  // ✅ Helper function to detect if input is email or phone
+  const detectInputType = (val: string): 'phone' | 'email' => {
+    if (!val.trim()) return 'email'; // default to email if empty
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (emailRegex.test(val)) return 'email';
+    // Check if it's a phone number (digits only, 7-15 digits, optionally starts with +)
+    const phoneRegex = /^\+?[0-9]{7,15}$/;
+    if (phoneRegex.test(val.replace(/[\s-()]/g, ''))) return 'phone';
+    return 'email'; // default to email
+  };
 
-  const isPhoneOrEmail = inputType === 'phoneOrEmail';
-  const isEmail = inputType === 'email' || (isPhoneOrEmail && selectedInputType === 'email');
-  const isPhone = inputType === 'phone' || (isPhoneOrEmail && selectedInputType === 'phone');
+  // ✅ Validation function to check if input is valid
+  const isValidInput = (val: string): boolean => {
+    if (!val.trim()) return false;
+    
+    // For registration mode: validate phone only
+    if (mode === 'registration') {
+      const phoneRegex = /^\+?[0-9]{7,15}$/;
+      return phoneRegex.test(val.replace(/[\s-()]/g, ''));
+    }
+    
+    // For login mode: validate email OR phone
+    if (mode === 'login') {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const phoneRegex = /^\+?[0-9]{7,15}$/;
+      const cleanedPhone = val.replace(/[\s-()]/g, '');
+      return emailRegex.test(val) || phoneRegex.test(cleanedPhone);
+    }
+    
+    // For other modes: validate based on inputType
+    if (inputType === 'email') {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(val);
+    } else if (inputType === 'phone') {
+      const phoneRegex = /^\+?[0-9]{7,15}$/;
+      return phoneRegex.test(val.replace(/[\s-()]/g, ''));
+    } else {
+      // phoneOrEmail mode
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const phoneRegex = /^\+?[0-9]{7,15}$/;
+      const cleanedPhone = val.replace(/[\s-()]/g, '');
+      return emailRegex.test(val) || phoneRegex.test(cleanedPhone);
+    }
+  };
 
+  // ✅ Set initial selectedInputType based on mode
+  const initialInputType = mode === 'registration' ? 'phone' : mode === 'login' ? 'email' : (inputType === 'phone' ? 'phone' : 'email');
+  const [selectedInputType, setSelectedInputType] = useState<'phone' | 'email'>(initialInputType);
 
+  // ✅ Update selectedInputType when mode changes or value changes (for login mode auto-detection)
+  useEffect(() => {
+    if (mode === 'registration') {
+      setSelectedInputType('phone');
+    } else if (mode === 'login') {
+      // Auto-detect input type based on what user enters
+      const detectedType = detectInputType(value);
+      setSelectedInputType(detectedType);
+    }
+  }, [mode, value]);
 
-  const label = isPhoneOrEmail
+  // ✅ For registration: only phone, for login: single input (email or phone, auto-detected)
+  const isPhoneOrEmail = inputType === 'phoneOrEmail' && mode !== 'login';
+  const isEmail = mode === 'login' 
+    ? detectInputType(value) === 'email' 
+    : (inputType === 'email' || (isPhoneOrEmail && selectedInputType === 'email'));
+  const isPhone = mode === 'login'
+    ? detectInputType(value) === 'phone'
+    : (inputType === 'phone' || (isPhoneOrEmail && selectedInputType === 'phone'));
+
+  const label = mode === 'login' 
     ? t('label_phone_or_email')
-    : isEmail
-      ? t('label_email')
-      : t('label_phone');
+    : isPhoneOrEmail
+      ? t('label_phone_or_email')
+      : isEmail
+        ? t('label_email')
+        : t('label_phone');
 
-
-  const placeholder = isEmail ? 'Harsh@gmail.com' : '9325451346';
-  const keyboardType = isEmail ? 'email-address' : 'phone-pad';
+  // ✅ For login mode: flexible placeholder, for others: specific
+  const placeholder = mode === 'login' 
+    ? 'Enter email or phone number'
+    : (isEmail ? 'Harsh@gmail.com' : '9325451346');
+  const keyboardType = mode === 'login' 
+    ? 'default' // Allow both types
+    : (isEmail ? 'email-address' : 'phone-pad');
 
   const handleSendCode = () => {
-    if (!value.trim()) {
+    if (!isValidInput(value)) {
       return;
     }
 
+    // ✅ For login mode, detect the input type
+    const finalInputType = mode === 'login' ? detectInputType(value) : selectedInputType;
+
     if (propOnSendCode) {
-      propOnSendCode(value, selectedInputType);
+      propOnSendCode(value, finalInputType);
     } else {
       // Navigate to OTP screen
       navigation.navigate('OTPVerificationScreen', {
         email: value,
-        inputType: selectedInputType,
+        inputType: finalInputType,
       });
     }
   };
@@ -241,7 +315,19 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
               </View>
             )}
 
-            {isPhone ? (
+            {/* ✅ For login mode: always show single text input (no toggle, no phone-specific UI) */}
+            {mode === 'login' ? (
+              <TextInput
+                style={vStyles.input}
+                value={value}
+                onChangeText={setValue}
+                placeholder={placeholder}
+                placeholderTextColor="#A0AEC0"
+                keyboardType={keyboardType}
+                autoCapitalize="none"
+                 textAlign={isRTL ? 'right' : 'left'}
+              />
+            ) : isPhone ? (
               <>
                 {!isPhoneOrEmail && (
                   <Text style={vStyles.description}>
@@ -261,6 +347,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
                     placeholderTextColor="#A0AEC0"
                     keyboardType="phone-pad"
                     maxLength={10}
+                     textAlign={isRTL ? 'right' : 'left'}
                   />
                 </View>
               </>
@@ -286,11 +373,11 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
             style={[
               vStyles.sendButton,
               {
-                backgroundColor: value ? "#0080FF" : "#BDBFC1",
-                borderColor: value ? "#0868cf" : "#7e7e7e",
+                backgroundColor: isValidInput(value) ? "#0080FF" : "#BDBFC1",
+                borderColor: isValidInput(value) ? "#0868cf" : "#7e7e7e",
               },
             ]}
-            disabled={!value}
+            disabled={!isValidInput(value)}
             onPress={handleSendCode}
           >
             <Text style={vStyles.sendButtonText}>{t('send_code')}</Text>
@@ -325,7 +412,7 @@ const vStyles = VS_StyleSheet.create({
     borderBottomWidth: ScaleFont(6),
     elevation: ScaleFont(3),
     alignItems: 'center',
-    marginTop: ScaleFont(32),
+    marginTop: ScaleFont(100),
   },
   sendButtonDisabled: {
     opacity: 0.5,
@@ -456,13 +543,14 @@ const vStyles = VS_StyleSheet.create({
   },
   input: {
     backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: ScaleFont(8),
+    borderWidth: 2,
+    borderColor: '#F2F2F8',
+    borderRadius: ScaleFont(16),
     paddingHorizontal: ScaleFont(16),
-    paddingVertical: ScaleFont(14),
+    paddingVertical: ScaleFont(10),
     fontSize: ScaleFont(15),
     color: '#0A2E52',
+    fontFamily: Fonts.PoppinsRegular,
   },
   phoneInputContainer: {
     flexDirection: 'row',
@@ -494,8 +582,7 @@ const vStyles = VS_StyleSheet.create({
     paddingVertical: ScaleFont(14),
     fontSize: ScaleFont(15),
     color: '#0A2E52',
-    fontFamily:Fonts.PoppinsMedium,
-    
+    fontFamily: Fonts.PoppinsRegular,
   },
   hint: {
     fontSize: ScaleFont(12),

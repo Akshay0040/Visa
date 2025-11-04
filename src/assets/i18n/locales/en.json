@@ -150,5 +150,12 @@
   "label_email": "What's your email?",
   "label_phone": "Phone number",
   "enter_mobile_desc": "Enter your mobile number to receive updates, sign in and recover your account easily.",
-  "verification_hint": "We'll send you a 6-digit verification code to continue"
+  "verification_hint": "We'll send you a 6-digit verification code to continue",
+   "label_full_name": "Full name",
+  "label_phone_number": "Phone number",
+  "email": "Email",
+   "enter_email": "Enter your email",
+   "name": "Name",
+  "desc_email": "Enter your email address to receive updates, sign in and recover your account easily."
+
 }

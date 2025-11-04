@@ -48,8 +48,8 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
   const [selectedCountryFlag, setSelectedCountryFlag] = useState('🇮🇳');
   const [showCountryPicker, setShowCountryPicker] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const { t } = useTranslation();
-
+  const { t, i18n } = useTranslation();
+  const isRTL = i18n.language === 'ar';
   // Filter countries based on search query
   const filteredCountries = useMemo(() => {
     if (!searchQuery.trim()) {
@@ -116,18 +116,21 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
         }
       } else {
         // Navigate to OTPVerificationScreen
+        // Set fromLoginDetails to true since we're coming from LoginDetails screen
         if (isPhoneInput) {
           const fullPhoneNumber = `${selectedCountryCode}${phoneNumber.trim()}`;
           console.log('Send code for:', { fullName, phoneNumber: fullPhoneNumber, countryCode: selectedCountryCode });
           navigation.navigate('OTPVerificationScreen', {
             email: fullPhoneNumber,
             inputType: 'phone',
+            fromLoginDetails: true,
           });
         } else {
           console.log('Send code for:', { fullName, email });
           navigation.navigate('OTPVerificationScreen', {
             email: email.trim(),
             inputType: 'email',
+            fromLoginDetails: true,
           });
         }
       }
@@ -172,15 +175,16 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
         >
           {/* Full name Section */}
           <View style={styles.formSection}>
-            <Text style={styles.label}>Full name</Text>
+            <Text style={styles.label}>{t('label_full_name')}</Text>
             <TextInput
               style={styles.input}
               value={fullName}
               onChangeText={setFullName}
-              placeholder="Harsh Chaudhari"
+              placeholder={t('name')}
               placeholderTextColor="#B5B5B5"
               autoCapitalize="words"
               autoCorrect={false}
+              textAlign={isRTL ? 'right' : 'left'}
             />
           </View>
 
@@ -188,10 +192,8 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
           <View style={styles.formSection}>
             {isPhoneInput ? (
               <>
-                <Text style={styles.label}>Phone number</Text>
-                <Text style={styles.description}>
-                  Enter your mobile number to receive updates, sign in and recover your account easily.
-                </Text>
+                <Text style={styles.label}>{t('label_phone_number')}</Text>
+                <Text style={styles.description}>{t('enter_mobile_desc')}</Text>
 
                 <View style={styles.phoneInputContainer}>
                   <TouchableOpacity
@@ -211,6 +213,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
                     placeholderTextColor="#B5B5B5"
                     keyboardType="phone-pad"
                     maxLength={15}
+                    textAlign={isRTL ? 'right' : 'left'}
                   />
                 </View>
 
@@ -225,6 +228,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
                         placeholder="Search country or code..."
                         placeholderTextColor="#A0AEC0"
                         autoFocus={true}
+                        textAlign={isRTL ? 'right' : 'left'}
                       />
                       <TouchableOpacity
                         style={styles.closeButton}
@@ -254,26 +258,30 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
                 )}
               </>
             ) : (
+
               <>
-                <Text style={styles.label}>Email</Text>
+                <Text style={styles.label}>{t('email')}</Text>
                 <Text style={styles.description}>
-                  Enter your email address to receive updates, sign in and recover your account easily.
+                  {t('desc_email')}
                 </Text>
                 <TextInput
                   style={styles.input}
                   value={email}
                   onChangeText={setEmail}
-                  placeholder="Enter your email"
+                  placeholder={t('enter_email')}
                   placeholderTextColor="#B5B5B5"
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
+                  textAlign={isRTL ? 'right' : 'left'}
                 />
               </>
             )}
 
+
+
             <Text style={styles.hint}>
-              We'll send you a 6-digit verification code to continue
+              {t('verification_helper')}
             </Text>
           </View>
 
