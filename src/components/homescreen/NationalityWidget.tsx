@@ -77,6 +77,7 @@ const NationalityWidget: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [apiCountries, setApiCountries] = useState<ApiCountry[]>([]);
   const [countriesLoading, setCountriesLoading] = useState(false);
+  const [apiError, setApiError] = useState<boolean>(false);
 
   const getFlagUrl = (countryId: string) =>
     `https://flagcdn.com/w80/${countryId.toLowerCase()}.png`;
@@ -105,6 +106,7 @@ const NationalityWidget: React.FC = () => {
   // ✅ FIXED: Map API response fields correctly (lowercase)
   const fetchCountriesByContinent = async (continentName: string) => {
     setCountriesLoading(true);
+    setApiError(false);
     try {
       const apiContinentName = getApiContinentName(continentName);
       const isoCode = selectedNationality?.id;
@@ -112,6 +114,7 @@ const NationalityWidget: React.FC = () => {
       if (!isoCode) {
         console.warn('⚠️ No nationality selected, cannot fetch countries');
         setApiCountries([]);
+        setApiError(false);
         return;
       }
 
@@ -145,13 +148,16 @@ const NationalityWidget: React.FC = () => {
         );
         console.log('Mapped countries:', mappedCountries); // Debug log
         setApiCountries(mappedCountries);
+        setApiError(false);
       } else {
         console.warn('⚠️ Invalid countries response:', result);
         setApiCountries([]);
+        setApiError(false);
       }
     } catch (error) {
       console.error('❌ Error fetching countries:', error);
       setApiCountries([]);
+      setApiError(true);
     } finally {
       setCountriesLoading(false);
     }
@@ -455,6 +461,19 @@ const NationalityWidget: React.FC = () => {
       );
     }
 
+    // Error State: API failed
+    if (apiError) {
+      return (
+        <View style={styles.errorBannerContainer}>
+          <View style={styles.errorBanner}>
+            <Text style={styles.errorBannerText}>
+              We're updating visa data. Please try again later.
+            </Text>
+          </View>
+        </View>
+      );
+    }
+
     const countriesToShow =
       apiCountries.length > 0
         ? showAllCountries
@@ -462,8 +481,15 @@ const NationalityWidget: React.FC = () => {
           : apiCountries.slice(0, 4)
         : [];
 
-    if (countriesToShow.length === 0) {
-      return null;
+    // Empty State: No visas found
+    if (countriesToShow.length === 0 && !countriesLoading && !apiError) {
+      return (
+        <View style={styles.emptyStateContainer}>
+          <Text style={styles.emptyStateText}>
+            No visas available for your selection. Try another.
+          </Text>
+        </View>
+      );
     }
 
     return (
@@ -519,9 +545,10 @@ const NationalityWidget: React.FC = () => {
                       {/* ✅ FIXED: Use API images with correct path */}
                       <Image
                         source={
-                          (item as ApiCountry).images?.length > 0 &&
+                          (item as ApiCountry).images &&
+                          (item as ApiCountry).images!.length > 0 &&
                           (item as ApiCountry).images![0]?.filename
-                            ? { uri: (item as ApiCountry).images![0].filename }
+                            ? { uri: (item as ApiCountry).images![0]!.filename }
                             : require('../../assets/sample_country_img.jpg')
                         }
                         style={styles.countryImage}
@@ -864,6 +891,38 @@ const styles = StyleSheet.create({
     height: ScaleFont(12),
     borderRadius: ScaleFont(6),
     marginBottom: ScaleFont(6),
+  },
+  errorBannerContainer: {
+    width: '100%',
+    paddingHorizontal: ScaleFont(20),
+    paddingVertical: ScaleFont(20),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  errorBanner: {
+    paddingHorizontal: ScaleFont(28),
+    paddingVertical: ScaleFont(12),
+    width: '100%',
+    alignItems: 'center',
+  },
+  errorBannerText: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#E65100',
+    textAlign: 'center',
+  },
+  emptyStateContainer: {
+    width: '100%',
+    paddingHorizontal: ScaleFont(20),
+    paddingVertical: ScaleFont(20),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyStateText: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#E65100',
+    textAlign: 'center',
   },
 });
 
