@@ -112,7 +112,7 @@ export default function Navbar({ username = "A", loading = false }) {
             <TouchableOpacity
               style={styles.flagContainer}
               activeOpacity={0.7}
-              onPress={() => navigation.navigate("LoginScreen")}
+              onPress={() => navigation.navigate("AccountScreen")}
             >
               <Image
                 source={require("../../assets/setting_icon.png")}
