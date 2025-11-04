@@ -12,20 +12,61 @@ import {
     ScrollView,
     Image,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
 import { useTranslation } from 'react-i18next';
+import { RootStackParamList } from '../navigations/AppNavigator';
+
+type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'LoginScreen'>;
 
 const LoginScreen = () => {
     const [phoneOrEmail, setPhoneOrEmail] = useState('');
     const [isChecked, setIsChecked] = useState(true);
+    const [isValid, setIsValid] = useState(false);
     const { t } = useTranslation();
+    const navigation = useNavigation<NavigationProp>();
 
+
+    // Helper function to detect if input is email or phone
+    const getInputType = (value: string): 'email' | 'phone' => {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (emailRegex.test(value)) return 'email';
+        return 'phone';
+    };
+
+    // Validation function for email or phone
+    const validateInput = (value: string): boolean => {
+        if (!value.trim()) return false;
+        
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (emailRegex.test(value)) return true;
+        
+        // Phone validation (7-15 digits, allows + at start)
+        const phoneRegex = /^\+?[0-9]{7,15}$/;
+        if (phoneRegex.test(value.replace(/[\s-()]/g, ''))) return true;
+        
+        return false;
+    };
+
+    const handleInputChange = (text: string) => {
+        setPhoneOrEmail(text);
+        setIsValid(validateInput(text));
+    };
 
     const handleSendCode = () => {
-        console.log('Sending code to:', phoneOrEmail);
+        if (isValid && phoneOrEmail.trim()) {
+            const inputType = getInputType(phoneOrEmail.trim());
+            console.log('Sending code to:', phoneOrEmail, 'Type:', inputType);
+            navigation.navigate('OTPVerificationScreen', {
+                email: phoneOrEmail.trim(),
+                inputType: inputType,
+            });
+        }
     };
-    const TOP_CROP_PX = ScaleFont(140);
+
     const handleGoogleSignIn = () => {
         console.log('Continue with Google');
     };
@@ -101,8 +142,12 @@ const LoginScreen = () => {
                         <View style={styles.searchContainer}>
                             <TextInput
                                 style={styles.searchInput}
+                                value={phoneOrEmail}
+                                onChangeText={handleInputChange}
                                 placeholder={t('enter_phone_or_email')}
                                 placeholderTextColor="#B5B5B5"
+                                keyboardType="default"
+                                autoCapitalize="none"
                             />
                         </View>
 
@@ -129,14 +174,12 @@ const LoginScreen = () => {
                             style={[
                                 styles.button,
                                 {
-                                    backgroundColor: phoneOrEmail ? "#0080FF" : "#BDBFC1",
-                                    borderColor: phoneOrEmail ? "#0868cf" : "#7e7e7e",
+                                    backgroundColor: isValid ? "#0080FF" : "#BDBFC1",
+                                    borderColor: isValid ? "#0868cf" : "#7e7e7e",
                                 },
                             ]}
-                            disabled={!phoneOrEmail}
-                            onPress={async () => {
-
-                            }}
+                            disabled={!isValid}
+                            onPress={handleSendCode}
                         >
                             <Text style={styles.sendButtonText}>{t('send_code')}</Text>
                         </TouchableOpacity>
@@ -270,7 +313,7 @@ const styles = StyleSheet.create({
         flex: 1,
         fontSize: ScaleFont(14),
         color: "#3F6B96",
-
+        fontFamily: Fonts.PoppinsRegular,
     },
     // backgroundImage: {
     //     // position: 'absolute',

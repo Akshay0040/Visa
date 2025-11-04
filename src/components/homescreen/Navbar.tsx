@@ -9,6 +9,10 @@ import NavbarSkeleton from "../skeletons/NavbarSkeleton";
 import i18n from "../../assets/i18n/i18n";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+
+import { RootStackParamList } from "../../navigations/AppNavigator";
 
 export default function Navbar({ username = "A", loading = false }) {
   if (loading) {
@@ -18,44 +22,41 @@ export default function Navbar({ username = "A", loading = false }) {
   const initial = username.trim().charAt(0).toUpperCase();
   const [residencyFlag, setResidencyFlag] = useState<string>("");
   const [langVisible, setLangVisible] = useState(false);
-
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   useEffect(() => {
-
-
     const loadResidencyFlag = async () => {
-
       const userData = await getUserData();
 
       if (userData?.residency?.flag) {
-
         setResidencyFlag(userData.residency.flag);
-
       }
-
     };
 
     loadResidencyFlag();
-
   }, []);
+
   const changeLanguages = async (lng: 'en' | 'ar') => {
     const locale = lng === 'ar' ? 'ar-AE' : 'en-US';
 
     if (i18n.language !== lng) {
-      console.log("lalsele",lng)
-      i18n.changeLanguage(lng);
+      console.log("Changing language to:", lng);
+
+      // Save language to AsyncStorage first
       await AsyncStorage.setItem('appLanguage', lng);
       await AsyncStorage.setItem('apiLanguage', locale);
-      // Update RTL if Arabic
-      if (lng === "ar") {
-        I18nManager.allowRTL(true);
-        I18nManager.forceRTL(true);
-      } else {
-        I18nManager.allowRTL(false);
-        I18nManager.forceRTL(false);
-      }
+
+      // Update RTL settings - MUST be set before restart
+      const isRTL = lng === "ar";
+      I18nManager.allowRTL(isRTL);
+      I18nManager.forceRTL(isRTL);
+
+      // Change i18n language
+      await i18n.changeLanguage(lng);
+
+      // Reload app to apply RTL changes
+      // Note: For full app restart, consider installing: npm install react-native-restart
+      // and use: import RNRestart from 'react-native-restart'; RNRestart.restart();
       DevSettings.reload();
-      // Reload app required for full RTL
-      // You can show a toast: "App needs restart to apply language"
     }
     setLangVisible(false);
   };
@@ -70,11 +71,12 @@ export default function Navbar({ username = "A", loading = false }) {
         />
         <View style={styles.rightGroup}>
 
-          {/* <View>
+          <View>
             <TouchableOpacity
               // style={styles.langButton}
               onPress={() => setLangVisible(!langVisible)}
             >
+              {/* <Text style={styles.langText}>{i18n.language.toUpperCase()}</Text> */}
               <Icon name="language" size={ScaleFont(25)} color="#0087FA" />
             </TouchableOpacity>
 
@@ -88,7 +90,7 @@ export default function Navbar({ username = "A", loading = false }) {
                 </TouchableOpacity>
               </View>
             )}
-          </View> */}
+          </View>
 
           <TouchableOpacity
             style={styles.flagContainer}
@@ -107,9 +109,19 @@ export default function Navbar({ username = "A", loading = false }) {
             <TouchableRipple borderless style={styles.profileButton}>
               <Text style={styles.profileText}>{initial}</Text>
             </TouchableRipple>
+            <TouchableOpacity
+              style={styles.flagContainer}
+              activeOpacity={0.7}
+              onPress={() => navigation.navigate("LoginScreen")}
+            >
+              <Image
+                source={require("../../assets/setting_icon.png")}
+                style={styles.profileButton}
+                resizeMode="stretch"
+              />
+            </TouchableOpacity>
             <View style={styles.blueDot} />
           </View>
-
         </View>
       </View>
 
@@ -198,11 +210,17 @@ const styles = StyleSheet.create({
     height: ScaleFont(24),
     borderRadius: ScaleFont(12),
   },
+  // profileButton: {
+  //   width: ScaleFont(28),
+  //   height: ScaleFont(28),
+  //   borderRadius: ScaleFont(14),
+  //   backgroundColor: "#fff",
+  //   alignItems: "center",
+  //   justifyContent: "center",
+  // },
   profileButton: {
-    width: ScaleFont(28),
-    height: ScaleFont(28),
-    borderRadius: ScaleFont(14),
-    backgroundColor: "#fff",
+    width: ScaleFont(20),
+    height: ScaleFont(20),
     alignItems: "center",
     justifyContent: "center",
   },

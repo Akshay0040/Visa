@@ -31,7 +31,7 @@ import CompanyHighlightSkeleton from '../components/skeletons/CompanyHighlightSk
 import WhatWillYouGetSkeleton from '../components/skeletons/WhatWillYouGetSkeleton';
 import FaqSkeleton from '../components/skeletons/FaqSkeleton';
 import CountryFooterSkeleton from '../components/skeletons/CountryFooterSkeleton';
-import { useRoute } from '@react-navigation/native';
+import { useRoute, useNavigation } from '@react-navigation/native';
 import ApiService from '../services/ApiService';
 import { useTranslation } from 'react-i18next';
 import CommonToast from '../common/CommonToast';
@@ -40,6 +40,7 @@ import { useApiLanguage } from '../hooks/useApiLanguage';
 const { height } = Dimensions.get('window');
 
 const CountryScreen: React.FC = () => {
+  const navigation = useNavigation();
   const route = useRoute();
   const { selectedCountry }: any = route.params || {};
   const [data, setData] = useState<VisaInfo | null>(null);
@@ -327,7 +328,9 @@ const CountryScreen: React.FC = () => {
   ];
 
   const handleComparePress = () => {
-    console.log('Compare pressed');
+    navigation.navigate('CompareVisaScreen' as never, {
+      selectedCountry,
+    } as never);
   };
   // Get today's date and format it: DD Mon YY
   const today = new Date();

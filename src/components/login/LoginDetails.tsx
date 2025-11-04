@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -9,27 +9,136 @@ import {
   KeyboardAvoidingView,
   Platform,
   Image,
+  ScrollView,
+  FlatList,
 } from 'react-native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
+import { RootStackParamList } from '../../navigations/AppNavigator';
+import { countryCodes } from 'react-native-country-codes-picker';
 
+type LoginDetailsRouteProp = RouteProp<RootStackParamList, 'LoginDetails'>;
+type LoginDetailsNavigationProp = NativeStackNavigationProp<RootStackParamList, 'LoginDetails'>;
 
-interface EmailInputScreenProps {
-  onSendCode: (email: string) => void;
+interface LoginDetailsProps {
+  onSendCode?: (data: { fullName: string; phoneNumber?: string; email?: string; countryCode?: string }) => void;
   onBack?: () => void;
+  inputType?: 'email' | 'phone';
 }
 
-const LoginDetails: React.FC<EmailInputScreenProps> = ({
-  onSendCode,
-  onBack
+const LoginDetails: React.FC<LoginDetailsProps> = ({
+  onSendCode: propOnSendCode,
+  onBack: propOnBack,
+  inputType: propInputType,
 }) => {
+  const route = useRoute<LoginDetailsRouteProp>();
+  const navigation = useNavigation<LoginDetailsNavigationProp>();
+
+  // Get inputType from route params or props (phone means show phone input, email means show email input)
+  const inputType = (route?.params?.inputType) || propInputType || 'phone';
+  const isPhoneInput = inputType === 'phone';
+
+  const [fullName, setFullName] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [email, setEmail] = useState('');
+  const [selectedCountryCode, setSelectedCountryCode] = useState('+91');
+  const [selectedCountryFlag, setSelectedCountryFlag] = useState('🇮🇳');
+  const [showCountryPicker, setShowCountryPicker] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const { t } = useTranslation();
 
+  // Filter countries based on search query
+  const filteredCountries = useMemo(() => {
+    if (!searchQuery.trim()) {
+      return countryCodes;
+    }
+    const query = searchQuery.toLowerCase();
+    return countryCodes.filter(
+      (country) =>
+        country.name?.en.toLowerCase().includes(query) ||
+        country.dial_code.includes(query)
+    );
+  }, [searchQuery]);
+
+  const handleCountrySelect = (item: any) => {
+    setSelectedCountryCode(item.dial_code);
+    setSelectedCountryFlag(item.flag);
+    setShowCountryPicker(false);
+    setSearchQuery('');
+  };
+
+  const renderCountryItem = ({ item }: any) => (
+    <TouchableOpacity
+      style={styles.countryItem}
+      onPress={() => handleCountrySelect(item)}
+    >
+      <Text style={styles.countryFlag}>{item.flag}</Text>
+      <Text style={styles.countryNameText} numberOfLines={1}>
+        {item.name?.en || item.name}
+      </Text>
+      <Text style={styles.dialCodeText}>{item.dial_code}</Text>
+    </TouchableOpacity>
+  );
+
+  // Validation function
+  const validateForm = (): boolean => {
+    const isFullNameValid = fullName.trim().length > 0;
+
+    if (isPhoneInput) {
+      const isPhoneValid = phoneNumber.trim().length >= 10;
+      return isFullNameValid && isPhoneValid;
+    } else {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const isEmailValid = emailRegex.test(email.trim());
+      return isFullNameValid && isEmailValid;
+    }
+  };
+
+  const isValid = validateForm();
+
   const handleSendCode = () => {
-    if (email.trim()) {
-      onSendCode(email.trim());
+    if (isValid) {
+      if (propOnSendCode) {
+        if (isPhoneInput) {
+          propOnSendCode({
+            fullName: fullName.trim(),
+            phoneNumber: phoneNumber.trim(),
+            countryCode: selectedCountryCode,
+          });
+        } else {
+          propOnSendCode({
+            fullName: fullName.trim(),
+            email: email.trim(),
+          });
+        }
+      } else {
+        // Navigate to OTPVerificationScreen
+        if (isPhoneInput) {
+          const fullPhoneNumber = `${selectedCountryCode}${phoneNumber.trim()}`;
+          console.log('Send code for:', { fullName, phoneNumber: fullPhoneNumber, countryCode: selectedCountryCode });
+          navigation.navigate('OTPVerificationScreen', {
+            email: fullPhoneNumber,
+            inputType: 'phone',
+          });
+        } else {
+          console.log('Send code for:', { fullName, email });
+          navigation.navigate('OTPVerificationScreen', {
+            email: email.trim(),
+            inputType: 'email',
+          });
+        }
+      }
+    }
+  };
+
+  const handleBack = () => {
+    if (propOnBack) {
+      propOnBack();
+    } else if (navigation) {
+      navigation.goBack();
     }
   };
 
@@ -39,61 +148,150 @@ const LoginDetails: React.FC<EmailInputScreenProps> = ({
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
       >
-        <View style={styles.content}>
-          {/* Header */}
-          <View style={styles.header}>
-            <TouchableOpacity onPress={onBack} style={styles.backButton}>
-              <Image
-                source={require("../../assets/back_arrow_black.png")}
-                style={styles.backarrowImage}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
-            <View style={styles.logoSection}>
-              <Image
-                source={require("../../assets/logo.png")}
-                style={styles.logoImage}
-                resizeMode="contain"
-              />
-            </View>
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={handleBack} style={styles.backButton}>
+            <Image
+              source={require("../../assets/back_arrow_black.png")}
+              style={styles.backarrowImage}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+          <View style={styles.logoSection}>
+            <Image
+              source={require("../../assets/logo.png")}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
+          </View>
+        </View>
 
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Full name Section */}
+          <View style={styles.formSection}>
+            <Text style={styles.label}>Full name</Text>
+            <TextInput
+              style={styles.input}
+              value={fullName}
+              onChangeText={setFullName}
+              placeholder="Harsh Chaudhari"
+              placeholderTextColor="#B5B5B5"
+              autoCapitalize="words"
+              autoCorrect={false}
+            />
           </View>
 
-          {/* Title */}
-          <Text style={styles.title}>{t('whats_your_phone_or_email')}</Text>
+          {/* Phone number or Email Section */}
+          <View style={styles.formSection}>
+            {isPhoneInput ? (
+              <>
+                <Text style={styles.label}>Phone number</Text>
+                <Text style={styles.description}>
+                  Enter your mobile number to receive updates, sign in and recover your account easily.
+                </Text>
 
-          {/* Input */}
-          <TextInput
-            style={styles.input}
-            placeholder="Harsh@gmail.com"
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
+                <View style={styles.phoneInputContainer}>
+                  <TouchableOpacity
+                    style={styles.countryCodeContainer}
+                    onPress={() => setShowCountryPicker(!showCountryPicker)}
+                  >
+                    <View style={styles.flagCircle}>
+                      <Text style={styles.flag}>{selectedCountryFlag}</Text>
+                    </View>
+                    <Text style={styles.countryCode}>{selectedCountryCode}</Text>
+                  </TouchableOpacity>
+                  <TextInput
+                    style={styles.phoneInput}
+                    value={phoneNumber}
+                    onChangeText={setPhoneNumber}
+                    placeholder="9325451346"
+                    placeholderTextColor="#B5B5B5"
+                    keyboardType="phone-pad"
+                    maxLength={15}
+                  />
+                </View>
 
-          {/* Info Text */}
-          <Text style={styles.infoText}>
-             {t('verification_helper')}
-          </Text>
+                {/* Country Picker Dropdown */}
+                {showCountryPicker && (
+                  <View style={styles.pickerContainer}>
+                    <View style={styles.searchContainer}>
+                      <TextInput
+                        style={styles.searchInput}
+                        value={searchQuery}
+                        onChangeText={setSearchQuery}
+                        placeholder="Search country or code..."
+                        placeholderTextColor="#A0AEC0"
+                        autoFocus={true}
+                      />
+                      <TouchableOpacity
+                        style={styles.closeButton}
+                        onPress={() => {
+                          setShowCountryPicker(false);
+                          setSearchQuery('');
+                        }}
+                      >
+                        <Text style={styles.closeButtonText}>✕</Text>
+                      </TouchableOpacity>
+                    </View>
+                    <FlatList
+                      data={filteredCountries}
+                      renderItem={renderCountryItem}
+                      keyExtractor={(item, index) => `${item.code}-${index}`}
+                      style={styles.countryList}
+                      showsVerticalScrollIndicator={true}
+                      keyboardShouldPersistTaps="handled"
+                      nestedScrollEnabled={true}
+                      ListEmptyComponent={
+                        <Text style={styles.emptyText}>
+                          No countries found
+                        </Text>
+                      }
+                    />
+                  </View>
+                )}
+              </>
+            ) : (
+              <>
+                <Text style={styles.label}>Email</Text>
+                <Text style={styles.description}>
+                  Enter your email address to receive updates, sign in and recover your account easily.
+                </Text>
+                <TextInput
+                  style={styles.input}
+                  value={email}
+                  onChangeText={setEmail}
+                  placeholder="Enter your email"
+                  placeholderTextColor="#B5B5B5"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </>
+            )}
 
+            <Text style={styles.hint}>
+              We'll send you a 6-digit verification code to continue
+            </Text>
+          </View>
+
+          {/* Send Code Button */}
           <TouchableOpacity
             style={[
               styles.sendButton,
               {
-                backgroundColor: email.trim() ? "#0080FF" : "#BDBFC1",
-                borderColor: email.trim() ? "#0868cf" : "#7e7e7e",
+                backgroundColor: isValid ? "#0080FF" : "#BDBFC1",
+                borderColor: isValid ? "#0868cf" : "#7e7e7e",
               },
             ]}
-            disabled={!email.trim()}
-            onPress={async () => {
-
-            }}
+            disabled={!isValid}
+            onPress={handleSendCode}
           >
             <Text style={styles.sendButtonText}>{t('send_code')}</Text>
           </TouchableOpacity>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -107,71 +305,111 @@ const styles = StyleSheet.create({
   keyboardView: {
     flex: 1,
   },
-  logoContainer: {
-    alignItems: 'center',
-  },
-  logoText: {
-    fontSize: 36,
-    fontWeight: 'bold',
-    marginBottom: 8,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 24,
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    // marginTop: 20,
-    marginBottom: 40,
+    paddingHorizontal: ScaleFont(20),
+    paddingVertical: ScaleFont(16),
   },
   logoSection: { alignItems: "center", marginTop: ScaleFont(10) },
   logoImage: { width: ScaleFont(110), height: ScaleFont(60), marginBottom: ScaleFont(15) },
-  backarrowImage:
-  {
+  backButton: {
+    marginRight: ScaleFont(20),
+  },
+  backarrowImage: {
     width: ScaleFont(20),
     height: ScaleFont(20),
   },
 
-  backButton: {
-    marginRight: ScaleFont(20),
-  },
-  backArrow: {
-    fontSize: 24,
-    color: '#007AFF',
-  },
-  logo: {
-    fontSize: 18,
-    fontWeight: '600',
+  logoText: {
+    fontSize: ScaleFont(18),
+    fontFamily: Fonts.PoppinsMedium,
   },
   logoBlue: {
-    color: '#007AFF',
+    color: '#0066CC',
   },
   logoOrange: {
-    color: '#FF9500',
+    color: '#FF9933',
   },
-  title: {
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: ScaleFont(20),
+    paddingTop: ScaleFont(24),
+    paddingBottom: ScaleFont(40),
+  },
+  formSection: {
+    marginBottom: ScaleFont(24),
+  },
+  label: {
     fontSize: ScaleFont(18),
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
-    marginBottom: 24,
-    lineHeight: 32,
+    marginBottom: ScaleFont(12),
+  },
+  description: {
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#4A5568',
+    lineHeight: ScaleFont(18),
+    marginBottom: ScaleFont(16),
   },
   input: {
+    backgroundColor: '#FFFFFF',
     borderWidth: 2,
     borderColor: '#F2F2F8',
     borderRadius: ScaleFont(14),
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-    marginBottom: 12,
-    color: "#00366B"
+    paddingHorizontal: ScaleFont(16),
+    paddingVertical: ScaleFont(14),
+    fontSize: ScaleFont(15),
+    color: '#00366B',
+    fontFamily: Fonts.PoppinsRegular,
   },
-  infoText: {
+  phoneInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#F2F2F8',
+    borderRadius: ScaleFont(14),
+    overflow: 'hidden',
+  },
+  countryCodeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: ScaleFont(12),
+    paddingVertical: ScaleFont(10),
+  },
+  flagCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#F0F0F0',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: ScaleFont(8),
+  },
+  flag: {
+    fontSize: ScaleFont(20),
+  },
+  countryCode: {
+    fontSize: ScaleFont(15),
+    color: '#00366B',
+    fontFamily: Fonts.PoppinsRegular,
+  },
+  phoneInput: {
+    flex: 1,
+    paddingHorizontal: ScaleFont(12),
+    paddingVertical: ScaleFont(14),
+    fontSize: ScaleFont(15),
+    color: '#00366B',
+    fontFamily: Fonts.PoppinsRegular,
+  },
+  hint: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#292F36',
-    lineHeight: 20,
+    color: '#718096',
+    marginTop: ScaleFont(12),
+    lineHeight: ScaleFont(16),
   },
   sendButton: {
     width: "100%",
@@ -180,8 +418,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: ScaleFont(6),
     elevation: ScaleFont(3),
     alignItems: 'center',
-    marginBottom: ScaleFont(40),
-    marginTop: 'auto',
+    marginTop: ScaleFont(32),
   },
   sendButtonDisabled: {
     opacity: 0.5,
@@ -190,6 +427,77 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium
+  },
+  // Country Picker Styles
+  pickerContainer: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: ScaleFont(14),
+    marginTop: ScaleFont(8),
+    maxHeight: ScaleFont(300),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: ScaleFont(12),
+    paddingVertical: ScaleFont(8),
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2E8F0',
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: ScaleFont(14),
+    color: '#00366B',
+    paddingVertical: ScaleFont(8),
+    paddingHorizontal: ScaleFont(8),
+    fontFamily: Fonts.PoppinsRegular,
+  },
+  closeButton: {
+    padding: ScaleFont(8),
+  },
+  closeButtonText: {
+    fontSize: ScaleFont(18),
+    color: '#718096',
+    fontWeight: 'bold',
+  },
+  countryList: {
+    maxHeight: ScaleFont(250),
+  },
+  countryItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: ScaleFont(16),
+    paddingVertical: ScaleFont(12),
+    borderBottomWidth: 1,
+    borderBottomColor: '#F7FAFC',
+  },
+  countryFlag: {
+    fontSize: ScaleFont(24),
+    marginRight: ScaleFont(12),
+  },
+  countryNameText: {
+    flex: 1,
+    fontSize: ScaleFont(14),
+    color: '#00366B',
+    fontFamily: Fonts.PoppinsRegular,
+  },
+  dialCodeText: {
+    fontSize: ScaleFont(14),
+    color: '#718096',
+    fontFamily: Fonts.PoppinsMedium,
+  },
+  emptyText: {
+    textAlign: 'center',
+    padding: ScaleFont(20),
+    fontSize: ScaleFont(14),
+    color: '#A0AEC0',
+    fontFamily: Fonts.PoppinsRegular,
   },
 });
 

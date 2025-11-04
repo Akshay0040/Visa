@@ -12,8 +12,12 @@ import CountryScreen from "../screens/countryScreen";
 import { Destination } from "../components/homescreen/RequestDestinationModal";
 import VisaModeScreen from "../screens/VisaModeScreen";
 import TravelDateScreen from "../screens/TravelDateScreen";
-import LoginScreen from "../screens/LoginScreen";
+import LoginScreen from "../screens/LoginMainScreen";
 import { RegisterScreen } from "../components/login/RegisterScreen";
+import OTPVerificationScreen from "../components/login/OTPVerificationScreen";
+import LoginDetails from "../components/login/LoginDetails";
+import CompareVisaScreen from "../screens/CompareVisaScreen";
+import { VerificationScreen } from "../components/login/VerificationScreen";
 
 export type RootStackParamList = {
     OnBoarding: undefined;
@@ -28,9 +32,15 @@ export type RootStackParamList = {
         fromDatePicker?: boolean;
     };
     LoginScreen: undefined;
-    RegisterScreen:undefined
-    // VerificationScreen: undefined;
-    // LoginDetails: undefined;
+    RegisterScreen: undefined;
+    OTPVerificationScreen: { email: string; inputType: 'email' | 'phone' };
+    VerificationScreen: { 
+        mode?: 'registration' | 'login';
+        inputType?: 'phone' | 'email' | 'phoneOrEmail';
+        defaultValue?: string;
+    } | undefined;
+    LoginDetails: { inputType: 'email' | 'phone' };
+    CompareVisaScreen: { selectedCountry: Destination };
 
 };
 
@@ -45,8 +55,8 @@ const AppNavigator = () => {
                 const data = await getUserData();
                 if (data.nationality && data.residency) {
                     // ✅ User has already completed onboarding
-                    // setInitialRoute("RegisterScreen");
-                    setInitialRoute("DashBoard");
+                    // setInitialRoute("DashBoard");
+                    setInitialRoute("VerificationScreen");
 
                 } else {
                     // 🆕 New user — go to onboarding
@@ -81,14 +91,19 @@ const AppNavigator = () => {
                 <Stack.Screen name="OnBoarding" component={OnBoardingScreen} />
                 <Stack.Screen name="DashBoard" component={DashBoard} />
                 <Stack.Screen name="LoginScreen" component={LoginScreen} />
+                <Stack.Screen name="OTPVerificationScreen" component={OTPVerificationScreen} />
                 <Stack.Screen name="InspireScreen" component={InspireScreen} />
                 <Stack.Screen name="TopDestinations" component={TopDestinations} />
                 <Stack.Screen name="CountryScreen" component={CountryScreen} />
                 <Stack.Screen name="VisaModeScreen" component={VisaModeScreen} />
                 <Stack.Screen name="TravelDateScreen" component={TravelDateScreen} />
-                {/* <Stack.Screen name="VerificationScreen" component={VerificationScreen} />
-                <Stack.Screen name="LoginDetails" component={LoginDetails} /> */}
+                <Stack.Screen name="VerificationScreen" component={VerificationScreen} />
                 <Stack.Screen name="RegisterScreen" component={RegisterScreen} />
+                <Stack.Screen name="LoginDetails" component={LoginDetails} />
+                <Stack.Screen name="CompareVisaScreen" component={CompareVisaScreen} />
+
+                
+
 
             </Stack.Navigator>
         </NavigationContainer>

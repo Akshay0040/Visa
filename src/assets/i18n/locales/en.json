@@ -141,5 +141,14 @@
   "detecting_residency": "Detecting your residency...",
   "e_visa": "e-Visa",
   "visa_on_arrival": "Visa on Arrival",
-  "sticker_visa": "Sticker Visa"
+  "sticker_visa": "Sticker Visa",
+   "registration_title": "Welcome back",
+  "registration_description": "Almost there! Finish your registration to continue",
+   "login_title": "Save your progress",
+  "login_description": "Use your phone or email to save progress and receive updates.",
+  "label_phone_or_email": "What's your phone number or email?",
+  "label_email": "What's your email?",
+  "label_phone": "Phone number",
+  "enter_mobile_desc": "Enter your mobile number to receive updates, sign in and recover your account easily.",
+  "verification_hint": "We'll send you a 6-digit verification code to continue"
 }

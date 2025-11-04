@@ -139,37 +139,36 @@ import ar from './locales/ar.json';
 
 // Load saved language or fallback
 const getSavedLanguage = async () => {
-const savedLng = await AsyncStorage.getItem('appLanguage');
-await AsyncStorage.setItem('appLanguage', "en");
-// AsyncStorage.removeItem('appLanguage');
+  const savedLng = await AsyncStorage.getItem('appLanguage');
+  // DO NOT override the saved language - this was causing the bug!
+  // await AsyncStorage.setItem('appLanguage', "en");
+  // AsyncStorage.removeItem('appLanguage');
  
-console.log("####Prfer",savedLng)
-return savedLng;
+  console.log("####Prfer", savedLng);
+  return savedLng;
 };
 
-const setRTLLayout = (lang: string) => {
-  const isRTL = lang.startsWith('ar');
-
-  // Enable or disable RTL layout
-  if (I18nManager.isRTL !== isRTL) {
-    I18nManager.allowRTL(isRTL);
-    I18nManager.forceRTL(isRTL);
-    // Restart app to apply layout changes
-    setTimeout(() => {
-      if (global?.__DEV__) {
-        console.log("Restart app to apply RTL layout");
-      }
-      // Optionally reload the app
-      // Updates.reloadAsync(); // if using Expo
-    }, 500);
+const setRTLLayout = (lang) => {
+  if (!lang) {
+    lang = 'en'; // Default to English if no language
   }
+  
+  const isRTL = lang === 'ar' || lang.startsWith('ar');
+  
+  // Always set RTL to ensure it's correct (don't check if it changed)
+  I18nManager.allowRTL(isRTL);
+  I18nManager.forceRTL(isRTL);
+  
+  console.log("RTL Layout set:", { lang, isRTL, currentRTL: I18nManager.isRTL });
 };
 
 const initI18n = async () => {
   const languageTag = await getSavedLanguage();
   const finalLang = languageTag || 'en'; // ✅ Default to English
 
-  // Set layout direction
+  console.log("Initializing i18n with language:", finalLang);
+  
+  // Set layout direction BEFORE initializing i18n
   setRTLLayout(finalLang);
 
   await i18n
@@ -184,6 +183,8 @@ const initI18n = async () => {
       },
       interpolation: { escapeValue: false },
     });
+    
+  console.log("i18n initialized with language:", i18n.language);
 };
 
 initI18n();

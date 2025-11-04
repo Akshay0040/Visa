@@ -10,34 +10,101 @@ import {
   Platform,
   Image,
 } from 'react-native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
+import { RootStackParamList } from '../../navigations/AppNavigator';
 
+type OTPVerificationScreenRouteProp = RouteProp<RootStackParamList, 'OTPVerificationScreen'>;
+type OTPVerificationScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'OTPVerificationScreen'>;
 
 interface OTPVerificationScreenProps {
-  email: string;
-  onVerify: (otp: string) => void;
-  onResendCode: () => void;
+  email?: string;
+  onVerify?: (otp: string) => void;
+  onResendCode?: () => void;
   onEditEmail?: () => void;
   onBack?: () => void;
   otpLength?: number;
   resendTimer?: number;
+  isOtpError?: boolean;
 }
 
 const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
-  email,
-  onVerify,
-  onResendCode,
-  onEditEmail,
-  onBack,
+  email: propEmail,
+  onVerify: propOnVerify,
+  onResendCode: propOnResendCode,
+  onEditEmail: propOnEditEmail,
+  onBack: propOnBack,
   otpLength = 6,
   resendTimer = 30,
+  isOtpError: propIsOtpError = false,
 }) => {
+  // Get route params if used as a screen (hooks must be called unconditionally)
+  const route = useRoute<OTPVerificationScreenRouteProp>();
+  const navigation = useNavigation<OTPVerificationScreenNavigationProp>();
+  
+  // Get email and inputType from route params or props
+  const email = (route?.params?.email) || propEmail || '';
+  const inputType = (route?.params?.inputType) || (propEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(propEmail) ? 'email' : 'phone') || 'email';
+  const routeIsOtpError = (route?.params as any)?.isOtpError || false;
+  
   const [otp, setOtp] = useState<string[]>(Array(otpLength).fill(''));
   const [timer, setTimer] = useState(resendTimer);
+  const [isWrongOtp, setIsWrongOtp] = useState(false);
   const inputRefs = useRef<(TextInput | null)[]>([]);
+  const hiddenInputRef = useRef<TextInput | null>(null);
   const { t } = useTranslation();
+
+  // Sync error state with prop or route params
+  useEffect(() => {
+    setIsWrongOtp(propIsOtpError || routeIsOtpError);
+  }, [propIsOtpError, routeIsOtpError]);
+
+  // Handle OTP auto-fill from SMS/email
+  useEffect(() => {
+    // Focus hidden input for auto-fill on iOS
+    if (Platform.OS === 'ios' && hiddenInputRef.current) {
+      setTimeout(() => {
+        hiddenInputRef.current?.focus();
+      }, 100);
+    }
+  }, []);
+
+  // Handle auto-fill from hidden input (iOS) or direct paste
+  const handleAutoFill = (text: string) => {
+    const digits = text.replace(/\D/g, '').slice(0, otpLength).split('');
+    if (digits.length === otpLength) {
+      // Clear error state when auto-filling
+      setIsWrongOtp(false);
+      
+      const newOtp = [...Array(otpLength).fill('')];
+      digits.forEach((digit, index) => {
+        newOtp[index] = digit;
+        // Update each input field
+        if (inputRefs.current[index]) {
+          inputRefs.current[index]?.setNativeProps({ text: digit });
+        }
+      });
+      setOtp(newOtp);
+      
+      // Blur hidden input and focus last input
+      hiddenInputRef.current?.blur();
+      if (inputRefs.current[otpLength - 1]) {
+        setTimeout(() => {
+          inputRefs.current[otpLength - 1]?.focus();
+        }, 100);
+      }
+      
+      // Auto verify when filled
+      setTimeout(() => {
+        if (propOnVerify) {
+          propOnVerify(newOtp.join(''));
+        }
+      }, 200);
+    }
+  };
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -50,6 +117,11 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
   const handleOtpChange = (value: string, index: number) => {
     if (!/^\d*$/.test(value)) return;
 
+    // Clear error state when user starts typing
+    if (isWrongOtp) {
+      setIsWrongOtp(false);
+    }
+
     const newOtp = [...otp];
     newOtp[index] = value;
     setOtp(newOtp);
@@ -61,7 +133,13 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
 
     // Auto-submit when all digits are filled
     if (newOtp.every((digit) => digit !== '') && value) {
-      onVerify(newOtp.join(''));
+      const otpCode = newOtp.join('');
+      if (propOnVerify) {
+        propOnVerify(otpCode);
+      } else {
+        console.log('OTP verified:', otpCode);
+        // You can add navigation or callback here
+      }
     }
   };
 
@@ -75,12 +153,46 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
     if (timer === 0) {
       setTimer(resendTimer);
       setOtp(Array(otpLength).fill('')); // ✅ clear all inputs
-      onResendCode();
+      setIsWrongOtp(false); // Clear error state
+      if (propOnResendCode) {
+        propOnResendCode();
+      } else {
+        console.log('Resend code requested');
+      }
 
       // ✅ ensure the cursor moves to the first input after clearing
       setTimeout(() => {
         inputRefs.current[0]?.focus();
       }, 100);
+    }
+  };
+
+  const handleBack = () => {
+    if (propOnBack) {
+      propOnBack();
+    } else if (navigation) {
+      navigation.goBack();
+    }
+  };
+
+  const handleVerify = (otpCode: string) => {
+    if (propOnVerify) {
+      propOnVerify(otpCode);
+    } else {
+      console.log('OTP verified:', otpCode);
+      // Navigate to LoginDetails with the opposite input type
+      // If user logged in with email, show phone input in LoginDetails
+      // If user logged in with phone, show email input in LoginDetails
+      const nextInputType = inputType === 'email' ? 'phone' : 'email';
+      navigation.navigate('LoginDetails', { inputType: nextInputType });
+    }
+  };
+
+  const handleEditEmail = () => {
+    if (propOnEditEmail) {
+      propOnEditEmail();
+    } else if (navigation) {
+      navigation.goBack();
     }
   };
 
@@ -100,9 +212,20 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
         style={styles.keyboardView}
       >
         <View style={styles.content}>
+          {/* Hidden input for iOS auto-fill */}
+          <TextInput
+            ref={(ref) => { hiddenInputRef.current = ref; }}
+            style={{ position: 'absolute', opacity: 0, width: 0, height: 0 }}
+            value=""
+            onChangeText={handleAutoFill}
+            keyboardType="number-pad"
+            textContentType="oneTimeCode"
+            autoComplete="sms-otp"
+          />
+
           {/* Header */}
           <View style={styles.header}>
-            <TouchableOpacity onPress={onBack} style={styles.backButton}>
+            <TouchableOpacity onPress={handleBack} style={styles.backButton}>
               <Image
                 source={require("../../assets/back_arrow_black.png")}
                 style={styles.backarrowImage}
@@ -128,7 +251,9 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
             <Text style={styles.emailText}>
               {t('enter_6_digit_code')}{'\n'}
               <Text style={styles.email}>{email}</Text>{' '}
-              <Text style={styles.editText}>{t('edit')}</Text>
+              <TouchableOpacity onPress={handleEditEmail} style={{marginTop:ScaleFont(25)}}>
+                <Text style={styles.editText}>{t('edit')}</Text>
+              </TouchableOpacity>
             </Text>
           </View>
 
@@ -137,11 +262,12 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
             {otp.map((digit, index) => (
               <TextInput
                 key={index}
-                ref={(ref) => (inputRefs.current[index] = ref)}
+                ref={(ref) => { inputRefs.current[index] = ref; }}
                 style={[
                   styles.otpInput,
                   digit && styles.otpInputFilled,
                   index === otp.length - 1 && styles.lastOtpInput,
+                  isWrongOtp && styles.otpInputError,
                 ]}
                 value={digit}
                 onChangeText={(value) => handleOtpChange(value, index)}
@@ -149,9 +275,18 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
                 keyboardType="number-pad"
                 maxLength={1}
                 autoFocus={index === 0}
+                textContentType={index === 0 && Platform.OS === 'ios' ? 'oneTimeCode' : 'none'}
+                autoComplete={index === 0 && Platform.OS === 'android' ? 'sms-otp' : 'off'}
               />
             ))}
           </View>
+
+          {/* Error Message */}
+          {isWrongOtp && (
+            <Text style={styles.errorText}>
+              Entered wrong OTP, Please retry.
+            </Text>
+          )}
 
           {/* Resend Timer */}
           <View style={styles.resendContainer}>
@@ -194,7 +329,7 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
               },
             ]}
             disabled={!isOtpComplete}
-            onPress={() => onVerify(otp.join(''))}
+            onPress={() => handleVerify(otp.join(''))}
           >
             <Text style={styles.sendButtonText}>{t('verify_code')}</Text>
           </TouchableOpacity>
@@ -312,6 +447,17 @@ const styles = StyleSheet.create({
     color: "#00366B",
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(16)
+  },
+  otpInputError: {
+    borderColor: '#BB0F0C',
+  },
+  errorText: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#BB0F0C',
+    marginTop: ScaleFont(8),
+    marginBottom: ScaleFont(16),
+    textAlign: 'center',
   },
   resendContainer: {
     flexDirection: 'row',
