@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
     View,
     Text,
@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +26,8 @@ const LoginScreen = () => {
     const [phoneOrEmail, setPhoneOrEmail] = useState('');
     const [isChecked, setIsChecked] = useState(true);
     const [isValid, setIsValid] = useState(false);
+    const [isInputFocused, setIsInputFocused] = useState(false);
+    const inputRef = useRef<TextInput>(null);
     const { t, i18n } = useTranslation();
     const navigation = useNavigation<NavigationProp>();
 
@@ -42,21 +45,32 @@ const LoginScreen = () => {
     // Validation function for email or phone
     const validateInput = (value: string): boolean => {
         if (!value.trim()) return false;
-        
+
         // Email validation
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (emailRegex.test(value)) return true;
-        
+
         // Phone validation (7-15 digits, allows + at start)
         const phoneRegex = /^\+?[0-9]{7,15}$/;
         if (phoneRegex.test(value.replace(/[\s-()]/g, ''))) return true;
-        
+
         return false;
     };
 
     const handleInputChange = (text: string) => {
         setPhoneOrEmail(text);
         setIsValid(validateInput(text));
+    };
+
+    const handleInputFocus = () => {
+        setIsInputFocused(true);
+    };
+
+    const handleBackPress = () => {
+        if (inputRef.current) {
+            inputRef.current.blur();
+        }
+        setIsInputFocused(false);
     };
 
     const handleSendCode = () => {
@@ -85,33 +99,76 @@ const LoginScreen = () => {
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                 style={styles.keyboardView}
             >
-                <Image
-                    source={require("../assets/loginBackground.png")}
-                    style={[styles.logoBackground, { opacity:0.8 }]}
-                    resizeMode="cover"
-                />
+                {!isInputFocused && (
+                    <Image
+                        source={require("../assets/loginBackground.png")}
+                        style={[styles.logoBackground, { opacity: 0.8 }]}
+                        resizeMode="cover"
+                    />
+                )}
                 <ScrollView
-                    contentContainerStyle={styles.scrollContent}
+                    contentContainerStyle={[
+                        styles.scrollContent,
+                        isInputFocused && styles.scrollContentFocused
+                    ]}
                     showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                    keyboardDismissMode="on-drag"
                 >
-                    {/* Logo Section */}
-                    <View style={styles.logoContainer}>
-                        {/* Background image behind the logo */}
-                        {/* <Image
-                            source={require("../assets/loginBackground.png")}
-                            style={styles.logoBackground}
-                            resizeMode="cover"
-                        /> */}
+                    {/* Back Button - Only show when input is focused */}
+                    {isInputFocused && (
+                        // <TouchableOpacity
+                        //     style={[styles.backButton, { alignSelf: isRTL ? 'flex-end' : 'flex-start' }]}
+                        //     onPress={handleBackPress}
+                        // >
+                        //     <Icon
+                        //         name={isRTL ? "arrow-forward" : "arrow-back"}
+                        //         size={ScaleFont(24)}
+                        //         color="#00366B"
+                        //     />
+                        // </TouchableOpacity>
 
-                        {/* Logo on top */}
-                        <View style={styles.logoSection}>
-                            <Image
-                                source={require("../assets/musafir_logo.png")}
-                                style={styles.logoImage}
-                                resizeMode="contain"
-                            />
+                        <View style={styles.header}>
+                            <TouchableOpacity style={styles.backButton} onPress={handleBackPress}>
+                                {/* <Text style={vStyles.backArrow}>←</Text> */}
+                                <Image
+                                    source={require("../assets/back_arrow_black.png")}
+                                    style={styles.backarrowImage}
+                                    resizeMode="contain"
+                                />
+                            </TouchableOpacity>
+
+                            <View style={styles.logoSection}>
+                                <Image
+                                    source={require("../assets/logo.png")}
+                                    style={styles.logoSmallImage}
+                                    resizeMode="contain"
+                                />
+                            </View>
                         </View>
-                    </View>
+
+                    )}
+
+                    {/* Logo Section - Hide when input is focused */}
+                    {!isInputFocused && (
+                        <View style={styles.logoContainer}>
+                            {/* Background image behind the logo */}
+                            {/* <Image
+                                source={require("../assets/loginBackground.png")}
+                                style={styles.logoBackground}
+                                resizeMode="cover"
+                            /> */}
+
+                            {/* Logo on top */}
+                            <View style={styles.logoSection}>
+                                <Image
+                                    source={require("../assets/musafir_logo.png")}
+                                    style={styles.logoImage}
+                                    resizeMode="contain"
+                                />
+                            </View>
+                        </View>
+                    )}
 
                     {/* <Image
                         source={require('../assets/login_cloud.png')}
@@ -144,12 +201,14 @@ const LoginScreen = () => {
 
                         <View style={styles.searchContainer}>
                             <TextInput
+                                ref={inputRef}
                                 style={[
                                     styles.searchInput,
                                     isRTL && styles.searchInputRTL
                                 ]}
                                 value={phoneOrEmail}
                                 onChangeText={handleInputChange}
+                                onFocus={handleInputFocus}
                                 placeholder={t('enter_phone_or_email')}
                                 placeholderTextColor="#B5B5B5"
                                 keyboardType="default"
@@ -162,24 +221,90 @@ const LoginScreen = () => {
                             {t('verification_helper')}
                         </Text>
 
-                        {/* <TouchableOpacity
-                            style={[
-                                styles.sendButton,
-                                // !phoneOrEmail && styles.sendButtonDisabled,
-                                {
-                                    backgroundColor: phoneOrEmail ? "#0080FF" : "#BDBFC1",
-                                    borderColor: phoneOrEmail ? "#0868cf" : "#7e7e7e",
-                                },
-                            ]}
-                            onPress={handleSendCode}
-                            disabled={!phoneOrEmail}
-                        >
-                            <Text style={styles.sendButtonText}>Send code</Text>
-                        </TouchableOpacity> */}
+                        {/* Send Code Button - Only show in normal view (not focused) */}
+                        {!isInputFocused && (
+                            <TouchableOpacity
+                                style={[
+                                    styles.button,
+                                    {
+                                        backgroundColor: isValid ? "#0080FF" : "#BDBFC1",
+                                        borderColor: isValid ? "#0868cf" : "#7e7e7e",
+                                    },
+                                ]}
+                                disabled={!isValid}
+                                onPress={handleSendCode}
+                            >
+                                <Text style={styles.sendButtonText}>{t('send_code')}</Text>
+                            </TouchableOpacity>
+                        )}
 
+                        {/* Divider - Hide when input is focused */}
+                        {!isInputFocused && (
+                            <>
+                                <View style={styles.dividerContainer}>
+                                    <View style={styles.dividerLine} />
+                                    <Text style={styles.dividerText}>{t('or')}</Text>
+                                    <View style={styles.dividerLine} />
+                                </View>
+
+                                {/* Social Login Buttons - Hide when input is focused */}
+                                <TouchableOpacity
+                                    style={styles.socialButton}
+                                    onPress={handleGoogleSignIn}
+                                >
+                                    <Image
+                                        source={require("../assets/googlelogo.png")}
+                                        style={styles.socialLogo}
+                                        resizeMode="contain"
+                                    />
+                                    <Text style={styles.socialButtonText}>{t('continue_with_google')}</Text>
+
+                                </TouchableOpacity>
+
+                                <TouchableOpacity
+                                    style={styles.socialButton}
+                                    onPress={handleAppleSignIn}
+                                >
+                                    <Image
+                                        source={require("../assets/applelogo.png")}
+                                        style={styles.socialLogo}
+                                        resizeMode="contain"
+                                    />
+                                    <Text style={styles.socialButtonText}>{t('continue_with_apple')}</Text>
+                                </TouchableOpacity>
+
+                                {/* Terms and Conditions - Hide when input is focused */}
+                                <TouchableOpacity
+                                    style={styles.checkboxContainer}
+                                    onPress={() => setIsChecked(!isChecked)}
+                                >
+                                    <View style={[styles.checkbox, isChecked && styles.checkboxChecked]}>
+                                        {isChecked && <Text style={styles.checkmark}>✓</Text>}
+                                    </View>
+                                    {/* <Text style={styles.termsText}>
+                                        I have read & accept the{' '}
+                                        <Text style={styles.link}>Privacy policy</Text> &{' '}
+                                        <Text style={styles.link}>Terms & conditions</Text>
+                                    </Text> */}
+                                    <Text style={styles.termsText}>
+                                        {t('terms_prefix')}{' '}
+                                        <Text style={styles.link}>{t('privacy_policy')}</Text>{' '}
+                                        {t('and')}{' '}
+                                        <Text style={styles.link}>{t('terms_conditions')}</Text>
+                                    </Text>
+                                </TouchableOpacity>
+                            </>
+                        )}
+                    </View>
+                </ScrollView>
+
+                {/* Send Code Button - Fixed at bottom when input is focused */}
+                {isInputFocused && (
+                    <View style={styles.bottomButtonContainer}>
                         <TouchableOpacity
                             style={[
                                 styles.button,
+                                styles.buttonFixed,
                                 {
                                     backgroundColor: isValid ? "#0080FF" : "#BDBFC1",
                                     borderColor: isValid ? "#0868cf" : "#7e7e7e",
@@ -190,62 +315,8 @@ const LoginScreen = () => {
                         >
                             <Text style={styles.sendButtonText}>{t('send_code')}</Text>
                         </TouchableOpacity>
-
-                        {/* Divider */}
-                        <View style={styles.dividerContainer}>
-                            <View style={styles.dividerLine} />
-                            <Text style={styles.dividerText}>{t('or')}</Text>
-                            <View style={styles.dividerLine} />
-                        </View>
-
-                        {/* Social Login Buttons */}
-                        <TouchableOpacity
-                            style={styles.socialButton}
-                            onPress={handleGoogleSignIn}
-                        >
-                            <Image
-                                source={require("../assets/googlelogo.png")}
-                                style={styles.socialLogo}
-                                resizeMode="contain"
-                            />
-                            <Text style={styles.socialButtonText}>{t('continue_with_google')}</Text>
-
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                            style={styles.socialButton}
-                            onPress={handleAppleSignIn}
-                        >
-                            <Image
-                                source={require("../assets/applelogo.png")}
-                                style={styles.socialLogo}
-                                resizeMode="contain"
-                            />
-                            <Text style={styles.socialButtonText}>{t('continue_with_apple')}</Text>
-                        </TouchableOpacity>
-
-                        {/* Terms and Conditions */}
-                        <TouchableOpacity
-                            style={styles.checkboxContainer}
-                            onPress={() => setIsChecked(!isChecked)}
-                        >
-                            <View style={[styles.checkbox, isChecked && styles.checkboxChecked]}>
-                                {isChecked && <Text style={styles.checkmark}>✓</Text>}
-                            </View>
-                            {/* <Text style={styles.termsText}>
-                                I have read & accept the{' '}
-                                <Text style={styles.link}>Privacy policy</Text> &{' '}
-                                <Text style={styles.link}>Terms & conditions</Text>
-                            </Text> */}
-                            <Text style={styles.termsText}>
-                                {t('terms_prefix')}{' '}
-                                <Text style={styles.link}>{t('privacy_policy')}</Text>{' '}
-                                {t('and')}{' '}
-                                <Text style={styles.link}>{t('terms_conditions')}</Text>
-                            </Text>
-                        </TouchableOpacity>
                     </View>
-                </ScrollView>
+                )}
             </KeyboardAvoidingView>
         </SafeAreaView>
     );
@@ -261,6 +332,8 @@ const styles = StyleSheet.create({
     },
     logoSection: { alignItems: "center" },
     logoImage: { width: ScaleFont(160), height: ScaleFont(60), marginBottom: ScaleFont(15) },
+    logoSmallImage: { width: ScaleFont(100), height: ScaleFont(30), marginTop:ScaleFont(5),marginBottom: ScaleFont(15) },
+
     logoBackground: {
         position: 'absolute',
         top: 0,
@@ -269,6 +342,20 @@ const styles = StyleSheet.create({
         bottom: 0,
         width: '100%',
         height: '25%',
+    },
+    header: {
+        flexDirection: 'row',
+
+    },
+    backButton: {
+        width: ScaleFont(40),
+        height: ScaleFont(40),
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    backarrowImage: {
+        width: ScaleFont(20),
+        height: ScaleFont(20),
     },
     socialLogo:
     {
@@ -304,6 +391,16 @@ const styles = StyleSheet.create({
         paddingHorizontal: 24,
         paddingTop: 40,
         paddingBottom: 20,
+    },
+    bottomButtonContainer: {
+        paddingHorizontal: 24,
+        paddingBottom: Platform.OS === 'ios' ? 20 : 10,
+        paddingTop: 10,
+        marginBottom:ScaleFont(30),
+        backgroundColor: '#fff',
+    },
+    buttonFixed: {
+        marginBottom: 0,
     },
     searchContainer: {
         flexDirection: "row",
@@ -482,6 +579,7 @@ const styles = StyleSheet.create({
         color: '#0066CC',
         textDecorationLine: 'underline',
     },
+
 });
 
 export default LoginScreen;

@@ -50,7 +50,7 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, mod
                     // defaultSource={require("../../assets/placehrolder.png")} // optional local placeholder if you have one
                 >
                     <View style={styles.overlay}>
-                        {module === "TravelDate" && isEarliest ? (
+                        {isEarliest ? (
                             <View style={styles.topTagContainer}>
                                 <View style={styles.earliesttag}>
                                     <Text style={styles.earliestText}>{t("earliest")}</Text>
