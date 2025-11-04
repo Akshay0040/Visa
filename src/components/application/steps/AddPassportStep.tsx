@@ -137,69 +137,74 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
   };
 
   const handleScanWithCamera = async () => {
-    try {
-      console.log('Starting camera process...');
+  try {
+    console.log('Starting camera process...');
 
-      const hasPermission = await requestCameraPermission();
-      console.log('Camera permission granted:', hasPermission);
+    const hasPermission = await requestCameraPermission();
+    console.log('Camera permission granted:', hasPermission);
 
-      if (!hasPermission) {
-        Alert.alert(
-          'Permission Required',
-          'Camera permission is required to scan passport. Please grant camera permission in your device settings.',
-        );
-        return;
-      }
+    if (!hasPermission) {
+      Alert.alert(
+        'Permission Required',
+        'Camera permission is required to scan passport. Please grant camera permission in your device settings.',
+      );
+      return;
+    }
 
-      const options = {
-        mediaType: 'photo' as MediaType,
-        quality: 0.8 as const,
-        includeBase64: false,
+    const options = {
+      mediaType: 'photo' as MediaType,
+      quality: 0.8 as const,
+      includeBase64: false,
+      saveToPhotos: false, // prevents saving image to gallery
+      cameraType: 'back' as const, // ensures back camera opens
+    };
+
+    console.log('Launching camera with options:', options);
+
+    const response = await launchCamera(options);
+
+    console.log('Camera response:', response);
+
+    if (response.didCancel) {
+      console.log('User cancelled camera');
+      return;
+    }
+
+    if (response.errorCode) {
+      console.error('Camera error:', response.errorMessage);
+      Alert.alert('Camera Error', response.errorMessage || 'Unknown error');
+      return;
+    }
+
+    if (response.assets && response.assets.length > 0) {
+      const asset = response.assets[0];
+      console.log('Captured image asset:', asset);
+
+      const uploadedFile: UploadedFile = {
+        type: 'image',
+        name: asset.fileName || 'passport_scan.jpg',
+        uri: asset.uri || '',
+        size: asset.fileSize,
       };
 
-      console.log('Launching camera with options:', options);
+      // ✅ Update states
+      setIsFileUploaded(true);
+      setUploadedFile(uploadedFile);
 
-      launchCamera(options, response => {
-        console.log('Camera response:', response);
-
-        if (response.didCancel) {
-          console.log('User cancelled camera');
-          return;
-        }
-
-        if (response.errorMessage) {
-          console.error('Camera error:', response.errorMessage);
-          Alert.alert('Camera Error', response.errorMessage);
-          return;
-        }
-
-        if (response.assets && response.assets.length > 0) {
-          const asset = response.assets[0];
-          console.log('Camera asset:', asset);
-
-          const uploadedFile: UploadedFile = {
-            type: 'image',
-            name: asset.fileName || 'passport_scan.jpg',
-            uri: asset.uri || '',
-            size: asset.fileSize,
-          };
-
-          setIsFileUploaded(true);
-          setUploadedFile(uploadedFile);
-          onFileUploaded(uploadedFile);
-          // ✅ Tell parent that passport-file is completed
-          onFieldChange?.('passport-file', uploadedFile);
-          onProgressUpdate(1);
-          onShowToast?.('Passport scanned successfully', 'success');
-        } else {
-          console.log('No assets returned from camera');
-        }
-      });
-    } catch (error) {
-      console.error('Error launching camera:', error);
-      Alert.alert('Error', `Failed to open camera: ${error}`);
+      // ✅ Notify parent
+      onFileUploaded(uploadedFile);
+      onFieldChange?.('passport-file', uploadedFile);
+      onProgressUpdate(1);
+      onShowToast?.('Passport scanned successfully', 'success');
+    } else {
+      console.log('No assets returned from camera');
     }
-  };
+  } catch (error) {
+    console.error('Error launching camera:', error);
+    Alert.alert('Error', `Failed to open camera: ${error}`);
+  }
+};
+
 
   const handleRemoveFile = () => {
     Alert.alert(

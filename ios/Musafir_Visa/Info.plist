@@ -85,5 +85,14 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+
+	<key>NSCameraUsageDescription</key>
+	<string>We need access to your camera to scan your passport.</string>
+
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>We need access to your photo library to select or upload your passport image.</string>
+
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>We need access to save your scanned passport photo.</string>
 </dict>
 </plist>
