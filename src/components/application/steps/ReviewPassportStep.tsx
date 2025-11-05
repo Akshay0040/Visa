@@ -10,10 +10,13 @@ import {
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import CountrySelectorModal from '../../../common/CountrySelectorModal';
+import DatePickerModal from '../../common/DatePickerModal';
+import ApiService from '../../../services/ApiService';
 
 interface Props {
   onProgressUpdate: (completedFields: number) => void;
   onShowToast?: (message: string, type: 'success' | 'error' | 'info') => void;
+  onFieldChange?: (fieldId: string, value: any) => void;
 }
 
 interface Country {
@@ -45,6 +48,7 @@ interface FormErrors {
 const ReviewPassportStep: React.FC<Props> = ({
   onProgressUpdate,
   onShowToast,
+  onFieldChange,
 }) => {
   const [details, setDetails] = useState<PassportDetails>({
     fullName: 'Harsh Chaudhari',
@@ -54,9 +58,13 @@ const ReviewPassportStep: React.FC<Props> = ({
     dateOfBirth: '09 Sep 1996',
   });
   const [errors, setErrors] = useState<FormErrors>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [isNationalityModalVisible, setIsNationalityModalVisible] =
     useState(false);
+  const [isDobModalVisible, setIsDobModalVisible] = useState(false);
+  const [isExpiryModalVisible, setIsExpiryModalVisible] = useState(false);
   const [countries, setCountries] = useState<Country[]>([]);
+  const [loading, setLoading] = useState(false);
 
   // Helper function to get flag URL
   const getFlagUrl = (countryCode: string) =>
@@ -72,17 +80,71 @@ const ReviewPassportStep: React.FC<Props> = ({
     return country?.code || 'AE'; // Default to UAE if not found
   };
 
+  // Format date from ISO string to display format (e.g., "09 Sep 2026")
+  const formatDateDisplay = (isoDate: string): string => {
+    if (!isoDate) return '';
+    try {
+      const date = new Date(isoDate);
+      const day = date.getDate();
+      const month = date.toLocaleString('default', { month: 'short' });
+      const year = date.getFullYear();
+      return `${day.toString().padStart(2, '0')} ${month} ${year}`;
+    } catch {
+      return isoDate;
+    }
+  };
+
+  // Validation function
+  const validateField = (field: keyof PassportDetails, value: string): string | undefined => {
+    switch (field) {
+      case 'fullName':
+        if (!value || value.trim().length === 0) {
+          return 'Full name is required';
+        }
+        if (value.trim().length < 2) {
+          return 'Full name must be at least 2 characters';
+        }
+        return undefined;
+      case 'nationality':
+        if (!value || value.trim().length === 0) {
+          return 'Nationality is required';
+        }
+        return undefined;
+      case 'passportNumber':
+        if (!value || value.trim().length === 0) {
+          return 'Passport number is required';
+        }
+        if (value.trim().length < 5) {
+          return 'Passport number must be at least 5 characters';
+        }
+        return undefined;
+      case 'passportExpiry':
+        if (!value || value.trim().length === 0) {
+          return 'Passport expiry date is required';
+        }
+        return undefined;
+      case 'dateOfBirth':
+        if (!value || value.trim().length === 0) {
+          return 'Date of birth is required';
+        }
+        return undefined;
+      default:
+        return undefined;
+    }
+  };
+
   // Calculate completed fields count
-  const calculateCompletedFields = (details: PassportDetails): number => {
+  const calculateCompletedFields = (values: PassportDetails): number => {
     let count = 0;
-    if (details.fullName.trim()) count++;
-    if (details.nationality.trim()) count++;
-    if (details.passportNumber.trim()) count++;
-    if (details.passportExpiry.trim()) count++;
-    if (details.dateOfBirth.trim()) count++;
+    if (values.fullName?.trim()) count++;
+    if (values.nationality?.trim()) count++;
+    if (values.passportNumber?.trim()) count++;
+    if (values.passportExpiry?.trim()) count++;
+    if (values.dateOfBirth?.trim()) count++;
     return count;
   };
 
+  // Update field value
   const setField = (field: keyof PassportDetails, value: string) => {
     setDetails(prev => {
       const updated = { ...prev, [field]: value };
@@ -90,77 +152,91 @@ const ReviewPassportStep: React.FC<Props> = ({
       onProgressUpdate(completed);
       return updated;
     });
-    if (errors[field]) setErrors(prev => ({ ...prev, [field]: undefined }));
+
+    // Notify parent of field changes
+    if (onFieldChange) {
+      onFieldChange(field, value);
+    }
+
+    // Clear error when user starts typing
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: undefined }));
+    }
+
+    // Validate field in real-time
+    const error = validateField(field, value);
+    if (error) {
+      setErrors(prev => ({ ...prev, [field]: error }));
+    } else {
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[field];
+        return newErrors;
+      });
+    }
   };
 
-  const handleNationalitySelect = (country: any) => {
-    setField('nationality', country.nationality || country.name);
-    setIsNationalityModalVisible(false);
+  // Handle blur event
+  const handleBlur = (field: keyof PassportDetails) => {
+    setTouched(prev => ({ ...prev, [field]: true }));
+    const error = validateField(field, details[field]);
+    if (error) {
+      setErrors(prev => ({ ...prev, [field]: error }));
+    }
   };
 
-  // Load countries data and initialize progress
+  // Load countries data from API
   useEffect(() => {
     const loadCountries = async () => {
+      setLoading(true);
       try {
-        // Mock countries data - you can replace this with API call
-        const mockCountries: Country[] = [
-          {
-            name: 'United Arab Emirates',
-            code: 'AE',
-            flag: 'ae',
-            nationality: 'Emirati',
-            residency: 'UAE',
-            popularCities: ['Dubai', 'Abu Dhabi'],
-            acronyms: ['UAE'],
-          },
-          {
-            name: 'India',
-            code: 'IN',
-            flag: 'in',
-            nationality: 'Indian',
-            residency: 'India',
-            popularCities: ['Mumbai', 'Delhi'],
-            acronyms: ['IND'],
-          },
-          {
-            name: 'United States',
-            code: 'US',
-            flag: 'us',
-            nationality: 'American',
-            residency: 'USA',
-            popularCities: ['New York', 'Los Angeles'],
-            acronyms: ['USA'],
-          },
-          {
-            name: 'United Kingdom',
-            code: 'GB',
-            flag: 'gb',
-            nationality: 'British',
-            residency: 'UK',
-            popularCities: ['London', 'Manchester'],
-            acronyms: ['UK'],
-          },
-          {
-            name: 'Canada',
-            code: 'CA',
-            flag: 'ca',
-            nationality: 'Canadian',
-            residency: 'Canada',
-            popularCities: ['Toronto', 'Vancouver'],
-            acronyms: ['CAN'],
-          },
-        ];
-        setCountries(mockCountries);
+        const result: any = await ApiService.request(
+          'countries/all',
+          '',
+          'GET',
+        );
 
-        // Initialize progress with all fields filled
-        const initialCompleted = calculateCompletedFields(details);
-        onProgressUpdate(initialCompleted);
+        if (result?.response && Array.isArray(result.response)) {
+          const mapped = result.response.map((item: any) => ({
+            id: item.id || item.isoCode || Math.random().toString(),
+            name: item.residency || item.countryName || '',
+            code: item.isoCode || '',
+            flag: item.flag || '',
+            nationality: item.nationality || '',
+            residency: item.residency || '',
+            popularCities: item.popularCities || [],
+            acronyms: item.acronyms || [],
+          }));
+
+          setCountries(mapped);
+        } else {
+          console.warn('⚠️ Invalid countries response:', result);
+        }
       } catch (error) {
-        console.error('Error loading countries:', error);
+        console.error('❌ Error fetching countries:', error);
+      } finally {
+        setLoading(false);
       }
     };
+
     loadCountries();
   }, []);
+
+  // Initialize progress
+  useEffect(() => {
+    const completed = calculateCompletedFields(details);
+    onProgressUpdate(completed);
+  }, []);
+
+  const modalCountries = countries.map(c => ({
+    name: c.name,
+    code: c.code,
+    flag: c.flag || getFlagUrl(c.code),
+    nationality: c.nationality,
+    residency: c.residency,
+    popularCities: c.popularCities || [],
+    acronyms: c.acronyms || [],
+  }));
 
   return (
     <View style={styles.container}>
@@ -180,43 +256,52 @@ const ReviewPassportStep: React.FC<Props> = ({
       </View>
 
       <View style={styles.formContainer}>
+        {/* Full Name */}
         <View style={styles.fieldContainer}>
           <Text style={styles.fieldLabel}>Full name</Text>
           <View
             style={[
               styles.inputContainer,
-              errors.fullName && styles.inputError,
+              errors.fullName && touched.fullName && styles.inputError,
             ]}
           >
             <TextInput
               style={styles.textInput}
               value={details.fullName}
               onChangeText={v => setField('fullName', v)}
+              onBlur={() => handleBlur('fullName')}
               placeholder="Enter full name"
               placeholderTextColor="#9CA3AF"
             />
           </View>
-          {!!errors.fullName && (
+          {errors.fullName && touched.fullName && (
             <Text style={styles.errorText}>{errors.fullName}</Text>
           )}
         </View>
 
+        {/* Nationality */}
         <View style={styles.fieldContainer}>
           <Text style={styles.fieldLabel}>Nationality</Text>
           <TouchableOpacity
             style={[
               styles.inputContainer,
-              errors.nationality && styles.inputError,
+              errors.nationality &&
+                touched.nationality &&
+                styles.inputError,
             ]}
             onPress={() => setIsNationalityModalVisible(true)}
           >
-            <Image
-              source={{
-                uri: getFlagUrl(getCurrentNationalityCode(details.nationality)),
-              }}
-              style={styles.flagIcon}
-              resizeMode="stretch"
-            />
+            {details.nationality && (
+              <Image
+                source={{
+                  uri: getFlagUrl(
+                    getCurrentNationalityCode(details.nationality),
+                  ),
+                }}
+                style={styles.flagIcon}
+                resizeMode="stretch"
+              />
+            )}
             <Text style={[styles.textInput, { paddingVertical: 0 }]}>
               {details.nationality || 'Select nationality'}
             </Text>
@@ -225,78 +310,86 @@ const ReviewPassportStep: React.FC<Props> = ({
               style={styles.dropdownIcon}
             />
           </TouchableOpacity>
-          {!!errors.nationality && (
+          {errors.nationality && touched.nationality && (
             <Text style={styles.errorText}>{errors.nationality}</Text>
           )}
         </View>
 
+        {/* Passport Number */}
         <View style={styles.fieldContainer}>
           <Text style={styles.fieldLabel}>Passport number</Text>
           <View
             style={[
               styles.inputContainer,
-              errors.passportNumber && styles.inputError,
+              errors.passportNumber &&
+                touched.passportNumber &&
+                styles.inputError,
             ]}
           >
             <TextInput
               style={styles.textInput}
               value={details.passportNumber}
               onChangeText={v => setField('passportNumber', v)}
+              onBlur={() => handleBlur('passportNumber')}
               placeholder="Enter passport number"
               placeholderTextColor="#9CA3AF"
             />
           </View>
-          {!!errors.passportNumber && (
-            <Text style={styles.errorText}>{errors.passportNumber}</Text>
+          {errors.passportNumber && touched.passportNumber && (
+            <Text style={styles.errorText}>
+              {errors.passportNumber}
+            </Text>
           )}
         </View>
 
+        {/* Passport Expiry */}
         <View style={styles.fieldContainer}>
           <Text style={styles.fieldLabel}>Passport expiry</Text>
-          <View
+          <TouchableOpacity
             style={[
               styles.inputContainer,
-              errors.passportExpiry && styles.inputError,
+              errors.passportExpiry &&
+                touched.passportExpiry &&
+                styles.inputError,
             ]}
+            onPress={() => setIsExpiryModalVisible(true)}
           >
-            <TextInput
-              style={styles.textInput}
-              value={details.passportExpiry}
-              onChangeText={v => setField('passportExpiry', v)}
-              placeholder="Select expiry date"
-              placeholderTextColor="#9CA3AF"
-            />
+            <Text style={styles.textInput}>
+              {details.passportExpiry || 'Select expiry date'}
+            </Text>
             <Image
               source={require('../../../assets/calendar.png')}
               style={styles.calendarIcon}
             />
-          </View>
-          {!!errors.passportExpiry && (
-            <Text style={styles.errorText}>{errors.passportExpiry}</Text>
+          </TouchableOpacity>
+          {errors.passportExpiry && touched.passportExpiry && (
+            <Text style={styles.errorText}>
+              {errors.passportExpiry}
+            </Text>
           )}
         </View>
 
+        {/* Date of Birth */}
         <View style={styles.fieldContainer}>
           <Text style={styles.fieldLabel}>Date of birth</Text>
-          <View
+          <TouchableOpacity
             style={[
               styles.inputContainer,
-              errors.dateOfBirth && styles.inputError,
+              errors.dateOfBirth &&
+                touched.dateOfBirth &&
+                styles.inputError,
             ]}
+            onPress={() => setIsDobModalVisible(true)}
           >
-            <TextInput
-              style={styles.textInput}
-              value={details.dateOfBirth}
-              onChangeText={v => setField('dateOfBirth', v)}
-              placeholder="Select date of birth"
-              placeholderTextColor="#707478"
-            />
+            <Text style={styles.textInput}>
+              {details.dateOfBirth || 'Select date of birth'}
+            </Text>
             <Image
               source={require('../../../assets/calendar.png')}
               style={styles.calendarIcon}
             />
-          </View>
-          {!!errors.dateOfBirth && (
+          </TouchableOpacity>
+          {errors.dateOfBirth && touched.dateOfBirth && (
             <Text style={styles.errorText}>{errors.dateOfBirth}</Text>
           )}
         </View>
@@ -306,17 +399,39 @@ const ReviewPassportStep: React.FC<Props> = ({
       <CountrySelectorModal
         visible={isNationalityModalVisible}
         title="Select Nationality"
-        countries={countries.map(c => ({
-          name: c.name,
-          code: c.code,
-          flag: getFlagUrl(c.code),
-          nationality: c.nationality,
-          residency: c.residency,
-          popularCities: c.popularCities,
-          acronyms: c.acronyms,
-        }))}
+        countries={modalCountries}
         onClose={() => setIsNationalityModalVisible(false)}
-        onSelect={handleNationalitySelect}
+        onSelect={country => {
+          setField('nationality', country.nationality || country.name);
+          setTouched(prev => ({ ...prev, nationality: true }));
+          setIsNationalityModalVisible(false);
+        }}
+      />
+
+      {/* Date of Birth Picker */}
+      <DatePickerModal
+        isVisible={isDobModalVisible}
+        onClose={() => setIsDobModalVisible(false)}
+        onSelect={dateString => {
+          const formattedDate = formatDateDisplay(dateString);
+          setField('dateOfBirth', formattedDate);
+          setTouched(prev => ({ ...prev, dateOfBirth: true }));
+        }}
+        maxDate={new Date().toISOString().split('T')[0]}
+        title="Select Date of Birth"
+      />
+
+      {/* Passport Expiry Picker */}
+      <DatePickerModal
+        isVisible={isExpiryModalVisible}
+        onClose={() => setIsExpiryModalVisible(false)}
+        onSelect={dateString => {
+          const formattedDate = formatDateDisplay(dateString);
+          setField('passportExpiry', formattedDate);
+          setTouched(prev => ({ ...prev, passportExpiry: true }));
+        }}
+        maxDate={new Date().toISOString().split('T')[0]}
+        title="Select Passport Expiry Date"
       />
     </View>
   );
@@ -373,9 +488,12 @@ const styles = StyleSheet.create({
     borderColor: '#F2F2F8',
     borderRadius: ScaleFont(14),
     paddingHorizontal: ScaleFont(12),
-    minHeight: ScaleFont(48), 
+    minHeight: ScaleFont(48),
   },
-  inputError: { borderColor: '#EF4444' },
+  inputError: {
+    borderColor: '#BB0F0C',
+    borderWidth: ScaleFont(1),
+  },
   textInput: {
     flex: 1,
     fontSize: ScaleFont(14),
@@ -403,24 +521,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#EF4444',
+    color: '#BB0F0C',
     marginTop: ScaleFont(4),
   },
-  nextButton: {
-    backgroundColor: '#0080FF',
-    paddingVertical: ScaleFont(14),
-    paddingHorizontal: ScaleFont(20),
-    borderRadius: ScaleFont(8),
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: ScaleFont(20),
-    alignSelf: 'stretch',
-  },
-  nextButtonDisabled: { backgroundColor: '#9CA3AF' },
-  nextButtonText: {
-    fontSize: ScaleFont(16),
-    fontFamily: Fonts.PoppinsSemiBold,
-    color: '#FFFFFF',
-  },
-  nextButtonTextDisabled: { color: '#6B7280' },
 });
