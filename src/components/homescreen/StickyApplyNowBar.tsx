@@ -15,6 +15,9 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import visaInfo from '../../data/visaInfo.json';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../navigations/AppNavigator';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -32,11 +35,17 @@ interface StickyApplyNowBarProps {
   onApplyNow?: () => void;
 }
 
+type StickyApplyNowBarNavigationProp = NativeStackNavigationProp<
+  RootStackParamList,
+  'ApplicationScreen'
+>;
+
 const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
   optionsCount = 2,
   onOptionSelect,
   onApplyNow,
 }) => {
+  const navigation = useNavigation<StickyApplyNowBarNavigationProp>();
   const initialOptions: ProcessingOption[] =
     (visaInfo.processingOptions as ProcessingOption[]) || [];
 
@@ -94,7 +103,10 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
         <Text style={styles.optionDeliveryTime}>{option.deliveryTime}</Text>
         <TouchableOpacity
           style={styles.applyNowButton}
-          onPress={handleApplyNow}
+          onPress={() => {
+            handleApplyNow();
+            navigation.navigate('ApplicationScreen');
+          }}
         >
           <Text style={styles.applyNowButtonText}>
             {t('apply_now_with')} {option.price}
@@ -191,7 +203,13 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
       )}
 
       {selectedOption && (
-        <TouchableOpacity style={styles.proceedButton} onPress={handleApplyNow}>
+        <TouchableOpacity
+          style={styles.proceedButton}
+          onPress={() => {
+            handleApplyNow();
+            navigation.navigate('ApplicationScreen');
+          }}
+        >
           <Text style={styles.proceedButtonText}>
             {t('apply_now_with')}{' '}
             {options.find(opt => opt.id === selectedOption)?.price}
@@ -273,7 +291,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
                     style={[
-                      styles.optionCard,
+                      styles.optionCardModal,
                       selectedOption === option.id && { padding: ScaleFont(1) },
                     ]}
                   >
@@ -365,7 +383,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: ScaleFont(1),
     borderColor: '#E6F2FF',
-    paddingHorizontal: ScaleFont(20),
+    paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(16),
     paddingBottom: ScaleFont(20),
   },
@@ -406,7 +424,11 @@ const styles = StyleSheet.create({
   },
   optionCard: {
     borderRadius: ScaleFont(8),
-    width: (screenWidth - ScaleFont(60)) / 2,
+    width: (screenWidth - ScaleFont(75)) / 2,
+  },
+  optionCardModal: {
+    borderRadius: ScaleFont(8),
+    width: (screenWidth - ScaleFont(75)) / 2,
   },
   optionCardInner: {
     borderRadius: ScaleFont(7),
@@ -527,7 +549,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(16),
     color: '#000000',
   },
-  modalContent: { paddingHorizontal: ScaleFont(20) },
+  modalContent: { paddingHorizontal: ScaleFont(28) },
   modalOptionsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
