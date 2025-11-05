@@ -15,12 +15,23 @@ import { Fonts } from '../../common/Fonts';
 import { Animated, Dimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import {
-  fetchNationalityData,
-  type Continent,
-  type Country,
-  type Nationality,
-} from '../../services/NationalityService';
+// Types for Nationality Widget
+type Country = {
+  id: string;
+  name: string;
+  continent: string;
+};
+
+type Continent = {
+  id: string;
+  name: string;
+  countries: Country[];
+};
+
+type Nationality = {
+  id: string;
+  name: string;
+};
 
 // Extended Country type for API data - using lowercase to match API response
 type ApiCountry = Country & {
@@ -64,7 +75,6 @@ const NationalityWidget: React.FC = () => {
   const flatListRef = useRef<FlatList>(null);
   const { t } = useTranslation();
   const scrollX = useRef(new Animated.Value(0)).current;
-  const [nationalities, setNationalities] = useState<Nationality[]>([]);
   const [continents, setContinents] = useState<Continent[]>([]);
   const [selectedNationality, setSelectedNationality] =
     useState<Nationality | null>(null);
@@ -187,9 +197,9 @@ const NationalityWidget: React.FC = () => {
   const handleNationalitySelect = async (country: ModalCountry) => {
     try {
       setSelectedNationality({
-        id: country.code,
-        name: country.nationality || country.name,
-      } as any);
+        id: country.code || '',
+        name: country.nationality || country.name || '',
+      });
 
       const stored = await getUserData();
       const existingResidency = stored?.residency;
@@ -259,36 +269,46 @@ const NationalityWidget: React.FC = () => {
     fetchDropdownCountries();
   }, []);
 
+  // Manual continent list - no need for mock data
+  useEffect(() => {
+    const manualContinents: Continent[] = [
+      { id: 'north-america', name: 'North America', countries: [] },
+      { id: 'south-america', name: 'South America', countries: [] },
+      { id: 'europe', name: 'Europe', countries: [] },
+      { id: 'asia', name: 'Asia', countries: [] },
+      { id: 'africa', name: 'Africa', countries: [] },
+      { id: 'oceania', name: 'Oceania', countries: [] },
+    ];
+    setContinents(manualContinents);
+  }, []);
+
+  // Get nationalities from API response (dropdownCountries)
   useEffect(() => {
     let isMounted = true;
     (async () => {
       try {
-        const { nationalities: nats, continents: conts } =
-          await fetchNationalityData();
-        if (!isMounted) return;
-        setNationalities(nats);
-        console.log('##Added');
-        setContinents(conts);
-        try {
-          const stored = await getUserData();
-          const storedNat = stored?.nationality;
-          if (storedNat && storedNat.code) {
-            const match = nats.find(
-              n => n.id.toLowerCase() === storedNat.code.toLowerCase(),
-            );
-            if (match) {
-              setSelectedNationality(match);
-            }
-          }
-        } catch {}
+        const stored = await getUserData();
+        const storedNat = stored?.nationality;
+        if (!storedNat?.code) return;
+        
+        // Find nationality from dropdownCountries (API data)
+        const match = dropdownCountries.find(
+          c => c.code?.toLowerCase() === storedNat.code.toLowerCase(),
+        );
+        if (match && isMounted) {
+          setSelectedNationality({
+            id: match.code,
+            name: match.nationality || match.name || '',
+          });
+        }
       } catch (e) {
-        // no-op for mock
+        // no-op
       }
     })();
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [dropdownCountries]);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -298,18 +318,23 @@ const NationalityWidget: React.FC = () => {
           const stored = await getUserData();
           const storedNat = stored?.nationality;
           if (!isActive || !storedNat?.code) return;
-          const match = nationalities.find(
-            n => n.id.toLowerCase() === storedNat.code.toLowerCase(),
+          
+          // Find from dropdownCountries (API data)
+          const match = dropdownCountries.find(
+            c => c.code?.toLowerCase() === storedNat.code.toLowerCase(),
           );
           if (match) {
-            setSelectedNationality(match);
+            setSelectedNationality({
+              id: match.code,
+              name: match.nationality || match.name || '',
+            });
           }
         } catch {}
       })();
       return () => {
         isActive = false;
       };
-    }, [nationalities]),
+    }, [dropdownCountries]),
   );
 
   useEffect(() => {
@@ -322,10 +347,16 @@ const NationalityWidget: React.FC = () => {
         if (!code) return;
         const currentCode = selectedNationality?.id;
         if (!currentCode || currentCode.toLowerCase() !== code.toLowerCase()) {
-          const match = nationalities.find(
-            n => n.id.toLowerCase() === code.toLowerCase(),
+          // Find from dropdownCountries (API data)
+          const match = dropdownCountries.find(
+            c => c.code?.toLowerCase() === code.toLowerCase(),
           );
-          if (match) setSelectedNationality(match);
+          if (match) {
+            setSelectedNationality({
+              id: match.code,
+              name: match.nationality || match.name || '',
+            });
+          }
         }
       } catch {}
     }, 1500);
@@ -333,7 +364,7 @@ const NationalityWidget: React.FC = () => {
       isMounted = false;
       clearInterval(interval);
     };
-  }, [nationalities, selectedNationality]);
+  }, [dropdownCountries, selectedNationality]);
 
   useEffect(() => {
     try {
