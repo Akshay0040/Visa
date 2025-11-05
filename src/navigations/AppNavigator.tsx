@@ -60,8 +60,8 @@ const AppNavigator = () => {
                 const data = await getUserData();
                 if (data.nationality && data.residency) {
                     // ✅ User has already completed onboarding
-                    // setInitialRoute("DashBoard");
-                    setInitialRoute("ApplicationScreen");
+                    setInitialRoute("OnBoarding");
+                    // setInitialRoute("ApplicationScreen");
 
                 } else {
                     // 🆕 New user — go to onboarding
@@ -88,8 +88,8 @@ const AppNavigator = () => {
     return (
         <NavigationContainer>
             <Stack.Navigator
-                // initialRouteName={initialRoute as keyof RootStackParamList}
-                initialRouteName={"DashBoard"}
+                initialRouteName={initialRoute as keyof RootStackParamList}
+                // initialRouteName={"DashBoard"}
 
                 screenOptions={{ headerShown: false }}
             >
