@@ -487,17 +487,35 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
             return;
           }
         } else if (file.type?.includes('pdf')) {
-          // For PDFs, show a warning that they should contain a passport
+          // For PDFs, verify it's a passport document
+          // Check file name for passport keywords
+          const fileName = (file.name || '').toLowerCase();
+          const passportKeywords = ['passport', 'visa', 'travel', 'document'];
+          const hasPassportKeyword = passportKeywords.some(keyword => 
+            fileName.includes(keyword)
+          );
+
+          // If file name doesn't suggest passport, show stricter warning
+          if (!hasPassportKeyword) {
+            Alert.alert(
+              'Invalid Document',
+              'The uploaded PDF does not appear to be a passport document. Only valid passport documents can be uploaded.\n\nPlease ensure:\n• The PDF contains a passport document\n• The passport photo/info page is clearly visible\n• All passport details are readable\n\nIf this is indeed a passport document, please rename the file to include "passport" in the filename.',
+              [{ text: 'OK' }],
+            );
+            return;
+          }
+
+          // For PDFs with passport keywords, show confirmation
           Alert.alert(
-            'PDF Document',
-            'Please ensure the PDF contains a valid passport document. Only passport documents are accepted.',
+            'PDF Document Confirmation',
+            'Please confirm that the uploaded PDF contains a valid passport document. Only passport documents are accepted.\n\nMake sure:\n• The PDF contains the passport photo/info page\n• All passport details are clearly visible\n• The document is not expired or damaged',
             [
               {
                 text: 'Cancel',
                 style: 'cancel',
               },
               {
-                text: 'Continue',
+                text: 'Confirm - It is a Passport',
                 onPress: () => {
                   const uploadedFile: UploadedFile = {
                     type: 'pdf',

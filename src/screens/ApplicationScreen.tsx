@@ -9,6 +9,9 @@ import {
   Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigations/AppNavigator';
 import ApplicationHeader from '../components/application/ApplicationHeader';
 import ApplicationFooter from '../components/application/ApplicationFooter';
 import AddPassportStep from '../components/application/steps/AddPassportStep';
@@ -26,7 +29,13 @@ import CommonToast from '../common/CommonToast';
 import DocumentsUploadStep from '../components/application/steps/AddDocumentsStep';
 import AddPersonalDetailsStep from '../components/application/steps/AddPersonalDetailsStep';
 
+type ApplicationScreenNavigationProp = NativeStackNavigationProp<
+  RootStackParamList,
+  'ApplicationScreen'
+>;
+
 const ApplicationScreen: React.FC = () => {
+  const navigation = useNavigation<ApplicationScreenNavigationProp>();
   const [applicationConfig, setApplicationConfig] =
     useState<ApplicationConfig | null>(null);
   const [currentStepData, setCurrentStepData] =
@@ -124,7 +133,8 @@ const ApplicationScreen: React.FC = () => {
 
   const handleBackPress = () => {
     console.log('Back pressed');
-    // Handle navigation back
+    // Navigate back to previous screen
+    navigation.goBack();
   };
 
   const handleFieldChange = (fieldId: string, value: any) => {
