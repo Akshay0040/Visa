@@ -108,6 +108,21 @@ const ApplicationScreen: React.FC = () => {
           (a, b) => a.stepNumber - b.stepNumber,
         );
 
+        // ✅ Check if step 1 is completed from AsyncStorage
+        // try {
+        //   const step1Completed = await AsyncStorage.getItem('step1Completed');
+        //   if (step1Completed === 'true') {
+        //     const step1 = config.steps.find(s => s.id === 1);
+        //     if (step1) {
+        //       step1.isCompleted = true;
+        //       step1.progressPercentage = 100;
+        //       console.log('✅ Step 1 marked as completed from storage');
+        //     }
+        //   }
+        // } catch (error) {
+        //   console.error('Error checking step 1 status:', error);
+        // }
+
         // ✅ Pick the first available step based on stepNumber
         const currentStep =
           config.steps.find(step => step.isAvailable && !step.isCompleted) ||
@@ -152,6 +167,40 @@ const ApplicationScreen: React.FC = () => {
                 initialData[field.id] = field.defaultValue;
               }
             });
+
+
+            // Try to load saved form data for this step/screen
+            // try {
+            //   const savedStep1Data = await AsyncStorage.getItem('step1FormData');
+            //   if (savedStep1Data && currentStep.stepNumber === 1) {
+            //     const savedData = JSON.parse(savedStep1Data);
+            //     // Merge saved data with field defaults
+            //     screen.fields.forEach(field => {
+            //       if (savedData[field.id] !== undefined) {
+            //         initialData[field.id] = savedData[field.id];
+            //       } else if (field.defaultValue) {
+            //         initialData[field.id] = field.defaultValue;
+            //       }
+            //     });
+            //     console.log('✅ Loaded saved form data for step 1');
+            //   } else {
+            //     // No saved data, use defaults
+            //     screen.fields.forEach(field => {
+            //       if (field.defaultValue) {
+            //         initialData[field.id] = field.defaultValue;
+            //       }
+            //     });
+            //   }
+            // } catch (error) {
+            //   console.error('Error loading saved form data:', error);
+            //   // Fallback to defaults
+            //   screen.fields.forEach(field => {
+            //     if (field.defaultValue) {
+            //       initialData[field.id] = field.defaultValue;
+            //     }
+            //   });
+            // }
+
             setFormData(initialData);
           }
         }
@@ -182,6 +231,7 @@ const ApplicationScreen: React.FC = () => {
     // Navigate back to previous screen 
     navigation.goBack();
   };
+
 
   const handleFieldChange = (fieldId: string, value: any) => {
     setFormData(prevData => {
@@ -282,6 +332,35 @@ const ApplicationScreen: React.FC = () => {
     }
 
 
+    // ✅ Special case: Navigate to VerificationScreen when on step 1's passport-review screen (2nd UI)
+    if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-review' && !isLogin) {
+      console.log('➡️ Navigating to VerificationScreen from passport-review');
+
+      // Mark step 1 as completed and save form data
+      // if (applicationConfig) {
+      //   const step1 = applicationConfig.steps.find(s => s.id === 1);
+      //   if (step1) {
+      //     step1.isCompleted = true;
+      //     step1.progressPercentage = 100;
+
+      //     // Save step 1 completion status to AsyncStorage
+      //     try {
+      //       await AsyncStorage.setItem('step1Completed', 'true');
+      //       await AsyncStorage.setItem('step1FormData', JSON.stringify(formData));
+      //       console.log('✅ Step 1 marked as completed and data saved');
+      //     } catch (error) {
+      //       console.error('Error saving step 1 data:', error);
+      //     }
+      //   }
+      // }
+
+      navigation.navigate('VerificationScreen', {
+        mode: "login",
+        inputType: 'phoneOrEmail',
+      });
+      return;
+    }
+
     try {
       // ✅ Step 1: Get all steps sorted by stepNumber
       const sortedSteps = [...applicationConfig.steps].sort(
@@ -292,7 +371,6 @@ const ApplicationScreen: React.FC = () => {
       const currentIndex = sortedSteps.findIndex(
         step => step.id === currentStepData.id,
       );
-
       // ✅ Step 3: Check if current step has another screen
       const currentScreens = currentStepData.screens || [];
       const currentScreenIndex = currentScreens.findIndex(

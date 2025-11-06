@@ -935,8 +935,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
               <TouchableOpacity
                 style={styles.primaryButton}
                 onPress={handleUploadFromDevice}
-                activeOpacity={0.8}
-              >
+                activeOpacity={0.8}>
                 <View>
                   <Image
                     source={require('../../../assets/upload_passport.png')}
@@ -951,8 +950,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
               <TouchableOpacity
                 style={styles.secondaryButton}
                 onPress={handleScanWithCamera}
-                activeOpacity={0.8}
-              >
+                activeOpacity={0.8}>
                 <View>
                   <Image
                     source={require('../../../assets/camera.png')}

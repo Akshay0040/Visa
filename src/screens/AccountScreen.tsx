@@ -1,0 +1,647 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  SafeAreaView,
+  StatusBar,
+  Image,
+} from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ScaleFont } from '../common/ScaleFonts';
+import { Fonts } from '../common/Fonts';
+import { RootStackParamList } from '../navigations/AppNavigator';
+import { getAccountData, AccountData, MenuItem } from '../data/mockAccountData';
+import FooterSection from '../components/homescreen/FooterSection';
+import type { FooterData } from '../services/visaInfoService';
+import { getUserData } from '../utils/onBoardStorage';
+import { useTranslation } from 'react-i18next';
+
+type AccountScreenNavigationProp = NativeStackNavigationProp<
+  RootStackParamList,
+  'AccountScreen'
+>;
+
+const AccountScreen: React.FC = () => {
+  const { t } = useTranslation();
+  const navigation = useNavigation<AccountScreenNavigationProp>();
+  const [accountData, setAccountData] = useState<AccountData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false); // Toggle this to test different states
+  const [footerData, setFooterData] = useState<FooterData | null>(null);
+  const [nationality, setNationality] = useState<any>(null);
+  const [residency, setResidency] = useState<any>(null);
+
+  useEffect(() => {
+    loadAccountData();
+    loadFooterData();
+    loadUserNationalityResidency();
+  }, [isAuthenticated]);
+
+  const loadUserNationalityResidency = async () => {
+    try {
+      const userData = await getUserData();
+      if (userData.nationality) setNationality(userData.nationality);
+      if (userData.residency) setResidency(userData.residency);
+    } catch (error) {
+      console.error('Error loading nationality/residency:', error);
+    }
+  };
+
+  const getFlagUrl = (countryCode: string) => {
+    if (!countryCode) return '';
+    return `https://flagcdn.com/w80/${countryCode.toLowerCase()}.png`;
+  };
+
+  const loadFooterData = async () => {
+    try {
+      const localData = await import('../data/visaInfo.json');
+      setFooterData(localData.default.footer);
+    } catch (error) {
+      console.error('Error loading footer data:', error);
+    }
+  };
+
+  const loadAccountData = async () => {
+    setLoading(true);
+    try {
+      const data = await getAccountData(isAuthenticated);
+      setAccountData(data);
+    } catch (error) {
+      console.error('Error loading account data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegister = () => {
+    navigation.navigate('RegisterScreen');
+  };
+
+  const handleLogin = () => {
+    navigation.navigate('LoginScreen');
+  };
+
+  const handleEditProfile = () => {
+    // Navigate to Edit Profile screen (to be created)
+    console.log('Navigate to Edit Profile');
+  };
+
+  const handleMenuItemPress = (item: MenuItem) => {
+    console.log('Navigate to:', item.route);
+    // Handle navigation for each menu item
+  };
+
+  const getIconSource = (itemId: string) => {
+    const iconMap: Record<string, any> = {
+      'nationality-residency': require('../assets/user.png'),
+      'my-applications': require('../assets/edit_action.png'),
+      'my-documents': require('../assets/document.png'),
+      'wishlist': require('../assets/wishlist.png'),
+      'language': require('../assets/program_algorithm.png'),
+      'notifications': require('../assets/notification.png'),
+      'contact-us': require('../assets/question.png'),
+    };
+
+    return iconMap[itemId] || require('../assets/user.png'); // Default fallback
+  };
+
+  const renderMenuItemSubtitle = (item: MenuItem) => {
+    if (item.id === 'nationality-residency' && (nationality || residency)) {
+      return (
+        <View style={styles.nationalityResidencyRow}>
+          {nationality && (
+            <View style={styles.flagTextRow}>
+              <Image
+                source={{ uri: getFlagUrl(nationality.code) }}
+                style={styles.roundFlag}
+                resizeMode="cover"
+              />
+              <Text style={styles.nationalityResidencyText}>
+                {nationality.nationality || nationality.name} passport
+              </Text>
+            </View>
+          )}
+          {nationality && residency && (
+            <Text style={styles.nationalityResidencyText}> • </Text>
+          )}
+          {residency && (
+            <View style={styles.flagTextRow}>
+              <Image
+                source={{ uri: getFlagUrl(residency.code) }}
+                style={styles.roundFlag}
+                resizeMode="cover"
+              />
+              <Text style={styles.nationalityResidencyText}>
+                {residency.residency || residency.name} resident
+              </Text>
+            </View>
+          )}
+        </View>
+      );
+    }
+    return item.subtitle ? (
+      <Text style={styles.menuItemSubtitle}>{item.subtitle}</Text>
+    ) : null;
+  };
+
+  if (loading || !accountData) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="dark-content" />
+        <View style={styles.loadingContainer}>
+          <Text>Loading...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const { user, menuItems, appVersion } = accountData;
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" />
+
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+        >
+          <Image
+            source={require('../assets/back_arrow.png')}
+            style={styles.backIcon}
+          />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>{t("account_title")}</Text>
+      </View>
+
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {accountData.isAuthenticated && user ? (
+          // Authenticated State
+          <>
+            {/* Profile Section */}
+            <View style={styles.profileSection}>
+              {/* Avatar */}
+              <View style={styles.avatarContainer}>
+                <View style={styles.avatar}>
+                  <Text style={styles.avatarText}>{user.initials}</Text>
+                </View>
+              </View>
+
+              {/* User Name */}
+              <Text style={styles.userName}>{user.name}</Text>
+
+              {/* Email with Verified Icon */}
+              <View style={styles.emailContainer}>
+                <Text style={styles.emailText}>{user.email}</Text>
+                {user.emailVerified && (
+                  <Image
+                    source={require('../assets/check_circle.png')}
+                    style={styles.verifiedIcon}
+                  />
+                )}
+              </View>
+
+              {/* Edit Profile Button */}
+              <TouchableOpacity
+                style={styles.editProfileButton}
+                onPress={handleEditProfile}
+              >
+                <Text style={styles.editProfileText}>{t("edit_profile")}</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Menu Items */}
+            <View style={styles.menuContainer}>
+              {menuItems.map((item, index) => (
+                <TouchableOpacity
+                  key={item.id}
+                  style={[
+                    styles.menuItem,
+                    index === 0 && styles.menuItemFirst,
+                    index === menuItems.length - 1 && styles.menuItemLast,
+                  ]}
+                  onPress={() => handleMenuItemPress(item)}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.menuItemLeft}>
+                    <View style={styles.menuIconContainer}>
+                      <Image
+                        source={getIconSource(item.id)}
+                        style={styles.menuIconImage}
+                        resizeMode="contain"
+                      />
+                    </View>
+                    <View style={styles.menuItemTextContainer}>
+                      <Text style={styles.menuItemTitle}>{item.title}</Text>
+                      {renderMenuItemSubtitle(item)}
+                    </View>
+                  </View>
+                  <Image source={require('../assets/right_chevron.png')} style={styles.rightChevron} />
+                </TouchableOpacity>
+              ))}
+            </View>
+          </>
+        ) : (
+          // Guest State
+          <>
+            {/* Branding Section */}
+            <View style={styles.brandingSection}>
+              <View style={styles.brandingTextContainer}>
+                <Image source={require('../assets/search_banner.png')} style={styles.bannerImg} />
+              </View>
+            </View>
+
+            {/* Register/Login Buttons */}
+            <View style={styles.authButtonsContainer}>
+              <TouchableOpacity
+                style={styles.registerButton}
+                onPress={handleRegister}
+              >
+                <Text style={styles.registerButtonText}>{t("register")}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.loginButton}
+                onPress={handleLogin}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.loginButtonText}>{t("login")}</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Menu Items */}
+            <View style={styles.menuContainer}>
+              {menuItems.map((item, index) => (
+                <TouchableOpacity
+                  key={item.id}
+                  style={[
+                    styles.menuItem,
+                    index === 0 && styles.menuItemFirst,
+                    index === menuItems.length - 1 && styles.menuItemLast,
+                  ]}
+                  onPress={() => handleMenuItemPress(item)}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.menuItemLeft}>
+                    <View style={styles.menuIconContainer}>
+                      <Image
+                        source={getIconSource(item.id)}
+                        style={styles.menuIconImage}
+                        resizeMode="contain"
+                      />
+                    </View>
+                    <View style={styles.menuItemTextContainer}>
+                      <Text style={styles.menuItemTitle}>{item.title}</Text>
+                      {renderMenuItemSubtitle(item)}
+                    </View>
+                  </View>
+                  <Image source={require('../assets/right_chevron.png')} style={styles.rightChevron} />
+                </TouchableOpacity>
+              ))}
+            </View>
+          </>
+        )}
+
+        {/* Footer Links */}
+        <View style={styles.footerLinks}>
+          <TouchableOpacity
+            style={styles.footerLink}
+            onPress={() => console.log('Terms & Conditions')}
+          >
+            <Text style={styles.footerLinkText}>{t("big_terms_conditions")}</Text>
+            <Image source={require('../assets/right_chevron.png')} style={styles.rightChevron} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.footerLink}
+            onPress={() => console.log('Privacy Policy')}
+          >
+            <Text style={styles.footerLinkText}>{t("big_privacy_policy")}</Text>
+            <Image source={require('../assets/right_chevron.png')} style={styles.rightChevron} />
+          </TouchableOpacity>
+          <Text style={styles.appVersion}>{t("app_version")} {appVersion}</Text>
+        </View>
+
+        {/* Footer Section */}
+        {footerData && <FooterSection data={footerData} />}
+
+        {/* Toggle Button for Testing (Remove in production) */}
+        <TouchableOpacity
+          style={styles.toggleButton}
+          onPress={() => setIsAuthenticated(!isAuthenticated)}
+        >
+          <Text style={styles.toggleButtonText}>
+            {isAuthenticated ? t("switch_to_guest") : t("switch_to_authenticated")}
+          </Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+export default AccountScreen;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: ScaleFont(15),
+    paddingHorizontal: ScaleFont(28),
+    paddingTop: ScaleFont(35),
+  },
+  headerTitle: {
+    flex: 1,
+    fontSize: ScaleFont(16),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#00366B',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: ScaleFont(40),
+  },
+  // Profile Section (Authenticated)
+  profileSection: {
+    alignItems: 'center',
+    paddingVertical: ScaleFont(20),
+    paddingHorizontal: ScaleFont(28),
+  },
+  avatarContainer: {
+    marginBottom: ScaleFont(16),
+  },
+  avatar: {
+    width: ScaleFont(80),
+    height: ScaleFont(80),
+    borderRadius: ScaleFont(40),
+    backgroundColor: '#E6F2FF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    overflow: 'hidden',
+  },
+  avatarText: {
+    fontSize: ScaleFont(32),
+    fontFamily: Fonts.PoppinsSemiBold,
+    color: '#0087FA',
+    textAlign: 'center',
+    includeFontPadding: false, // removes Android font padding
+    textAlignVertical: 'center', // helps vertical centering
+    lineHeight: ScaleFont(36), // fine-tunes visual balance 
+  },
+  userName: {
+    fontSize: ScaleFont(18),
+    fontFamily: Fonts.PoppinsSemiBold,
+    color: '#00366B',
+    marginBottom: ScaleFont(2),
+  },
+  emailContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: ScaleFont(20),
+  },
+  emailText: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#00366B',
+    marginRight: ScaleFont(3),
+  },
+  verifiedIcon: {
+    width: ScaleFont(14),
+    height: ScaleFont(14),
+    resizeMode: 'contain'
+  },
+  editProfileButton: {
+    paddingHorizontal: ScaleFont(28),
+    paddingVertical: ScaleFont(10),
+    borderRadius: ScaleFont(10),
+    borderWidth: ScaleFont(1),
+    borderColor: '#EAEAEB',
+    width: "100%",
+  },
+  editProfileText: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#0087FA',
+    textAlign: "center"
+  },
+  // Branding Section (Guest)
+  brandingSection: {
+    alignItems: 'center',
+    paddingVertical: ScaleFont(30),
+  },
+  brandingTextContainer: {
+    alignItems: 'center',
+  },
+  brandingTextLine1: {
+    fontSize: ScaleFont(24),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#00366B',
+    marginBottom: ScaleFont(4),
+  },
+  brandingTextLine2Container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  brandingTextLine2: {
+    fontSize: ScaleFont(36),
+    fontFamily: Fonts.PoppinsBold,
+    color: '#00366B',
+  },
+  airplaneContainer: {
+    position: 'absolute',
+    left: ScaleFont(-70),
+    top: ScaleFont(-5),
+    transform: [{ rotate: '-15deg' }],
+  },
+  airplaneIcon: {
+    opacity: 0.4,
+  },
+  // Auth Buttons (Guest)
+  authButtonsContainer: {
+    flexDirection: 'row',
+    paddingHorizontal: ScaleFont(28),
+    marginBottom: ScaleFont(30),
+    columnGap: ScaleFont(20),
+  },
+  registerButton: {
+    flex: 1,
+    paddingVertical: ScaleFont(12),
+    borderRadius: ScaleFont(10),
+    borderWidth: ScaleFont(1),
+    borderColor: '#BDBFC1',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderStartEndRadius: ScaleFont(10),
+    borderEndEndRadius: ScaleFont(10),
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: '#BDBFC1',
+  },
+  registerButtonText: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#00366B',
+  },
+  loginButton: {
+    flex: 1,
+    paddingVertical: ScaleFont(12),
+    borderRadius: ScaleFont(10),
+    backgroundColor: '#0087FA',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderStartEndRadius: ScaleFont(10),
+    borderEndEndRadius: ScaleFont(10),
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: '#0868cfff',
+  },
+  loginButtonText: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#FFFFFF',
+  },
+  // Menu Container
+  menuContainer: {
+    borderRadius: ScaleFont(10),
+    marginHorizontal: ScaleFont(28),
+    marginBottom: ScaleFont(20),
+    overflow: 'hidden',
+    borderWidth: ScaleFont(1),
+    borderColor: "#F2F2F8",
+    paddingVertical: ScaleFont(10)
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: ScaleFont(16),
+    paddingHorizontal: ScaleFont(20),
+  },
+  menuItemFirst: {
+    borderTopLeftRadius: ScaleFont(12),
+    borderTopRightRadius: ScaleFont(12),
+  },
+  menuItemLast: {
+    borderBottomWidth: 0,
+    borderBottomLeftRadius: ScaleFont(12),
+    borderBottomRightRadius: ScaleFont(12),
+  },
+  menuItemLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  menuIconContainer: {
+    width: ScaleFont(40),
+    height: ScaleFont(40),
+    borderRadius: ScaleFont(20),
+    backgroundColor: '#E6F2FF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: ScaleFont(12),
+  },
+  menuIconImage: {
+    width: ScaleFont(20),
+    height: ScaleFont(20),
+  },
+  menuItemTextContainer: {
+    flex: 1,
+  },
+  menuItemTitle: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#00366B',
+    marginBottom: ScaleFont(2),
+  },
+  menuItemSubtitle: {
+    fontSize: ScaleFont(10),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#9D9FA3',
+  },
+  // Footer Links
+  footerLinks: {
+    paddingHorizontal: ScaleFont(48),
+    marginBottom: ScaleFont(20),
+  },
+  footerLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: ScaleFont(12),
+  },
+  footerLinkText: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#00366B',
+  },
+  // Footer Meta
+  appVersion: {
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#9D9FA3',
+    marginTop: ScaleFont(12),
+  },
+  // Toggle Button (for testing - remove in production)
+  toggleButton: {
+    marginHorizontal: ScaleFont(20),
+    marginTop: ScaleFont(20),
+    paddingVertical: ScaleFont(12),
+    backgroundColor: '#F0F0F0',
+    borderRadius: ScaleFont(8),
+    alignItems: 'center',
+  },
+  toggleButtonText: {
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#0080FF',
+  },
+  backIcon: {
+    width: ScaleFont(20),
+    height: ScaleFont(20),
+    resizeMode: "contain"
+  },
+  bannerImg: {
+    height: ScaleFont(75),
+    resizeMode: "contain",
+  },
+  rightChevron: {
+    width: ScaleFont(10),
+    height: ScaleFont(10),
+    resizeMode: "contain",
+  },
+  nationalityResidencyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+  },
+  flagTextRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  roundFlag: {
+    width: ScaleFont(12),
+    height: ScaleFont(12),
+    borderRadius: ScaleFont(8),
+    marginRight: ScaleFont(4),
+  },
+  nationalityResidencyText: {
+    fontSize: ScaleFont(10),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#00366B',
+  },
+});

@@ -1,153 +1,9 @@
-// import React, { useMemo, useRef, useState, useEffect } from 'react';
-// import { FlatList, StyleSheet, View, Image } from 'react-native';
-// import { Text } from 'react-native-paper';
-// import { Fonts } from '../../common/Fonts';
-// import { ScaleFont } from '../../common/ScaleFonts';
-// import { useTranslation } from "react-i18next";
-
-// type Testimonial = { name: string; text: string; rating: number };
-
-// const TestimonialsCarousel: React.FC = () => {
-//   const { t } = useTranslation();
-//   const data: Testimonial[] = useMemo(
-//     () => [
-//       {
-//         name: 'Abin Mathew',
-//         text: 'Musafir is the best visa app I have be ever used. Really user friendly and clean UI',
-//         rating: 5,
-//       },
-//       {
-//         name: 'Aisha Khan',
-//         text: 'Quick processing and great support.',
-//         rating: 5,
-//       },
-//       { name: 'Liam Chen', text: 'Seamless from start to finish.', rating: 4 },
-//     ],
-//     [],
-//   );
-
-//   const listRef = useRef<FlatList<Testimonial>>(null);
-//   const [index, setIndex] = useState(0);
-
-//   useEffect(() => {
-//     const id = setInterval(() => {
-//       setIndex(prevIndex => {
-//         const nextIndex = (prevIndex + 1) % data.length;
-//         listRef.current?.scrollToIndex({ index: nextIndex, animated: true });
-//         return nextIndex;
-//       });
-//     }, 5000);
-//     return () => clearInterval(id);
-//   }, [data.length]);
-
-//   const renderStars = (rating: number) => {
-//     return (
-//       <View style={styles.starsContainer}>
-//         {[1, 2, 3, 4, 5].map((star) => (
-//           <Image
-//             key={star}
-//             source={
-//               star <= rating
-//                 ? require('../../assets/star_filled.png') // Your filled star image
-//                 : require('../../assets/star_filled.png')  // Your empty star image
-//             }
-//             style={styles.starImage}
-//             accessibilityLabel={star <= rating ? 'Filled star' : 'Empty star'}
-//           />
-//         ))}
-//       </View>
-//     );
-//   };
-
-//   const renderItem = ({ item }: { item: Testimonial }) => (
-//     <View style={styles.card}>
-//       <Text style={styles.text} numberOfLines={2}>
-//         {item.text}
-//       </Text>
-//       <View style={styles.nameRatingRow}>
-//         <Text style={styles.name}>{item.name}</Text>
-//         {renderStars(item.rating)}
-//       </View>
-//     </View>
-//   );
-
-//   return (
-//     <View style={styles.container}>
-//       <Text style={styles.heading}>{t("testimonials")}</Text>
-      
-//       <FlatList
-//         ref={listRef}
-//         data={data}
-//         renderItem={renderItem}
-//         keyExtractor={(item, i) => `${item.name}-${i}`}
-//         horizontal
-//         showsHorizontalScrollIndicator={false}
-//         pagingEnabled
-//       />
-//     </View>
-//   );
-// };
-
-// const styles = StyleSheet.create({
-//   container: {
-//     paddingHorizontal: ScaleFont(28),
-//     paddingVertical: ScaleFont(10),
-//     marginVertical: ScaleFont(10),
-//   },
-//   heading: {
-//     fontFamily: Fonts.PoppinsSemiBold,
-//     fontSize: ScaleFont(16),
-//     color: '#003669',
-//     marginBottom: ScaleFont(8),
-//   },
-//   card: {
-//     width: ScaleFont(280),
-//     marginRight: ScaleFont(12),
-//     borderRadius: ScaleFont(10),
-//     borderStyle: 'dashed',
-//     borderWidth: ScaleFont(1),
-//     borderColor: '#E4E4E4',
-//     padding: ScaleFont(12),
-//     flexDirection: 'column',
-//     justifyContent: 'space-between',
-//   },
-//   text: {
-//     fontFamily: Fonts.PoppinsMedium,
-//     fontSize: ScaleFont(12),
-//     color: '#003669',
-//   },
-//   nameRatingRow: {
-//     flexDirection: 'row',
-//     justifyContent: 'space-between',
-//     alignItems: 'center',
-//   },
-//   name: {
-//     fontFamily: Fonts.PoppinsRegular,
-//     fontSize: ScaleFont(12),
-//     color: '#003669',
-//     marginTop: ScaleFont(8),
-//   },
-//   starsContainer: {
-//     flexDirection: 'row',
-//     marginTop: ScaleFont(6),
-//     gap: ScaleFont(2), // Small gap between stars
-//   },
-//   starImage: {
-//     width: ScaleFont(14),
-//     height: ScaleFont(14),
-//     resizeMode: 'contain',
-//   },
-// });
-
-// export default TestimonialsCarousel;
-
-
 import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { FlatList, StyleSheet, View, Image, Platform } from 'react-native';
 import { Text } from 'react-native-paper';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 
 type Testimonial = { name: string; text: string; rating: number };
 
@@ -156,16 +12,20 @@ const TestimonialsCarousel: React.FC = () => {
   const data: Testimonial[] = useMemo(
     () => [
       {
-        name: 'Abin Mathew',
-        text: 'Musafir is the best visa app I have ever used. Really user friendly and clean UI',
+        name: t('testimonial_1_name'),
+        text: t('testimonial_1_text'),
         rating: 5,
       },
       {
-        name: 'Aisha Khan',
-        text: 'Quick processing and great support.',
+        name: t('testimonial_2_name'),
+        text: t('testimonial_2_text'),
         rating: 5,
       },
-      { name: 'Liam Chen', text: 'Seamless from start to finish.', rating: 4 },
+      {
+        name: t('testimonial_3_name'),
+        text: t('testimonial_3_text'),
+        rating: 4,
+      },
     ],
     [],
   );
@@ -192,7 +52,8 @@ const TestimonialsCarousel: React.FC = () => {
       const progress = Math.min(elapsed / duration, 1);
       // Use ease-out for natural feel
       const easeProgress = 1 - Math.pow(1 - progress, 2);
-      const currentOffset = startOffset + (targetOffset - startOffset) * easeProgress;
+      const currentOffset =
+        startOffset + (targetOffset - startOffset) * easeProgress;
 
       listRef.current?.scrollToOffset({
         offset: currentOffset,
@@ -227,7 +88,7 @@ const TestimonialsCarousel: React.FC = () => {
   const renderStars = (rating: number) => {
     return (
       <View style={styles.starsContainer}>
-        {[1, 2, 3, 4, 5].map((star) => (
+        {[1, 2, 3, 4, 5].map(star => (
           <Image
             key={star}
             source={
@@ -257,7 +118,7 @@ const TestimonialsCarousel: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>{t("testimonials")}</Text>
+      <Text style={styles.heading}>{t('testimonials')}</Text>
       <FlatList
         ref={listRef}
         data={data}

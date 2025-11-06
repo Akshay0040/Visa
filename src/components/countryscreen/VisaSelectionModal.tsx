@@ -451,7 +451,7 @@ const VisaSelectionModal: React.FC<Props> = ({
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType="none"
       onRequestClose={onClose}
     >
       <View style={styles.modalOverlay}>
@@ -502,7 +502,7 @@ const VisaSelectionModal: React.FC<Props> = ({
               {t('select_visa_for')} {countryName}
             </Text>
             <TouchableOpacity onPress={resetToInitialState}>
-              <Text style={styles.resetText}>Reset</Text>
+              <Text style={styles.resetText}>{t('reset')}</Text>
             </TouchableOpacity>
           </View>
 
@@ -518,7 +518,7 @@ const VisaSelectionModal: React.FC<Props> = ({
                   style={styles.retryButton}
                   onPress={handleRetry}
                 >
-                  <Text style={styles.retryButtonText}>Retry</Text>
+                  <Text style={styles.retryButtonText}>{t('retry')}</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -539,7 +539,7 @@ const VisaSelectionModal: React.FC<Props> = ({
                 {loading ? (
                   <ActivityIndicator color="#FFFFFF" size="small" />
                 ) : (
-                  <Text style={styles.continueButtonText}>Continue</Text>
+                  <Text style={styles.continueButtonText}>{t('continue')}</Text>
                 )}
               </TouchableOpacity>
             </View>

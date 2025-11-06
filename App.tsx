@@ -61,36 +61,47 @@
 // App.tsx
 import './src/assets/i18n/i18n'; // ✅ Import i18n first
 import React, { useEffect, useState } from 'react';
-import { I18nManager, View, useColorScheme } from 'react-native';
+import { I18nManager, View, useColorScheme, ActivityIndicator } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AppNavigator from "./src/navigations/AppNavigator";
 import OfflineScreen from './src/screens/OfflineScreen';
-import i18n from './src/assets/i18n/i18n';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useApiLanguage } from './src/hooks/useApiLanguage';
 
-
-const lang = i18n.language || 'en';
-console.log("lalal",lang)
-  if (lang.startsWith('ar')) {
-    I18nManager.allowRTL(true);
-    I18nManager.forceRTL(true);
-  } else {
-    I18nManager.allowRTL(false);
-    I18nManager.forceRTL(false);
-  }
 function App() {
+  const [isRTLReady, setIsRTLReady] = useState(false);
+  
+  // Set RTL immediately on mount (before rendering)
+  useEffect(() => {
+    const setupRTL = async () => {
+      try {
+        const savedLang = await AsyncStorage.getItem('appLanguage');
+        const lang = savedLang || 'en';
+        const isRTL = lang === 'ar';
+        
+        console.log('Setting RTL in App.tsx:', { lang, isRTL, currentRTL: I18nManager.isRTL });
+        
+        // Force RTL setting
+        I18nManager.allowRTL(isRTL);
+        I18nManager.forceRTL(isRTL);
+        
+        // Verify it was set
+        console.log('RTL after setting:', { isRTL, I18nManagerIsRTL: I18nManager.isRTL });
+        
+        setIsRTLReady(true);
+      } catch (error) {
+        console.error('Error setting RTL:', error);
+        setIsRTLReady(true); // Continue anyway
+      }
+    };
+    
+    setupRTL();
+  }, []);
+  
   // Detect system theme (dark/light)
   const isDarkMode = useColorScheme() === 'dark';
   const [isConnected, setIsConnected] = useState<boolean | null>(true);
-  // const currentLang = useApiLanguage();
 
-  // useEffect(() => {
-  //   AsyncStorage.setItem('apiLanguage', currentLang);
-  //   console.log("🌐 API language synced:", currentLang);
-  // }, [currentLang]);
-  
   useEffect(() => {
     // Subscribe to network changes
     const unsubscribe = NetInfo.addEventListener((state) => {
@@ -104,6 +115,15 @@ function App() {
     const state = await NetInfo.fetch();
     setIsConnected(state.isConnected);
   };
+
+  // Wait for RTL to be set before rendering
+  if (!isRTLReady) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF' }}>
+        <ActivityIndicator size="large" color="#0087FA" />
+      </View>
+    );
+  }
 
   return (
     <SafeAreaProvider>

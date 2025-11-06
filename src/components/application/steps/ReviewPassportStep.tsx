@@ -205,13 +205,13 @@ const ReviewPassportStep: React.FC<Props> = ({
   };
 
   // Calculate completed fields count
-  const calculateCompletedFields = (details: PassportDetails): number => {
+  const calculateCompletedFields = (values: PassportDetails): number => {
     let count = 0;
-    if (details.fullName.trim()) count++;
-    if (details.nationality.trim()) count++;
-    if (details.passportNumber.trim()) count++;
-    if (details.passportExpiry.trim()) count++;
-    if (details.dateOfBirth.trim()) count++;
+    if (values.fullName?.trim()) count++;
+    if (values.nationality?.trim()) count++;
+    if (values.passportNumber?.trim()) count++;
+    if (values.passportExpiry?.trim()) count++;
+    if (values.dateOfBirth?.trim()) count++;
     return count;
 
   };

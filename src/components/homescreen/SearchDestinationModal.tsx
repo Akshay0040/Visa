@@ -10,6 +10,7 @@ import {
     TextInput,
     KeyboardAvoidingView,
     Platform,
+    I18nManager,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { ScaleFont } from "../../common/ScaleFonts";
@@ -130,7 +131,7 @@ const { t } = useTranslation();
                 </View>
                 <Image
                     source={require("../../assets/arrow_top_right_icon.png")}
-                    style={styles.arrowTopRightIcon}
+                    style={[styles.arrowTopRightIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
                     resizeMode="contain"
                 />
             </TouchableOpacity>
@@ -146,7 +147,7 @@ const { t } = useTranslation();
             </View>
             <Image
                 source={require("../../assets/arrow_top_right_icon.png")}
-                style={styles.arrowTopRightIcon}
+                style={[styles.arrowTopRightIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
                 resizeMode="contain"
             />
         </TouchableOpacity>

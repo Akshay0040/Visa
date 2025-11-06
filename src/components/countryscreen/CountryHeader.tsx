@@ -17,8 +17,14 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigations/AppNavigator';
 import { BlurView } from '@react-native-community/blur';
+import ImageViewer from 'react-native-image-zoom-viewer';
 
-
+interface SubProps {
+  countryName: string;
+  onBack: () => void;
+  onLike: () => void;
+  onShare: () => void;
+}
 interface Props {
   countryName: string;
   backgroundImage: string;
@@ -26,6 +32,7 @@ interface Props {
   badgeText: string;
   bannerText: string;
   showHeaderTitle?: boolean;
+  showSubHeaderTitle?: boolean;
 }
 
 const CountryHeader: React.FC<Props> = ({
@@ -35,6 +42,7 @@ const CountryHeader: React.FC<Props> = ({
   badgeText,
   bannerText,
   showHeaderTitle,
+  showSubHeaderTitle
 }) => {
   const [isFavorite, setIsFavorite] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -69,7 +77,47 @@ const CountryHeader: React.FC<Props> = ({
     }
   };
 
+  const CountryHeaderBar: React.FC<SubProps> = ({ countryName, onBack, onLike, onShare }) => {
+    return (
+      <View style={styles.container}>
+        {/* Left side: Back + Country */}
+        <View style={styles.leftContainer}>
+          <TouchableOpacity onPress={onBack} style={styles.iconButton}>
+            <Image
+              source={require('../../assets/back_arrow_black.png')}
+              style={styles.icon}
+            />
+          </TouchableOpacity>
+          <Text style={styles.title}>{countryName}</Text>
+        </View>
 
+        {/* Right side: Like + Share */}
+        <View style={styles.rightContainer}>
+          <TouchableOpacity onPress={onLike} style={styles.iconButton}>
+            <Icon
+              name={isFavorite ? 'favorite' : 'favorite-border'}
+              size={26}
+              color={isFavorite ? '#FF4B4B' : '#000'}
+              style={{ marginRight: ScaleFont(15) }}
+            />
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={onShare} style={styles.iconButton}>
+            {/* <Image
+              source={require('../assets/share_icon.png')}
+              style={styles.icon}
+            /> */}
+            <Icon
+              name="share"
+              size={26}
+              color="#000"
+              style={{ marginRight: ScaleFont(15) }}
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
 
 
   return (
@@ -79,44 +127,34 @@ const CountryHeader: React.FC<Props> = ({
         translucent
         backgroundColor="transparent"
       /> */}
-      <ImageBackground
-        source={{ uri: backgroundImage }}
-        style={styles.headerImage}
-        resizeMode="cover"
-        blurRadius={10}
-      >
-        {/* Gradient overlay for better visibility */}
-        <LinearGradient
-          colors={['rgba(0,0,0,0.4)', 'rgba(0,0,0,0.1)', 'transparent']}
-          style={styles.overlay}
-        />
+      <View>
+        {showSubHeaderTitle && (
+          <CountryHeaderBar
+            countryName={countryName}
+            onBack={() => navigation.goBack()}
+            onLike={handleFavoritePress}
+            onShare={handleSharePress}
+          />
+        )}
+      </View>
 
-        {/* === Progressive blur at bottom (lighter and lower) === */}
-        {/* <View style={styles.blurWrapper}>
-          <View style={styles.progressiveBlurContainer}>
-            <BlurView
-              style={StyleSheet.absoluteFill}
-              blurType="light"
-              blurAmount={1}
-              // reducedTransparencyFallbackColor="black"
-            />
+      {/* Image and overlay views container */}
+      <View style={styles.imageWrapper}>
+        <View style={styles.imageContainer}>
+          <ImageBackground
+            source={{ uri: backgroundImage }}
+            style={styles.headerImage}
+            resizeMode="cover"
+            blurRadius={10}
+          >
             <LinearGradient
-              colors={[
-                'rgba(255,255,255,0)',  // no effect near middle
-                'rgba(255,255,255,0.05)',
-                'rgba(255,255,255,0.15)',
-                'rgba(255,255,255,0.25)',
-                'rgba(255,255,255,0.35)',
-              ]}
-              start={{ x: 0.5, y: 0.55 }} // 👈 start fade lower (55% of height)
-              end={{ x: 0.5, y: 1 }}
-              style={StyleSheet.absoluteFill}
+              colors={['rgba(0,0,0,0.4)', 'rgba(0,0,0,0.1)', 'transparent']}
+              style={styles.overlay}
             />
-          </View>
-        </View> */}
+          </ImageBackground>
+        </View>
 
-
-
+        {/* Separate headerTop view - positioned over image */}
         <View style={styles.headerTop}>
           <View style={styles.leftGroup}>
             <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -151,6 +189,7 @@ const CountryHeader: React.FC<Props> = ({
           </View>
         </View>
 
+        {/* Separate headerContent view - positioned over image */}
         <View style={styles.headerContent}>
           <Text style={styles.countryText}>{countryName}</Text>
           <View style={styles.badge}>
@@ -184,7 +223,7 @@ const CountryHeader: React.FC<Props> = ({
             />
           </View>
         </View>
-      </ImageBackground>
+      </View>
     </View>
   );
 };
@@ -194,14 +233,53 @@ export default CountryHeader;
 const styles = StyleSheet.create({
   headerContainer: {
     backgroundColor: '#000', // fallback background while image loads
+    position: 'relative',
+  },
+  imageWrapper: {
+    position: 'relative',
+  },
+  imageContainer: {
+    position: 'relative',
+    height: Platform.OS === 'android' ? ScaleFont(359) : ScaleFont(380),
+    width: '100%',
   },
   headerImage: {
-    height: Platform.OS === 'android' ? ScaleFont(359) : ScaleFont(380),
-    justifyContent: 'space-between',
-
+    height: '100%',
+    width: '100%',
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
+  },
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: ScaleFont(20),
+    paddingVertical: ScaleFont(10),
+    marginTop:Platform.OS==='ios'?50:0,
+    backgroundColor: '#fff',
+  },
+  leftContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  rightContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  iconButton: {
+    padding: ScaleFont(6),
+  },
+  icon: {
+    width: ScaleFont(20),
+    height: ScaleFont(20),
+    resizeMode: 'contain',
+  },
+  title: {
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(16),
+    color: '#000',
+    marginLeft: ScaleFont(8),
   },
   blurWrapper: {
     position: 'absolute',
@@ -227,12 +305,16 @@ const styles = StyleSheet.create({
     zIndex: 0,
   },
   headerTop: {
-    marginTop: Platform.OS === 'android' ? ScaleFont(30) : ScaleFont(40),
+    position: 'absolute',
+    top: Platform.OS === 'android' ? ScaleFont(30) : ScaleFont(40),
+    left: 0,
+    right: 0,
     paddingHorizontal: ScaleFont(20),
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    zIndex: 5,
+    zIndex: 10,
+    pointerEvents: 'box-none', // Allow touches to pass through empty areas
   },
   leftGroup: {
     flexDirection: 'row',
@@ -259,12 +341,12 @@ const styles = StyleSheet.create({
   },
   headerContent: {
     position: 'absolute',
-    marginTop: ScaleFont(85),
-    // bottom: ScaleFont(50),
-    left: ScaleFont(0),
-    right: ScaleFont(0),
+    top: ScaleFont(85),
+    left: 0,
+    right: 0,
     alignItems: 'center',
-    zIndex: 5,
+    zIndex: 10,
+    pointerEvents: 'box-none', // Allow touches to pass through empty areas
   },
   countryText: {
     color: '#ffffff',
@@ -337,3 +419,4 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
   },
 });
+
