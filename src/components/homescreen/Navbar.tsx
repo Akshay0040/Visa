@@ -11,6 +11,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import RNRestart from 'react-native-restart';
 
 import { RootStackParamList } from "../../navigations/AppNavigator";
 
@@ -55,8 +56,9 @@ export default function Navbar({ username = "A", loading = false }) {
 
       // Reload app to apply RTL changes
       // Note: For full app restart, consider installing: npm install react-native-restart
-      // and use: import RNRestart from 'react-native-restart'; RNRestart.restart();
-      DevSettings.reload();
+      // and use: import RNRestart from 'react-native-restart'; 
+      RNRestart.restart();
+      // DevSettings.reload();
     }
     setLangVisible(false);
   };
