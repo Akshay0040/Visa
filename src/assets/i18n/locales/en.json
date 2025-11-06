@@ -202,5 +202,9 @@
   "review_passport_dob": "Date of birth",
   "review_passport_select_dob": "Select date of birth",
   "review_passport_dob_required": "Date of birth is required",
-  "select_passport_expiry_date": "Select Passport Expiry Date"
+  "select_passport_expiry_date": "Select Passport Expiry Date",
+  "reset": "Reset",
+  "retry": "Retry",
+  "i_have_read_&_accept_the": "I have read & accept the",
+  "&": "&"
 }
