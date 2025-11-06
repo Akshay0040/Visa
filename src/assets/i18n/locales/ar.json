@@ -204,5 +204,9 @@
   "review_passport_dob": "تاريخ الميلاد",
   "review_passport_select_dob": "اختر تاريخ الميلاد",
   "review_passport_dob_required": "تاريخ الميلاد مطلوب",
-  "select_passport_expiry_date": "اختر تاريخ انتهاء جواز السفر"
+  "select_passport_expiry_date": "اختر تاريخ انتهاء جواز السفر",
+  "reset": "إعادة ضبط",
+  "retry": "أعد المحاولة",
+  "i_have_read_&_accept_the": "لقد قرأت ووافقت",
+  "&": "و"
 }

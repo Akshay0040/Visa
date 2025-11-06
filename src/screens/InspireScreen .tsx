@@ -9,6 +9,7 @@ import {
   Dimensions,
   Image,
   LayoutChangeEvent,
+  I18nManager,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../common/ScaleFonts';
@@ -16,7 +17,8 @@ import { Fonts } from '../common/Fonts';
 import { useNavigation } from '@react-navigation/native';
 import Svg, {
   Text as SvgText,
-  Defs, Rect,
+  Defs,
+  Rect,
   LinearGradient as SvgLinearGradient,
   Stop,
   Circle,
@@ -29,7 +31,6 @@ import { useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import { KeyboardAvoidingView, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
-
 
 const { width } = Dimensions.get('window');
 
@@ -166,9 +167,12 @@ const InspireScreen = () => {
     const maxScrollIndicatorOffset = layoutMeasurement.height - ScaleFont(60); // 60 is indicator height
 
     // Invert the position since the list is inverted
-    const indicatorPosition = maxScrollIndicatorOffset - (scrollPercentage * maxScrollIndicatorOffset);
+    const indicatorPosition =
+      maxScrollIndicatorOffset - scrollPercentage * maxScrollIndicatorOffset;
 
-    setScrollIndicatorPosition(Math.max(0, Math.min(indicatorPosition, maxScrollIndicatorOffset)));
+    setScrollIndicatorPosition(
+      Math.max(0, Math.min(indicatorPosition, maxScrollIndicatorOffset)),
+    );
 
     // Hide indicator after scrolling stops
     if (scrollTimeoutRef.current) {
@@ -248,7 +252,14 @@ const InspireScreen = () => {
 
         // </View>
 
-        <View style={{ marginVertical: ScaleFont(10), marginHorizontal: ScaleFont(10), alignSelf: 'flex-start', width: '70%' }}>
+        <View
+          style={{
+            marginVertical: ScaleFont(10),
+            marginHorizontal: ScaleFont(10),
+            alignSelf: 'flex-start',
+            width: '70%',
+          }}
+        >
           {/* Use fixed min height or estimate */}
           <Svg
             height={Math.max(60, item.text.length * 0.8)} // crude estimate
@@ -256,7 +267,13 @@ const InspireScreen = () => {
             style={{ borderRadius: ScaleFont(16) }}
           >
             <Defs>
-              <SvgLinearGradient id={`grad-${item.text}`} x1="0" y1="0" x2="1" y2="1">
+              <SvgLinearGradient
+                id={`grad-${item.text}`}
+                x1="0"
+                y1="0"
+                x2="1"
+                y2="1"
+              >
                 <Stop offset="0" stopColor="#c28fff" />
                 <Stop offset="1" stopColor="#91b0ff" />
               </SvgLinearGradient>
@@ -287,14 +304,13 @@ const InspireScreen = () => {
           </View>
         </View>
       );
-
     }
   };
 
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: '#D7F0FF' }}
-      behavior='padding'
+      behavior="padding"
       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
     >
       <LinearGradient colors={['#F3E8FF', '#D7F0FF']} style={styles.container}>
@@ -306,7 +322,10 @@ const InspireScreen = () => {
           >
             <Image
               source={require('../assets/back_arrow.png')}
-              style={styles.backarrowicon}
+              style={[
+                styles.backarrowicon,
+                I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+              ]}
             />
           </TouchableOpacity>
           <Image
@@ -379,7 +398,7 @@ const InspireScreen = () => {
                     id="circleGradient"
                     cx="75%"
                     cy="50%"
-                    r="100%"        // 👈 extend to full radius
+                    r="100%" // 👈 extend to full radius
                     fx="25%"
                     fy="50%"
                   >
@@ -446,7 +465,10 @@ const InspireScreen = () => {
                 <Text style={styles.buttonText}>{item}</Text>
                 <Image
                   source={require('../assets/arrow_top.png')}
-                  style={styles.icon}
+                  style={[
+                    styles.icon,
+                    I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+                  ]}
                 />
               </TouchableOpacity>
             )}
@@ -460,20 +482,20 @@ const InspireScreen = () => {
               data={
                 fromLauncher
                   ? [
-                    ...(showLauncherChips
-                      ? [{ type: 'chips', id: 'launcher-chips' }]
-                      : []),
-                    ...chatMessages.slice().reverse(),
-                    ...(showOlderChats
-                      ? [{ type: 'viewOlder', id: 'view-older' }]
-                      : []),
-                    ...(showOlderChats
-                      ? olderChatHistory.slice().reverse()
-                      : []),
-                    ...(!showOlderChats
-                      ? [{ type: 'viewOlder', id: 'view-older' }]
-                      : []),
-                  ]
+                      ...(showLauncherChips
+                        ? [{ type: 'chips', id: 'launcher-chips' }]
+                        : []),
+                      ...chatMessages.slice().reverse(),
+                      ...(showOlderChats
+                        ? [{ type: 'viewOlder', id: 'view-older' }]
+                        : []),
+                      ...(showOlderChats
+                        ? olderChatHistory.slice().reverse()
+                        : []),
+                      ...(!showOlderChats
+                        ? [{ type: 'viewOlder', id: 'view-older' }]
+                        : []),
+                    ]
                   : chatMessages.slice().reverse()
               }
               inverted
@@ -516,7 +538,7 @@ const InspireScreen = () => {
                           <Text style={styles.buttonText}>{chip}</Text>
                           <Image
                             source={require('../assets/arrow_top.png')}
-                            style={styles.icon}
+                            style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
                           />
                         </TouchableOpacity>
                       ))}
@@ -551,7 +573,12 @@ const InspireScreen = () => {
         )}
 
         {/* Input Bar */}
-        <View style={{ marginVertical: ScaleFont(20), marginHorizontal: ScaleFont(10) }}>
+        <View
+          style={{
+            marginVertical: ScaleFont(20),
+            marginHorizontal: ScaleFont(10),
+          }}
+        >
           {/* SVG Gradient Background */}
           <Svg
             height={ScaleFont(60)} // same as input container height
@@ -612,7 +639,7 @@ const InspireScreen = () => {
             >
               <Image
                 source={require('../assets/inspire_search.png')}
-                style={styles.searcharrow}
+                style={[styles.searcharrow, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
               />
             </TouchableOpacity>
           </View>
@@ -705,7 +732,6 @@ const styles = StyleSheet.create({
   chatBotText: {
     color: '#000',
     fontSize: 14,
-
   },
   input: {
     flex: 1,
