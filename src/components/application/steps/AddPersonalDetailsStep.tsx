@@ -7,19 +7,23 @@ import { Fonts } from '../../../common/Fonts';
 
 interface AddPersonalStepProps {
   fields: any[];
-  onFieldUpdate: (id: string, value: string) => void;
-  onProgressUpdate?: (completedFields: number) => void; // <-- PARENT expects *count*, not percent
-  description?: string;     // ✅ new
-  screenIcon?: any;         // ✅ new
+  initialValues?: any; // ✅ add
+  onFieldUpdate: (id: string, value: string | null | any) => void; // ✅ Allow null and any type
+  onProgressUpdate?: (completedFields: number) => void;
+  description?: string;
+  screenIcon?: any;
 }
+
 
 const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
   fields,
+  initialValues,   // ✅ add
   onFieldUpdate,
   onProgressUpdate,
   description,
   screenIcon,
 }) => {
+
   // ✅ extract file fields
   const uploadItems = fields.filter(f => f.fieldType === 'file');
 
@@ -28,9 +32,72 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
     f => f.fieldType === 'email' || f.fieldType === 'phone',
   );
 
-  const [uploadedItems, setUploadedItems] = useState<string[]>([]);
-  const [inputValue, setInputValue] = useState(inputField?.defaultValue || '');
+  const [uploadedItems, setUploadedItems] = useState<Record<string, { uri: string; name?: string; type?: string }>>(() => {
+    if (initialValues?.personal) {
+      const items: Record<string, { uri: string; name?: string; type?: string }> = {};
+      Object.keys(initialValues.personal).forEach((key) => {
+        if (key !== inputField?.id && initialValues.personal[key]) {
+          const value = initialValues.personal[key];
+          if (typeof value === 'string' && value.trim()) {
+            // It's a URI string
+            items[key] = {
+              uri: value,
+              name: key,
+              type: value.includes('.pdf') ? 'pdf' : 'image'
+            };
+          } else if (value && typeof value === 'object' && value.uri) {
+            // It's a file object
+            items[key] = {
+              uri: value.uri,
+              name: value.name || key,
+              type: value.type || (value.uri.includes('.pdf') ? 'pdf' : 'image')
+            };
+          }
+        }
+      });
+      return items;
+    }
+    return {};
+  });
+
+
+  const [inputValue, setInputValue] = useState(
+    initialValues?.personal?.[inputField?.id] || inputField?.defaultValue || ''
+  );
   const [inputValid, setInputValid] = useState(!!inputField?.defaultValue);
+
+
+  // ✅ Load files + progress from draft on first render
+  useEffect(() => {
+    if (initialValues?.personal) {
+      const items: Record<string, { uri: string; name?: string; type?: string }> = {};
+      Object.keys(initialValues.personal).forEach((key) => {
+        if (key !== inputField?.id && initialValues.personal[key]) {
+          const value = initialValues.personal[key];
+          if (typeof value === 'string' && value.trim()) {
+            items[key] = {
+              uri: value,
+              name: key,
+              type: value.includes('.pdf') ? 'pdf' : 'image'
+            };
+          } else if (value && typeof value === 'object' && value.uri) {
+            items[key] = {
+              uri: value.uri,
+              name: value.name || key,
+              type: value.type || (value.uri.includes('.pdf') ? 'pdf' : 'image')
+            };
+          }
+        }
+      });
+
+      setUploadedItems(items);
+
+      const valid = validateInput(initialValues.personal[inputField?.id] || "");
+      setInputValid(valid);
+      updateProgress(Object.keys(items), valid);
+    }
+
+  }, []);
 
   useEffect(() => {
     const valid = validateInput(inputValue);
@@ -41,7 +108,7 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
       inputValid: valid,
       uploadItems: uploadItems.map(u => u.id),
     });
-    updateProgress(uploadedItems, valid);
+    updateProgress(Object.keys(uploadedItems), valid);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -74,15 +141,18 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
       valid,
     });
     if (inputField) onFieldUpdate(inputField.id, text); // ✅ send back to store
-    updateProgress(uploadedItems, valid);
+    updateProgress(Object.keys(uploadedItems), valid);
   };
 
-  const handleUploadComplete = (id: string) => {
-    if (!uploadedItems.includes(id)) {
-      const updated = [...uploadedItems, id];
+  const handleUploadComplete = (id: string, uri: string, file?: any) => {
+    const fileObj = file || { uri, name: id, type: uri.includes('.pdf') ? 'pdf' : 'image' };
+
+    if (!uploadedItems[id]) {
+      const updated = { ...uploadedItems, [id]: fileObj };
       setUploadedItems(updated);
+      onFieldUpdate(id, fileObj); // ✅ Save in draft
       console.log('[PersonalStep] handleUploadComplete', { id, updated });
-      updateProgress(updated, inputValid);
+      updateProgress(Object.keys(updated), inputValid);
     } else {
       console.log('[PersonalStep] handleUploadComplete (already present)', {
         id,
@@ -91,14 +161,22 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
   };
 
   const handleFileRemoved = (id: string) => {
-    const updated = uploadedItems.filter(item => item !== id);
+    const updated = { ...uploadedItems };
+    delete updated[id];
     setUploadedItems(updated);
+    onFieldUpdate(id, null);
     console.log('[PersonalStep] handleFileRemoved', { id, updated });
-    updateProgress(updated, inputValid);
+    updateProgress(Object.keys(updated), inputValid);
   };
 
   // IMPORTANT: parent expects **completed count**, not percentage
   const updateProgress = (uploads: string[], valid: boolean) => {
+    // ✅ Safety check: ensure uploads is an array
+    if (!Array.isArray(uploads)) {
+      console.warn('[PersonalStep] updateProgress: uploads is not an array', uploads);
+      uploads = [];
+    }
+
     const requiredUploads = uploadItems.filter(f => f.required).length;
     const uploadsDone = uploads.filter(id =>
       uploadItems.find(f => f.id === id && f.required),
@@ -155,13 +233,16 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
       {uploadItems.map(item => (
         <UploadCard
           key={item.id}
+          id={item.id}             // ✅ make sure this exists
           title={item.label}
           subtitle={`Upload your ${item.label}`}
           icon={item.icon}
           required={item.required}
-          onUploadComplete={() => handleUploadComplete(item.id)}
+          existingFile={uploadedItems[item.id]} // ✅ Pass existing file for edit mode
+          onUploadComplete={(uri, file) => handleUploadComplete(item.id, uri, file)}
           onFileRemoved={() => handleFileRemoved(item.id)}
         />
+
       ))}
 
       {/* <Text style={styles.footerText}>Supports .png, .jpg, .pdf</Text> */}

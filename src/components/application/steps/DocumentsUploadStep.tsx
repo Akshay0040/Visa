@@ -19,10 +19,13 @@ import { FieldConfig } from '../../../data/dmockApplicationData';
 
 interface DocumentsUploadStepProps {
   fields: FieldConfig[];
+  initialValues?: any;  // ✅ add this
   onFileUploaded: (file: any) => void;
   onProgressUpdate: (completedFields: number) => void;
+  onFieldChange?: (fieldId: string, value: any) => void; // ✅ new callback
   onShowToast?: (message: string, type: 'success' | 'error' | 'info') => void;
 }
+
 
 interface UploadedFile {
   fieldId: string;
@@ -34,11 +37,41 @@ interface UploadedFile {
 
 const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
   fields,
+  initialValues,   // ✅ add this
   onFileUploaded,
   onProgressUpdate,
+  onFieldChange,   // ✅ add this
   onShowToast,
 }) => {
+
   const [uploadedFiles, setUploadedFiles] = useState<Map<string, UploadedFile>>(new Map());
+
+  // ✅ Load initialValues on edit mode
+  React.useEffect(() => {
+    if (initialValues?.documents) {
+      const map = new Map<string, UploadedFile>();
+
+      Object.keys(initialValues.documents).forEach((key) => {
+        const uri = initialValues.documents[key];
+
+        if (uri) {
+          map.set(key, {
+            fieldId: key,
+            uri,
+            name: key + ".jpg", // fallback name
+            type: uri.toLowerCase().endsWith(".pdf") ? "pdf" : "image",
+          });
+        }
+      });
+
+      setUploadedFiles(map);
+
+      // ✅ update progress correctly
+      onProgressUpdate(map.size);
+    }
+  }, [initialValues]);
+
+
 
   const requestCameraPermission = async (): Promise<boolean> => {
     try {
@@ -97,12 +130,16 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
 
         setUploadedFiles(prev => new Map(prev).set(fieldId, uploadedFile));
         onFileUploaded(uploadedFile);
-        
-        // Update progress
-        const newCompletedCount = uploadedFiles.size + 1;
-        onProgressUpdate(newCompletedCount);
-        
-        onShowToast?.('Document uploaded successfully', 'success');
+
+        // ✅ store into draft
+        onFieldChange?.("documents", {
+          [fieldId]: uploadedFile.uri
+        });
+
+
+        // update progress
+        onProgressUpdate(uploadedFiles.size + 1);
+
       }
     } catch (error) {
       console.error('Error picking document:', error);
@@ -210,8 +247,12 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
             const newFiles = new Map(uploadedFiles);
             newFiles.delete(fieldId);
             setUploadedFiles(newFiles);
-            
-            // Update progress
+
+            // ✅ remove from draft
+            onFieldChange?.("documents", {
+              [fieldId]: null
+            });
+
             onProgressUpdate(newFiles.size);
           },
         },

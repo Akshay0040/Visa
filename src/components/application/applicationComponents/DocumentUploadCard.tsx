@@ -10,15 +10,17 @@ import {
 import { pick } from '@react-native-documents/picker';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
+import { useTranslation } from 'react-i18next';
 
 interface UploadCardProps {
   title: string;
   subtitle: string;
   icon: any;
   required?: boolean;
-  onUploadComplete?: (file: any) => void; // ✅ typed as optional function
-  onFileRemoved?: () => void; // ✅ typed as optional function
-  id: string;
+  onUploadComplete?: (uri: string, file: any) => void;
+  onFileRemoved?: () => void;
+  id: string; // <-- make sure you pass this from Personal Details step
+  existingFile?: { uri: string; name?: string; type?: string } | null; // ✅ Add existingFile prop
 }
 
 const DocumentUploadCard: React.FC<UploadCardProps> = ({
@@ -28,8 +30,37 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
   required,
   onUploadComplete, // ✅ added
   onFileRemoved, // ✅ added
+  existingFile, // ✅ Add existingFile
 }) => {
-  const [file, setFile] = useState<{ name: string; uri: string } | null>(null);
+  const { t } = useTranslation();
+  const [file, setFile] = useState<{ name: string; uri: string; type?: string } | null>(
+    existingFile ? {
+      uri: existingFile.uri,
+      name: existingFile.name || 'file',
+      type: existingFile.type,
+    } : null
+  );
+
+  // ✅ Sync when existingFile changes (for edit mode)
+  // Only sync when existingFile is provided and different from current file
+  React.useEffect(() => {
+    if (existingFile && existingFile.uri) {
+      setFile(prevFile => {
+        // If we already have this exact file, don't update
+        if (prevFile && prevFile.uri === existingFile.uri) {
+          return prevFile;
+        }
+        // Update with existingFile data (for edit mode)
+        return {
+          uri: existingFile.uri,
+          name: existingFile.name || 'file',
+          type: existingFile.type || (existingFile.uri.includes('.pdf') ? 'pdf' : 'image'),
+        };
+      });
+    }
+    // Don't clear file when existingFile is null - let handleRemove handle that
+    // This prevents clearing when file is being uploaded
+  }, [existingFile]);
 
   const handleUpload = async () => {
     try {
@@ -40,12 +71,31 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
 
       if (result && result[0]) {
         const selected = result[0];
+        
+        // ✅ Ensure we have a valid URI
+        if (!selected.uri) {
+          console.error('DocumentUploadCard: No URI in selected file', selected);
+          Alert.alert('Error', 'Unable to get file URI');
+          return;
+        }
+        
+        // ✅ Determine type from file extension or MIME type
+        const isPdf = selected.type?.includes('pdf') || 
+                      selected.name?.toLowerCase().endsWith('.pdf') ||
+                      selected.uri?.toLowerCase().includes('.pdf');
+        
         const uploadedFile = {
-          name: selected.name ?? 'file', // ✅ fallback string
+          name: selected.name ?? 'file',
           uri: selected.uri,
+          type: isPdf ? 'pdf' : 'image'
         };
+
+        console.log('DocumentUploadCard: Setting file', uploadedFile);
         setFile(uploadedFile);
-        onUploadComplete?.({ id: title, file: uploadedFile });
+
+        // ✅ send exact file info
+        onUploadComplete?.(uploadedFile.uri, uploadedFile);
+
       }
     } catch (err: any) {
       if (err?.message?.includes('cancelled')) {
@@ -85,10 +135,17 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
             // style={styles.uploadIcon}
           />
           <View style={{ flex: 1 }}>
-            <Text style={styles.successText}>Photo added successfully</Text>
+            <Text style={styles.successText}>{t("Photo added successfully")}</Text>
 
             <View style={styles.previewContainer}>
-              {file.uri ? (
+              {file.uri && file.type === 'pdf' ? (
+                <View style={styles.pdfPreview}>
+                  <Text style={styles.pdfIcon}>📄</Text>
+                  <Text style={styles.pdfFileName} numberOfLines={1}>
+                    {file.name || 'document.pdf'}
+                  </Text>
+                </View>
+              ) : file.uri ? (
                 <Image
                   source={{ uri: file.uri }}
                   style={styles.previewImage}
@@ -106,7 +163,7 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
           style={{ alignSelf: 'flex-end' }}
           onPress={handleRemove}
         >
-          <Text style={styles.removeText}>Remove</Text>
+          <Text style={styles.removeText}>{t("Remove")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -129,7 +186,7 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
 
       {/* Upload Button */}
       <TouchableOpacity style={styles.uploadButton} onPress={handleUpload}>
-        <Text style={styles.uploadButtonText}>Upload</Text>
+        <Text style={styles.uploadButtonText}>{("Upload")}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -236,5 +293,27 @@ const styles = StyleSheet.create({
     color: '#BB0F0C',
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
+  },
+  pdfPreview: {
+    width: ScaleFont(45),
+    height: ScaleFont(45),
+    backgroundColor: '#F5F5F5',
+    borderRadius: ScaleFont(6),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: ScaleFont(1),
+    borderColor: '#E0E0E0',
+    borderStyle: 'dashed',
+  },
+  pdfIcon: {
+    fontSize: ScaleFont(20),
+    marginBottom: ScaleFont(2),
+  },
+  pdfFileName: {
+    fontSize: ScaleFont(8),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#374151',
+    textAlign: 'center',
+    maxWidth: ScaleFont(40),
   },
 });

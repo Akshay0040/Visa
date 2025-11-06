@@ -65,6 +65,6 @@ const styles = StyleSheet.create({
         color: "#2E3A59",
         fontSize: ScaleFont(12),
         lineHeight: ScaleFont(20),
-        fontFamily:Fonts.PoppinsRegular
+        fontFamily: Fonts.PoppinsRegular
     },
 });

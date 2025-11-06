@@ -3,13 +3,13 @@
 export interface FieldConfig {
   id: string;
   fieldType:
-    | 'text'
-    | 'date'
-    | 'dropdown'
-    | 'file'
-    | 'number'
-    | 'email'
-    | 'phone';
+  | 'text'
+  | 'date'
+  | 'dropdown'
+  | 'file'
+  | 'number'
+  | 'email'
+  | 'phone';
   label: string;
   placeholder?: string;
   required: boolean;
@@ -219,7 +219,7 @@ export const mockApplicationConfig: ApplicationConfig = {
           id: 'personal-details',
           screenType: 'upload', // custom upload UI
           title: 'Personal details',
-          description:'Your details are secure and will only be used for your visa application.',
+          description: 'Your details are secure and will only be used for your visa application.',
           icon: require('../assets/trust_icon.png'),
           fields: [
             {
@@ -255,27 +255,114 @@ export const mockApplicationConfig: ApplicationConfig = {
       ],
     },
 
+    // {
+    //   id: 4,
+    //   stepNumber: 4,
+    //   title: 'Review & submit',
+    //   description: 'Review your application and submit',
+    //   progressPercentage: 0,
+    //   isCompleted: false,
+    //   isAvailable: true,
+    //   stepType: 'binary',
+    //   completedFields: 0,
+    //   currentScreenIndex: 0,
+    //   screens: [
+    //     {
+    //       id: 'review-submit',
+    //       screenType: 'summary',
+    //       title: 'Review application',
+    //       description: 'Please review all details before submitting',
+    //       fields: [],
+    //     },
+    //   ],
+    // },
+
     {
       id: 4,
       stepNumber: 4,
-      title: 'Review & submit',
-      description: 'Review your application and submit',
-      progressPercentage: 0,
+      title: "Review application",
+      description: "Verify all details before submitting",
+      progressPercentage: 100,
       isCompleted: false,
       isAvailable: true,
-      stepType: 'binary',
+      stepType: "binary",
       completedFields: 0,
       currentScreenIndex: 0,
       screens: [
         {
-          id: 'review-submit',
-          screenType: 'summary',
-          title: 'Review application',
-          description: 'Please review all details before submitting',
-          fields: [],
-        },
-      ],
+          id: "application-review",
+          screenType: "review",
+          title: "Review your application",
+          description: "Visa guaranteed on 11 Oct 2025",
+          itinerary: {
+            country: "Germany",
+            visaType: "Tourist e-Visa (30 Days)",
+            dates: "09 Nov 25 to 08 Dec 25"
+          },
+          travelers: [
+            { name: "Harsh Chaudhari" },
+            // { name: "Ayisha" }
+          ],
+          whyChooseMusafir: [
+            {
+              icon: 'icon-visa-discovery.png',
+              title: "One-Click Discovery",
+              description: "Find visas quickly"
+            },
+            {
+              icon: 'icon-quick-trusted.png',
+              title: "Fast Reliable Processing",
+              description: "Quick approvals"
+            },
+            {
+              icon: 'icon-online-guided.png',
+              title: "Digital Journey",
+              description: "100% online application"
+            },
+            {
+              icon: 'icon-transparent-pricing.png',
+              title: "Clear Pricing, No Surprises",
+              description: "No hidden charges"
+            }
+          ],
+
+          payment: {
+            currency: "₹",
+            totalFare: 4200,
+            breakup: [
+              {
+                title: "Adult traveler",
+                count: 2,
+                basePrice: 2600,   // used for formula display
+                amount: 5200
+              },
+              {
+                title: "Child traveler",
+                count: 1,
+                basePrice: 1600,
+                amount: 1600
+              },
+              {
+                title: "Government fees",
+                amount: 3200
+              },
+              {
+                title: "Service/platform fees",
+                amount: 800
+              },
+              {
+                title: "Taxes",
+                percentage: 5,
+                amount: 200
+              }
+            ]
+          },
+          fields: []
+        }
+      ]
+
     },
+
   ],
   metadata: {
     estimatedCompletionTime: '15-20 minutes',
@@ -389,8 +476,7 @@ export class ApplicationService {
       step.currentScreenIndex++;
       step.progressPercentage = 0; // Reset circular progress
       console.log(
-        `Moved to screen ${
-          step.currentScreenIndex + 1
+        `Moved to screen ${step.currentScreenIndex + 1
         } of step ${stepId} — progress reset to 0%`,
       );
       return true;
