@@ -8,6 +8,7 @@ import {
   ImageBackground,
   PanResponder,
   FlatList,
+  I18nManager,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -25,6 +26,7 @@ type Country = {
 type Continent = {
   id: string;
   name: string;
+  englishName: string;
   countries: Country[];
 };
 
@@ -120,7 +122,7 @@ const NationalityWidget: React.FC = () => {
     try {
       const apiContinentName = getApiContinentName(continentName);
       const isoCode = selectedNationality?.id;
-      
+
       if (!isoCode) {
         console.warn('⚠️ No nationality selected, cannot fetch countries');
         setApiCountries([]);
@@ -272,13 +274,35 @@ const NationalityWidget: React.FC = () => {
   // Manual continent list - no need for mock data
   useEffect(() => {
     const manualContinents: Continent[] = [
-      { id: 'north-america', name: 'North America', countries: [] },
-      { id: 'south-america', name: 'South America', countries: [] },
-      { id: 'europe', name: 'Europe', countries: [] },
-      { id: 'asia', name: 'Asia', countries: [] },
-      { id: 'africa', name: 'Africa', countries: [] },
-      { id: 'oceania', name: 'Oceania', countries: [] },
+      {
+        id: 'north-america',
+        name: t('north_america'),
+        englishName: 'North America',
+        countries: [],
+      },
+      {
+        id: 'south-america',
+        name: t('south_america'),
+        englishName: 'South America',
+        countries: [],
+      },
+      { id: 'europe', name: t('europe'), englishName: 'Europe', countries: [] },
+      { id: 'asia', name: t('asia'), englishName: 'Asia', countries: [] },
+      { id: 'africa', name: t('africa'), englishName: 'Africa', countries: [] },
+      {
+        id: 'oceania',
+        name: t('oceania'),
+        englishName: 'Oceania',
+        countries: [],
+      },
+      {
+        id: 'antarctica',
+        name: t('antarctica'),
+        englishName: 'Antarctica',
+        countries: [],
+      },
     ];
+
     setContinents(manualContinents);
   }, []);
 
@@ -290,7 +314,7 @@ const NationalityWidget: React.FC = () => {
         const stored = await getUserData();
         const storedNat = stored?.nationality;
         if (!storedNat?.code) return;
-        
+
         // Find nationality from dropdownCountries (API data)
         const match = dropdownCountries.find(
           c => c.code?.toLowerCase() === storedNat.code.toLowerCase(),
@@ -318,7 +342,7 @@ const NationalityWidget: React.FC = () => {
           const stored = await getUserData();
           const storedNat = stored?.nationality;
           if (!isActive || !storedNat?.code) return;
-          
+
           // Find from dropdownCountries (API data)
           const match = dropdownCountries.find(
             c => c.code?.toLowerCase() === storedNat.code.toLowerCase(),
@@ -375,9 +399,9 @@ const NationalityWidget: React.FC = () => {
   }, [selectedContinentIndex]);
 
   useEffect(() => {
-    if (selectedContinent?.name && selectedNationality?.id) {
+    if (selectedContinent?.englishName && selectedNationality?.id) {
       setShowAllCountries(false);
-      fetchCountriesByContinent(selectedContinent.name);
+      fetchCountriesByContinent(selectedContinent.englishName);
     }
   }, [
     selectedContinentIndex,
@@ -440,7 +464,7 @@ const NationalityWidget: React.FC = () => {
               >
                 <Image
                   source={require('../../assets/left_arrow.png')}
-                  style={styles.arrow}
+                  style={[styles.arrow, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
                 />
               </TouchableOpacity>
 
@@ -456,7 +480,7 @@ const NationalityWidget: React.FC = () => {
               >
                 <Image
                   source={require('../../assets/right_arrow.png')}
-                  style={styles.arrow}
+                  style={[styles.arrow, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
                 />
               </TouchableOpacity>
             </View>
@@ -498,7 +522,7 @@ const NationalityWidget: React.FC = () => {
         <View style={styles.errorBannerContainer}>
           <View style={styles.errorBanner}>
             <Text style={styles.errorBannerText}>
-              We're updating visa data. Please try again later.
+              {t('visa_update_message')}
             </Text>
           </View>
         </View>
@@ -516,9 +540,7 @@ const NationalityWidget: React.FC = () => {
     if (countriesToShow.length === 0 && !countriesLoading && !apiError) {
       return (
         <View style={styles.emptyStateContainer}>
-          <Text style={styles.emptyStateText}>
-            No visas available for your selection. Try another.
-          </Text>
+          <Text style={styles.emptyStateText}>{t('no_visa_available')}</Text>
         </View>
       );
     }
