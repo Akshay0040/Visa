@@ -25,14 +25,30 @@ import { Fonts } from '../common/Fonts';
 import CommonToast from '../common/CommonToast';
 import DocumentsUploadStep from '../components/application/steps/AddDocumentsStep';
 import AddPersonalDetailsStep from '../components/application/steps/AddPersonalDetailsStep';
+import ApplicationReviewStep from '../components/application/steps/ApplicationReviewStep';
+import FareBreakupModal from '../components/application/applicationComponents/FareBreakupModal';
 import { RootStackParamList } from '../navigations/AppNavigator';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+// traveler draft + storage utils
+import {
+  getTravelers,
+  setTravelers,
+  seedFromMockIfEmpty,
+  startNewDraft,
+  updateDraft,
+  commitDraft,
+  getDraft,
+  Traveler,
+  startEditDraft,
+} from '../utils/travelers';
+import { useTranslation } from 'react-i18next';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'ApplicationScreen'>;
 
 const ApplicationScreen: React.FC = () => {
+  const { t } = useTranslation();
   const [applicationConfig, setApplicationConfig] =
     useState<ApplicationConfig | null>(null);
   const [currentStepData, setCurrentStepData] =
@@ -42,13 +58,28 @@ const ApplicationScreen: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
+  const [isFareModalVisible, setIsFareModalVisible] = useState(false);
   const navigation = useNavigation<NavigationProp>();
+
   const [isLogin, setIsLogin] = useState(false);
+
 
   // Form data for dynamic fields
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [totalCompletedFields, setTotalCompletedFields] = useState(0);
+
+  const [travelers, setTravelers] = useState<Traveler[]>([]);
+  const [flowMode, setFlowMode] = useState<'normal' | 'adding' | 'editing'>('normal'); // 👈 identifies add-traveler flow
+  const [draft, setDraft] = useState(null);
+
+  useEffect(() => {
+    (async () => {
+      const d = await getDraft();
+      setDraft(d);
+    })();
+  }, []);
+
 
   // Terms modal state
   const [isTermsAccepted, setIsTermsAccepted] = useState(false);
@@ -106,6 +137,22 @@ const ApplicationScreen: React.FC = () => {
 
         setApplicationConfig(config);
         setCurrentStepData(currentStep);
+
+        // ✅ Seed travelers from mock for first load
+        const reviewScreen = config.steps
+          .find(s => s.id === 4)?.screens
+          .find(sc => sc.id === 'application-review');
+
+        await seedFromMockIfEmpty(reviewScreen?.travelers ?? []);
+        const allTravelers = await getTravelers();
+        // ✅ Filter out Ayisha traveler - only keep Harsh Chaudhari and others
+        const filteredTravelers = allTravelers.filter(t => t.name !== 'Ayisha');
+        // ✅ If Ayisha was found and filtered out, save the updated list
+        if (filteredTravelers.length !== allTravelers.length) {
+          await setTravelers(filteredTravelers);
+        }
+        setTravelers(filteredTravelers);
+
 
         if (currentStep) {
           const screen = ApplicationService.getCurrentScreen(currentStep);
@@ -180,7 +227,8 @@ const ApplicationScreen: React.FC = () => {
   }, [formData, currentScreen]);
 
   const handleBackPress = () => {
-    console.log('Back pressed'); // Handle navigation back // Navigate back to previous screen 
+    console.log('Back pressed'); // Handle navigation back
+    // Navigate back to previous screen 
     navigation.goBack();
   };
 
@@ -261,6 +309,28 @@ const ApplicationScreen: React.FC = () => {
 
   const handleNextPress = async () => {
     if (!applicationConfig || !currentStepData || !currentScreen) return;
+    // ✅ If user just finished personal details and is adding/editing traveler
+    if (currentScreen?.id === 'personal-details' && (flowMode === 'adding' || flowMode === 'editing')) {
+      await commitDraft();
+      const list = await getTravelers();
+      setTravelers(list);
+      setFlowMode('normal');
+
+      // ✅ Go back to review screen
+      const reviewStep = applicationConfig?.steps.find(s => s.id === 4);
+      if (reviewStep) {
+        setCurrentStepData(reviewStep);
+        setCurrentScreen(reviewStep.screens[0]); // application-review screen
+        setCurrentProgress(100);
+      }
+
+      handleShowToast(
+        flowMode === 'editing' ? 'Traveler updated successfully' : 'Traveler added successfully',
+        'success'
+      );
+      return; // ✅ Stop here so it doesn't continue to normal flow
+    }
+
 
     // ✅ Special case: Navigate to VerificationScreen when on step 1's passport-review screen (2nd UI)
     if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-review' && !isLogin) {
@@ -333,6 +403,28 @@ const ApplicationScreen: React.FC = () => {
       );
 
       if (nextStep) {
+        // ✅ If we're in normal flow and completing personal details, commit draft to first traveler (Harsh Chaudhari)
+        if (currentScreen.id === 'personal-details' && flowMode === 'normal') {
+          const draft = await getDraft();
+          if (draft) {
+            const travelersList = await getTravelers();
+            // Check if first traveler is Harsh Chaudhari and update him
+            const firstTraveler = travelersList[0];
+            if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
+              // Update the draft to be in edit mode for first traveler
+              await updateDraft({
+                mode: 'edit',
+                editIndex: 0,
+                id: firstTraveler.id,
+              });
+              await commitDraft();
+              const updatedList = await getTravelers();
+              setTravelers(updatedList);
+              handleShowToast('Traveler details saved successfully!', 'success');
+            }
+          }
+        }
+
         console.log(
           `➡️ Moving from "${currentStepData.title}" → "${nextStep.title}" (step ${nextStep.stepNumber})`,
         );
@@ -354,6 +446,24 @@ const ApplicationScreen: React.FC = () => {
         handleShowToast('Step completed successfully!', 'success');
         setCurrentProgress(100);
       } else {
+        // ✅ If we're completing the last step in normal flow, commit draft to first traveler
+        if (flowMode === 'normal') {
+          const draft = await getDraft();
+          if (draft) {
+            const travelersList = await getTravelers();
+            const firstTraveler = travelersList[0];
+            if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
+              await updateDraft({
+                mode: 'edit',
+                editIndex: 0,
+                id: firstTraveler.id,
+              });
+              await commitDraft();
+              const updatedList = await getTravelers();
+              setTravelers(updatedList);
+            }
+          }
+        }
         console.log('✅ No more steps — Application completed');
         handleShowToast('Application completed!', 'success');
       }
@@ -438,6 +548,85 @@ const ApplicationScreen: React.FC = () => {
     setToastVisible(false);
   };
 
+  // ✅ Calculate dynamic payment based on travelers
+  const calculateDynamicPayment = (travelersList: Traveler[]) => {
+    const adultCount = travelersList.length; // All travelers are treated as adults for now
+    const childCount = 0; // Can be extended later if we add child traveler type
+
+    // Base prices from mock data
+    const adultBasePrice = 2600;
+    const childBasePrice = 1600;
+    const governmentFeesPerTraveler = 1600; // 3200 for 2 travelers in original mock = 1600 per traveler
+    const serviceFees = 800; // Fixed service/platform fees
+    const taxPercentage = 5;
+
+    // Calculate traveler costs
+    const adultTravelerAmount = adultBasePrice * adultCount;
+    const childTravelerAmount = childCount > 0 && adultCount > 1 ? childBasePrice * childCount : 0;
+
+    // Calculate government fees (per traveler)
+    const totalTravelers = adultCount + childCount;
+    const governmentFees = governmentFeesPerTraveler * totalTravelers;
+
+    // Calculate subtotal before taxes (travelers + government fees + service fees)
+    const subtotal = adultTravelerAmount + childTravelerAmount + governmentFees + serviceFees;
+
+    // Calculate taxes (5% of subtotal)
+    const taxes = Math.round((subtotal * taxPercentage) / 100);
+
+    // Calculate total fare
+    const totalFare = subtotal + taxes;
+
+    // Build breakup array
+    const breakup: any[] = [];
+
+    // Adult travelers (always show if there are any)
+    if (adultCount > 0) {
+      breakup.push({
+        title: t("Adult traveler"),
+        count: adultCount,
+        basePrice: adultBasePrice,
+        amount: adultTravelerAmount
+      });
+    }
+
+    // Child travelers (only show if more than 1 adult traveler exists)
+    // ✅ As per requirement: "if there is only 1 adult traveler donot add child traveler"
+    if (childCount > 0 && adultCount > 1) {
+      breakup.push({
+        title: t("Child traveler"),
+        count: childCount,
+        basePrice: childBasePrice,
+        amount: childTravelerAmount
+      });
+    }
+
+    // Government fees (scales with number of travelers)
+    breakup.push({
+      title: t("Government fees"),
+      amount: governmentFees
+    });
+
+    // Service/platform fees (fixed)
+    breakup.push({
+      title: t("Service/platform fees"),
+      amount: serviceFees
+    });
+
+    // Taxes (5% of subtotal)
+    breakup.push({
+      title: t("Taxes(5%)"),
+      percentage: taxPercentage,
+      amount: taxes
+    });
+
+    return {
+      currency: "₹",
+      totalFare,
+      breakup
+    };
+  };
+
   const handleScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     {
@@ -473,6 +662,28 @@ const ApplicationScreen: React.FC = () => {
     },
   );
 
+  const handleEditTraveler = async (index: number) => {
+    try {
+      await startEditDraft(index);
+      const d = await getDraft();   // ✅ re-read draft from storage
+      setDraft(d);
+
+      setFlowMode('editing');
+
+      const step1 = applicationConfig.steps.find(s => s.id === 1);
+      const passportReview = step1.screens.find(s => s.id === 'passport-review') || step1.screens[0];
+
+      setCurrentStepData(step1);
+      setCurrentScreen(passportReview);
+      setCurrentProgress(100);
+
+    } catch (e) {
+      handleShowToast('Could not start edit', 'error');
+    }
+  };
+
+
+
   // Render screen content based on screen type
   const renderScreenContent = () => {
     if (!currentScreen) return null;
@@ -483,9 +694,42 @@ const ApplicationScreen: React.FC = () => {
         if (currentScreen.id === 'passport-upload') {
           return (
             <AddPassportStep
-              onFileUploaded={handleFileUploaded}
+              initialValues={draft}
+              onFileUploaded={async ({ id, file }) => {
+                // ✅ Ensure draft exists and is associated with first traveler in normal flow
+                let currentDraft = draft;
+                if (!currentDraft && flowMode === 'normal') {
+                  const travelersList = await getTravelers();
+                  const firstTraveler = travelersList[0];
+                  if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
+                    currentDraft = await startEditDraft(0);
+                    setDraft(currentDraft);
+                  }
+                }
+                if (!currentDraft) {
+                  currentDraft = await startNewDraft();
+                  setDraft(currentDraft);
+                }
+                await updateDraft({ passport: { [id]: file } }); // ✅ save file
+                handleFileUploaded({ id, file });
+              }}
               onProgressUpdate={handleProgressUpdate}
-              onFieldChange={handleFieldChange}
+              onFieldChange={async (id, value) => {
+                let currentDraft = draft;
+                if (!currentDraft && flowMode === 'normal') {
+                  const travelersList = await getTravelers();
+                  const firstTraveler = travelersList[0];
+                  if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
+                    currentDraft = await startEditDraft(0);
+                    setDraft(currentDraft);
+                  }
+                }
+                if (!currentDraft) {
+                  currentDraft = await startNewDraft();
+                  setDraft(currentDraft);
+                }
+                await updateDraft({ passport: { [id]: value } });
+              }}
               onShowToast={handleShowToast}
             />
           );
@@ -504,7 +748,41 @@ const ApplicationScreen: React.FC = () => {
               fields={currentScreen.fields ?? []}
               screenIcon={currentScreen.icon}
               description={currentScreen.description}
-              onFileUploaded={handleFileUploaded}
+              initialValues={draft}
+              onFileUploaded={async ({ id, file }) => {
+                // ✅ Ensure draft exists and is associated with first traveler in normal flow
+                let currentDraft = draft;
+                if (!currentDraft && flowMode === 'normal') {
+                  const travelersList = await getTravelers();
+                  const firstTraveler = travelersList[0];
+                  if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
+                    currentDraft = await startEditDraft(0);
+                    setDraft(currentDraft);
+                  }
+                }
+                if (!currentDraft) {
+                  currentDraft = await startNewDraft();
+                  setDraft(currentDraft);
+                }
+                await updateDraft({ documents: { [id]: file } });
+              }}
+              onFieldChange={async (key, data) => {
+                // ✅ Ensure draft exists and is associated with first traveler in normal flow
+                let currentDraft = draft;
+                if (!currentDraft && flowMode === 'normal') {
+                  const travelersList = await getTravelers();
+                  const firstTraveler = travelersList[0];
+                  if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
+                    currentDraft = await startEditDraft(0);
+                    setDraft(currentDraft);
+                  }
+                }
+                if (!currentDraft) {
+                  currentDraft = await startNewDraft();
+                  setDraft(currentDraft);
+                }
+                await updateDraft({ documents: data });
+              }}
               onProgressUpdate={handleProgressUpdate}
               onShowToast={handleShowToast}
               onUploadComplete={() => handleNext()}
@@ -529,10 +807,28 @@ const ApplicationScreen: React.FC = () => {
               fields={currentScreen.fields || []}
               description={currentScreen.description}
               screenIcon={currentScreen.icon}
-              onFieldUpdate={(id, value) => {
-                console.log('[Screen] onFieldUpdate', { id, value });
-                const field = currentScreen.fields?.find(f => f.id === id);
-                if (field) field.defaultValue = value; // update mock config
+              // onFieldUpdate={(id, value) => {
+              //   console.log('[Screen] onFieldUpdate', { id, value });
+              //   const field = currentScreen.fields?.find(f => f.id === id);
+              //   if (field) field.defaultValue = value; // update mock config
+              // }}
+              initialValues={draft}
+              onFieldUpdate={async (id, value) => {
+                // ✅ Ensure draft exists and is associated with first traveler in normal flow
+                let currentDraft = draft;
+                if (!currentDraft && flowMode === 'normal') {
+                  const travelersList = await getTravelers();
+                  const firstTraveler = travelersList[0];
+                  if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
+                    currentDraft = await startEditDraft(0);
+                    setDraft(currentDraft);
+                  }
+                }
+                if (!currentDraft) {
+                  currentDraft = await startNewDraft();
+                  setDraft(currentDraft);
+                }
+                await updateDraft({ personal: { [id]: value } });
               }}
               onProgressUpdate={handleProgressUpdate}
             />
@@ -543,10 +839,144 @@ const ApplicationScreen: React.FC = () => {
         return <Text>Generic Upload Screen</Text>;
 
       case 'review':
+
+        if (currentScreen.id === "application-review") {
+          return (
+            <ApplicationReviewStep
+              travelers={travelers}   // ✅ real storage data
+              itinerary={currentScreen.itinerary}
+              whyChooseMusafir={currentScreen.whyChooseMusafir}
+              // onAddTraveler={async () => {
+              //   await startNewDraft();     // ✅ start empty traveler
+              //   setFlowMode('adding');
+
+              //   // Jump to Step 1 (passport upload)
+              //   const step1 = applicationConfig.steps.find(s => s.id === 1);
+              //   setCurrentStepData(step1);
+              //   setCurrentScreen(step1.screens[0]);
+              //   setCurrentProgress(0);
+              // }}
+              onAddTraveler={async () => {
+                await startNewDraft();
+                setFlowMode('adding');
+                const d = await getDraft();
+                setDraft(d);
+                const step1 = applicationConfig?.steps.find(s => s.id === 1);
+                if (!step1) return;
+                setCurrentStepData(step1);
+                setCurrentScreen(step1.screens[0]); // passport-upload
+                setCurrentProgress(0);
+              }}
+              onEditTraveler={handleEditTraveler}
+            />
+
+          );
+        }
+
         // For passport review specifically
         if (currentScreen.id === 'passport-review') {
+          // ✅ Get default values from mock data for pre-filling
+          const mockDefaults: Record<string, any> = {};
+          if (currentScreen.fields) {
+            currentScreen.fields.forEach(field => {
+              if (field.defaultValue) {
+                mockDefaults[field.id] = field.defaultValue;
+              }
+            });
+          }
+
+          // ✅ Merge draft with mock defaults (draft takes precedence if exists)
+          // If draft is null (first time), use mock defaults
+          const initialPassportData = draft?.passport || {};
+          const mergedInitialValues = {
+            ...(draft || {}),
+            passport: {
+              fullName: initialPassportData.fullName || mockDefaults.fullName || '',
+              nationality: initialPassportData.nationality || mockDefaults.nationality || '',
+              passportNumber: initialPassportData.passportNumber || mockDefaults.passportNumber || '',
+              passportExpiry: initialPassportData.passportExpiry || mockDefaults.passportExpiry || '',
+              dateOfBirth: initialPassportData.dateOfBirth || mockDefaults.dateOfBirth || '',
+              // Preserve passport file if it exists
+              ...(initialPassportData.passportFileUri && {
+                passportFileUri: initialPassportData.passportFileUri,
+                passportFileName: initialPassportData.passportFileName,
+                fileType: initialPassportData.fileType,
+              }),
+            }
+          };
+
           return (
             <ReviewPassportStep
+              initialValues={mergedInitialValues}
+              onFieldChange={async (id, v) => {
+                // ✅ Ensure draft exists before updating
+                let currentDraft = draft;
+                if (!currentDraft) {
+                  // ✅ In normal flow, associate draft with first traveler (Harsh Chaudhari)
+                  if (flowMode === 'normal') {
+                    const travelersList = await getTravelers();
+                    const firstTraveler = travelersList[0];
+                    if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
+                      // Create draft in edit mode for first traveler
+                      currentDraft = await startEditDraft(0);
+                    } else {
+                      currentDraft = await startNewDraft();
+                    }
+                  } else {
+                    currentDraft = await startNewDraft();
+                  }
+                  setDraft(currentDraft);
+                }
+
+                // ✅ If updating fullName, also update the draft name field
+                const updateData: any = { passport: { [id]: v } };
+                if (id === 'fullName' && v) {
+                  updateData.name = v; // ✅ Update name when fullName changes
+                }
+
+                await updateDraft(updateData);
+                // ✅ Don't update draft state immediately - let user continue typing
+                // The draft will be read on next navigation or screen change
+              }}
+              onFileChange={async (id, file) => {
+                let currentDraft = draft;
+                if (!currentDraft) {
+                  // ✅ In normal flow, associate draft with first traveler (Harsh Chaudhari)
+                  if (flowMode === 'normal') {
+                    const travelersList = await getTravelers();
+                    const firstTraveler = travelersList[0];
+                    if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
+                      currentDraft = await startEditDraft(0);
+                    } else {
+                      currentDraft = await startNewDraft();
+                    }
+                  } else {
+                    currentDraft = await startNewDraft();
+                  }
+                  setDraft(currentDraft);
+                }
+                await updateDraft({ passport: { [id]: file } });
+              }}
+              onFieldUpdate={async (id: any, value: any) => {
+                let currentDraft = draft;
+                if (!currentDraft) {
+                  // ✅ In normal flow, associate draft with first traveler (Harsh Chaudhari)
+                  if (flowMode === 'normal') {
+                    const travelersList = await getTravelers();
+                    const firstTraveler = travelersList[0];
+                    if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
+                      currentDraft = await startEditDraft(0);
+                    } else {
+                      currentDraft = await startNewDraft();
+                    }
+                  } else {
+                    currentDraft = await startNewDraft();
+                  }
+                  setDraft(currentDraft);
+                }
+                await updateDraft({ passport: { [id]: value } });
+                // ✅ Don't update draft state immediately to prevent re-render loops
+              }}
               onProgressUpdate={handleProgressUpdate}
               onShowToast={handleShowToast}
             />
@@ -678,19 +1108,90 @@ const ApplicationScreen: React.FC = () => {
         {renderScreenContent()}
       </Animated.ScrollView>
 
-      <View style={styles.footerContainer}>
+      {/* <View style={styles.footerContainer}>
         <ApplicationFooter
           onNextPress={handleNextPress}
           isNextEnabled={isNextEnabled}
           nextButtonText="Next"
         />
-      </View>
+      </View> */}
+      {currentScreen.id !== "application-review" ? (
+        <View style={styles.footerContainer}>
+          {/* ✅ Show special footer when editing traveler */}
+          {flowMode === 'editing' ? (
+            <View style={styles.editFooterContainer}>
+              <TouchableOpacity
+                style={styles.nextButtonEdit}
+                onPress={handleNextPress}
+                disabled={!isNextEnabled}
+              >
+                <Text style={styles.nextButtonEditText}>{t("Next")}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.skipToPaymentButton}
+                onPress={async () => {
+                  // ✅ Skip to payment - go directly to ApplicationReviewStep
+                  await commitDraft();
+                  const list = await getTravelers();
+                  setTravelers(list);
+                  setFlowMode('normal');
+
+                  const reviewStep = applicationConfig?.steps.find(s => s.id === 4);
+                  if (reviewStep) {
+                    setCurrentStepData(reviewStep);
+                    setCurrentScreen(reviewStep.screens[0]); // application-review screen
+                    setCurrentProgress(100);
+                  }
+                  handleShowToast('Traveler updated successfully', 'success');
+                }}
+              >
+                <Text style={styles.skipToPaymentButtonText}>{t("Skip to payment")}</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <ApplicationFooter
+              onNextPress={handleNextPress}
+              isNextEnabled={isNextEnabled}
+              nextButtonText="Next"
+            />
+          )}
+        </View>
+      ) : (
+        <View style={styles.reviewFooterContainer}>
+          {/* ✅ Calculate dynamic payment based on travelers */}
+          {(() => {
+            const dynamicPayment = calculateDynamicPayment(travelers);
+            return (
+              <>
+                <View style={styles.fareRow}>
+                  <Text style={styles.fareLabel}>{t("Total fare")}</Text>
+                  <Text style={styles.fareValue}>
+                    {dynamicPayment.currency}
+                    {dynamicPayment.totalFare}
+                  </Text>
+                </View>
+
+                <TouchableOpacity onPress={() => setIsFareModalVisible(true)}>
+                  <Text style={styles.breakupLink}>{t("view breakup")}</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.payButton}>
+                  <Text style={styles.payButtonText}>{t("Proceed to payment")}</Text>
+                </TouchableOpacity>
+              </>
+            );
+          })()}
+        </View>
+      )}
+
+
+
 
       {/* Terms and Conditions Modal */}
       <Modal
         visible={isTermsModalVisible}
         transparent
-        animationType="slide"
+        animationType="none"
         onRequestClose={() => { }}
       >
         <View style={styles.modalOverlay}>
@@ -731,6 +1232,19 @@ const ApplicationScreen: React.FC = () => {
         message={toastMessage}
         onHide={handleToastHide}
       />
+
+      <FareBreakupModal
+        visible={isFareModalVisible}
+        onClose={() => setIsFareModalVisible(false)}
+        payment={
+          currentScreen?.id === 'application-review'
+            ? calculateDynamicPayment(travelers)
+            : currentScreen?.payment
+        }
+        travelers={currentScreen?.id === 'application-review' ? travelers : undefined}
+      />
+
+
     </SafeAreaView>
   );
 };
@@ -889,4 +1403,100 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
     color: '#07A654',
   },
+  reviewFooterContainer: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: "#fff",
+    paddingHorizontal: ScaleFont(30),
+    paddingVertical: ScaleFont(20),
+    borderTopWidth: 1,
+    borderTopColor: "#E6F2FF",
+  },
+
+  fareRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    // marginBottom: ScaleFont(5),
+  },
+  fareLabel: {
+    fontSize: ScaleFont(14),
+    color: "#707478",
+    fontFamily: Fonts.PoppinsRegular,
+  },
+  fareValue: {
+    fontSize: ScaleFont(20),
+    color: "#00366B",
+    fontFamily: Fonts.PoppinsSemiBold,
+  },
+  breakupLink: {
+    fontSize: ScaleFont(12),
+    color: "#0080FF",
+    textAlign: "right",
+    marginBottom: ScaleFont(10),
+    fontFamily: Fonts.PoppinsMedium,
+  },
+  payButton: {
+    backgroundColor: "#0087FA",
+    borderWidth: ScaleFont(1),
+    borderColor: "#0087FA",
+    paddingVertical: ScaleFont(14),
+    borderRadius: ScaleFont(10),
+    alignItems: "center",
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: "#0868cf",
+    marginBottom: ScaleFont(30),
+
+  },
+  payButtonText: {
+    fontSize: ScaleFont(14),
+    color: "#FFF",
+    fontFamily: Fonts.PoppinsMedium,
+  },
+  // ✅ Edit mode footer styles
+  editFooterContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingBottom: ScaleFont(40),
+    paddingHorizontal: ScaleFont(15)
+  },
+  nextButtonEdit: {
+    flex: 1,
+    height: ScaleFont(48),
+    borderRadius: ScaleFont(10),
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: ScaleFont(1),
+    borderColor: '#BDBFC1',
+    marginRight: ScaleFont(6),
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: "#BDBFC1",
+  },
+  nextButtonEditText: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#00366B',
+  },
+  skipToPaymentButton: {
+    flex: 1,
+    height: ScaleFont(48),
+    borderRadius: ScaleFont(10),
+    borderWidth: ScaleFont(1),
+    borderColor: "#0087FA",
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#0087FA',
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: '#0868cf',
+    marginLeft: ScaleFont(6),
+  },
+  skipToPaymentButtonText: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#FFFFFF',
+  },
+
 });

@@ -1,49 +1,95 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ScrollView, Text, StyleSheet } from "react-native";
 import UploadCard from "../applicationComponents/DocumentUploadCard";
 import InfoNote from "../applicationComponents/DocumentInfoNote";
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
+import { useTranslation } from "react-i18next";
 
 interface AddDocumentsStepProps {
     fields: any[];
     screenIcon?: any;
     description?: string;
+    initialValues?: any;  // ✅ new
     onFileUploaded: (file: any) => void;
     onProgressUpdate: (count: number) => void;
     onShowToast?: (message: string, type: "success" | "error" | "info") => void;
+    existingFile?: { uri: string; name: string };
+
+
+    // ✅ required to store in draft
+    onFieldChange?: (key: string, value: any) => Promise<void>;
 }
 
 const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
     fields,
     screenIcon,
+    initialValues,
     onFileUploaded,
     onProgressUpdate,
     description,
-    onShowToast
+    onShowToast,
+    onFieldChange,
+    existingFile
 }) => {
+    const { t } = useTranslation();
     const [uploaded, setUploaded] = useState<Record<string, any>>({});
 
+    const handleUploadComplete = async (id: any, uri: string, file?: any) => {
+        // ✅ DocumentUploadCard passes (uri, file) - so we need to handle both
+        // If file is provided, use it; otherwise create file object from uri
+        const fileObj = file || {
+            uri: uri,
+            name: id,
+            type: uri.includes('.pdf') ? 'pdf' : 'image'
+        };
 
-    const handleUploadComplete = async (id: any, file: any) => {
-        const updated = { ...uploaded, [id]: file };
+        const updated = { ...uploaded, [id]: fileObj };
         setUploaded(updated);
 
-        const requiredFields = fields.map(f => f.id); // count all fields
-        const completedRequired = requiredFields.filter(rid => updated[rid]).length;
+        // ✅ save correctly in draft
+        await onFieldChange?.("documents", {
+            ...(initialValues?.documents || {}),
+            [id]: fileObj
+        });
 
-        console.log("✅ Required:", requiredFields);
-        console.log("📦 Done:", completedRequired);
+        const completed = Object.keys(updated).length;
+        onProgressUpdate(completed);
 
-        // 🔥 Calculate partial progress (like AddPersonalDetailsStep)
-        const progress = completedRequired === requiredFields.length ? requiredFields.length : 0;
-        onProgressUpdate?.(progress);
-
-        onFileUploaded?.({ id, file });
+        onFileUploaded?.({ id, file: fileObj });
+        onShowToast?.("Document uploaded", "success");
     };
 
 
+    useEffect(() => {
+        const docs = initialValues?.documents || {};
+        const validDocs: any = {};
 
+        // ✅ Check both uri and direct file object structure
+        Object.keys(docs).forEach((key) => {
+            const doc = docs[key];
+            if (doc) {
+                // Handle file object format: { uri, name, type }
+                if (typeof doc === 'object' && doc.uri) {
+                    validDocs[key] = {
+                        uri: doc.uri,
+                        name: doc.name || key,
+                        type: doc.type || (doc.uri.includes('.pdf') ? 'pdf' : 'image')
+                    };
+                } else if (typeof doc === 'string' && doc.trim()) {
+                    // If it's just a URI string
+                    validDocs[key] = {
+                        uri: doc,
+                        name: key,
+                        type: doc.includes('.pdf') ? 'pdf' : 'image'
+                    };
+                }
+            }
+        });
+
+        setUploaded(validDocs);
+        onProgressUpdate(Object.keys(validDocs).length);
+    }, [initialValues]);
 
 
 
@@ -53,16 +99,15 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
         delete updated[id];
         setUploaded(updated);
 
-        const requiredFields = fields.filter(f => f.required).map(f => f.id);
-        const completedRequired = requiredFields.filter(rid => updated[rid]).length;
+        await onFieldChange?.("documents", {
+            ...(initialValues?.documents || {}),
+            [id]: null
+        });
 
-        const progress = completedRequired === requiredFields.length ? requiredFields.length : 0;
-
-        console.log("❌ Removed:", id, "Progress:", progress);
-
-        onProgressUpdate?.(progress);
+        const completed = Object.keys(updated).length;
+        onProgressUpdate(completed);
+        onShowToast?.("Document removed", "info");
     };
-
 
 
     return (
@@ -81,12 +126,17 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
                     subtitle={field.subtitle}
                     required={field.required}
                     icon={field.icon}
-                    onUploadComplete={(file) => handleUploadComplete(field.id, file, field.required)}
+
+                    // ✅ pass stored file when editing
+                    existingFile={uploaded[field.id]}
+
+                    onUploadComplete={(uri, file) => handleUploadComplete(field.id, uri, file)}
                     onFileRemoved={() => handleFileRemoved(field.id)}
                 />
             ))}
 
-            <Text style={styles.footerText}>File supported .png, .jpg & .pdf</Text>
+
+            <Text style={styles.footerText}>{t("File supported .png, .jpg & .pdf")}</Text>
         </ScrollView>
     );
 };

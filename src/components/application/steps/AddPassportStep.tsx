@@ -13,19 +13,23 @@ import {
 import * as DocumentPicker from '@react-native-documents/picker';
 import { request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import DocumentScanner from 'react-native-document-scanner-plugin';
-// Try to import TextRecognition, but handle if it's not linked
+Try to import TextRecognition, but handle if it's not linked
 let TextRecognition: any = null;
 try {
   const TextRecognitionModule = require('@react-native-ml-kit/text-recognition');
   TextRecognition = TextRecognitionModule.default || TextRecognitionModule;
 } catch (error) {
-  console.warn('TextRecognition library not available at import time - will check at runtime');
+  console.warn(
+    'TextRecognition library not available at import time - will check at runtime',
+  );
   TextRecognition = null;
 }
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
+import { useTranslation } from 'react-i18next';
 
 interface AddPassportStepProps {
+  initialValues?: any;
   onFileUploaded: (file: any) => void;
   onProgressUpdate: (completedFields: number) => void;
   onFieldChange?: (fieldId: string, value: any) => void;
@@ -40,13 +44,40 @@ interface UploadedFile {
 }
 
 const AddPassportStep: React.FC<AddPassportStepProps> = ({
+  initialValues,
   onFileUploaded,
   onProgressUpdate,
   onFieldChange,
   onShowToast,
 }) => {
-  const [isFileUploaded, setIsFileUploaded] = useState(false);
-  const [uploadedFile, setUploadedFile] = useState<UploadedFile | null>(null);
+  const { t } = useTranslation();
+  const [isFileUploaded, setIsFileUploaded] = useState(
+    initialValues?.passport?.passportFileUri ? true : false
+  );
+  const [uploadedFile, setUploadedFile] = useState<UploadedFile | null>(() => {
+
+    if (initialValues?.passport?.passportFileUri) {
+      return {
+        uri: initialValues.passport.passportFileUri,
+        name: initialValues.passport.passportFileName || "passport",
+        type: initialValues.passport.fileType || "image",
+      };
+    }
+    return null;
+  });
+
+  // ✅ Sync when editing (load previously saved passport file)
+  React.useEffect(() => {
+    if (initialValues?.passport?.passportFileUri) {
+      setUploadedFile({
+        uri: initialValues.passport.passportFileUri,
+        name: initialValues.passport.passportFileName || "passport",
+        type: initialValues.passport.fileType || "image",
+      });
+      setIsFileUploaded(true);
+      onProgressUpdate(1);
+    }
+  }, [initialValues]);
   const [isVerifying, setIsVerifying] = useState(false);
 
   const requestCameraPermission = async (): Promise<boolean> => {
@@ -86,21 +117,26 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
   const verifyPassport = async (imageUri: string): Promise<boolean | null> => {
     try {
       console.log('Verifying passport from URI:', imageUri);
-      
+
       // Try to use TextRecognition if available, or try to require it dynamically
       let recognitionModule = TextRecognition;
       if (!recognitionModule) {
         try {
           const TextRecognitionModule = require('@react-native-ml-kit/text-recognition');
-          recognitionModule = TextRecognitionModule.default || TextRecognitionModule;
+          recognitionModule =
+            TextRecognitionModule.default || TextRecognitionModule;
         } catch (requireError) {
-          console.warn('TextRecognition library not available - OCR verification disabled');
-          console.warn('To enable OCR verification, please rebuild the app after linking the package');
+          console.warn(
+            'TextRecognition library not available - OCR verification disabled',
+          );
+          console.warn(
+            'To enable OCR verification, please rebuild the app after linking the package',
+          );
           // Return null to indicate manual confirmation needed
           return null;
         }
       }
-      
+
       // Perform OCR on the image
       const result = await recognitionModule.recognize(imageUri);
       const ocrText = result.text || '';
@@ -112,11 +148,13 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         .replace(/\s+/g, ' ') // Replace multiple spaces with single space
         .replace(/[^\w\s<>-]/g, ' ') // Replace special chars except <, >, - with space
         .trim();
-      
+
       // Check if OCR returned any meaningful text
       // Require at least 20 characters to ensure we have enough content to verify
       if (!normalizedText || normalizedText.length < 20) {
-        console.log('Insufficient text extracted from image - cannot verify passport');
+        console.log(
+          'Insufficient text extracted from image - cannot verify passport',
+        );
         console.log('Extracted text length:', normalizedText.length);
         return false;
       }
@@ -126,7 +164,10 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
       // Convert to lowercase for keyword matching
       const extractedText = normalizedText.toLowerCase();
 
-      console.log('Normalized text (first 200 chars):', extractedText.substring(0, 200));
+      console.log(
+        'Normalized text (first 200 chars):',
+        extractedText.substring(0, 200),
+      );
 
       // Primary passport keywords (strong indicators) - exact and partial matches
       const primaryKeywords = [
@@ -180,10 +221,10 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
       // Enhanced MRZ patterns - passport-specific only
       // QR codes won't have these specific patterns
       const mrzPatterns = [
-        /p\s*<[a-z]{3}/i,            // P< followed by country code (3 letters) - most specific
+        /p\s*<[a-z]{3}/i, // P< followed by country code (3 letters) - most specific
         /p<[a-z]{2,3}[a-z0-9<]{20,}/i, // P< followed by country code + MRZ data
       ];
-      
+
       // Additional MRZ validation - check for passport MRZ characteristics
       // MRZ lines are typically 44 characters, have specific format
       const hasLongMRZLine = /[a-z0-9]{40,}/i.test(originalText); // Long alphanumeric line
@@ -198,7 +239,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
           break;
         }
       }
-      
+
       // Also check if we have both long MRZ line and multiple < characters (strong MRZ indicator)
       // This combination is very specific to passport MRZ
       if (hasLongMRZLine && hasMultipleLessThan) {
@@ -213,7 +254,10 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         const keywordLower = keyword.toLowerCase();
         // Use word boundary regex to ensure we match the whole word, not part of another word
         // This prevents false matches like "passport" in "passportable" or other words
-        const wordBoundaryRegex = new RegExp(`\\b${keywordLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+        const wordBoundaryRegex = new RegExp(
+          `\\b${keywordLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`,
+          'i',
+        );
         if (wordBoundaryRegex.test(extractedText)) {
           primaryMatches++;
           foundPrimaryKeywords.push(keyword);
@@ -259,7 +303,10 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
           }
         } else {
           // Single word - use word boundary for precision
-          const wordBoundaryRegex = new RegExp(`\\b${keywordLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+          const wordBoundaryRegex = new RegExp(
+            `\\b${keywordLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`,
+            'i',
+          );
           if (wordBoundaryRegex.test(extractedText)) {
             secondaryMatches++;
             foundSecondaryKeywords.push(keyword);
@@ -272,36 +319,94 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
 
       // Check if the word "passport" appears anywhere in the text (case-insensitive)
       // This helps catch variations or OCR errors
-      const hasPassportWord = /passport|passeport|pasaporte|reisepass|passaporto|paszport|pasaport/i.test(extractedText);
+      const hasPassportWord =
+        /passport|passeport|pasaporte|reisepass|passaporto|paszport|pasaport/i.test(
+          extractedText,
+        );
 
       // Detect programming code - reject if code patterns are found
       const codeKeywords = [
-        'function', 'const', 'var', 'let', 'class', 'import', 'export', 'return',
-        'if', 'else', 'for', 'while', 'switch', 'case', 'break', 'continue',
-        'async', 'await', 'promise', 'then', 'catch', 'finally',
-        'interface', 'type', 'enum', 'extends', 'implements', 'abstract',
-        'public', 'private', 'protected', 'static', 'void', 'null', 'undefined',
-        'true', 'false', 'boolean', 'string', 'number', 'array', 'object',
-        'console', 'log', 'error', 'warn', 'debug',
-        'react', 'component', 'props', 'state', 'usestate', 'useeffect',
-        'javascript', 'typescript', 'python', 'java', 'cpp', 'csharp',
-        'html', 'css', 'jsx', 'tsx', 'json', 'xml',
+        'function',
+        'const',
+        'var',
+        'let',
+        'class',
+        'import',
+        'export',
+        'return',
+        'if',
+        'else',
+        'for',
+        'while',
+        'switch',
+        'case',
+        'break',
+        'continue',
+        'async',
+        'await',
+        'promise',
+        'then',
+        'catch',
+        'finally',
+        'interface',
+        'type',
+        'enum',
+        'extends',
+        'implements',
+        'abstract',
+        'public',
+        'private',
+        'protected',
+        'static',
+        'void',
+        'null',
+        'undefined',
+        'true',
+        'false',
+        'boolean',
+        'string',
+        'number',
+        'array',
+        'object',
+        'console',
+        'log',
+        'error',
+        'warn',
+        'debug',
+        'react',
+        'component',
+        'props',
+        'state',
+        'usestate',
+        'useeffect',
+        'javascript',
+        'typescript',
+        'python',
+        'java',
+        'cpp',
+        'csharp',
+        'html',
+        'css',
+        'jsx',
+        'tsx',
+        'json',
+        'xml',
       ];
 
       const codePatterns = [
-        /function\s+\w+\s*\(/,      // function declarations
-        /const\s+\w+\s*=/,          // const declarations
-        /=>/,                        // arrow functions
-        /[{}]{2,}/,                  // Multiple braces
-        /\/\/.*/,                    // Comments
-        /\/\*.*\*\//,               // Block comments
+        /function\s+\w+\s*\(/, // function declarations
+        /const\s+\w+\s*=/, // const declarations
+        /=>/, // arrow functions
+        /[{}]{2,}/, // Multiple braces
+        /\/\/.*/, // Comments
+        /\/\*.*\*\//, // Block comments
         /\.js|\.ts|\.jsx|\.tsx|\.py|\.java|\.cpp|\.cs/, // File extensions
-        /import\s+.*from/,          // Import statements
+        /import\s+.*from/, // Import statements
         /export\s+(default\s+)?(function|class|const)/, // Export statements
-        /class\s+\w+/,              // Class declarations
+        /class\s+\w+/, // Class declarations
         /console\.(log|error|warn)/, // Console statements
-        /=>\s*{/,                   // Arrow function with body
-        /;\s*$/,                    // Semicolons at end of lines
+        /=>\s*{/, // Arrow function with body
+        /;\s*$/, // Semicolons at end of lines
       ];
 
       let codeMatches = 0;
@@ -324,14 +429,14 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
 
       // Detect code documents - if we have code patterns (very specific to code), reject immediately
       // Code patterns like =>, import/export, function declarations are definitive
-      const hasDefinitiveCodePatterns = hasCodePattern && (
-        /=>/.test(originalText) ||  // Arrow functions
-        /import\s+.*from/i.test(originalText) ||  // Import statements
-        /export\s+/i.test(originalText) ||  // Export statements
-        /function\s+\w+\s*\(/i.test(originalText) ||  // Function declarations
-        /class\s+\w+/i.test(originalText)  // Class declarations
-      );
-      
+      const hasDefinitiveCodePatterns =
+        hasCodePattern &&
+        (/=>/.test(originalText) || // Arrow functions
+          /import\s+.*from/i.test(originalText) || // Import statements
+          /export\s+/i.test(originalText) || // Export statements
+          /function\s+\w+\s*\(/i.test(originalText) || // Function declarations
+          /class\s+\w+/i.test(originalText)); // Class declarations
+
       // If we have 3+ code keywords OR definitive code patterns, reject as code
       const isCodeDocument = codeMatches >= 3 || hasDefinitiveCodePatterns;
 
@@ -354,7 +459,12 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
       // REJECT CODE DOCUMENTS FIRST - if code is detected, immediately reject
       if (isCodeDocument) {
         console.warn('Document appears to be programming code - REJECTED');
-        console.warn('Code indicators found:', codeMatches, 'keywords, patterns:', hasCodePattern);
+        console.warn(
+          'Code indicators found:',
+          codeMatches,
+          'keywords, patterns:',
+          hasCodePattern,
+        );
         return false;
       }
 
@@ -363,28 +473,36 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
       // Option 2: Primary keyword (passport word) + at least 3 secondary keywords (passport fields)
       // Option 3: At least 5 secondary keywords (multiple passport-specific fields together)
       // Option 4: At least 2 secondary keywords + MRZ (passport fields + MRZ)
-      
+
       // IMPORTANT: Just having text is NOT enough - must have strong passport-specific evidence
       // Removed all lenient options that could accept generic documents with just text
-      const isPassport = 
-        hasMRZ || 
+      const isPassport =
+        hasMRZ ||
         (primaryMatches >= 1 && secondaryMatches >= 3) ||
         secondaryMatches >= 5 ||
         (secondaryMatches >= 2 && hasMRZ);
-      
+
       // Additional validation: Even if we have some matches, ensure we're not just matching generic text
       // If we have primary keyword but insufficient secondary keywords, reject
       if (primaryMatches >= 1 && secondaryMatches < 3 && !hasMRZ) {
-        console.warn('=== REJECTED: Has passport word but insufficient passport fields ===');
+        console.warn(
+          '=== REJECTED: Has passport word but insufficient passport fields ===',
+        );
         console.warn('Required: Passport word + 3+ passport fields, or MRZ');
-        console.warn('Found: Passport word +', secondaryMatches, 'passport fields');
+        console.warn(
+          'Found: Passport word +',
+          secondaryMatches,
+          'passport fields',
+        );
         return false;
       }
 
       console.log('=== VERIFICATION RESULT:', isPassport, '===');
 
       if (!isPassport) {
-        console.warn('=== REJECTED: Document does not meet passport verification criteria ===');
+        console.warn(
+          '=== REJECTED: Document does not meet passport verification criteria ===',
+        );
         console.warn('Required evidence:');
         console.warn('  - MRZ pattern, OR');
         console.warn('  - Passport word + 3+ passport fields, OR');
@@ -402,21 +520,25 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
     } catch (error: any) {
       console.error('Error verifying passport:', error);
       console.error('Error details:', JSON.stringify(error, null, 2));
-      
+
       // Check if the error is about the package not being linked
       const errorMessage = error?.message || '';
-      const isLinkingError = 
+      const isLinkingError =
         errorMessage.includes("doesn't seem to be linked") ||
         errorMessage.includes('not linked') ||
-        errorMessage.includes('package') && errorMessage.includes('linked');
-      
+        (errorMessage.includes('package') && errorMessage.includes('linked'));
+
       if (isLinkingError) {
-        console.warn('OCR library not properly linked - manual confirmation required');
-        console.warn('To fix: Rebuild the app after ensuring the package is properly linked');
+        console.warn(
+          'OCR library not properly linked - manual confirmation required',
+        );
+        console.warn(
+          'To fix: Rebuild the app after ensuring the package is properly linked',
+        );
         // Return null to indicate manual confirmation is needed
         return null;
       }
-      
+
       // If OCR fails completely, we cannot verify it's a passport
       console.warn('OCR verification failed - cannot verify passport');
       return false;
@@ -468,7 +590,12 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
                     setIsFileUploaded(true);
                     setUploadedFile(uploadedFile);
                     onFileUploaded(uploadedFile);
-                    onFieldChange?.('passport-file', uploadedFile);
+                    // ✅ Tell parent that passport-file is completed
+                    onFieldChange?.('passport', {
+                      passportFileUri: uploadedFile.uri,
+                      passportFileName: uploadedFile.name,
+                      fileType: uploadedFile.type
+                    });
                     onProgressUpdate(1);
                     onShowToast?.('Passport uploaded successfully', 'success');
                   },
@@ -491,8 +618,8 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
           // Check file name for passport keywords
           const fileName = (file.name || '').toLowerCase();
           const passportKeywords = ['passport', 'visa', 'travel', 'document'];
-          const hasPassportKeyword = passportKeywords.some(keyword => 
-            fileName.includes(keyword)
+          const hasPassportKeyword = passportKeywords.some(keyword =>
+            fileName.includes(keyword),
           );
 
           // If file name doesn't suggest passport, show stricter warning
@@ -548,7 +675,13 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         setIsFileUploaded(true);
         setUploadedFile(uploadedFile);
         onFileUploaded(uploadedFile);
-        onFieldChange?.('passport-file', uploadedFile);
+        // ✅ Tell parent that passport-file is completed
+
+        onFieldChange?.('passport', {
+          passportFileUri: uploadedFile.uri,
+          passportFileName: uploadedFile.name,
+          fileType: uploadedFile.type
+        });
         onProgressUpdate(1);
         onShowToast?.('Passport uploaded successfully', 'success');
       }
@@ -717,7 +850,12 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
             setIsFileUploaded(false);
             setUploadedFile(null);
             onProgressUpdate(0);
-            onFieldChange?.('passport-file', null);
+            onFieldChange?.('passport', {
+              passportFileUri: null,
+              passportFileName: null,
+              fileType: null,
+
+            });
           },
         },
       ],
@@ -737,18 +875,18 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
 
         {/* Title */}
         {!isFileUploaded ? (
-          <Text style={styles.title}>Add passport</Text>
+          <Text style={styles.title}>{t('add_passport_title')}</Text>
         ) : (
-          <Text style={styles.sucessTitle}>Passport added successfully</Text>
+          <Text style={styles.sucessTitle}>
+            {t('add_passport_success_title')}
+          </Text>
         )}
 
         {/* Helper Text */}
-        <Text style={styles.helperText}>
-          We'll auto-fill your details for faster completion.
-        </Text>
+        <Text style={styles.helperText}>{t('add_passport_helper_text')}</Text>
         {!isFileUploaded && (
           <Text style={styles.instructionText}>
-            Make sure all details are clear before uploading.
+            {t('add_passport_instruction_text')}
           </Text>
         )}
 
@@ -756,7 +894,9 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         {isVerifying && (
           <View style={styles.verifyingContainer}>
             <ActivityIndicator size="large" color="#0080FF" />
-            <Text style={styles.verifyingText}>Verifying passport...</Text>
+            <Text style={styles.verifyingText}>
+              {t('add_passport_verifying_text')}
+            </Text>
           </View>
         )}
 
@@ -781,8 +921,9 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
             {/* Remove Link */}
             <TouchableOpacity
               onPress={handleRemoveFile}
-              style={styles.removeButton}>
-              <Text style={styles.removeText}>Remove</Text>
+              style={styles.removeButton}
+            >
+              <Text style={styles.removeText}>{t('add_passport_remove')}</Text>
             </TouchableOpacity>
           </>
         )}
@@ -802,7 +943,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
                   />
                 </View>
                 <Text style={styles.primaryButtonText}>
-                  Upload from device
+                  {t('add_passport_upload_from_device')}
                 </Text>
               </TouchableOpacity>
 
@@ -817,7 +958,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
                   />
                 </View>
                 <Text style={styles.secondaryButtonText}>
-                  Scan with camera
+                  {t('add_passport_scan_with_camera')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -826,7 +967,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
 
         {/* Supported File Types */}
         <Text style={styles.fileTypesText}>
-          File supported .png, .jpg & .pdf
+          {t('add_passport_supported_files')}
         </Text>
       </View>
     </View>

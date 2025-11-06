@@ -12,11 +12,13 @@ import { Fonts } from '../../../common/Fonts';
 import CountrySelectorModal from '../../../common/CountrySelectorModal';
 import DatePickerModal from '../../common/DatePickerModal';
 import ApiService from '../../../services/ApiService';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
+  initialValues?: any;
   onProgressUpdate: (completedFields: number) => void;
   onShowToast?: (message: string, type: 'success' | 'error' | 'info') => void;
-  onFieldChange?: (fieldId: string, value: any) => void;
+  onFieldChange?: (id: string, value: any) => void;
 }
 
 interface Country {
@@ -46,17 +48,83 @@ interface FormErrors {
 }
 
 const ReviewPassportStep: React.FC<Props> = ({
+  initialValues,
   onProgressUpdate,
   onShowToast,
   onFieldChange,
 }) => {
+  const { t } = useTranslation();
   const [details, setDetails] = useState<PassportDetails>({
-    fullName: 'Harsh Chaudhari',
-    nationality: 'Emirati',
-    passportNumber: 'M7654321',
-    passportExpiry: '09 Sep 2026',
-    dateOfBirth: '09 Sep 1996',
+    fullName: initialValues?.passport?.fullName ?? '',
+    nationality: initialValues?.passport?.nationality ?? '',
+    passportNumber: initialValues?.passport?.passportNumber ?? '',
+    passportExpiry: initialValues?.passport?.passportExpiry ?? '',
+    dateOfBirth: initialValues?.passport?.dateOfBirth ?? '',
   });
+
+
+
+  // ✅ Track the initial values we started with to prevent overwriting user input
+  const initialValuesRef = React.useRef(initialValues);
+  const isMounted = React.useRef(false);
+
+
+  // ✅ Only sync on mount or when initialValues fundamentally changes (different traveler)
+
+  useEffect(() => {
+    // On first mount, initialize from initialValues
+    if (!isMounted.current) {
+
+      if (initialValues?.passport) {
+        setDetails({
+          fullName: initialValues.passport.fullName || '',
+          nationality: initialValues.passport.nationality || '',
+          passportNumber: initialValues.passport.passportNumber || '',
+          passportExpiry: initialValues.passport.passportExpiry || '',
+          dateOfBirth: initialValues.passport.dateOfBirth || '',
+        });
+
+      } else {
+
+        // Clear fields if initialValues is empty (new traveler)
+        setDetails({
+          fullName: '',
+          nationality: '',
+          passportNumber: '',
+          passportExpiry: '',
+          dateOfBirth: '',
+        });
+      }
+      initialValuesRef.current = initialValues;
+      isMounted.current = true;
+      return;
+    }
+
+    // After mount, only update if the initialValues represent a completely different traveler
+    // Compare by checking if the passport data structure is fundamentally different
+    const prevPassport = initialValuesRef.current?.passport || {};
+    const currPassport = initialValues?.passport || {};
+
+
+
+    // Only update if we're switching to a different traveler (different fullName or completely empty)
+
+    const prevName = prevPassport.fullName || '';
+    const currName = currPassport.fullName || '';
+    const isDifferentTraveler = prevName && currName && prevName !== currName;
+    const wasEmptyNowHasData = !prevName && currName;
+
+    if (isDifferentTraveler || wasEmptyNowHasData) {
+      setDetails({
+        fullName: currPassport.fullName || '',
+        nationality: currPassport.nationality || '',
+        passportNumber: currPassport.passportNumber || '',
+        passportExpiry: currPassport.passportExpiry || '',
+        dateOfBirth: currPassport.dateOfBirth || '',
+      });
+      initialValuesRef.current = initialValues;
+    }
+  }, [initialValues]);
   const [errors, setErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [isNationalityModalVisible, setIsNationalityModalVisible] =
@@ -95,37 +163,40 @@ const ReviewPassportStep: React.FC<Props> = ({
   };
 
   // Validation function
-  const validateField = (field: keyof PassportDetails, value: string): string | undefined => {
+  const validateField = (
+    field: keyof PassportDetails,
+    value: string,
+  ): string | undefined => {
     switch (field) {
       case 'fullName':
         if (!value || value.trim().length === 0) {
-          return 'Full name is required';
+          return t('review_passport_full_name_required');
         }
         if (value.trim().length < 2) {
-          return 'Full name must be at least 2 characters';
+          return t('review_passport_full_name_min');
         }
         return undefined;
       case 'nationality':
         if (!value || value.trim().length === 0) {
-          return 'Nationality is required';
+          return t('review_passport_nationality_required');
         }
         return undefined;
       case 'passportNumber':
         if (!value || value.trim().length === 0) {
-          return 'Passport number is required';
+          return t('review_passport_passport_number_required');
         }
         if (value.trim().length < 5) {
-          return 'Passport number must be at least 5 characters';
+          return t('review_passport_passport_number_min');
         }
         return undefined;
       case 'passportExpiry':
         if (!value || value.trim().length === 0) {
-          return 'Passport expiry date is required';
+          return t('review_passport_expiry_required');
         }
         return undefined;
       case 'dateOfBirth':
         if (!value || value.trim().length === 0) {
-          return 'Date of birth is required';
+          return t('review_passport_dob_required');
         }
         return undefined;
       default:
@@ -142,7 +213,9 @@ const ReviewPassportStep: React.FC<Props> = ({
     if (values.passportExpiry?.trim()) count++;
     if (values.dateOfBirth?.trim()) count++;
     return count;
+
   };
+
 
   // Update field value
   const setField = (field: keyof PassportDetails, value: string) => {
@@ -152,7 +225,8 @@ const ReviewPassportStep: React.FC<Props> = ({
       onProgressUpdate(completed);
       return updated;
     });
-
+    // ✅ update draft in parent
+    onFieldChange?.(field, value);
     // Notify parent of field changes
     if (onFieldChange) {
       onFieldChange(field, value);
@@ -247,10 +321,10 @@ const ReviewPassportStep: React.FC<Props> = ({
         />
         <View style={styles.successTextContainer}>
           <Text style={styles.successBannerTitle}>
-            Passport details auto filled
+            {t('review_passport_autofilled_title')}
           </Text>
           <Text style={styles.successSubtitle}>
-            Please review your details below. You can edit if needed.
+            {t('review_passport_autofilled_subtitle')}
           </Text>
         </View>
       </View>
@@ -258,7 +332,9 @@ const ReviewPassportStep: React.FC<Props> = ({
       <View style={styles.formContainer}>
         {/* Full Name */}
         <View style={styles.fieldContainer}>
-          <Text style={styles.fieldLabel}>Full name</Text>
+          <Text style={styles.fieldLabel}>
+            {t('review_passport_full_name')}
+          </Text>
           <View
             style={[
               styles.inputContainer,
@@ -270,7 +346,7 @@ const ReviewPassportStep: React.FC<Props> = ({
               value={details.fullName}
               onChangeText={v => setField('fullName', v)}
               onBlur={() => handleBlur('fullName')}
-              placeholder="Enter full name"
+              placeholder={t('review_passport_full_name_placeholder')}
               placeholderTextColor="#9CA3AF"
             />
           </View>
@@ -281,13 +357,13 @@ const ReviewPassportStep: React.FC<Props> = ({
 
         {/* Nationality */}
         <View style={styles.fieldContainer}>
-          <Text style={styles.fieldLabel}>Nationality</Text>
+          <Text style={styles.fieldLabel}>
+            {t('review_passport_nationality')}
+          </Text>
           <TouchableOpacity
             style={[
               styles.inputContainer,
-              errors.nationality &&
-                touched.nationality &&
-                styles.inputError,
+              errors.nationality && touched.nationality && styles.inputError,
             ]}
             onPress={() => setIsNationalityModalVisible(true)}
           >
@@ -303,7 +379,7 @@ const ReviewPassportStep: React.FC<Props> = ({
               />
             )}
             <Text style={[styles.textInput, { paddingVertical: 0 }]}>
-              {details.nationality || 'Select nationality'}
+              {details.nationality || t('review_passport_select_nationality')}
             </Text>
             <Image
               source={require('../../../assets/downArrow.png')}
@@ -317,13 +393,15 @@ const ReviewPassportStep: React.FC<Props> = ({
 
         {/* Passport Number */}
         <View style={styles.fieldContainer}>
-          <Text style={styles.fieldLabel}>Passport number</Text>
+          <Text style={styles.fieldLabel}>
+            {t('review_passport_passport_number')}
+          </Text>
           <View
             style={[
               styles.inputContainer,
               errors.passportNumber &&
-                touched.passportNumber &&
-                styles.inputError,
+              touched.passportNumber &&
+              styles.inputError,
             ]}
           >
             <TextInput
@@ -331,59 +409,67 @@ const ReviewPassportStep: React.FC<Props> = ({
               value={details.passportNumber}
               onChangeText={v => setField('passportNumber', v)}
               onBlur={() => handleBlur('passportNumber')}
-              placeholder="Enter passport number"
+              placeholder={t('review_passport_passport_number_placeholder')}
               placeholderTextColor="#9CA3AF"
             />
           </View>
           {errors.passportNumber && touched.passportNumber && (
-            <Text style={styles.errorText}>
-              {errors.passportNumber}
-            </Text>
+            <Text style={styles.errorText}>{errors.passportNumber}</Text>
           )}
         </View>
 
         {/* Passport Expiry */}
         <View style={styles.fieldContainer}>
-          <Text style={styles.fieldLabel}>Passport expiry</Text>
+          <Text style={styles.fieldLabel}>{t('review_passport_expiry')}</Text>
           <TouchableOpacity
             style={[
               styles.inputContainer,
               errors.passportExpiry &&
-                touched.passportExpiry &&
-                styles.inputError,
+              touched.passportExpiry &&
+              styles.inputError,
             ]}
             onPress={() => setIsExpiryModalVisible(true)}
           >
-            <Text style={styles.textInput}>
-              {details.passportExpiry || 'Select expiry date'}
-            </Text>
+            {/* <Text style={styles.textInput}>
+              {details.passportExpiry || t('review_passport_select_expiry')}
+            </Text> */}
+            <TextInput
+              style={styles.textInput}
+              value={details.passportExpiry || t('review_passport_select_expiry')}
+              onChangeText={v => setField('passportExpiry', v)}
+              placeholder="Select expiry date"
+              placeholderTextColor="#9CA3AF"
+            />
             <Image
               source={require('../../../assets/calendar.png')}
               style={styles.calendarIcon}
             />
           </TouchableOpacity>
           {errors.passportExpiry && touched.passportExpiry && (
-            <Text style={styles.errorText}>
-              {errors.passportExpiry}
-            </Text>
+            <Text style={styles.errorText}>{errors.passportExpiry}</Text>
           )}
         </View>
 
         {/* Date of Birth */}
         <View style={styles.fieldContainer}>
-          <Text style={styles.fieldLabel}>Date of birth</Text>
+          <Text style={styles.fieldLabel}>{t('review_passport_dob')}</Text>
           <TouchableOpacity
             style={[
               styles.inputContainer,
-              errors.dateOfBirth &&
-                touched.dateOfBirth &&
-                styles.inputError,
+              errors.dateOfBirth && touched.dateOfBirth && styles.inputError,
             ]}
             onPress={() => setIsDobModalVisible(true)}
           >
-            <Text style={styles.textInput}>
-              {details.dateOfBirth || 'Select date of birth'}
-            </Text>
+            {/* <Text style={styles.textInput}>
+              {details.dateOfBirth || t('review_passport_select_dob')}
+            </Text> */}
+            <TextInput
+              style={styles.textInput}
+              value={details.dateOfBirth || t('review_passport_select_dob')}
+              onChangeText={v => setField('dateOfBirth', v)}
+              placeholder="Select date of birth"
+              placeholderTextColor="#707478"
+            />
             <Image
               source={require('../../../assets/calendar.png')}
               style={styles.calendarIcon}
@@ -431,7 +517,7 @@ const ReviewPassportStep: React.FC<Props> = ({
           setTouched(prev => ({ ...prev, passportExpiry: true }));
         }}
         maxDate={new Date().toISOString().split('T')[0]}
-        title="Select Passport Expiry Date"
+        title={t('select_passport_expiry_date')}
       />
     </View>
   );

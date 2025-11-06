@@ -1,0 +1,122 @@
+import React from "react";
+import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { ScaleFont } from "../../../common/ScaleFonts";
+import { Fonts } from "../../../common/Fonts";
+import TravelerDetailsList from "../applicationComponents/TravelerDetailsList";
+import TravelItineraryBox from "../applicationComponents/TravelItineraryBox";
+import WhyChooseReview from "../applicationComponents/WhyChooseMusafirReview";
+import { Traveler } from "../../../utils/travelers";
+import { useTranslation } from "react-i18next";
+interface ApplicationReviewStepProps {
+    travelers: Traveler[];
+    itinerary: {
+        country?: string;
+        visaType?: string;
+        dates?: string;
+    };
+    whyChooseMusafir: any[];
+    onAddTraveler: () => void;            // ✅ typed callback
+    onEditTraveler?: (index: number) => void; // ✅ optional callback
+}
+
+const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
+    travelers = [],
+    itinerary = {},
+    whyChooseMusafir = [],
+    onAddTraveler,
+    onEditTraveler
+}) => {
+    const { t } = useTranslation();
+    // 🗓 Generate today's date dynamically
+    const today = new Date();
+
+    // Example: show +5 days from today (optional)
+    const visaDate = new Date(today);
+    visaDate.setDate(today.getDate() + 5);
+
+    // Format date as "11 Nov 2025"
+    const formattedDate = visaDate.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+    });
+    return (
+        <View style={styles.container}>
+
+            {/* ✅ Visa guaranteed box */}
+            <View style={styles.successBox}>
+                <Image source={require("../../../assets/product_icon.png")} style={styles.successIcon} />
+                <Text style={styles.successText}> {t("Visa guaranteed on")} {formattedDate}</Text>
+            </View>
+
+            {/* ✅ Traveler Section */}
+            {/* ✅ Traveler Details Component */}
+            <TravelerDetailsList
+                travelers={travelers}
+                onEditPress={onEditTraveler}
+                onAddTraveler={onAddTraveler}
+            />
+
+            {/* ✅ Travel Itinerary */}
+            <TravelItineraryBox
+                country={itinerary.country}
+                visaType={itinerary.visaType}
+                dates={itinerary.dates}
+            />
+
+            <WhyChooseReview items={whyChooseMusafir} />
+
+        </View>
+    );
+};
+
+export default ApplicationReviewStep;
+
+const styles = StyleSheet.create({
+    container: { paddingHorizontal: ScaleFont(30), paddingVertical: ScaleFont(5), marginBottom: ScaleFont(50), },
+
+    successBox: {
+        flexDirection: "row",
+        backgroundColor: "#E6F6EE",
+        padding: ScaleFont(12),
+        borderRadius: ScaleFont(12),
+        marginBottom: ScaleFont(20),
+        alignItems: "center"
+    },
+    successIcon: { width: ScaleFont(20), height: ScaleFont(20), marginRight: ScaleFont(8) },
+    successText: { color: "#07A654", fontFamily: Fonts.PoppinsRegular, fontSize: ScaleFont(14), marginTop: ScaleFont(2) },
+
+    sectionTitle: {
+        fontFamily: Fonts.PoppinsMedium,
+        fontSize: ScaleFont(14),
+        color: "#00366B",
+        marginBottom: ScaleFont(10)
+    },
+
+    travelerRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        backgroundColor: "#F1F7FF",
+        padding: ScaleFont(12),
+        borderRadius: ScaleFont(10),
+        marginBottom: ScaleFont(10)
+    },
+    travelerName: { fontFamily: Fonts.PoppinsMedium, fontSize: ScaleFont(13), color: "#00366B" },
+    editText: { color: "#0080FF", fontSize: ScaleFont(13), fontFamily: Fonts.PoppinsMedium },
+
+    addTraveler: {
+        color: "#0080FF",
+        fontFamily: Fonts.PoppinsMedium,
+        marginTop: 4,
+        marginBottom: 20,
+        textAlign: "center"
+    },
+
+    infoBox: {
+        backgroundColor: "#F1F7FF",
+        padding: ScaleFont(15),
+        borderRadius: ScaleFont(10)
+    },
+    label: { color: "#707478", fontFamily: Fonts.PoppinsRegular, marginTop: 6 },
+    value: { color: "#00366B", fontFamily: Fonts.PoppinsMedium }
+});
