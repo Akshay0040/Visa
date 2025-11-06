@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
+import ChatbotLauncher from './ChatbotLauncher';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -52,6 +53,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
   const [options, setOptions] = useState<ProcessingOption[]>(initialOptions);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [applyContainerHeight, setApplyContainerHeight] = useState(0);
   const { t } = useTranslation();
 
   const visibleOptions = options.slice(0, optionsCount);
@@ -368,8 +370,24 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
 
   return (
     <View style={styles.container}>
-      {renderContent()}
-      {renderModal()}
+      <View 
+        style={[
+          styles.chatbotWrapper,
+          { bottom: applyContainerHeight + ScaleFont(45) }
+        ]}
+      >
+        <ChatbotLauncher />
+      </View>
+      <View 
+        style={styles.applyContainer}
+        onLayout={(event) => {
+          const { height } = event.nativeEvent.layout;
+          setApplyContainerHeight(height);
+        }}
+      >
+        {renderContent()}
+        {renderModal()}
+      </View>
     </View>
   );
 };
@@ -386,6 +404,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(16),
     paddingBottom: ScaleFont(20),
+  },
+  chatbotWrapper: {
+    position: 'absolute',
+    right: ScaleFont(15),
+    zIndex: 1000,
+  },
+  applyContainer: {
+    position: 'relative',
+    backgroundColor: 'transparent',
   },
   optionPrice: {
     fontFamily: Fonts.PoppinsMedium,

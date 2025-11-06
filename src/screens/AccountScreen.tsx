@@ -18,6 +18,7 @@ import { getAccountData, AccountData, MenuItem } from '../data/mockAccountData';
 import FooterSection from '../components/homescreen/FooterSection';
 import type { FooterData } from '../services/visaInfoService';
 import { getUserData } from '../utils/onBoardStorage';
+import { useTranslation } from 'react-i18next';
 
 type AccountScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -25,6 +26,7 @@ type AccountScreenNavigationProp = NativeStackNavigationProp<
 >;
 
 const AccountScreen: React.FC = () => {
+  const { t } = useTranslation();
   const navigation = useNavigation<AccountScreenNavigationProp>();
   const [accountData, setAccountData] = useState<AccountData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -173,7 +175,7 @@ const AccountScreen: React.FC = () => {
             style={styles.backIcon}
           />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Account</Text>
+        <Text style={styles.headerTitle}>{t("account_title")}</Text>
       </View>
 
       <ScrollView
@@ -212,7 +214,7 @@ const AccountScreen: React.FC = () => {
                 style={styles.editProfileButton}
                 onPress={handleEditProfile}
               >
-                <Text style={styles.editProfileText}>Edit Profile</Text>
+                <Text style={styles.editProfileText}>{t("edit_profile")}</Text>
               </TouchableOpacity>
             </View>
 
@@ -263,14 +265,14 @@ const AccountScreen: React.FC = () => {
                 style={styles.registerButton}
                 onPress={handleRegister}
               >
-                <Text style={styles.registerButtonText}>Register</Text>
+                <Text style={styles.registerButtonText}>{t("register")}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.loginButton}
                 onPress={handleLogin}
                 activeOpacity={0.8}
               >
-                <Text style={styles.loginButtonText}>Login</Text>
+                <Text style={styles.loginButtonText}>{t("login")}</Text>
               </TouchableOpacity>
             </View>
 
@@ -313,17 +315,17 @@ const AccountScreen: React.FC = () => {
             style={styles.footerLink}
             onPress={() => console.log('Terms & Conditions')}
           >
-            <Text style={styles.footerLinkText}>Terms & Conditions</Text>
+            <Text style={styles.footerLinkText}>{t("big_terms_conditions")}</Text>
             <Image source={require('../assets/right_chevron.png')} style={styles.rightChevron} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.footerLink}
             onPress={() => console.log('Privacy Policy')}
           >
-            <Text style={styles.footerLinkText}>Privacy Policy</Text>
+            <Text style={styles.footerLinkText}>{t("big_privacy_policy")}</Text>
             <Image source={require('../assets/right_chevron.png')} style={styles.rightChevron} />
           </TouchableOpacity>
-          <Text style={styles.appVersion}>App version {appVersion}</Text>
+          <Text style={styles.appVersion}>{t("app_version")} {appVersion}</Text>
         </View>
 
         {/* Footer Section */}
@@ -335,7 +337,7 @@ const AccountScreen: React.FC = () => {
           onPress={() => setIsAuthenticated(!isAuthenticated)}
         >
           <Text style={styles.toggleButtonText}>
-            {isAuthenticated ? 'Switch to Guest' : 'Switch to Authenticated'}
+            {isAuthenticated ? t("switch_to_guest") : t("switch_to_authenticated")}
           </Text>
         </TouchableOpacity>
       </ScrollView>
