@@ -34,6 +34,7 @@ interface Props {
   bannerText: string;
   showHeaderTitle?: boolean;
   showSubHeaderTitle?: boolean;
+  hideImageBackground?: boolean;
 }
 
 const CountryHeader: React.FC<Props> = ({
@@ -43,7 +44,8 @@ const CountryHeader: React.FC<Props> = ({
   badgeText,
   bannerText,
   showHeaderTitle,
-  showSubHeaderTitle
+  showSubHeaderTitle,
+  hideImageBackground = false
 }) => {
   const [isFavorite, setIsFavorite] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -143,95 +145,97 @@ const CountryHeader: React.FC<Props> = ({
         )}
       </View>
 
-      {/* Image and overlay views container */}
-      <View style={styles.imageWrapper}>
-        <View style={styles.imageContainer}>
-          <ImageBackground
-            source={{ uri: backgroundImage }}
-            style={styles.headerImage}
-            resizeMode="cover"
-            blurRadius={10}
-          >
-            <LinearGradient
-              colors={['rgba(0,0,0,0.4)', 'rgba(0,0,0,0.1)', 'transparent']}
-              style={styles.overlay}
-            />
-          </ImageBackground>
-        </View>
-
-        {/* Separate headerTop view - positioned over image */}
-        {!showSubHeaderTitle && (
-          <View style={styles.headerTop}>
-            <View style={styles.leftGroup}>
-              <TouchableOpacity onPress={() => navigation.goBack()}>
-                <Image
-                  source={require('../../assets/arrow_left_white.png')}
-                  // style={styles.arrowLeftIcon}
-                  style={[styles.arrowLeftIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
-                  resizeMode="contain"
-                />
-              </TouchableOpacity>
-
-              {showHeaderTitle && (
-                <Text style={styles.headerTitleText}>{countryName}</Text>
-              )}
-            </View>
-
-            <View style={[styles.headerIcons, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}>
-              <TouchableOpacity onPress={handleFavoritePress}>
-                <Icon
-                  name={isFavorite ? 'favorite' : 'favorite-border'}
-                  size={26}
-                  color={isFavorite ? '#FF4B4B' : '#fff'}
-                  style={{ marginRight: ScaleFont(15) }}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={handleSharePress}>
-                <Image
-                  source={require('../../assets/share_icon.png')}
-                  style={[styles.shareIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
-                  resizeMode="contain"
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-
-        {/* Separate headerContent view - positioned over image */}
-        <View style={styles.headerContent}>
-          <Text style={styles.countryText}>{countryName}</Text>
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{badgeText}</Text>
-          </View>
-          <Text style={styles.subText}>{subtitle}</Text>
-
-          <View style={styles.bannerWrapper}>
-            {/* Left Tail Image */}
-            <Image
-              source={require('../../assets/banner_left_tail.png')}
-              style={[styles.bannerLeftTail, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
-            // resizeMode="stretch"
-            />
-
-            {/* Center Gradient Box */}
-            <LinearGradient
-              colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.bannerCenter}
+      {/* Image and overlay views container - Hide when hideImageBackground is true */}
+      {!hideImageBackground && (
+        <View style={styles.imageWrapper}>
+          <View style={styles.imageContainer}>
+            <ImageBackground
+              source={{ uri: backgroundImage }}
+              style={styles.headerImage}
+              resizeMode="cover"
+              blurRadius={10}
             >
-              <Text style={styles.bannerText}>{bannerText}</Text>
-            </LinearGradient>
+              <LinearGradient
+                colors={['rgba(0,0,0,0.4)', 'rgba(0,0,0,0.1)', 'transparent']}
+                style={styles.overlay}
+              />
+            </ImageBackground>
+          </View>
 
-            {/* Right Tail Image */}
-            <Image
-              source={require('../../assets/banner_right_tail.png')}
-             style={[styles.bannerRightTail, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
-            // resizeMode="contain"
-            />
+          {/* Separate headerTop view - positioned over image */}
+          {!showSubHeaderTitle && (
+            <View style={styles.headerTop}>
+              <View style={styles.leftGroup}>
+                <TouchableOpacity onPress={() => navigation.goBack()}>
+                  <Image
+                    source={require('../../assets/arrow_left_white.png')}
+                    // style={styles.arrowLeftIcon}
+                    style={[styles.arrowLeftIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
+                    resizeMode="contain"
+                  />
+                </TouchableOpacity>
+
+                {showHeaderTitle && (
+                  <Text style={styles.headerTitleText}>{countryName}</Text>
+                )}
+              </View>
+
+              <View style={[styles.headerIcons, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}>
+                <TouchableOpacity onPress={handleFavoritePress}>
+                  <Icon
+                    name={isFavorite ? 'favorite' : 'favorite-border'}
+                    size={26}
+                    color={isFavorite ? '#FF4B4B' : '#fff'}
+                    style={{ marginRight: ScaleFont(15) }}
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={handleSharePress}>
+                  <Image
+                    source={require('../../assets/share_icon.png')}
+                    style={[styles.shareIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
+                    resizeMode="contain"
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+
+          {/* Separate headerContent view - positioned over image */}
+          <View style={styles.headerContent}>
+            <Text style={styles.countryText}>{countryName}</Text>
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{badgeText}</Text>
+            </View>
+            <Text style={styles.subText}>{subtitle}</Text>
+
+            <View style={styles.bannerWrapper}>
+              {/* Left Tail Image */}
+              <Image
+                source={require('../../assets/banner_left_tail.png')}
+                style={[styles.bannerLeftTail, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
+              // resizeMode="stretch"
+              />
+
+              {/* Center Gradient Box */}
+              <LinearGradient
+                colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.bannerCenter}
+              >
+                <Text style={styles.bannerText}>{bannerText}</Text>
+              </LinearGradient>
+
+              {/* Right Tail Image */}
+              <Image
+                source={require('../../assets/banner_right_tail.png')}
+               style={[styles.bannerRightTail, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
+              // resizeMode="contain"
+              />
+            </View>
           </View>
         </View>
-      </View>
+      )}
     </View>
   );
 };
@@ -250,6 +254,8 @@ const styles = StyleSheet.create({
     position: 'relative',
     height: Platform.OS === 'android' ? ScaleFont(359) : ScaleFont(380),
     width: '100%',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E5E5',
   },
   headerImage: {
     height: '100%',

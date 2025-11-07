@@ -492,7 +492,6 @@
 //     zIndex: 10,
 //   },
 // });
-
 import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
@@ -523,118 +522,69 @@ import { useTranslation } from 'react-i18next';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 
-// Calculate margin offset responsively based on screen width (since ScaleFont scales by width)
-// The header height uses ScaleFont(359), so margin offset should scale proportionally
-// Base offset for reference device (720p width)
-// Poco C75: 720px width → ScaleFont(85) = 85 * (720/375) = 163.2px
-// Poco M2 Pro: 1080px width → ScaleFont(85) = 85 * (1080/375) = 244.8px
-const getMarginTopOffset = () => {
-  // Base offset value (unscaled)
-  const baseOffset = 85;
-
-  // Calculate the scale factor (same as ScaleFont uses)
-  const scaleFactor = SCREEN_WIDTH / 375;
-
-  // Calculate base scaled offset
-  let scaledOffset = baseOffset * scaleFactor;
-
-  // For wider screens (like Poco M2 Pro), we need to increase the offset
-  // to properly overlap the header and eliminate gaps
-  // This is because the header content positioning might be different on taller screens
-  if (SCREEN_WIDTH >= 1080) {
-    // For Poco M2 Pro and similar wide screens, add extra offset
-    // to ensure proper overlap and eliminate gaps
-    // Increase by 15-20px scaled to ensure no gap appears
-    const extraOffset = 15 * scaleFactor; // Additional 15px scaled manually
-    scaledOffset = scaledOffset + extraOffset;
-  }
-
-  return scaledOffset;
-};
-
-// Calculate margin offset once to ensure consistency (prevents flicker)
-const MARGIN_TOP_OFFSET = getMarginTopOffset();
-
-// Define sections with labels
-const SECTIONS1 = [
-  { key: 'about', label: 'About visa' },
-  { key: 'documents', label: 'Documents' },
-  { key: 'howToGet', label: 'How to get German visa?' },
-  { key: 'faq', label: 'FAQs' },
-];
-
-
 const CountryScreen: React.FC = () => {
   const { t } = useTranslation();
 
   const [data, setData] = useState<VisaInfo | null>(null);
   const [loading, setLoading] = useState(true);
-  const [showTabs, setShowTabs] = useState(false); // Only becomes true once scrolled
+  const [showTabs, setShowTabs] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [showHeaderTitle, setShowHeaderTitle] = useState(false);
   const route = useRoute();
   const { selectedCountry }: any = route.params || {};
   const scrollViewRef = useRef<ScrollView>(null);
+  const tabScrollViewRef = useRef<ScrollView>(null); // 👈 Add ref for tab ScrollView
   const sectionYPositions = useRef<Record<string, number>>({});
   const sectionHeights = useRef<Record<string, number>>({});
   const [showSubHeaderTitle, setShowSubHeaderTitle] = useState(false);
+  const subHeaderHeightRef = useRef<number>(0);
+  const tabsHeightRef = useRef<number>(ScaleFont(50));
+  const lastScrollY = useRef<number>(0);
+  const tabWidthsRef = useRef<number[]>([]); // 👈 Store actual tab widths
 
   const SECTIONS = [
-  { key: 'about', label: t('about_visa') },
-  { key: 'documents', label: t('documents') },
-  { key: 'howToGet', label: `${t('how_to_get')} ${t('small_visa')}?` },
-  { key: 'companyHighlights', label: t('why_us') },
-  { key: 'sampleVisa', label: t('sample_visa') },
-  { key: 'faq', label: t('faqs') },
-];
-  // Animated value for scroll position
+    { key: 'about', label: t('about_visa') },
+    { key: 'documents', label: t('documents') },
+    { key: 'howToGet', label: `${t('how_to_get')} ${t('small_visa')}?` },
+    { key: 'companyHighlights', label: t('why_us') },
+    { key: 'sampleVisa', label: t('sample_visa') },
+    { key: 'faq', label: t('faqs') },
+  ];
+
   const scrollY = useRef(new Animated.Value(0)).current;
 
-  // Interpolate scroll position to translate the content container upward
-  // When scrollY = 0, translateY = 0 (initial position)
-  // When scrollY = 250, translateY = -200 (moves up by 200px)
-  // Also incorporates marginTop animation (from -85 to 0) into translateY
-  // Margin change from -85 to 0 means element moves DOWN by 85px, so we add +85 to translateY
-  const contentTranslateY = scrollY.interpolate({
-    inputRange: [0, 250],
-    outputRange: [0, -200],
-    extrapolate: 'clamp',
-  });
   const borderRadius = scrollY.interpolate({
     inputRange: [0, 300],
-    outputRange: [30, 0], // from 30 radius to 0 when scrolled up
-    extrapolate: 'clamp',
-  });
-  // Combined translateY that includes both the upward movement and margin adjustment
-  // Combined: goes from 0 to -350 + 90 = -260
-  // This simulates marginTop changing from -90 to 0 (moving down 90px) while also moving up 350px
-  // Using pre-calculated constant prevents flicker from precision mismatches
-  // IMPORTANT: To change the translateY value (e.g., from -350 to -400), update the calculation here:
-  // outputRange: [0, -400 + MARGIN_TOP_OFFSET]
-  // The constant ensures the margin offset matches exactly with the static marginTop in styles
-  const combinedTranslateY1 = scrollY.interpolate({
-    inputRange: [0, 400],
-    outputRange: [0, -350 + MARGIN_TOP_OFFSET], // Use constant to ensure exact match with static marginTop
+    outputRange: [30, 0],
     extrapolate: 'clamp',
   });
 
-  const combinedTranslateY = scrollY.interpolate({
-    inputRange: [0, 400],
-    outputRange: Platform.select({
-      ios: [0, -300],
-      android: [0, -350 + MARGIN_TOP_OFFSET],
-    }),
-    extrapolate: 'clamp',
-  });
+  // 👇 Function to auto-scroll tabs horizontally
+  const scrollTabIntoView = (index: number) => {
+    if (tabScrollViewRef.current && tabWidthsRef.current.length > 0) {
+      // Calculate position based on actual tab widths
+      let scrollPosition = 0;
+      for (let i = 0; i < index; i++) {
+        scrollPosition += (tabWidthsRef.current[i] || ScaleFont(100)) + ScaleFont(8);
+      }
 
-  // Capture layout (Y position & height) of each section
+      // Center the active tab
+      const centerOffset = (SCREEN_WIDTH / 2) - ((tabWidthsRef.current[index] || ScaleFont(100)) / 2);
+      scrollPosition = Math.max(0, scrollPosition - centerOffset + ScaleFont(14)); // +14 for left padding
+
+      tabScrollViewRef.current.scrollTo({
+        x: scrollPosition,
+        animated: true,
+      });
+    }
+  };
+
   const handleSectionLayout = (key: string) => (event: any) => {
     const { y, height } = event.nativeEvent.layout;
     sectionYPositions.current[key] = y;
     sectionHeights.current[key] = height;
   };
 
-  // Handle scroll: show tabs once, track active section
   const handleScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     {
@@ -642,32 +592,102 @@ const CountryScreen: React.FC = () => {
       listener: (event: any) => {
         const scrollYValue = event.nativeEvent.contentOffset.y;
 
-        if (!showTabs && scrollYValue > 50) {
+        if (!showTabs && scrollYValue > 250) {
           setShowTabs(true);
         }
 
-        // 👇 Show "Germany" title when user scrolls beyond ~150px
-        setShowHeaderTitle(scrollYValue > 150);
-        if (scrollYValue > 200 && scrollYValue < 700) {
-          setShowSubHeaderTitle(true);
-        } else {
-          setShowSubHeaderTitle(false);
+        if (showTabs && scrollYValue <= 50) {
+          setShowTabs(false);
+          setActiveTab(0);
+          return;
         }
-        // determine active section
-        let activeIndex = 0;
-        for (let i = 0; i < SECTIONS.length; i++) {
-          const key = SECTIONS[i].key;
-          const y = sectionYPositions.current[key] || 0;
-          const h = sectionHeights.current[key] || 0;
-          if (scrollYValue >= y - 100 && scrollYValue < y + h - 50) {
-            activeIndex = i;
-            break;
+
+        setShowHeaderTitle(scrollYValue > 150);
+
+        const headerHeight = Platform.OS === 'android' ? ScaleFont(359) : ScaleFont(380);
+        const showThreshold = headerHeight * 0.7;
+        const hideThresholdUp = headerHeight * 0.5;
+        const hideThresholdDown = headerHeight * 2.5;
+
+        const isScrollingDown = scrollYValue > lastScrollY.current;
+
+        if (showSubHeaderTitle) {
+          if (scrollYValue <= hideThresholdUp || scrollYValue >= hideThresholdDown) {
+            setShowSubHeaderTitle(false);
+          }
+        } else {
+          if (scrollYValue >= showThreshold && scrollYValue < hideThresholdDown) {
+            setShowSubHeaderTitle(true);
           }
         }
-        setActiveTab(activeIndex);
+
+        const isScrollingUp = scrollYValue < lastScrollY.current;
+        lastScrollY.current = scrollYValue;
+
+        if (showTabs) {
+          let activeIndex = 0;
+          let bestMatch = { index: 0, distance: Infinity };
+
+          const viewportThreshold = 150;
+
+          for (let i = 0; i < SECTIONS.length; i++) {
+            const key = SECTIONS[i].key;
+            const y = sectionYPositions.current[key];
+            const h = sectionHeights.current[key] || 0;
+
+            if (y !== undefined && y !== null && y > 0) {
+              const sectionTop = y;
+              const sectionBottom = y + h;
+
+              if (scrollYValue >= sectionTop - viewportThreshold && scrollYValue < sectionBottom + viewportThreshold) {
+                const distance = Math.abs(scrollYValue - sectionTop);
+
+                if (distance < bestMatch.distance) {
+                  bestMatch = { index: i, distance };
+                }
+
+                if (scrollYValue >= sectionTop - 50) {
+                  activeIndex = i;
+                }
+              }
+            }
+          }
+
+          if (bestMatch.distance < Infinity) {
+            if (isScrollingUp) {
+              const bestY = sectionYPositions.current[SECTIONS[bestMatch.index].key];
+              if (bestY !== undefined && scrollYValue >= bestY - viewportThreshold) {
+                activeIndex = bestMatch.index;
+              }
+            } else {
+              activeIndex = bestMatch.index;
+            }
+          }
+
+          if (bestMatch.distance === Infinity) {
+            for (let i = SECTIONS.length - 1; i >= 0; i--) {
+              const key = SECTIONS[i].key;
+              const y = sectionYPositions.current[key];
+              if (y !== undefined && y !== null && y > 0 && scrollYValue >= y - viewportThreshold) {
+                activeIndex = i;
+                break;
+              }
+            }
+          }
+
+          // 👇 Update active tab and auto-scroll
+          setActiveTab(prevActiveTab => {
+            if (prevActiveTab !== activeIndex) {
+              scrollTabIntoView(activeIndex); // 👈 Auto-scroll tabs
+              return activeIndex;
+            }
+            return prevActiveTab;
+          });
+        }
       },
     }
   );
+
   const today = new Date();
   const dateString = today.toLocaleDateString('en-GB', {
     day: '2-digit',
@@ -676,16 +696,24 @@ const CountryScreen: React.FC = () => {
   });
   const subtitleText = `If applied before ${dateString}, 09:00 pm GST`;
 
-  // Scroll to a section smoothly
   const scrollToSection = (index: number) => {
     const key = SECTIONS[index].key;
     const y = sectionYPositions.current[key];
-    if (y !== undefined && scrollViewRef.current) {
-      scrollViewRef.current.scrollTo({ y, animated: true });
+    if (y !== undefined && y !== null && scrollViewRef.current) {
+      let offset = y;
+      if (showSubHeaderTitle && showTabs) {
+        offset = y - (subHeaderHeightRef.current || ScaleFont(80)) - (tabsHeightRef.current || ScaleFont(50));
+      } else if (showTabs) {
+        offset = y - (tabsHeightRef.current || ScaleFont(50));
+      }
+      offset = Math.max(0, offset - 20);
+
+      scrollViewRef.current.scrollTo({ y: offset, animated: true });
+      setActiveTab(index);
+      scrollTabIntoView(index); // 👈 Auto-scroll tabs when manually clicking
     }
   };
 
-  // Fetch visa data
   useEffect(() => {
     let mounted = true;
     fetchVisaInfo().then(res => {
@@ -699,16 +727,14 @@ const CountryScreen: React.FC = () => {
     };
   }, []);
 
-  // Loading state
   if (loading || !data) {
     return (
-      <View>
-        <ActivityIndicator />
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#0080FF" />
       </View>
     );
   }
 
-  // Mock documents (replace with real data if needed)
   const documents = [
     {
       id: '1',
@@ -752,136 +778,184 @@ const CountryScreen: React.FC = () => {
     console.log('Compare pressed');
   };
 
-  // add 3 days
   const futureDate = new Date();
   futureDate.setDate(today.getDate() + 3);
 
-  // format it nicely (e.g. "9 Nov 2025")
   const formattedDate = futureDate.toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
   });
 
+  // 👇 Render function for tabs to avoid duplication
+  const renderTabs = () => (
+    <ScrollView
+      ref={tabScrollViewRef}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      bounces={false}
+      contentContainerStyle={styles.tabsScrollContent}
+    >
+      {SECTIONS.map((section, index) => (
+        <TouchableOpacity
+          key={section.key}
+          style={[
+            styles.tabItem,
+            activeTab === index && styles.activeTabItem,
+          ]}
+          onPress={() => scrollToSection(index)}
+          onLayout={(e) => {
+            tabWidthsRef.current[index] = e.nativeEvent.layout.width;
+          }}
+        >
+          <Text
+            style={[
+              styles.tabText,
+              activeTab === index && styles.activeTabText,
+            ]}
+          >
+            {section.label}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+  );
+
   return (
     <View style={styles.container}>
-      {/* Fixed Country Header */}
-      <CountryHeader
-        countryName={selectedCountry?.name || 'Country'}
-        backgroundImage="https://images.unsplash.com/photo-1505761671935-60b3a7427bad"
-        subtitle={subtitleText}
-        badgeText="Get visa in 3 days"
-        bannerText="75,000 of Visas processed by Musafir"
-        showHeaderTitle={showHeaderTitle}
-        showSubHeaderTitle={showSubHeaderTitle}
-      />
+      {/* Fixed Sub-Header Bar */}
+      {showSubHeaderTitle && (
+        <View
+          style={styles.stickySubHeader}
+          onLayout={(event) => {
+            subHeaderHeightRef.current = event.nativeEvent.layout.height;
+          }}
+        >
+          <CountryHeader
+            countryName={selectedCountry?.name || 'Country'}
+            backgroundImage="https://images.unsplash.com/photo-1505761671935-60b3a7427bad"
+            subtitle={subtitleText}
+            badgeText="Get visa in 3 days"
+            bannerText="75,000 of Visas processed by Musafir"
+            showHeaderTitle={false}
+            showSubHeaderTitle={true}
+            hideImageBackground={true}
+          />
+        </View>
+      )}
+
+      {/* Fixed Tabs */}
+      {showSubHeaderTitle && showTabs && (
+        <View
+          style={[
+            styles.stickyTabsContainer,
+            { top: subHeaderHeightRef.current || (Platform.OS === 'ios' ? ScaleFont(80) : ScaleFont(60)) }
+          ]}
+          onLayout={(event) => {
+            tabsHeightRef.current = event.nativeEvent.layout.height;
+          }}
+        >
+          {renderTabs()}
+        </View>
+      )}
 
       {/* Scrollable Content */}
-      <Animated.View
-        style={[
-          styles.contentContainer,
-          {
-            transform: [{ translateY: combinedTranslateY }],
-            borderTopLeftRadius: borderRadius,
-            borderTopRightRadius: borderRadius,
-          },
-        ]}
+      <Animated.ScrollView
+        ref={scrollViewRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={
+          showSubHeaderTitle && showTabs
+            ? { ...styles.scrollContent, paddingTop: (subHeaderHeightRef.current || ScaleFont(80)) + tabsHeightRef.current }
+            : styles.scrollContent
+        }
+        onScroll={handleScroll}
+        scrollEventThrottle={8}
+        stickyHeaderIndices={showTabs && !showSubHeaderTitle ? [1] : []}
       >
-        <Animated.ScrollView
-          ref={scrollViewRef}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={showTabs ? styles.scrollTabInner : styles.scrollInner}
-          onScroll={handleScroll}
-          scrollEventThrottle={16}
-          stickyHeaderIndices={showTabs ? [0] : []} // 👈 Make tabs sticky
-        >
-          {/* 📌 Jump-to Tabs — appear once scrolled and stay */}
-          {showTabs && (
-            <View style={styles.tabsContainer}>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                bounces={false}
-                contentContainerStyle={styles.tabsScrollContent}
-              >
-                {SECTIONS.map((section, index) => (
-                  <TouchableOpacity
-                    key={section.key}
-                    style={[
-                      styles.tabItem,
-                      activeTab === index && styles.activeTabItem,
-                    ]}
-                    onPress={() => scrollToSection(index)}
-                  >
-                    <Text
-                      style={[
-                        styles.tabText,
-                        activeTab === index && styles.activeTabText,
-                      ]}
-                    >
-                      {section.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-          )}
+        {/* Scrollable Country Header */}
+        <CountryHeader
+          countryName={selectedCountry?.name || 'Country'}
+          backgroundImage="https://images.unsplash.com/photo-1505761671935-60b3a7427bad"
+          subtitle={subtitleText}
+          badgeText="Get visa in 3 days"
+          bannerText="75,000 of Visas processed by Musafir"
+          showHeaderTitle={showHeaderTitle}
+          showSubHeaderTitle={false}
+          hideImageBackground={showTabs}
+        />
 
-          {/* === SECTIONS === */}
-          <View style={showTabs && styles.contentSectionsWrapper}>
-            {/* About Visa */}
-            <View
-              onLayout={handleSectionLayout('about')}
-            >
-              <View style={styles.headerRow}>
-                <Text style={styles.aboutText}>About visa</Text>
-                <TouchableOpacity onPress={handleComparePress}>
-                  <Text style={styles.compareText}>{t('Compare')}</Text>
-                </TouchableOpacity>
-              </View>
-              <VisaInfoCard
-                price="₹2100"
-                visaType="Tourist e-Visa • 30 days stay • Single entry"
-                getDate={`Get on ${formattedDate}`}
-                validity="Validity: 60 days"
-              />
-            </View>
-
-            {/* Documents Required */}
-            <View
-              onLayout={handleSectionLayout('documents')}
-            >
-              <DocumentsRequiredCard documents={documents} />
-            </View>
-
-            <SecurityNote />
-
-            {/* How to Get + Security + What You Get */}
-            <View
-              onLayout={handleSectionLayout('howToGet')}
-            >
-              <HowToGetVisaSection />
-            </View>
-
-            {/* Company Highlight */}
-            <CompanyHighlight />
-
-            <WhatWillYouGetSection />
-
-            {/* FAQs */}
-            <View
-              onLayout={handleSectionLayout('faq')}
-            >
-              <FaqSection items={data.faq} />
-            </View>
+        {/* Jump-to Tabs */}
+        {showTabs && !showSubHeaderTitle && (
+          <View style={styles.tabsContainer}>
+            {renderTabs()}
           </View>
-        </Animated.ScrollView>
-      </Animated.View>
+        )}
 
-      {/* Sticky Elements - Outside animated container to stay fixed */}
-      {/* <View style={styles.stickyChatBotContainer}>
-        <ChatbotLauncher />
-      </View> */}
+        {/* SECTIONS */}
+        <Animated.View
+          style={[
+            styles.contentSectionsWrapper,
+            {
+              borderTopLeftRadius: borderRadius,
+              borderTopRightRadius: borderRadius,
+              backgroundColor: '#fff',
+              overflow: 'hidden',
+              marginTop: Platform.OS === 'android' ? -ScaleFont(30) : -ScaleFont(30),
+              borderTopWidth: 1,
+              borderTopColor: '#E5E5E5',
+            }
+          ]}
+        >
+          {/* About Visa */}
+          <View onLayout={handleSectionLayout('about')}>
+            <View style={styles.headerRow}>
+              <Text style={styles.aboutText}>About visa</Text>
+              <TouchableOpacity onPress={handleComparePress}>
+                <Text style={styles.compareText}>{t('Compare')}</Text>
+              </TouchableOpacity>
+            </View>
+            <VisaInfoCard
+              countryName={selectedCountry?.name || 'Country'}
+              isoCode2={selectedCountry?.code || ''}
+            />
+
+          </View>
+
+
+          {/* Documents Required */}
+          <View onLayout={handleSectionLayout('documents')}>
+            <DocumentsRequiredCard documents={documents} />
+          </View>
+
+          <SecurityNote />
+
+          {/* How to Get */}
+          <View onLayout={handleSectionLayout('howToGet')}>
+            <HowToGetVisaSection
+              countryName={selectedCountry?.name || 'Country'}
+              code={selectedCountry?.code || ''} />
+          </View>
+
+          {/* Company Highlight */}
+          <View onLayout={handleSectionLayout('companyHighlights')}>
+            <CompanyHighlight />
+          </View>
+
+          {/* Sample Visa */}
+          <View onLayout={handleSectionLayout('sampleVisa')}>
+            <WhatWillYouGetSection
+              code={selectedCountry?.code || ''}
+            />
+          </View>
+
+          {/* FAQs */}
+          <View onLayout={handleSectionLayout('faq')}>
+            <FaqSection items={data.faq} />
+          </View>
+        </Animated.View>
+      </Animated.ScrollView>
+
+      {/* Sticky Elements */}
       <View style={styles.stickyBarContainer}>
         <StickyApplyNowBar />
       </View>
@@ -891,7 +965,6 @@ const CountryScreen: React.FC = () => {
 
 export default CountryScreen;
 
-// ===== STYLES =====
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -903,27 +976,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#fff',
   },
-  contentContainer: {
-    flex: 1,
-    backgroundColor: '#fff',
-    borderTopLeftRadius: ScaleFont(30),
-    borderTopRightRadius: ScaleFont(30),
-    marginTop: -MARGIN_TOP_OFFSET, // Static overlap with header, must match MARGIN_TOP_OFFSET constant
-    marginBottom: -ScaleFont(150), // Extend below viewport to prevent gap when sliding up
-    paddingBottom: ScaleFont(50), // Add padding to compensate
-    zIndex: 10,
-    elevation: ScaleFont(10),
-    overflow: 'hidden',
+  stickySubHeader: {
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 0 : 0,
+    left: 0,
+    right: 0,
+    zIndex: 100,
+    // elevation: 100,
+    // backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E5E5',
   },
-  scrollInner: {
+  stickyTabsContainer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    backgroundColor: 'white',
     paddingTop: ScaleFont(15),
-    paddingBottom: ScaleFont(0), // extra space to avoid sticky bar overlap
+    paddingBottom: ScaleFont(8),
+    zIndex: 99,
+    elevation: 100,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E5E5',
   },
-  scrollTabInner: {
-    paddingBottom: ScaleFont(60), // extra space to avoid sticky bar overlap
+  scrollContent: {
+    paddingBottom: ScaleFont(100),
   },
   contentSectionsWrapper: {
-    // paddingHorizontal: ScaleFont(25),
+    paddingTop: ScaleFont(30),
   },
   headerRow: {
     flexDirection: 'row',
@@ -941,12 +1021,12 @@ const styles = StyleSheet.create({
     color: '#0080FF',
     fontFamily: Fonts.PoppinsMedium,
   },
-
-  // 🔗 Jump Tabs
   tabsContainer: {
     backgroundColor: '#fff',
     paddingTop: ScaleFont(15),
     paddingBottom: ScaleFont(8),
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E5E5',
   },
   tabsScrollContent: {
     paddingHorizontal: ScaleFont(14),
@@ -970,8 +1050,6 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
   },
-
-  // Sticky UI
   stickyBarContainer: {
     position: 'absolute',
     bottom: 0,

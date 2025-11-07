@@ -60,7 +60,7 @@ const AppNavigator = () => {
                 if (data.nationality && data.residency) {
                     // ✅ User has already completed onboarding
                     setInitialRoute("DashBoard");
-                    // setInitialRoute("CompareVisaScreen");
+                    // setInitialRoute("OnBoarding");
 
                 } else {
                     // 🆕 New user — go to onboarding

@@ -111,197 +111,104 @@ const CompanyHighlight = () => {
     );
   }
 
-  // Only apply transforms when RTL is active (Arabic)
-  // For Arabic: Prevent RTL layout changes, flip back text/images to keep UI same, only contact icons need special handling
   const isRTL = I18nManager.isRTL;
 
   return (
     <View style={styles.container}>
-      {/* Wrap with transform when RTL to prevent layout changes, then flip back content */}
-      {isRTL ? (
-        <View style={styles.forceLTRWrapper}>
-          <LinearGradient
-            colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.gradientContainer}
-          >
-            {/* Header */}
-            <View style={styles.brandingSection}>
-              <View style={styles.textFlipBack}>
-                <Text style={styles.mainBrandingText}>
-                  {brandingData.mainBranding}
-                </Text>
-              </View>
-            </View>
-
-            {/* Value Propositions */}
-            <FlatList
-              data={brandingData.valuePropositions}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={(_, index) => index.toString()}
-              contentContainerStyle={styles.scrollViewContent}
-              style={[styles.scrollView, { marginTop: ScaleFont(60) }]}
-              inverted={false}
-              renderItem={({ item }) => (
-                <View style={styles.valueCard}>
-                  <View style={styles.cardImageContainer}>
-                    <Image
-                      source={require('../../assets/stair_step.png')}
-                      style={[styles.cardImage, styles.imageFlipBack]}
-                    />
-                  </View>
-                  <View style={styles.textFlipBack}>
-                    <Text style={styles.cardTitle}>{item.title}</Text>
-                    <Text style={styles.cardDescription}>{item.description}</Text>
-                  </View>
-                </View>
-              )}
-            />
-
-            {/* Contact Buttons - Only these icons get flipped back */}
-            <View style={styles.communicationButtons}>
-              {brandingData.contactIcons.map((item: any, index: number) => (
-                <TouchableOpacity
-                  key={index}
-                  onPress={() => handleContactPress(item.icon)}
-                  style={styles.iconButton}
-                  activeOpacity={0.7}
-                >
-                  <Image
-                    source={
-                      item.icon.includes('whatsapp')
-                        ? require('../../assets/whatsapp.png')
-                        : item.icon.includes('phone')
-                        ? require('../../assets/phone.png')
-                        : require('../../assets/email.png')
-                    }
-                    style={[styles.starIcon, styles.contactIconFlipBack]}
-                  />
-                </TouchableOpacity>
-              ))}
-            </View>
-          </LinearGradient>
-
-          {/* Trust Banner - Flip container back to maintain same position */}
-          <View style={[styles.trustBannerContainer, styles.trustBannerContainerFlipBack]}>
-            <View style={styles.trustBanner}>
-              <Image
-                source={require('../../assets/yellow_star.png')}
-                style={[styles.starIcon, styles.imageFlipBack]}
-              />
-              <View style={styles.textFlipBack}>
-                <Text style={styles.trustBannerText}>{brandingData.trustBanner}</Text>
-              </View>
-              <Image
-                source={require('../../assets/yellow_star.png')}
-                style={[styles.starIcon, styles.imageFlipBack]}
-              />
-            </View>
-          </View>
-
-          {/* Polygon Decorations - Flip containers back to maintain same position */}
-          <View style={styles.polygonContainerFlipBack}>
-            <Image
-              source={require('../../assets/polygon1.png')}
-              style={[styles.leftPolygon, styles.imageFlipBack]}
-            />
-            <Image
-              source={require('../../assets/polygon2.png')}
-              style={[styles.rightPolygon, styles.imageFlipBack]}
-            />
-          </View>
+      <LinearGradient
+        colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.gradientContainer}
+      >
+        {/* Header */}
+        <View style={styles.brandingSection}>
+          <Text style={styles.mainBrandingText}>
+            {brandingData.mainBranding}
+          </Text>
         </View>
-      ) : (
-        // Original structure for non-RTL languages (English, etc.) - no changes
-        <>
-          <LinearGradient
-            colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.gradientContainer}
-          >
-            {/* Header */}
-            <View style={styles.brandingSection}>
-              <Text style={styles.mainBrandingText}>
-                {brandingData.mainBranding}
-              </Text>
+
+        {/* Value Propositions */}
+        <FlatList
+          data={brandingData.valuePropositions}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyExtractor={(_, index) => index.toString()}
+          contentContainerStyle={[
+            styles.scrollViewContent,
+            isRTL && styles.scrollViewContentRTL
+          ]}
+          style={[
+            styles.scrollView,
+            { marginTop: ScaleFont(60) },
+            isRTL && styles.scrollViewRTL
+          ]}
+          inverted={false}
+          renderItem={({ item }) => (
+            <View style={[
+              styles.valueCard,
+              isRTL && styles.valueCardRTL
+            ]}>
+              <View style={styles.cardImageContainer}>
+                <Image
+                  source={require('../../assets/stair_step.png')}
+                  style={styles.cardImage}
+                />
+              </View>
+              <Text style={styles.cardTitle}>{item.title}</Text>
+              <Text style={styles.cardDescription}>{item.description}</Text>
             </View>
+          )}
+        />
 
-            {/* Value Propositions */}
-            <FlatList
-              data={brandingData.valuePropositions}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={(_, index) => index.toString()}
-              contentContainerStyle={styles.scrollViewContent}
-              style={[styles.scrollView, { marginTop: ScaleFont(60) }]}
-              inverted={false}
-              renderItem={({ item }) => (
-                <View style={styles.valueCard}>
-                  <View style={styles.cardImageContainer}>
-                    <Image
-                      source={require('../../assets/stair_step.png')}
-                      style={styles.cardImage}
-                    />
-                  </View>
-                  <Text style={styles.cardTitle}>{item.title}</Text>
-                  <Text style={styles.cardDescription}>{item.description}</Text>
-                </View>
-              )}
-            />
-
-            {/* Contact Buttons */}
-            <View style={styles.communicationButtons}>
-              {brandingData.contactIcons.map((item: any, index: number) => (
-                <TouchableOpacity
-                  key={index}
-                  onPress={() => handleContactPress(item.icon)}
-                  style={styles.iconButton}
-                  activeOpacity={0.7}
-                >
-                  <Image
-                    source={
-                      item.icon.includes('whatsapp')
-                        ? require('../../assets/whatsapp.png')
-                        : item.icon.includes('phone')
-                        ? require('../../assets/phone.png')
-                        : require('../../assets/email.png')
-                    }
-                    style={styles.starIcon}
-                  />
-                </TouchableOpacity>
-              ))}
-            </View>
-          </LinearGradient>
-
-          {/* Trust Banner */}
-          <View style={styles.trustBannerContainer}>
-            <View style={styles.trustBanner}>
+        {/* Contact Buttons */}
+        <View style={styles.communicationButtons}>
+          {brandingData.contactIcons.map((item: any, index: number) => (
+            <TouchableOpacity
+              key={index}
+              onPress={() => handleContactPress(item.icon)}
+              style={styles.iconButton}
+              activeOpacity={0.7}
+            >
               <Image
-                source={require('../../assets/yellow_star.png')}
+                source={
+                  item.icon.includes('whatsapp')
+                    ? require('../../assets/whatsapp.png')
+                    : item.icon.includes('phone')
+                    ? require('../../assets/phone.png')
+                    : require('../../assets/email.png')
+                }
                 style={styles.starIcon}
               />
-              <Text style={styles.trustBannerText}>{brandingData.trustBanner}</Text>
-              <Image
-                source={require('../../assets/yellow_star.png')}
-                style={styles.starIcon}
-              />
-            </View>
-          </View>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </LinearGradient>
 
-          {/* Polygon Decorations */}
+      {/* Trust Banner */}
+      <View style={styles.trustBannerContainer}>
+        <View style={styles.trustBanner}>
           <Image
-            source={require('../../assets/polygon1.png')}
-            style={styles.leftPolygon}
+            source={require('../../assets/yellow_star.png')}
+            style={styles.starIcon}
           />
+          <Text style={styles.trustBannerText}>{brandingData.trustBanner}</Text>
           <Image
-            source={require('../../assets/polygon2.png')}
-            style={styles.rightPolygon}
+            source={require('../../assets/yellow_star.png')}
+            style={styles.starIcon}
           />
-        </>
-      )}
+        </View>
+      </View>
+
+      {/* Polygon Decorations */}
+      <Image
+        source={require('../../assets/polygon1.png')}
+        style={isRTL ? styles.rightPolygon : styles.leftPolygon}
+      />
+      <Image
+        source={require('../../assets/polygon2.png')}
+        style={isRTL ? styles.leftPolygon : styles.rightPolygon}
+      />
     </View>
   );
 };
@@ -314,22 +221,9 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(10),
     marginVertical: ScaleFont(10),
   },
-  forceLTRWrapper: {
-    transform: [{ scaleX: -1 }],
-  },
-  textFlipBack: {
-    transform: [{ scaleX: -1 }],
-  },
-  imageFlipBack: {
-    transform: [{ scaleX: -1 }],
-  },
-  contactIconFlipBack: {
-    transform: [{ scaleX: -1 }],
-  },
   gradientContainer: {
     borderRadius: ScaleFont(24),
     overflow: 'hidden',
-    // paddingVertical: ScaleFont(20),
     borderWidth: ScaleFont(1),
     borderColor: '#F2F2F8',
   },
@@ -349,12 +243,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: ScaleFont(300), // 220 + 60 to compensate for the 60px margin added to cards
+    bottom: ScaleFont(300),
     alignItems: 'center',
     zIndex: 5,
-  },
-  trustBannerContainerFlipBack: {
-    transform: [{ scaleX: -1 }],
   },
   trustBanner: {
     backgroundColor: '#E3E3FF',
@@ -367,30 +258,10 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: ScaleFont(10),
     width: ScaleFont(350),
   },
-  leftTriangle: {
-    width: ScaleFont(20),
-    height: ScaleFont(30),
-    resizeMode: 'contain',
-    marginRight: ScaleFont(5),
-  },
-  rightTriangle: {
-    width: ScaleFont(20),
-    height: ScaleFont(30),
-    resizeMode: 'contain',
-    marginLeft: ScaleFont(5),
-  },
-  polygonContainerFlipBack: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    transform: [{ scaleX: -1 }],
-  },
   leftPolygon: {
     position: 'absolute',
     left: ScaleFont(12),
-    bottom: ScaleFont(340), // Position above the banner
+    bottom: ScaleFont(340),
     width: ScaleFont(20),
     height: ScaleFont(20),
     resizeMode: 'contain',
@@ -398,7 +269,7 @@ const styles = StyleSheet.create({
   rightPolygon: {
     position: 'absolute',
     right: ScaleFont(12),
-    bottom: ScaleFont(340), // Position above the banner
+    bottom: ScaleFont(340),
     width: ScaleFont(20),
     height: ScaleFont(20),
     resizeMode: 'contain',
@@ -415,14 +286,21 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 0,
     lineHeight: ScaleFont(18),
-    // flexShrink: 1, // ensure text doesn't push stars away
   },
   scrollView: {
     paddingLeft: 16,
     marginBottom: 24,
   },
+  scrollViewRTL: {
+    paddingLeft: 0,
+    paddingRight: 16,
+  },
   scrollViewContent: {
     paddingRight: 16,
+  },
+  scrollViewContentRTL: {
+    paddingLeft: 16,
+    paddingRight: 0,
   },
   valueCard: {
     backgroundColor: '#fff',
@@ -432,11 +310,15 @@ const styles = StyleSheet.create({
     marginRight: ScaleFont(16),
     alignItems: 'center',
   },
+  valueCardRTL: {
+    marginRight: 0,
+    marginLeft: ScaleFont(16),
+  },
   cardImageContainer: {
     backgroundColor: '#f2f4f899',
-    width: ScaleFont(60), // total width
-    height: ScaleFont(60), // total height
-    borderRadius: ScaleFont(30), // half of width/height
+    width: ScaleFont(60),
+    height: ScaleFont(60),
+    borderRadius: ScaleFont(30),
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: ScaleFont(10),
