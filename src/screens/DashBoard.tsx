@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ScrollView, StyleSheet, View, Platform, Dimensions } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fetchVisaInfo, type VisaInfo } from '../services/visaInfoService';
+import Svg, { Defs, LinearGradient, Stop, Path } from 'react-native-svg';
+import { ScaleFont } from '../common/ScaleFonts';
 
 // Sections
 import BannerSection from '../components/homescreen/BannerSection';
@@ -12,6 +14,7 @@ import WhyChooseSection from '../components/homescreen/WhyChooseSection';
 import TestimonialsCarousel from '../components/homescreen/TestimonialsCarousel';
 import FaqSection from '../components/homescreen/FaqSection';
 import FooterSection from '../components/homescreen/FooterSection';
+import Navbar from '../components/homescreen/Navbar';
 
 // Skeleton
 import BannerSkeleton from '../components/skeletons/BannerSkeleton';
@@ -24,9 +27,15 @@ import TestimonialsSkeleton from '../components/skeletons/TestimonialsSkeleton';
 import FaqSkeleton from '../components/skeletons/FaqSkeleton';
 import FooterSkeleton from '../components/skeletons/FooterSkeleton';
 
+const { width } = Dimensions.get('window');
+const CORNER_RADIUS = 30;
+
 const VisaInfoSection: React.FC = () => {
   const [data, setData] = useState<VisaInfo | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const insets = useSafeAreaInsets();
+  const [navbarHeight, setNavbarHeight] = useState(0);
 
   useEffect(() => {
     let mounted = true;
@@ -41,51 +50,152 @@ const VisaInfoSection: React.FC = () => {
     };
   }, []);
 
+  const handleScroll = (event: any) => {
+    const scrollY = event.nativeEvent.contentOffset.y;
+    setIsScrolled(scrollY > 50);
+  };
+
+  // Generate SVG path for rectangle with only bottom corners rounded
+  const getBottomRoundedPath = (w: number, h: number, r: number) => {
+    return `
+      M0,0 
+      H${w}
+      V${h - r}
+      Q${w},${h} ${w - r},${h}
+      H${r}
+      Q0,${h} 0,${h - r}
+      Z
+    `;
+  };
+
   return (
     <SafeAreaProvider>
-      <ScrollView contentContainerStyle={styles.container}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag">
-        <View style={styles.container}>
-          {/* ✅ Banner skeleton during loading */}
-          {loading ? <BannerSkeleton /> : <BannerSection />}
-          {loading ? <TopDestinationsSkeleton /> : <TopDestinations />}
-          {/* {loading ? <OfferSkeleton /> : <OfferSection />} */}
-          {loading ? <NationalityWidgetSkeleton /> : <NationalityWidget />}
-          {loading || !data ? (
-            <HowToApplySkeleton />
-          ) : (
-            <HowToApplySection items={data.howToApply} />
-          )}
-          {loading || !data ? (
-            <WhyChooseSkeleton />
-          ) : (
-            <WhyChooseSection items={data.whyChooseMusafir} />
-          )}
-          {loading ? <TestimonialsSkeleton /> : <TestimonialsCarousel />}
-          {loading || !data ? (
-            <FaqSkeleton />
-          ) : (
-            <FaqSection items={data.faq} />
-          )}
-          {loading || !data ? (
-            <FooterSkeleton />
-          ) : (
-            <FooterSection data={data.footer} />
-          )}
-
-
-
-
-
-        </View>
-      </ScrollView>
+      <View style={styles.wrapper}>
+        {/* Sticky Navbar - Only visible when scrolled */}
+        {isScrolled && (
+          <View 
+            style={[styles.stickyNavbar, { paddingTop: insets.top }]}
+            onLayout={(event) => {
+              const { height } = event.nativeEvent.layout;
+              // Only count the actual content height, not including extra padding
+              const contentHeight = height - insets.top;
+              setNavbarHeight(contentHeight + insets.top);
+            }}
+          >
+            {/* Gradient background with rounded bottom corners */}
+            <View style={[styles.gradientContainer, { height: navbarHeight || 100 }]}>
+              <Svg height={navbarHeight || 100} width={width}>
+                <Defs>
+                  <LinearGradient id="stickyGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <Stop offset="0%" stopColor="#eec1f8ff" stopOpacity="0.2" />
+                    <Stop offset="35%" stopColor="#75ECF3" stopOpacity="0.4" />
+                    <Stop offset="150%" stopColor="#D536F6" stopOpacity="0.2" />
+                  </LinearGradient>
+                  <LinearGradient id="stickyBorderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <Stop offset="0%" stopColor="#D536F6" stopOpacity="0.3" />
+                    <Stop offset="100%" stopColor="#75ECF3" stopOpacity="0.2" />
+                  </LinearGradient>
+                </Defs>
+                {/* White background first */}
+                <Path
+                  d={getBottomRoundedPath(width, navbarHeight || 100, CORNER_RADIUS)}
+                  fill="#fff"
+                />
+                {/* Gradient overlay */}
+                <Path
+                  d={getBottomRoundedPath(width, navbarHeight || 100, CORNER_RADIUS)}
+                  fill="url(#stickyGrad)"
+                />
+                <Path
+                  d={getBottomRoundedPath(width, navbarHeight || 100, CORNER_RADIUS)}
+                  fill="none"
+                  stroke="url(#stickyBorderGrad)"
+                  strokeWidth="1"
+                />
+              </Svg>
+            </View>
+            {/* Navbar content */}
+            <View style={styles.navbarContent}>
+              <Navbar isScrolled={true} />
+            </View>
+          </View>
+        )}
+        
+        <ScrollView
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.container}>
+            {/* ✅ Banner skeleton during loading */}
+            {loading ? <BannerSkeleton /> : !isScrolled && <BannerSection />}
+            {loading ? <TopDestinationsSkeleton /> : <TopDestinations />}
+            {/* {loading ? <OfferSkeleton /> : <OfferSection />} */}
+            {loading ? <NationalityWidgetSkeleton /> : <NationalityWidget />}
+            {loading || !data ? (
+              <HowToApplySkeleton />
+            ) : (
+              <HowToApplySection items={data.howToApply} />
+            )}
+            {loading || !data ? (
+              <WhyChooseSkeleton />
+            ) : (
+              <WhyChooseSection items={data.whyChooseMusafir} />
+            )}
+            {loading ? <TestimonialsSkeleton /> : <TestimonialsCarousel />}
+            {loading || !data ? (
+              <FaqSkeleton />
+            ) : (
+              <FaqSection items={data.faq} />
+            )}
+            {loading || !data ? (
+              <FooterSkeleton />
+            ) : (
+              <FooterSection data={data.footer} />
+            )}
+          </View>
+        </ScrollView>
+      </View>
     </SafeAreaProvider>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: '#fff' },
+  wrapper: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  container: { 
+    backgroundColor: '#fff' 
+  },
+  stickyNavbar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1000,
+    paddingHorizontal: ScaleFont(12),
+    backgroundColor: '#fff',
+    paddingBottom: 0,
+  },
+  gradientContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    overflow: 'hidden',
+    zIndex: 0,
+  },
+  navbarContent: {
+    zIndex: 1,
+    paddingTop: 0,
+    paddingBottom: 0,
+    marginTop: 0,
+    marginBottom: 0,
+  },
 });
 
 export default VisaInfoSection;

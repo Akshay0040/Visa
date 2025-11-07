@@ -12,10 +12,12 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import RNRestart from 'react-native-restart';
+import SearchDestinationModal, { Destination } from "./SearchDestinationModal";
+import ApiService from "../../services/ApiService";
 
 import { RootStackParamList } from "../../navigations/AppNavigator";
 
-export default function Navbar({ username = "A", loading = false }) {
+export default function Navbar({ username = "A", loading = false, isScrolled = false }) {
   if (loading) {
     return <NavbarSkeleton />;
   }
@@ -23,7 +25,10 @@ export default function Navbar({ username = "A", loading = false }) {
   const initial = username.trim().charAt(0).toUpperCase();
   const [residencyFlag, setResidencyFlag] = useState<string>("");
   const [langVisible, setLangVisible] = useState(false);
+  const [showDestinationModal, setShowDestinationModal] = useState(false);
+  const [countries, setCountries] = useState<Destination[]>([]);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  
   useEffect(() => {
     const loadResidencyFlag = async () => {
       const userData = await getUserData();
@@ -35,6 +40,36 @@ export default function Navbar({ username = "A", loading = false }) {
 
     loadResidencyFlag();
   }, []);
+
+  useEffect(() => {
+    // Only fetch countries when scrolled (for search functionality)
+    if (!isScrolled) return;
+    
+    const fetchCountries = async () => {
+      try {
+        const result: any = await ApiService.request("countries/all", "", 'GET');
+        if (result?.response && Array.isArray(result.response)) {
+          const mappedCountries = result.response.map((item: any) => ({
+            id: item.id || item.isoCode || Math.random().toString(),
+            name: item.residency || "",
+            flag: item.flag || "",
+            code: item.isoCode || "",
+            currency: item.currencyCode || "",
+            continent: item.continent || "",
+            nationality: item.nationality || "",
+            residency: item.residency || "",
+            popularCities: item.popularCities || [],
+            acronyms: item.acronyms || [],
+          }));
+          setCountries(mappedCountries);
+        }
+      } catch (error) {
+        console.log("❌ Error fetching countries:", error);
+      }
+    };
+
+    fetchCountries();
+  }, [isScrolled]);
 
   const changeLanguages = async (lng: 'en' | 'ar') => {
     const locale = lng === 'ar' ? 'ar-AE' : 'en-US';
@@ -65,34 +100,43 @@ export default function Navbar({ username = "A", loading = false }) {
 
   return (
     <>
-      <View style={styles.container}>
+      <View style={[styles.container, isScrolled && styles.containerScrolled]}>
         <Image
           source={require("../../assets/logo.png")}
           style={styles.logo}
           resizeMode="contain"
         />
         <View style={styles.rightGroup}>
-
-          <View>
+          {isScrolled ? (
+            // Search icon when scrolled
             <TouchableOpacity
-              // style={styles.langButton}
-              onPress={() => setLangVisible(!langVisible)}
+              style={styles.flagContainer}
+              activeOpacity={0.7}
+              onPress={() => setShowDestinationModal(true)}
             >
-              {/* <Text style={styles.langText}>{i18n.language.toUpperCase()}</Text> */}
-              <Icon name="language" size={ScaleFont(25)} color="#0087FA" />
+              <Icon name="search" size={ScaleFont(20)} color="#0087FA" />
             </TouchableOpacity>
+          ) : (
+            // Language switcher when not scrolled
+            <View>
+              <TouchableOpacity
+                onPress={() => setLangVisible(!langVisible)}
+              >
+                <Icon name="language" size={ScaleFont(25)} color="#0087FA" />
+              </TouchableOpacity>
 
-            {langVisible && (
-              <View style={styles.langDropdown}>
-                <TouchableOpacity onPress={() => changeLanguages("en")} style={styles.langOption}>
-                  <Text>English</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => changeLanguages("ar")} style={styles.langOption}>
-                  <Text>العربية</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </View>
+              {langVisible && (
+                <View style={styles.langDropdown}>
+                  <TouchableOpacity onPress={() => changeLanguages("en")} style={styles.langOption}>
+                    <Text>English</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => changeLanguages("ar")} style={styles.langOption}>
+                    <Text>العربية</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </View>
+          )}
 
           <TouchableOpacity
             style={styles.flagContainer}
@@ -108,9 +152,6 @@ export default function Navbar({ username = "A", loading = false }) {
 
           {/* Profile Button with Blue Dot */}
           <View style={styles.profileWrapper}>
-            {/* <TouchableRipple borderless style={styles.profileButton}>
-              <Text style={styles.profileText}>{initial}</Text>
-            </TouchableRipple> */}
             <TouchableOpacity
               style={styles.flagContainer}
               activeOpacity={0.7}
@@ -127,7 +168,7 @@ export default function Navbar({ username = "A", loading = false }) {
         </View>
       </View>
 
-      {/* Modal */}
+      {/* Nationality Residency Modal */}
       <NationalityResidencyModal
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
@@ -136,15 +177,21 @@ export default function Navbar({ username = "A", loading = false }) {
           if (data?.residency?.flag) setResidencyFlag(data.residency.flag);
         }}
       />
-      onUpdate={() => {
-        // reload the flag immediately when user changes residency
-        (async () => {
-          const data = await getUserData();
-          if (data?.residency?.flag) setResidencyFlag(data.residency.flag);
-        })();
-      }}
 
-
+      {/* Search Destination Modal - Only render when scrolled */}
+      {isScrolled && (
+        <SearchDestinationModal
+          visible={showDestinationModal}
+          title='Search destination'
+          destinations={countries}
+          onClose={() => setShowDestinationModal(false)}
+          onSelect={(country) => {
+            setShowDestinationModal(false);
+            navigation.navigate("CountryScreen", { selectedCountry: country });
+          }}
+          isRequestDestination={false}
+        />
+      )}
     </>
   );
 }
@@ -157,6 +204,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+  },
+  containerScrolled: {
+    paddingTop: ScaleFont(10),
+    paddingBottom: ScaleFont(20),
   },
   langText: {
     fontSize: ScaleFont(12),
