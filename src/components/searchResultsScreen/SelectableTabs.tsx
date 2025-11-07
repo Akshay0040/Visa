@@ -41,9 +41,19 @@ const SelectableTabs: React.FC<Props> = ({
     useEffect(() => {
         if (selectedTab !== undefined && selectedTab !== selected) {
             setSelected(selectedTab);
-            if (selectedTab) requestAnimationFrame(() => scrollToTab(selectedTab));
         }
     }, [selectedTab]);
+
+    // ✅ Scroll to selected tab when it changes or on mount
+    useEffect(() => {
+        if (selectedTab && tabs.length > 0) {
+            // Use a small delay to ensure tabs are laid out
+            const timer = setTimeout(() => {
+                scrollToTab(selectedTab);
+            }, 100);
+            return () => clearTimeout(timer);
+        }
+    }, [selectedTab, tabs.length]);
 
 
     const handlePress = (id: string) => {

@@ -32,9 +32,9 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
     const [loading, setLoading] = useState(false);
      const { t } = useTranslation();
 
-    // ✅ Fetch countries from API
+    // ✅ Fetch countries from API and match with stored data
     useEffect(() => {
-        const fetchCountries = async () => {
+        const fetchCountriesAndMatchStored = async () => {
             setLoading(true);
             try {
                 const result: any = await ApiService.request("countries/all", "", "GET");
@@ -53,6 +53,41 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                     }));
 
                     setCountries(mapped);
+
+                    // ✅ After fetching countries, match stored data with localized names
+                    const storedData = await getUserData();
+                    
+                    if (storedData.nationality && storedData.nationality.code) {
+                        // Find matching country by code to get localized nationality name
+                        const matchedNationality = mapped.find(
+                            (c) => c.code === storedData.nationality.code
+                        );
+                        if (matchedNationality) {
+                            setSelectedNationality({
+                                ...matchedNationality,
+                                name: matchedNationality.nationality, // Use localized nationality name
+                            });
+                        } else {
+                            // Fallback to stored data if not found
+                            setSelectedNationality(storedData.nationality);
+                        }
+                    }
+
+                    if (storedData.residency && storedData.residency.code) {
+                        // Find matching country by code to get localized residency name
+                        const matchedResidency = mapped.find(
+                            (c) => c.code === storedData.residency.code
+                        );
+                        if (matchedResidency) {
+                            setSelectedResidency({
+                                ...matchedResidency,
+                                name: matchedResidency.residency, // Use localized residency name
+                            });
+                        } else {
+                            // Fallback to stored data if not found
+                            setSelectedResidency(storedData.residency);
+                        }
+                    }
                 } else {
                     console.warn("⚠️ Invalid countries response:", result);
                 }
@@ -63,25 +98,21 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
             }
         };
 
-        if (visible) fetchCountries(); // ✅ fetch only when modal opens
-    }, [visible]);
-
-    // ✅ Load previously saved user data
-    useEffect(() => {
-        const loadStoredUserData = async () => {
-            const data = await getUserData();
-            if (data.nationality) setSelectedNationality(data.nationality);
-            if (data.residency) setSelectedResidency(data.residency);
-        };
-        if (visible) loadStoredUserData();
+        if (visible) fetchCountriesAndMatchStored(); // ✅ fetch only when modal opens
     }, [visible]);
 
     // ✅ Handle country select
     const handleCountrySelect = (country: Country) => {
         if (countryModalType === "nationality") {
-            setSelectedNationality(country);
+            setSelectedNationality({
+                ...country,
+                name: country.nationality, // Set name to localized nationality
+            });
         } else {
-            setSelectedResidency(country);
+            setSelectedResidency({
+                ...country,
+                name: country.residency, // Set name to localized residency
+            });
         }
         setCountryModalVisible(false);
     };
@@ -148,7 +179,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                                 )}
                                 <Text style={styles.inputText} numberOfLines={1}>
                                     {selectedNationality
-                                        ? selectedNationality.name
+                                        ? selectedNationality.name || selectedNationality.nationality
                                         : loading
                                             ? "Loading..."
                                             : t("select_nationality")}
@@ -175,7 +206,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                                 )}
                                 <Text style={styles.inputText} numberOfLines={1}>
                                     {selectedResidency
-                                        ? selectedResidency.name
+                                        ? selectedResidency.name || selectedResidency.residency
                                         : loading
                                             ? "Loading..."
                                             : t("select_residency")}

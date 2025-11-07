@@ -73,7 +73,7 @@ const DestinationGrid: React.FC<Props> = ({
                                         resizeMode="stretch"
                                     />
                                 )}
-                                <Text style={styles.text}>{nationality.name} {t('passport')}</Text>
+                                <Text style={styles.text}>{nationality.name || nationality.nationality} {t('passport')}</Text>
                             </View>
                         )}
 
@@ -88,7 +88,7 @@ const DestinationGrid: React.FC<Props> = ({
                                         resizeMode="stretch"
                                     />
                                 )}
-                                <Text style={styles.text}>{t('resident_in')} {residency.name}</Text>
+                                <Text style={styles.text}>{t('resident_in')} {residency.name || residency.residency}</Text>
                             </View>
                         )}
                     </View>

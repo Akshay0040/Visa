@@ -129,8 +129,17 @@ const OnBoardingScreen: React.FC = () => {
 
     // ✅ Handle selection
     const handleSelectCountry = (country: Country) => {
-        if (selecting === "nationality") setNationality(country);
-        else setResidency(country);
+        if (selecting === "nationality") {
+            setNationality({
+                ...country,
+                name: country.nationality, // Set name to localized nationality
+            });
+        } else {
+            setResidency({
+                ...country,
+                name: country.residency, // Set name to localized residency
+            });
+        }
         setModalVisible(false);
     };
 
@@ -184,7 +193,7 @@ const OnBoardingScreen: React.FC = () => {
                                 <>
                                     <Image source={{ uri: nationality.flag }} style={styles.flag} />
                                     <Text style={styles.inputText} numberOfLines={1}>
-                                        {nationality.name}
+                                        {nationality.name || nationality.nationality}
                                     </Text>
                                 </>
                             ) : (
@@ -218,7 +227,7 @@ const OnBoardingScreen: React.FC = () => {
                                 <>
                                     <Image source={{ uri: residency.flag }} style={styles.flag} />
                                     <Text style={styles.inputText} numberOfLines={1}>
-                                        {residency.name}
+                                        {residency.name || residency.residency}
                                     </Text>
                                 </>
                             ) : (

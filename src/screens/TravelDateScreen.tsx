@@ -265,9 +265,10 @@ import {
     Image,
     ScrollView,
     StyleSheet,
+    I18nManager,
 } from "react-native";
 import { useNavigation, useRoute, RouteProp, useFocusEffect } from "@react-navigation/native";
-import { getUserData } from "../utils/onBoardStorage";
+import { useLocalizedUserData } from "../hooks/useLocalizedUserData";
 import visaDestinations from "../visaData/mockVisaData.json";
 import { useFilteredDestinations } from "../hooks/useFilteredDestinations";
 import SelectableTabs from "../components/searchResultsScreen/SelectableTabs";
@@ -284,7 +285,7 @@ const TravelDateScreen = () => {
     const initialTabFromHome = route.params?.initialTab?.toLowerCase() || "instantwith2week";
     const selectedDateFromHome = route.params?.selectedDate;
     const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     // Tabs for travel date filter
     const travelTabs = [
@@ -297,8 +298,8 @@ const TravelDateScreen = () => {
     const [headerDateRange, setHeaderDateRange] = useState<string>("");
     const [selectedCalendarDate, setSelectedCalendarDate] = useState<Date | null>(null);
 
-    const [nationality, setNationality] = useState<any>(null);
-    const [residency, setResidency] = useState<any>(null);
+    // ✅ Use localized user data hook (updates when language changes)
+    const { nationality, residency } = useLocalizedUserData();
 
     const filteredData = useFilteredDestinations(
         visaDestinations,
@@ -306,20 +307,26 @@ const TravelDateScreen = () => {
         selectedTab
     );
 
-    // Helper: format date nicely
+    // Helper: format date nicely with localization
     const formatDate = (date: Date, includeDay = false) => {
-        const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-        const months = [
-            "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-        ];
-        const day = date.getDate();
-        const month = months[date.getMonth()];
-        const year = date.getFullYear().toString().slice(-2);
-
-        return includeDay
-            ? `${weekdays[date.getDay()]}, ${day} ${month} ${year}`
-            : `${day} ${month} ${year}`;
+        const locale = i18n.language === 'ar' ? 'ar-AE' : 'en-US';
+        
+        if (includeDay) {
+            // Format: "Thu, 16 Oct 2025" or Arabic equivalent
+            return date.toLocaleDateString(locale, {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        } else {
+            // Format: "16 Oct 2025" or Arabic equivalent
+            return date.toLocaleDateString(locale, {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
     };
 
     // 🆕 Helper: Determine tab based on date difference from today
@@ -400,22 +407,18 @@ const TravelDateScreen = () => {
         }, 0);
     }, [route.params?.initialTab]);
 
-    // Update header when tab changes
+    // Update header when tab changes or language changes
     useEffect(() => {
         if (!selectedCalendarDate) {
             setHeaderDateRange(getDateRangeForTab(selectedTab));
+        } else {
+            // Reformat the selected date with new language
+            const formatted = formatDate(selectedCalendarDate, true);
+            setHeaderDateRange(formatted);
         }
-    }, [selectedTab, selectedCalendarDate]);
+    }, [selectedTab, selectedCalendarDate, i18n.language]);
 
-    // Load user nationality/residency
-    useEffect(() => {
-        const fetchUserData = async () => {
-            const { nationality, residency } = await getUserData();
-            setNationality(nationality);
-            setResidency(residency);
-        };
-        fetchUserData();
-    }, []);
+    // ✅ Nationality and residency are now loaded via useLocalizedUserData hook
 
     // Set today's date by default
     useEffect(() => {
@@ -455,7 +458,7 @@ const TravelDateScreen = () => {
                     <TouchableOpacity onPress={() => navigation.goBack()}>
                         <Image
                             source={require("../assets/back_arrow_black.png")}
-                            style={styles.backIcon}
+                            style={[styles.backIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
                         />
                     </TouchableOpacity>
                     <Text style={styles.headerTitle}>

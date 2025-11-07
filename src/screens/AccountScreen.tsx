@@ -17,7 +17,7 @@ import { RootStackParamList } from '../navigations/AppNavigator';
 import { getAccountData, AccountData, MenuItem } from '../data/mockAccountData';
 import FooterSection from '../components/homescreen/FooterSection';
 import type { FooterData } from '../services/visaInfoService';
-import { getUserData } from '../utils/onBoardStorage';
+import { useLocalizedUserData } from '../hooks/useLocalizedUserData';
 import { useTranslation } from 'react-i18next';
 
 type AccountScreenNavigationProp = NativeStackNavigationProp<
@@ -32,24 +32,13 @@ const AccountScreen: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false); // Toggle this to test different states
   const [footerData, setFooterData] = useState<FooterData | null>(null);
-  const [nationality, setNationality] = useState<any>(null);
-  const [residency, setResidency] = useState<any>(null);
+  // ✅ Use localized user data hook (updates when language changes)
+  const { nationality, residency } = useLocalizedUserData();
 
   useEffect(() => {
     loadAccountData();
     loadFooterData();
-    loadUserNationalityResidency();
   }, [isAuthenticated]);
-
-  const loadUserNationalityResidency = async () => {
-    try {
-      const userData = await getUserData();
-      if (userData.nationality) setNationality(userData.nationality);
-      if (userData.residency) setResidency(userData.residency);
-    } catch (error) {
-      console.error('Error loading nationality/residency:', error);
-    }
-  };
 
   const getFlagUrl = (countryCode: string) => {
     if (!countryCode) return '';

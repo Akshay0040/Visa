@@ -5,7 +5,8 @@
         "price": "₹2100",
         "time": "In 2 days",
         "image": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f",
-        "visaType": "evisa"
+        "visaType": "evisa",
+        "code": "EVIS"
     },
     {
         "id": "2",
@@ -13,7 +14,8 @@
         "price": "₹2100",
         "time": "In 5 days",
         "image": "https://images.unsplash.com/photo-1548013146-72479768bada",
-        "visaType": "evisa"
+        "visaType": "evisa",
+        "code": "EVIS"
     },
     {
         "id": "3",
@@ -21,7 +23,8 @@
         "price": "₹2100",
         "time": "In 7 days",
         "image": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34",
-        "visaType": "evisa"
+        "visaType": "evisa",
+        "code": "EVIS"
     },
     {
         "id": "4",
@@ -29,7 +32,8 @@
         "price": "₹2100",
         "time": "In 9 days",
         "image": "https://images.unsplash.com/photo-1509358271058-acd22cc93898",
-        "visaType": "evisa"
+        "visaType": "evisa",
+        "code": "EVIS"
     },
     {
         "id": "5",
@@ -37,7 +41,8 @@
         "price": "₹2100",
         "time": "In 7 days",
         "image": "https://images.unsplash.com/photo-1528909514045-2fa4ac7a08ba",
-        "visaType": "evisa"
+        "visaType": "evisa",
+        "code": "EVIS"
     },
     {
         "id": "6",
@@ -45,7 +50,8 @@
         "price": "₹2100",
         "time": "In 1 days",
         "image": "https://images.unsplash.com/photo-1554774853-719586f82d77",
-        "visaType": "evisa"
+        "visaType": "evisa",
+        "code": "EVIS"
     },
     {
         "id": "7",
@@ -53,7 +59,8 @@
         "price": "₹2100",
         "time": "In 2 days",
         "image": "https://images.unsplash.com/photo-1508697014387-db70aad34f4b",
-        "visaType": "evisa"
+        "visaType": "evisa",
+        "code": "EVIS"
     },
     {
         "id": "8",
@@ -61,7 +68,8 @@
         "price": "₹2100",
         "time": "In 8 days",
         "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
-        "visaType": "evisa"
+        "visaType": "evisa",
+        "code": "EVIS"
     },
     {
         "id": "9",
@@ -69,7 +77,8 @@
         "price": "₹2100",
         "time": "In 9 days",
         "image": "https://images.unsplash.com/photo-1505761671935-60b3a7427bad",
-        "visaType": "evisa"
+        "visaType": "electronictravelauthorization",
+        "code": "ETA"
     },
     {
         "id": "10",
@@ -77,7 +86,8 @@
         "price": "₹2100",
         "time": "In 2 days",
         "image": "https://images.unsplash.com/photo-1501594907352-04cda38ebc29",
-        "visaType": "evisa"
+        "visaType": "electronictravelauthorization",
+        "code": "ETA"
     },
     {
         "id": "11",
@@ -85,7 +95,8 @@
         "price": "₹2100",
         "time": "In 9 days",
         "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
-        "visaType": "visaonarrival"
+        "visaType": "visaonarrival",
+        "code": "VOA"
     },
     {
         "id": "12",
@@ -93,7 +104,8 @@
         "price": "₹2100",
         "time": "In 3 days",
         "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
-        "visaType": "visaonarrival"
+        "visaType": "visaonarrival",
+        "code": "VOA"
     },
     {
         "id": "13",
@@ -101,7 +113,8 @@
         "price": "₹2100",
         "time": "In 3 days",
         "image": "https://images.unsplash.com/photo-1504215680853-026ed2a45def",
-        "visaType": "stickervisa"
+        "visaType": "stickervisa",
+        "code": "STKR"
     },
     {
         "id": "14",
@@ -109,6 +122,7 @@
         "price": "₹2100",
         "time": "In 1 day",
         "image": "https://images.unsplash.com/photo-1469474968028-56623f02e42e",
-        "visaType": "stickervisa"
+        "visaType": "stickervisa",
+        "code": "STKR"
     }
 ]
