@@ -1,0 +1,29 @@
+name: iOS App Store Preflight
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - qa
+      - main
+
+jobs:
+  validate-app-store-readiness:
+    runs-on: macos-14
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Display tool versions
+        run: |
+          python3 --version
+          xcodebuild -version
+          which sips
+          sips --help | head -n 1 || true
+
+      - name: Run App Store validation script
+        working-directory: ios
+        run: |
+          python3 scripts/app_store_validation.py --verbose
