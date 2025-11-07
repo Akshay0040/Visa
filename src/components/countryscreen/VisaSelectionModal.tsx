@@ -13,9 +13,10 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
-import visaSelectionMockData from '../../data/visaSelectionMockData.json';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import ApiService from '../../services/ApiService';
+import visaSelectionMockData from '../../data/visaSelectionMockData.json';
 
 interface VisaOption {
   id: string;
@@ -48,7 +49,9 @@ interface Props {
   onVisaUpdate: (visa: VisaDetails) => void;
   currentSelections?: Record<string, string>;
   onShowToast?: () => void;
-  countryName: string
+  countryName: string;
+  entityId: string;
+  isoCode2: string;
 }
 
 // NEW: Shimmer Component
@@ -94,6 +97,34 @@ const ShimmerPlaceholder: React.FC<{ width: number; height: number }> = ({
   );
 };
 
+interface VisaSkuResponse {
+  entityId: string;
+  skuId: string;
+  code: string;
+  isoCode2: string;
+  purposeCode: string;
+  stayDuration: string;
+  validity: string;
+  entryType: string;
+  mode: string;
+  skuPricing: number;
+  status: string;
+  deliveryDate: string;
+  stayWindow?: string;
+}
+
+interface ApiResponse {
+  context: {
+    statusCode: number;
+    trackingId: string;
+    message: string;
+    tte: any;
+    transactionId: string;
+  };
+  response: VisaSkuResponse[];
+  error: any;
+}
+
 const VisaSelectionModal: React.FC<Props> = ({
   visible,
   onClose,
@@ -101,7 +132,9 @@ const VisaSelectionModal: React.FC<Props> = ({
   onVisaUpdate,
   currentSelections,
   onShowToast,
-  countryName
+  countryName,
+  entityId,
+  isoCode2,
 }) => {
   const [selectedOptions, setSelectedOptions] = useState<
     Record<string, string>
@@ -120,9 +153,207 @@ const VisaSelectionModal: React.FC<Props> = ({
   >({});
   const { t } = useTranslation();
   const [previewVisa, setPreviewVisa] = useState<VisaDetails>(currentVisa);
+  const [visaCategories, setVisaCategories] = useState<VisaCategory[]>([]);
+  const [apiLoading, setApiLoading] = useState(false);
+  const [visaSkus, setVisaSkus] = useState<VisaSkuResponse[]>([]);
 
-  // Load data from mock data file
-  const visaCategories: VisaCategory[] = visaSelectionMockData.visaCategories;
+  // Fetch visa options from API
+  const fetchVisaOptions = async () => {
+    if (!entityId || !isoCode2) return;
+    
+    setApiLoading(true);
+    setError(null);
+    
+    try {
+      const endpoint = `v1/sku/visaselection?entityId=${entityId}&isoCode2=${isoCode2}`;
+      const response = await ApiService.request<ApiResponse>(
+        endpoint,
+        {},
+        'GET'
+      );
+
+      if (response?.context?.statusCode === 200 && Array.isArray(response.response)) {
+        setVisaSkus(response.response);
+        const categories = markAvailableOptionsFromApi(response.response);
+        setVisaCategories(categories);
+      } else {
+        throw new Error('Invalid API response');
+      }
+    } catch (err: any) {
+      console.error('Error fetching visa options:', err);
+      setError(err?.message || 'Failed to load visa options. Please try again.');
+    } finally {
+      setApiLoading(false);
+    }
+  };
+
+  // Map API response to mark available options in existing categories and add missing ones
+  const markAvailableOptionsFromApi = (skus: VisaSkuResponse[]): VisaCategory[] => {
+    // Start with all original categories from mock data
+    const baseCategories: VisaCategory[] = JSON.parse(JSON.stringify(visaSelectionMockData.visaCategories));
+
+    // Extract available values from API
+    const availablePurposes = new Map<string, string>(); // value -> label
+    const availableDurations = new Map<string, string>(); // value -> label
+    const availableValidities = new Map<string, string>(); // value -> label
+    const availableEntries = new Map<string, string>(); // value -> label
+    const availableWindows = new Map<string, string>(); // value -> label
+
+    skus.forEach(sku => {
+      // Extract purpose (Tourist Visa -> tourist)
+      const purposeLower = sku.purposeCode.toLowerCase();
+      if (purposeLower.includes('tourist')) {
+        availablePurposes.set('tourist', 'Tourist');
+      } else if (purposeLower.includes('business')) {
+        availablePurposes.set('business', 'Business');
+      } else if (purposeLower.includes('medical')) {
+        availablePurposes.set('medical', 'Medical');
+      } else if (purposeLower.includes('transit')) {
+        availablePurposes.set('transit', 'Transit');
+      }
+
+      // Extract duration (30 Days -> 30)
+      const durationMatch = sku.stayDuration.match(/\d+/);
+      if (durationMatch) {
+        const durationValue = durationMatch[0];
+        availableDurations.set(durationValue, `Up to ${durationValue} days`);
+      }
+
+      // Extract validity (90 Days Validity -> 90)
+      const validityMatch = sku.validity.match(/\d+/);
+      if (validityMatch) {
+        const validityValue = validityMatch[0];
+        availableValidities.set(validityValue, `${validityValue} days`);
+      }
+
+      // Extract entry type (Single Entry -> single)
+      const entryLower = sku.entryType.toLowerCase();
+      if (entryLower.includes('single')) {
+        availableEntries.set('single', 'Single');
+      } else if (entryLower.includes('multiple')) {
+        availableEntries.set('multiple', 'Multiple');
+      }
+
+      // Extract stay window (e.g., "90 days within 180 days (rolling)" -> 90)
+      if (sku.stayWindow) {
+        const windowMatch = sku.stayWindow.match(/\d+/);
+        if (windowMatch) {
+          const windowValue = windowMatch[0];
+          // Use the full stayWindow text as label, or create a label
+          availableWindows.set(windowValue, sku.stayWindow);
+        }
+      }
+    });
+
+    // Mark options as available and add missing ones from API
+    return baseCategories.map(category => {
+      const existingOptionValues = new Set(category.options.map(opt => opt.value));
+      const updatedOptions = [...category.options];
+
+      if (category.id === 'purpose') {
+        // Mark existing options as available
+        updatedOptions.forEach(option => {
+          option.available = availablePurposes.has(option.value);
+        });
+        // Add missing options from API
+        availablePurposes.forEach((label, value) => {
+          if (!existingOptionValues.has(value)) {
+            updatedOptions.push({
+              id: value,
+              label,
+              value,
+              available: true,
+            });
+          }
+        });
+      } else if (category.id === 'duration') {
+        // Mark existing options as available
+        updatedOptions.forEach(option => {
+          option.available = availableDurations.has(option.value);
+        });
+        // Add missing options from API
+        availableDurations.forEach((label, value) => {
+          if (!existingOptionValues.has(value)) {
+            updatedOptions.push({
+              id: value,
+              label,
+              value,
+              available: true,
+            });
+          }
+        });
+        // Sort by value (numeric)
+        updatedOptions.sort((a, b) => parseInt(a.value) - parseInt(b.value));
+      } else if (category.id === 'validity') {
+        // Mark existing options as available
+        updatedOptions.forEach(option => {
+          option.available = availableValidities.has(option.value);
+        });
+        // Add missing options from API
+        availableValidities.forEach((label, value) => {
+          if (!existingOptionValues.has(value)) {
+            updatedOptions.push({
+              id: value,
+              label,
+              value,
+              available: true,
+            });
+          }
+        });
+        // Sort by value (numeric)
+        updatedOptions.sort((a, b) => parseInt(a.value) - parseInt(b.value));
+      } else if (category.id === 'entry') {
+        // Mark existing options as available
+        updatedOptions.forEach(option => {
+          option.available = availableEntries.has(option.value);
+        });
+        // Add missing options from API
+        availableEntries.forEach((label, value) => {
+          if (!existingOptionValues.has(value)) {
+            updatedOptions.push({
+              id: value,
+              label,
+              value,
+              available: true,
+            });
+          }
+        });
+      } else if (category.id === 'window') {
+        // Mark existing options as available based on API data
+        updatedOptions.forEach(option => {
+          option.available = availableWindows.has(option.value);
+        });
+        // Add missing options from API
+        availableWindows.forEach((label, value) => {
+          if (!existingOptionValues.has(value)) {
+            updatedOptions.push({
+              id: value,
+              label,
+              value,
+              available: true,
+            });
+          }
+        });
+        // Sort by value (numeric)
+        updatedOptions.sort((a, b) => parseInt(a.value) - parseInt(b.value));
+      }
+
+      return {
+        ...category,
+        options: updatedOptions,
+      };
+    });
+  };
+
+  // Find matching SKU from API response based on selections
+  const findMatchingSku = (options: Record<string, string>): VisaSkuResponse | null => {
+    return visaSkus.find(sku => {
+      const purposeMatch = sku.purposeCode.toLowerCase().includes(options.purpose);
+      const durationMatch = sku.stayDuration.includes(options.duration);
+      const entryMatch = sku.entryType.toLowerCase().includes(options.entry);
+      return purposeMatch && durationMatch && entryMatch;
+    }) || null;
+  };
 
   // NEW: Parse current visa to extract selections
   const parseVisaToSelections = (visa: VisaDetails): Record<string, string> => {
@@ -175,55 +406,90 @@ const VisaSelectionModal: React.FC<Props> = ({
     return defaultSelections;
   };
 
-  // Pricing and details logic based on mock data
+  // Pricing and details logic based on API data
   const calculateVisaDetails = (
     options: Record<string, string>,
   ): VisaDetails => {
-    const { basePrice, modifiers, processingTimes } =
-      visaSelectionMockData.pricingRules;
-    let price = basePrice;
+    // Find matching SKU from API
+    const matchingSku = findMatchingSku(options);
+    
+    if (matchingSku) {
+      // Use data from API
+      const price = matchingSku.skuPricing;
+      const deliveryDate = new Date(matchingSku.deliveryDate);
+      
+      // Calculate processing days (difference between today and delivery date)
+      const today = new Date();
+      const processingDays = Math.ceil(
+        (deliveryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+      );
 
-    // Apply price modifiers from mock data
-    Object.entries(modifiers).forEach(([category, categoryModifiers]) => {
-      const selectedValue = options[category];
-      if (
-        selectedValue &&
-        categoryModifiers[selectedValue as keyof typeof categoryModifiers] !==
-          undefined
-      ) {
-        price +=
-          categoryModifiers[selectedValue as keyof typeof categoryModifiers];
+      // Format delivery date as "Get on 10 Nov 2025"
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const day = deliveryDate.getDate();
+      const month = months[deliveryDate.getMonth()];
+      const year = deliveryDate.getFullYear();
+      const formattedDate = `Get on ${day} ${month} ${year}`;
+
+      // Format visa type
+      const purposeLabel = matchingSku.purposeCode.replace(' Visa', '');
+      // Extract duration number and format as "X days stay"
+      const durationMatch = matchingSku.stayDuration.match(/\d+/);
+      const durationText = durationMatch ? `${durationMatch[0]} days stay` : matchingSku.stayDuration;
+      // Format entry type (Single Entry -> Single entry)
+      const entryText = matchingSku.entryType.charAt(0) + matchingSku.entryType.slice(1).toLowerCase();
+
+      // Format validity as "Validity: 90days"
+      const validityMatch = matchingSku.validity.match(/\d+/);
+      const validityNumber = validityMatch ? validityMatch[0] : '0';
+      const formattedValidity = `Validity: ${validityNumber} days`;
+
+      // Format stay window (Stay window selection)
+      let formattedStayValidity = '';
+      if (options.window) {
+        const windowCategory = visaCategories.find(cat => cat.id === 'window');
+        if (windowCategory) {
+          const windowOption = windowCategory.options.find(opt => opt.value === options.window);
+          if (windowOption) {
+            formattedStayValidity = windowOption.label;
+          }
+        }
       }
-    });
 
-    const processingDays =
-      (processingTimes as any)[options.purpose] || processingTimes.default;
-    const getDate = new Date();
-    getDate.setDate(getDate.getDate() + processingDays);
+      return {
+        price: `₹${price}`,
+        visaType: `${purposeLabel} e-Visa • ${durationText} • ${entryText}`,
+        getDate: formattedDate,
+        validity: formattedValidity,
+        processingTime: `${processingDays > 0 ? processingDays : 3} days`,
+        stayValidity: formattedStayValidity,
+      };
+    }
 
-    const validWindowOptions = getValidOptions('window', options);
-    const stayWindowOption = validWindowOptions.find(
-      opt => opt.value === options.window && !opt.disabled,
-    );
+    // Fallback if no matching SKU found
+    const purposeLabel = options.purpose.charAt(0).toUpperCase() + options.purpose.slice(1);
+    const entryLabel = options.entry.charAt(0).toUpperCase() + options.entry.slice(1);
+    const fallbackDate = new Date();
+    fallbackDate.setDate(fallbackDate.getDate() + 3);
+    
+    // Format fallback date as "Get on 10 Nov 2025"
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const day = fallbackDate.getDate();
+    const month = months[fallbackDate.getMonth()];
+    const year = fallbackDate.getFullYear();
+    const formattedFallbackDate = `Get on ${day} ${month} ${year}`;
 
     return {
-      price: `₹${price}`,
-      visaType: `${
-        options.purpose.charAt(0).toUpperCase() + options.purpose.slice(1)
-      } e-Visa • ${options.duration} days • ${
-        options.entry.charAt(0).toUpperCase() + options.entry.slice(1)
-      } Entry`,
-      getDate: `Get on ${getDate.getDate()} ${getDate.toLocaleDateString(
-        'en-US',
-        { month: 'short' },
-      )} ${getDate.getFullYear()}`,
+      price: `₹0`,
+      visaType: `${purposeLabel} e-Visa • ${options.duration} days • ${entryLabel} Entry`,
+      getDate: formattedFallbackDate,
       validity: `Validity: ${options.validity} days`,
-      processingTime: `${processingDays} days`,
-      stayValidity: stayWindowOption ? stayWindowOption.label : '',
+      processingTime: `3 days`,
+      stayValidity: `Up to ${options.duration} days`,
     };
   };
 
-  // Filter valid combinations based on mock data availability
+  // Filter valid combinations based on API data availability
   const getValidOptions = (
     categoryId: string,
     currentSelections: Record<string, string>,
@@ -232,12 +498,18 @@ const VisaSelectionModal: React.FC<Props> = ({
     if (!category) return [];
 
     return category.options.map(option => {
-      // Check if option is available in mock data
-      const isAvailable = option.available;
+      // Check if this option combination exists in API data
+      const testSelections = { ...currentSelections, [categoryId]: option.value };
+      const hasMatchingSku = findMatchingSku(testSelections) !== null;
+      
+      // Option is disabled if:
+      // 1. It's not available from API (available: false)
+      // 2. OR no matching SKU exists for this combination
+      // Note: For window category, since API doesn't provide window info, 
+      // we still check if selecting it results in a valid SKU combination
+      let disabled = !option.available || !hasMatchingSku;
 
-      // Additional business logic for valid combinations
-      let disabled = !isAvailable;
-
+      // Keep original business logic for valid combinations
       if (
         categoryId === 'duration' &&
         currentSelections.purpose === 'transit' &&
@@ -300,14 +572,170 @@ const VisaSelectionModal: React.FC<Props> = ({
     setPreviewVisa(currentVisa);
   };
 
-  // UPDATED: Initialize with current visa selections when modal opens
+  // UPDATED: Fetch visa options and initialize when modal opens
   useEffect(() => {
     if (visible) {
+      // Initialize with base categories from mock data first
+      const baseCategories: VisaCategory[] = JSON.parse(JSON.stringify(visaSelectionMockData.visaCategories));
+      setVisaCategories(baseCategories);
+      
+      fetchVisaOptions();
       const initialSelections = parseVisaToSelections(currentVisa);
       setSelectedOptions(initialSelections);
       setPreviewVisa(currentVisa);
     }
-  }, [visible, currentVisa]);
+  }, [visible, currentVisa, entityId, isoCode2]);
+
+  // Helper to extract selections from SKU
+  const extractSelectionsFromSku = (sku: VisaSkuResponse): Record<string, string> => {
+    const selections: Record<string, string> = {};
+    
+    // Extract purpose
+    const purposeLower = sku.purposeCode.toLowerCase();
+    if (purposeLower.includes('tourist')) selections.purpose = 'tourist';
+    else if (purposeLower.includes('business')) selections.purpose = 'business';
+    else if (purposeLower.includes('medical')) selections.purpose = 'medical';
+    else if (purposeLower.includes('transit')) selections.purpose = 'transit';
+    
+    // Extract duration
+    const durationMatch = sku.stayDuration.match(/\d+/);
+    if (durationMatch) selections.duration = durationMatch[0];
+    
+    // Extract validity
+    const validityMatch = sku.validity.match(/\d+/);
+    if (validityMatch) selections.validity = validityMatch[0];
+    
+    // Extract entry type
+    const entryLower = sku.entryType.toLowerCase();
+    if (entryLower.includes('single')) selections.entry = 'single';
+    else if (entryLower.includes('multiple')) selections.entry = 'multiple';
+    
+    return selections;
+  };
+
+  // Update selections when API data loads - auto-select matching option from API
+  useEffect(() => {
+    if (visaSkus.length > 0 && visible && visaCategories.length > 0) {
+      // Try to find a matching SKU for current visa
+      const currentSelections = parseVisaToSelections(currentVisa);
+      const matchingSku = findMatchingSku(currentSelections);
+      
+      if (matchingSku) {
+        // Update selections with exact values from API (auto-select)
+        const apiSelections = extractSelectionsFromSku(matchingSku);
+        // Preserve window selection if it exists
+        if (currentSelections.window) {
+          apiSelections.window = currentSelections.window;
+        }
+        setSelectedOptions(apiSelections);
+        
+        // Update preview visa with API data
+        const deliveryDate = new Date(matchingSku.deliveryDate);
+        const today = new Date();
+        const processingDays = Math.ceil(
+          (deliveryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+        );
+        const purposeLabel = matchingSku.purposeCode.replace(' Visa', '');
+        // Extract duration number and format as "X days stay"
+        const durationMatch = matchingSku.stayDuration.match(/\d+/);
+        const durationText = durationMatch ? `${durationMatch[0]} days stay` : matchingSku.stayDuration;
+        // Format entry type (Single Entry -> Single entry)
+        const entryText = matchingSku.entryType.charAt(0) + matchingSku.entryType.slice(1).toLowerCase();
+        
+        // Format delivery date as "Get on 10 Nov 2025"
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const day = deliveryDate.getDate();
+        const month = months[deliveryDate.getMonth()];
+        const year = deliveryDate.getFullYear();
+        const formattedDate = `Get on ${day} ${month} ${year}`;
+        
+        // Format validity as "Validity: 90days"
+        const validityMatch = matchingSku.validity.match(/\d+/);
+        const validityNumber = validityMatch ? validityMatch[0] : '0';
+        const formattedValidity = `Validity: ${validityNumber}days`;
+        
+        // Format stay window (Stay window selection)
+        let formattedStayValidity = '';
+        const windowCategory = visaCategories.find(cat => cat.id === 'window');
+        // Use preserved window from apiSelections, or fallback to currentSelections
+        const windowValue = apiSelections.window || currentSelections.window;
+        if (windowCategory && windowValue) {
+          const windowOption = windowCategory.options.find(opt => opt.value === windowValue);
+          if (windowOption) {
+            formattedStayValidity = windowOption.label;
+          }
+        }
+        
+        const updatedVisa: VisaDetails = {
+          price: `₹${matchingSku.skuPricing}`,
+          visaType: `${purposeLabel} e-Visa • ${durationText} • ${entryText}`,
+          getDate: formattedDate,
+          validity: formattedValidity,
+          processingTime: `${processingDays > 0 ? processingDays : 3} days`,
+          stayValidity: formattedStayValidity,
+        };
+        setPreviewVisa(updatedVisa);
+      } else {
+        // If no exact match, try to find first available SKU and auto-select it
+        if (visaSkus.length > 0) {
+          const firstSku = visaSkus[0];
+          const apiSelections = extractSelectionsFromSku(firstSku);
+          // Preserve window selection if it exists
+          if (currentSelections.window) {
+            apiSelections.window = currentSelections.window;
+          }
+          setSelectedOptions(apiSelections);
+          
+          // Update preview visa with first SKU data
+          const deliveryDate = new Date(firstSku.deliveryDate);
+          const today = new Date();
+          const processingDays = Math.ceil(
+            (deliveryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+          );
+          const purposeLabel = firstSku.purposeCode.replace(' Visa', '');
+          // Extract duration number and format as "X days stay"
+          const durationMatch = firstSku.stayDuration.match(/\d+/);
+          const durationText = durationMatch ? `${durationMatch[0]} days stay` : firstSku.stayDuration;
+          // Format entry type (Single Entry -> Single entry)
+          const entryText = firstSku.entryType.charAt(0) + firstSku.entryType.slice(1).toLowerCase();
+          
+          // Format delivery date as "Get on 10 Nov 2025"
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          const day = deliveryDate.getDate();
+          const month = months[deliveryDate.getMonth()];
+          const year = deliveryDate.getFullYear();
+          const formattedDate = `Get on ${day} ${month} ${year}`;
+          
+          // Format validity as "Validity: 90days"
+          const validityMatch = firstSku.validity.match(/\d+/);
+          const validityNumber = validityMatch ? validityMatch[0] : '0';
+          const formattedValidity = `Validity: ${validityNumber}days`;
+          
+          // Format stay window (Stay window selection)
+          let formattedStayValidity = '';
+          const windowCategory = visaCategories.find(cat => cat.id === 'window');
+          // Use preserved window from apiSelections, or fallback to currentSelections
+          const windowValue = apiSelections.window || currentSelections.window;
+          if (windowCategory && windowValue) {
+            const windowOption = windowCategory.options.find(opt => opt.value === windowValue);
+            if (windowOption) {
+              formattedStayValidity = windowOption.label;
+            }
+          }
+          
+          const updatedVisa: VisaDetails = {
+            price: `₹${firstSku.skuPricing}`,
+            visaType: `${purposeLabel} e-Visa • ${durationText} • ${entryText}`,
+            getDate: formattedDate,
+            validity: formattedValidity,
+            processingTime: `${processingDays > 0 ? processingDays : 3} days`,
+            stayValidity: formattedStayValidity,
+          };
+          setPreviewVisa(updatedVisa);
+        }
+      }
+    }
+  }, [visaSkus, visible, currentVisa, visaCategories]);
 
   const handleInfoPress = (categoryId: string) => {
     setShowInfo(showInfo === categoryId ? null : categoryId);
@@ -523,27 +951,27 @@ const VisaSelectionModal: React.FC<Props> = ({
               </View>
             )}
 
-            {/* NEW: Show shimmer when loading */}
-            {loading ? renderShimmer() : visaCategories.map(renderCategory)}
-
-            {/* Footer */}
-            <View style={styles.footer}>
-              <TouchableOpacity
-                style={[
-                  styles.continueButton,
-                  loading && styles.disabledButton,
-                ]}
-                onPress={handleContinue}
-                disabled={loading}
-              >
-                {loading ? (
-                  <ActivityIndicator color="#FFFFFF" size="small" />
-                ) : (
-                  <Text style={styles.continueButtonText}>{t('continue')}</Text>
-                )}
-              </TouchableOpacity>
-            </View>
+            {/* NEW: Show shimmer when loading API data or continue button */}
+            {(apiLoading || loading) ? renderShimmer() : visaCategories.map(renderCategory)}
           </ScrollView>
+
+          {/* Sticky Footer */}
+          <View style={styles.footer}>
+            <TouchableOpacity
+              style={[
+                styles.continueButton,
+                loading && styles.disabledButton,
+              ]}
+              onPress={handleContinue}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="#FFFFFF" size="small" />
+              ) : (
+                <Text style={styles.continueButtonText}>{t('continue')}</Text>
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     </Modal>
@@ -803,8 +1231,9 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
   },
   footer: {
+    paddingHorizontal: ScaleFont(20),
+    paddingTop: ScaleFont(10),
     paddingBottom: ScaleFont(20),
-    backgroundColor: '#FFFFFF',
   },
   continueButton: {
     backgroundColor: '#0080FF',
