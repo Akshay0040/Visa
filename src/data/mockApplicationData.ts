@@ -292,7 +292,7 @@ export const mockApplicationConfig: ApplicationConfig = {
         {
           id: "application-review",
           screenType: "review",
-          title: "Review your application",
+          title: "Review application",
           description: "Visa guaranteed on 11 Oct 2025",
           itinerary: {
             country: "Germany",

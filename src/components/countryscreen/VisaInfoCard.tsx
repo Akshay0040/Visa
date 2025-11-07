@@ -43,11 +43,11 @@ interface ApiResponse {
 }
 
 interface Props {
-  price: string;
-  visaType: string;
-  getDate: string;
-  validity: string;
-  stayValidity: string;
+  price?: string;
+  visaType?: string;
+  getDate?: string;
+  validity?: string;
+  stayValidity?: string;
   onVisaUpdate?: (visa: VisaDetails) => void;
   onShowToast?: () => void;
   countryName: string;
@@ -75,6 +75,7 @@ const VisaInfoCard: React.FC<Props> = ({
     processingTime: '3 days',
   });
   const [loading, setLoading] = useState(true);
+  const [hasData, setHasData] = useState(false);
 
   // NEW: Track current selections
   const [currentSelections, setCurrentSelections] = useState<
@@ -118,6 +119,7 @@ const VisaInfoCard: React.FC<Props> = ({
   useEffect(() => {
     const fetchInitialVisaData = async () => {
       if (!isoCode2) {
+        setHasData(false);
         setLoading(false);
         return;
       }
@@ -176,10 +178,17 @@ const VisaInfoCard: React.FC<Props> = ({
           // Extract and set selections from API data
           const apiSelections = extractSelectionsFromSku(firstSku);
           setCurrentSelections(apiSelections);
+          
+          // Mark that we have data
+          setHasData(true);
+        } else {
+          // No data available
+          setHasData(false);
         }
       } catch (err: any) {
         console.error('Error fetching initial visa data:', err);
-        // Keep default values if API fails
+        // No data available on error
+        setHasData(false);
       } finally {
         setLoading(false);
       }
@@ -245,6 +254,11 @@ const VisaInfoCard: React.FC<Props> = ({
 
   if (loading) {
     return <VisaInfoCardSkeleton />;
+  }
+
+  // Don't render anything if no data is available
+  if (!hasData) {
+    return null;
   }
 
   return (
