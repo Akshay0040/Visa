@@ -185,7 +185,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(12),
   },
   gif: {
-
     width: ScaleFont(40),   // adjust size as needed
     height: ScaleFont(30),
     margin: ScaleFont(3),
