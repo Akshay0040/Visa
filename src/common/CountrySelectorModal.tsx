@@ -51,6 +51,7 @@ const CountrySelectorModal: React.FC<Props> = ({
     setSearchQuery('');
     onClose();
   };
+  console.log("####Values",title)
 
   // Determine if we’re in nationality or residency mode based on title
   const isNationalityMode = title.toLowerCase().includes('nationality');
@@ -122,7 +123,14 @@ const CountrySelectorModal: React.FC<Props> = ({
             </View>
 
             {/* Search Bar */}
-            <View style={styles.searchContainer}>
+            <View style={[styles.searchContainer, I18nManager.isRTL && styles.searchContainerRTL]}>
+              {I18nManager.isRTL && (
+                <Image
+                  source={require('../assets/search_icon.png')}
+                  style={styles.searchIcon}
+                  resizeMode="contain"
+                />
+              )}
               <TextInput
                 style={styles.searchInput}
                 placeholder={`${t('search')} ${
@@ -131,12 +139,15 @@ const CountrySelectorModal: React.FC<Props> = ({
                 placeholderTextColor="#7A7A7A"
                 value={searchQuery}
                 onChangeText={setSearchQuery}
+                textAlign={I18nManager.isRTL ? 'right' : 'left'}
               />
-              <Image
-                source={require('../assets/search_icon.png')}
-                style={styles.searchIcon}
-                resizeMode="contain"
-              />
+              {!I18nManager.isRTL && (
+                <Image
+                  source={require('../assets/search_icon.png')}
+                  style={styles.searchIcon}
+                  resizeMode="contain"
+                />
+              )}
             </View>
 
             {/* Country List */}
@@ -247,6 +258,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(12),
     marginBottom: ScaleFont(10),
     height: ScaleFont(42),
+  },
+  searchContainerRTL: {
+    flexDirection: 'row-reverse',
   },
   searchInput: {
     flex: 1,

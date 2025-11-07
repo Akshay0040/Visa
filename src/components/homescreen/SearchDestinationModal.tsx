@@ -183,27 +183,36 @@ const { t } = useTranslation();
 
                         {/* Header */}
                         <View style={styles.header}>
-                            <Text style={styles.title}>
+                            <Text style={[styles.title]}>
                                {t("search_destination")}
                                 </Text>
 
                         </View>
 
                         {/* Search Field */}
-                        <View style={styles.searchContainer}>
+                        <View style={[styles.searchContainer, I18nManager.isRTL && styles.searchContainerRTL]}>
+                            {I18nManager.isRTL && (
+                                <Image
+                                    source={require("../../assets/search_icon.png")}
+                                    style={styles.searchIcon}
+                                    resizeMode="contain"
+                                />
+                            )}
                             <TextInput
                                 style={styles.searchInput}
-                                // placeholder="Search destination..."
-                                 placeholder={t("search_destination")}
+                                placeholder={t("search_destination")}
                                 placeholderTextColor="#B5B5B5"
                                 value={searchQuery}
                                 onChangeText={setSearchQuery}
+                                textAlign={I18nManager.isRTL ? 'right' : 'left'}
                             />
-                            <Image
-                                source={require("../../assets/search_icon.png")}
-                                style={styles.searchIcon}
-                                resizeMode="contain"
-                            />
+                            {!I18nManager.isRTL && (
+                                <Image
+                                    source={require("../../assets/search_icon.png")}
+                                    style={styles.searchIcon}
+                                    resizeMode="contain"
+                                />
+                            )}
                         </View>
 
                         {/* Conditional Rendering */}
@@ -212,16 +221,16 @@ const { t } = useTranslation();
                                 <>
                                     {recentSearches.length > 0 && searchQuery.trim().length === 0 && (
                                         <>
-                                            <Text style={styles.sectionTitle}>{t("recent_searches")}</Text>
+                                            <Text style={[styles.sectionTitle]}>{t("recent_searches")}</Text>
                                             {recentSearches.map((item) => (
                                                 <View key={item.code}>{renderItem(item)}</View>
                                             ))}
                                         </>
                                     )}
 
-                                    {/* ✅ Only show “All destinations” if there are matches */}
+                                    {/* ✅ Only show "All destinations" if there are matches */}
                                     {filteredDestinations.length > 0 && (
-                                        <Text style={[styles.sectionTitle, { marginTop: ScaleFont(15) }]}>
+                                        <Text style={[styles.sectionTitle, { marginTop: ScaleFont(15), textAlign: I18nManager.isRTL ? 'right' : 'left' }]}>
                                             {t("all_destinations")}
                                         </Text>
                                     )}
@@ -316,6 +325,7 @@ const styles = StyleSheet.create({
         fontSize: ScaleFont(16),
         color: "#003669",
         fontFamily: Fonts.PoppinsSemiBold,
+        textAlign:'left'
     },
     searchContainer: {
         flexDirection: "row",
@@ -326,6 +336,9 @@ const styles = StyleSheet.create({
         paddingHorizontal: ScaleFont(12),
         marginBottom: ScaleFont(10),
         height: ScaleFont(42),
+    },
+    searchContainerRTL: {
+        flexDirection: "row-reverse",
     },
     searchInput: {
         flex: 1,
@@ -342,6 +355,7 @@ const styles = StyleSheet.create({
         fontFamily: Fonts.PoppinsRegular,
         marginTop: ScaleFont(10),
         marginBottom: ScaleFont(4),
+        
     },
     optionRow: {
         flexDirection: "row",

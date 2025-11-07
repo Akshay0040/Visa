@@ -333,33 +333,33 @@ const ApplicationScreen: React.FC = () => {
 
 
     // ✅ Special case: Navigate to VerificationScreen when on step 1's passport-review screen (2nd UI)
-    if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-review' && !isLogin) {
-      console.log('➡️ Navigating to VerificationScreen from passport-review');
+    // if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-review' && !isLogin) {
+    //   console.log('➡️ Navigating to VerificationScreen from passport-review');
 
-      // Mark step 1 as completed and save form data
-      // if (applicationConfig) {
-      //   const step1 = applicationConfig.steps.find(s => s.id === 1);
-      //   if (step1) {
-      //     step1.isCompleted = true;
-      //     step1.progressPercentage = 100;
+    //   // Mark step 1 as completed and save form data
+    //   // if (applicationConfig) {
+    //   //   const step1 = applicationConfig.steps.find(s => s.id === 1);
+    //   //   if (step1) {
+    //   //     step1.isCompleted = true;
+    //   //     step1.progressPercentage = 100;
 
-      //     // Save step 1 completion status to AsyncStorage
-      //     try {
-      //       await AsyncStorage.setItem('step1Completed', 'true');
-      //       await AsyncStorage.setItem('step1FormData', JSON.stringify(formData));
-      //       console.log('✅ Step 1 marked as completed and data saved');
-      //     } catch (error) {
-      //       console.error('Error saving step 1 data:', error);
-      //     }
-      //   }
-      // }
+    //   //     // Save step 1 completion status to AsyncStorage
+    //   //     try {
+    //   //       await AsyncStorage.setItem('step1Completed', 'true');
+    //   //       await AsyncStorage.setItem('step1FormData', JSON.stringify(formData));
+    //   //       console.log('✅ Step 1 marked as completed and data saved');
+    //   //     } catch (error) {
+    //   //       console.error('Error saving step 1 data:', error);
+    //   //     }
+    //   //   }
+    //   // }
 
-      navigation.navigate('VerificationScreen', {
-        mode: "login",
-        inputType: 'phoneOrEmail',
-      });
-      return;
-    }
+    //   navigation.navigate('VerificationScreen', {
+    //     mode: "login",
+    //     inputType: 'phoneOrEmail',
+    //   });
+    //   return;
+    // }
 
     try {
       // ✅ Step 1: Get all steps sorted by stepNumber
@@ -1216,9 +1216,9 @@ const ApplicationScreen: React.FC = () => {
                 )}
               </View>
               <Text style={styles.modalTermsText}>
-                I have read & accept the{' '}
-                <Text style={styles.modalLinkText}>Privacy policy</Text> &{' '}
-                <Text style={styles.modalLinkText}>Terms & conditions</Text>
+                {t("i_have_read_&_accept_the")}{' '}
+                <Text style={styles.modalLinkText}>{t("privacy_policy")}</Text> {t("&")}{' '}
+                <Text style={styles.modalLinkText}>{t("terms_conditions")}</Text>
               </Text>
             </TouchableOpacity>
           </View>

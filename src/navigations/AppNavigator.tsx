@@ -44,8 +44,7 @@ export type RootStackParamList = {
     LoginDetails: { inputType: 'email' | 'phone' };
     ApplicationScreen: undefined;
     AccountScreen: undefined;
-
-    CompareVisaScreen: { selectedCountry: Destination };
+    CompareVisaScreen: undefined;
 
 };
 
@@ -60,8 +59,8 @@ const AppNavigator = () => {
                 const data = await getUserData();
                 if (data.nationality && data.residency) {
                     // ✅ User has already completed onboarding
-                    setInitialRoute("OnBoarding");
-                    // setInitialRoute("ApplicationScreen");
+                    setInitialRoute("DashBoard");
+                    // setInitialRoute("CompareVisaScreen");
 
                 } else {
                     // 🆕 New user — go to onboarding
@@ -108,6 +107,7 @@ const AppNavigator = () => {
                 <Stack.Screen name="CompareVisaScreen" component={CompareVisaScreen} />
                 <Stack.Screen name="ApplicationScreen" component={ApplicationScreen} />
                 <Stack.Screen name="AccountScreen" component={AccountScreen} />
+
             </Stack.Navigator>
         </NavigationContainer>
     );

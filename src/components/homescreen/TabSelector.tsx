@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   FlatList,
   Modal,
+  I18nManager,
 } from 'react-native';
 import { Card } from 'react-native-paper';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -115,7 +116,7 @@ export default function TabSelector() {
       setLoading(true);
 
       try {
-        const result: any = await ApiService.request("visa/visamodes", "", 'GET');
+        const result: any = await ApiService.request("v1/visa/modes", "", 'GET');
         console.log("#Apiss", result.Response)
         if (result?.Response) {
           const formattedVisaModes = result.Response.map((item: VisaMode) => ({
@@ -279,7 +280,8 @@ export default function TabSelector() {
                     <Text style={styles.visaChipText} numberOfLines={2}>
                       {item.Name}
                     </Text>
-                    <MaterialIcons name="chevron-right" size={18} color="#003669" />
+                    <MaterialIcons style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }}
+ name="chevron-right" size={18} color="#003669" />
                   </View>
                 </TouchableOpacity>
               )}
@@ -398,7 +400,7 @@ export default function TabSelector() {
                         <Image source={{ uri: item.Url }} style={styles.visaChipIcon}
                           resizeMode="contain" />
                         <Text style={styles.visaChipText}>{item.Name}</Text>
-                        <MaterialIcons name="chevron-right" size={18} color="#003669" />
+                        <MaterialIcons style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }} name="chevron-right" size={18} color="#003669" />
                       </View>
                     </TouchableOpacity>
                   ))}
@@ -411,7 +413,8 @@ export default function TabSelector() {
                       <View style={styles.visaChipLeft}>
                         <Image source={require('../../assets/others.png')} style={styles.visaChipIcon} />
                         <Text style={styles.visaChipText}>{t('others')}</Text>
-                        <MaterialIcons name="chevron-right" size={18} color="#003669" />
+                        <MaterialIcons style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }}
+ name="chevron-right" size={18} color="#003669" />
                       </View>
                     </TouchableOpacity>
                   )}

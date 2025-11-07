@@ -36,59 +36,10 @@ const chunkArray = (arr: DestinationItem[], size: number) => {
 };
 const TopDestinationCard = ({ dest }: { dest: DestinationItem }) => {
     const [imgLoaded, setImgLoaded] = React.useState(false);
-
+ const { t } = useTranslation();
     return (
-        // <TouchableOpacity key={dest.id} style={styles.card}>
-
-        //     {!imgLoaded && <TopDestinationCardSkeleton />}
-
-        //     <Image
-        //         source={{ uri: dest.image }}
-        //         style={[
-        //             styles.image,
-        //             {
-        //                 position: imgLoaded ? "relative" : "absolute",
-        //                 opacity: imgLoaded ? 1 : 0,
-        //             },
-        //         ]}
-        //         onLoad={() => setImgLoaded(true)}
-        //     />
-
-        //     {imgLoaded && (
-        //         <>
-        //             {dest.visaType && (
-        //                 <View style={styles.visaBadgeContainer}>
-        //                     <View style={styles.visaBadge}>
-        //                         <Text style={styles.visaText}>{dest.visaType}</Text>
-        //                     </View>
-        //                 </View>
-        //             )}
-
-        //             {/* <View style={styles.bottomBlurContainer}>
-        //                 <Image
-        //                     source={{ uri: dest.image }}
-        //                     style={[styles.bottomBlurImage, { transform: [{ scale: 2 }] }]}
-        //                     blurRadius={4}
-        //                 />
-
-        //                 <View style={styles.bottomOverlayContent}>
-        //                     <View style={styles.leftSide}>
-        //                         <Text style={styles.country}>{dest.country}</Text>
-        //                         <Text style={styles.price}>Starts ₹{dest.price}</Text>
-        //                     </View>
-        //                     <View style={{ marginBottom: 20 }}>
-        //                         <Text style={styles.duration}>In {dest.duration}</Text>
-        //                     </View>
-        //                 </View>
-        //             </View> */}
-        //         </>
-        //     )}
-        // </TouchableOpacity>
-
-
         <TouchableOpacity key={dest.id} style={styles.card}>
             {!imgLoaded && <TopDestinationCardSkeleton />}
-            {/* <Image source={{ uri: dest.image }} style={styles.image} /> */}
 
             <Image
                 source={{ uri: dest.image }}
@@ -120,7 +71,7 @@ const TopDestinationCard = ({ dest }: { dest: DestinationItem }) => {
                     <View style={styles.leftSide}>
                         <Text style={styles.country}  numberOfLines={1} adjustsFontSizeToFit
                             minimumFontScale={0.9}>{dest.country}</Text>
-                        <Text style={styles.price}>Starts ₹{dest.price}</Text>
+                        <Text style={styles.price}>{t('starts')} ₹{dest.price}</Text>
                     </View>
 
                     <View style={styles.durationBadge}>
@@ -191,7 +142,7 @@ const TopDestinations = () => {
         try {
             setLoading(true);
             const topdestinations: any = await ApiService.request(
-                `destination/topdestinations?entityId=1&count=10`,
+                `v1/destination/topdestinations?entityId=68df7149872198361965b962&count=10`,
                 "",
                 "GET"
             );
@@ -200,12 +151,14 @@ const TopDestinations = () => {
                 const apiMapped: DestinationItem[] = topdestinations.Response.map((item: any, index: number) => ({
                     id: item.IsoCode2 || index.toString(),
                     country: item.Name,
-                    image:
-                        destinations1[index % destinations1.length]?.image, // ✅ fallback to static image
+                    // image:item.Url,
+                        image: destinations1[index % destinations1.length]?.image, // ✅ fallback to static image
                     visaType: item.VisaType || (item.Type === 'COUNTRY' ? 'E-Visa' : undefined),
                     price: item.StartingPrice,
                     // duration: `${item.GetVisaDays} ${item.Unit?.toLowerCase() || 'days'}`,
-                    duration: `${item.GetVisaDays} day${item.GetVisaDays > 1 ? 's' : ''}`,
+                    // duration: `${item.GetVisaDays} day${item.GetVisaDays > 1 ? 's' : ''}`,
+                    duration: `${item.GetVisaDays} ${item.GetVisaDays > 1 ? t('days') : t('day')}`,
+
 
                 }));
 
@@ -374,6 +327,7 @@ const styles = StyleSheet.create({
         color: '#3F6B96',
         fontSize: ScaleFont(10),
         fontFamily: Fonts.PoppinsRegular,
+        textAlign:'left'
     },
     overlay: {
         // position: 'absolute',
@@ -417,6 +371,7 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: ScaleFont(12),
         fontFamily: Fonts.PoppinsRegular,
+        textAlign:'left'
 
 
 
@@ -451,6 +406,7 @@ const styles = StyleSheet.create({
         marginBottom: ScaleFont(16),
         color: '#003669',
         paddingHorizontal: 16,
+        textAlign:'left'
     },
 });
 

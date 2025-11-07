@@ -153,7 +153,8 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                                     />
                                 )}
                                 <Text style={styles.inputText} numberOfLines={1}>
-                                    {country || "Select Country"}
+                                    
+                                    {country || t('select_country')}
                                 </Text>
                             </View>
                             <Image
@@ -170,7 +171,7 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                                     styles.searchInput,
                                     { borderColor: emailError ? "red" : "#E0E0E0" },
                                 ]}
-                                placeholder={t("Enter your email to be notified")}
+                                placeholder={t("enter_your_email_to_be_notified")}
                                 placeholderTextColor="#7A7A7A"
                                 value={email}
                                 onChangeText={handleEmailChange}

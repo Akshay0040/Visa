@@ -13,7 +13,7 @@ import {
 import * as DocumentPicker from '@react-native-documents/picker';
 import { request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import DocumentScanner from 'react-native-document-scanner-plugin';
-Try to import TextRecognition, but handle if it's not linked
+// Try to import TextRecognition, but handle if it's not linked
 let TextRecognition: any = null;
 try {
   const TextRecognitionModule = require('@react-native-ml-kit/text-recognition');

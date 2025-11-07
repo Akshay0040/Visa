@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
     View,
     Text,
@@ -7,11 +7,14 @@ import {
     StyleSheet,
     Dimensions,
     FlatList,
+    Image,
+    I18nManager,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { Fonts } from "../../common/Fonts";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { useTranslation } from "react-i18next";
+import i18n from "../../assets/i18n/i18n";
 
 type MonthYearPickerModalProps = {
     isVisible: boolean;
@@ -34,24 +37,25 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
         Math.floor(initialYear / 10) * 10
     );
     const { t } = useTranslation();
+    const isRTL = I18nManager.isRTL;
+    const currentLanguage = i18n.language || 'en';
 
     const currentYear = new Date().getFullYear();
     const currentMonth = new Date().getMonth();
 
-    const months = [
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
-    ];
+    // Month names based on language - memoized for performance
+    const months = useMemo(() => {
+        if (currentLanguage === 'ar') {
+            return [
+                "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+                "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+            ];
+        }
+        return [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+    }, [currentLanguage]);
 
     const getYearRange = () =>
         Array.from({ length: 10 }, (_, i) => yearRangeStart + i);
@@ -62,7 +66,7 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
             setSelectedYear(initialYear);
             setYearRangeStart(Math.floor(initialYear / 10) * 10);
         }
-    }, [isVisible]);
+    }, [isVisible, initialYear]);
 
     const handleYearPress = (year: number) => {
         if (year < currentYear) return;
@@ -77,20 +81,71 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
     };
 
     const handleArrowLeft = () => {
-        if (mode === "month") {
-            const prevYear = selectedYear - 1;
-            if (prevYear >= currentYear) setSelectedYear(prevYear);
+        if (isRTL) {
+            // RTL: left arrow = forward (next)
+            if (mode === "month") {
+                setSelectedYear(selectedYear + 1);
+            } else {
+                setYearRangeStart(yearRangeStart + 10);
+            }
         } else {
-            const prevRange = yearRangeStart - 10;
-            if (prevRange + 9 >= currentYear) setYearRangeStart(prevRange);
+            // LTR: left arrow = backward (previous)
+            if (mode === "month") {
+                const prevYear = selectedYear - 1;
+                if (prevYear >= currentYear) setSelectedYear(prevYear);
+            } else {
+                const prevRange = yearRangeStart - 10;
+                if (prevRange + 9 >= currentYear) setYearRangeStart(prevRange);
+            }
         }
     };
 
     const handleArrowRight = () => {
-        if (mode === "month") {
-            setSelectedYear(selectedYear + 1);
+        if (isRTL) {
+            // RTL: right arrow = backward (previous)
+            if (mode === "month") {
+                const prevYear = selectedYear - 1;
+                if (prevYear >= currentYear) setSelectedYear(prevYear);
+            } else {
+                const prevRange = yearRangeStart - 10;
+                if (prevRange + 9 >= currentYear) setYearRangeStart(prevRange);
+            }
         } else {
-            setYearRangeStart(yearRangeStart + 10);
+            // LTR: right arrow = forward (next)
+            if (mode === "month") {
+                setSelectedYear(selectedYear + 1);
+            } else {
+                setYearRangeStart(yearRangeStart + 10);
+            }
+        }
+    };
+
+    // Check if arrows should be disabled
+    const isLeftArrowDisabled = () => {
+        if (isRTL) {
+            // RTL: left arrow goes forward, never disabled
+            return false;
+        } else {
+            // LTR: left arrow goes backward
+            if (mode === "month") {
+                return selectedYear <= currentYear;
+            } else {
+                return yearRangeStart <= Math.floor(currentYear / 10) * 10;
+            }
+        }
+    };
+
+    const isRightArrowDisabled = () => {
+        if (isRTL) {
+            // RTL: right arrow goes backward
+            if (mode === "month") {
+                return selectedYear <= currentYear;
+            } else {
+                return yearRangeStart <= Math.floor(currentYear / 10) * 10;
+            }
+        } else {
+            // LTR: right arrow goes forward, never disabled
+            return false;
         }
     };
 
@@ -103,7 +158,7 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
                     {/* Floating Close Button */}
                     <View style={styles.closeWrapper}>
                         <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
-                            <Icon name="close" size={24} color="#000" />
+                            <Icon name="close" size={24} color="#000000" />
                         </TouchableOpacity>
                     </View>
 
@@ -112,8 +167,19 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
 
                     {/* Year Header */}
                     <View style={styles.header}>
-                        <TouchableOpacity onPress={handleArrowLeft}>
-                            <Icon name="chevron-left" size={28} color="#000" />
+                        <TouchableOpacity 
+                            onPress={handleArrowLeft}
+                            disabled={isLeftArrowDisabled()}
+                            style={{ opacity: isLeftArrowDisabled() ? 0.3 : 1 }}
+                        >
+                            <Image
+                                source={require('../../assets/date_left_arrow.png')}
+                                style={[
+                                    styles.arrowIcon,
+                                    isRTL && { transform: [{ scaleX: -1 }] }
+                                ]}
+                                resizeMode="contain"
+                            />
                         </TouchableOpacity>
 
                         <TouchableOpacity
@@ -128,8 +194,19 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
                             </Text>
                         </TouchableOpacity>
 
-                        <TouchableOpacity onPress={handleArrowRight}>
-                            <Icon name="chevron-right" size={28} color="#000" />
+                        <TouchableOpacity 
+                            onPress={handleArrowRight}
+                            disabled={isRightArrowDisabled()}
+                            style={{ opacity: isRightArrowDisabled() ? 0.3 : 1 }}
+                        >
+                            <Image
+                                source={require('../../assets/date_right_arrow.png')}
+                                style={[
+                                    styles.arrowIcon,
+                                    isRTL && { transform: [{ scaleX: -1 }] }
+                                ]}
+                                resizeMode="contain"
+                            />
                         </TouchableOpacity>
                     </View>
 
@@ -141,14 +218,12 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
                                     selectedYear === currentYear && i < currentMonth;
                                 return (
                                     <TouchableOpacity
-                                        key={month}
+                                        key={`${month}-${i}`}
                                         disabled={isDisabled}
                                         onPress={() => handleMonthPress(i)}
                                         style={[
                                             styles.monthItem,
-                                            {
-                                                opacity: isDisabled ? 0.4 : 1,
-                                            },
+                                            isDisabled && styles.monthItemDisabled,
                                         ]}
                                     >
                                         <Text
@@ -171,18 +246,22 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
                             keyExtractor={(item) => item.toString()}
                             numColumns={3}
                             scrollEnabled={false}
+                            contentContainerStyle={styles.yearListContainer}
                             renderItem={({ item }) => {
                                 const isDisabled = item < currentYear;
                                 return (
                                     <TouchableOpacity
                                         disabled={isDisabled}
                                         onPress={() => handleYearPress(item)}
-                                        style={styles.yearItem}
+                                        style={[
+                                            styles.yearItem,
+                                            isDisabled && styles.yearItemDisabled,
+                                        ]}
                                     >
                                         <Text
                                             style={[
                                                 styles.yearText,
-                                                { color: isDisabled ? "#A0A5B6" : "#494E50" }, // ✅ Added color condition
+                                                { color: isDisabled ? "#A0A5B6" : "#494E50" },
                                             ]}
                                         >
                                             {item}
@@ -191,7 +270,6 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
                                 );
                             }}
                         />
-
                     )}
                 </View>
             </View> 
@@ -214,6 +292,11 @@ const styles = StyleSheet.create({
         paddingVertical: ScaleFont(25),
         paddingHorizontal: ScaleFont(20),
         maxHeight: height * 0.8,
+    },
+    arrowIcon: {
+        width: 30,
+        height: 30,
+        tintColor: "#003669",
     },
     closeWrapper: {
         alignItems: "center",
@@ -241,6 +324,7 @@ const styles = StyleSheet.create({
         color: "#003669",
         marginLeft: ScaleFont(8),
         marginBottom: ScaleFont(30),
+        textAlign:'left'
     },
     header: {
         flexDirection: "row",
@@ -265,23 +349,37 @@ const styles = StyleSheet.create({
         width: "30%",
         marginVertical: ScaleFont(15),
         alignItems: "center",
+        justifyContent: "center",
+        paddingVertical: ScaleFont(8),
+        borderRadius: ScaleFont(8),
+    },
+    monthItemDisabled: {
+        opacity: 0.4,
     },
     monthText: {
         fontFamily: Fonts.PoppinsRegular,
         fontSize: ScaleFont(14),
         textAlign: "center",
     },
+    yearListContainer: {
+        marginTop: ScaleFont(5),
+        marginBottom: ScaleFont(30),
+    },
     yearItem: {
         flex: 1,
         margin: ScaleFont(8),
         paddingVertical: ScaleFont(12),
         alignItems: "center",
+        justifyContent: "center",
         borderRadius: ScaleFont(10),
+    },
+    yearItemDisabled: {
+        opacity: 0.4,
     },
     yearText: {
         fontFamily: Fonts.PoppinsRegular,
         fontSize: ScaleFont(14),
-        color: "#494E50",
+        textAlign: "center",
     },
     continueButton: {
         width: "100%",

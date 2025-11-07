@@ -30,8 +30,11 @@ const OnBoardingScreen: React.FC = () => {
     const [loadingResidency, setLoadingResidency] = useState<boolean>(true);
 
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-    const { t } = useTranslation();
-
+    const { t, i18n } = useTranslation();
+    const isRTL = i18n.language === 'ar';
+    const getTextAlign = () => {
+        return isRTL ? 'right' : 'left';
+    };
     // ✅ Fetch countries for manual selection
     useEffect(() => {
         const fetchCountries = async () => {
@@ -89,11 +92,7 @@ const OnBoardingScreen: React.FC = () => {
                 if (response) {
                     const isoCode = response.countryIsoCode || "";
                     const resName = response.residency || "Unknown";
-                    const flag =
-                        response.flag ||
-                        countries.find((c) => c.code === isoCode)?.flag ||
-                        `https://flagcdn.com/w160/${isoCode.toLowerCase()}.png`
-
+                    const flag = response.flag  
                     if (resName && isoCode) {
                         console.log("✅ Residency detected:", resName, isoCode);
                         setResidency({
@@ -135,6 +134,7 @@ const OnBoardingScreen: React.FC = () => {
         setModalVisible(false);
     };
 
+
     const canContinue = nationality && residency;
 
     return (
@@ -165,13 +165,16 @@ const OnBoardingScreen: React.FC = () => {
                 </View>
 
                 <Text style={styles.desc}>
-                     {t('personalized_visa_info')}
+                    {t('personalized_visa_info')}
                 </Text>
 
                 <View style={styles.inputSection}>
                     {/* ---- Nationality ---- */}
-                    
-                    <Text style={styles.label}>{t('select_your_nationality')}</Text>
+
+                    {/* <Text style={styles.label}>{t('select_your_nationality')}</Text> */}
+                    <Text style={[styles.label]}>
+                        {t('select_your_nationality')}
+                    </Text>
                     <TouchableOpacity
                         style={styles.inputBox}
                         onPress={() => openModal("nationality")}
@@ -185,7 +188,7 @@ const OnBoardingScreen: React.FC = () => {
                                     </Text>
                                 </>
                             ) : (
-                                
+
                                 <Text style={styles.placeholderText}>{t('search_nationality')}</Text>
                             )}
                         </View>
@@ -219,7 +222,7 @@ const OnBoardingScreen: React.FC = () => {
                                     </Text>
                                 </>
                             ) : (
-                                
+
                                 <Text style={styles.placeholderText}>{t('search_residency')}</Text>
                             )}
                         </View>
@@ -255,7 +258,7 @@ const OnBoardingScreen: React.FC = () => {
             {/* ✅ Country Modal */}
             <CountrySelectorModal
                 visible={modalVisible}
-                title={`Search ${selecting === "nationality" ? "nationality" : "residency"}`}
+                title={`${t('search')} ${selecting === "nationality" ? t("nationality") : t("residency")}`}
                 countries={filteredCountries}
                 onClose={() => setModalVisible(false)}
                 onSelect={handleSelectCountry}
@@ -316,6 +319,7 @@ const styles = StyleSheet.create({
         color: "#003669",
         fontSize: ScaleFont(14),
         fontFamily: Fonts.PoppinsRegular,
+        textAlign:"left"
     },
     inputBox: {
         flexDirection: "row",

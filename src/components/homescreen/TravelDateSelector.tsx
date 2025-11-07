@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Dimensions,
   Image,
+  I18nManager,
 } from 'react-native';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -16,6 +17,7 @@ import { Calendar, LocaleConfig } from 'react-native-calendars';
 import Icon from "react-native-vector-icons/MaterialIcons";
 import MonthYearPickerModal from './MonthYearPickerModal';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../assets/i18n/i18n';
 
 
 
@@ -38,6 +40,8 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
   const [showMonthYearModal, setShowMonthYearModal] = useState(false);
   const [calendarKey, setCalendarKey] = useState(0);
   const { t } = useTranslation();
+  const isRTL = I18nManager.isRTL;
+  const currentLanguage = i18n.language || 'en';
 
 
   // useEffect(() => {
@@ -59,23 +63,41 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
     }
   }, [isVisible]);
 
+  // Configure locale based on current language
+  useEffect(() => {
+    // Configure Arabic locale
+    LocaleConfig.locales['ar'] = {
+      monthNames: [
+        'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+        'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+      ],
+      monthNamesShort: [
+        'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+        'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+      ],
+      dayNames: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+      dayNamesShort: ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'],
+      today: 'اليوم'
+    };
 
+    // Configure English locale
+    LocaleConfig.locales['custom'] = {
+      monthNames: [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ],
+      monthNamesShort: [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      ],
+      dayNames: ['S', 'M', 'T', 'W', 'T', 'F', 'S',],
+      dayNamesShort: ['S', 'M', 'T', 'W', 'T', 'F', 'S',],
+      today: 'Today'
+    };
 
-  LocaleConfig.locales['custom'] = {
-    monthNames: [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ],
-    monthNamesShort: [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ],
-    dayNames: ['S', 'M', 'T', 'W', 'T', 'F', 'S',],
-    dayNamesShort: ['S', 'M', 'T', 'W', 'T', 'F', 'S',],
-    today: 'Today'
-  };
-
-  LocaleConfig.defaultLocale = 'custom';
+    // Set locale based on current language
+    LocaleConfig.defaultLocale = currentLanguage === 'ar' ? 'ar' : 'custom';
+  }, [currentLanguage]);
 
 
   return (
@@ -99,14 +121,30 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
               style={{ height: 6 * 70 }}
               minDate={new Date().toISOString().split('T')[0]}
               onDayPress={(day) => setTempSelectedDate(day.dateString)}
-              current={currentMonth}
-              renderHeader={(date) => (
-                <TouchableOpacity onPress={() => setShowMonthYearModal(true)}>
-                  <Text style={styles.headerTitle1}>
-                    {date.toString('MMMM  yyyy')}
-                  </Text>
-                </TouchableOpacity>
-              )}
+              renderHeader={(date) => {
+                const month = new Date(date.toString());
+                const monthIndex = month.getMonth();
+                const year = month.getFullYear();
+                
+                let monthDisplay = '';
+                if (currentLanguage === 'ar') {
+                  const arabicMonths = [
+                    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+                    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+                  ];
+                  monthDisplay = `${arabicMonths[monthIndex]} ${year}`;
+                } else {
+                  monthDisplay = date.toString('MMMM  yyyy');
+                }
+
+                return (
+                  <TouchableOpacity onPress={() => setShowMonthYearModal(true)}>
+                    <Text style={styles.headerTitle1}>
+                      {monthDisplay}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              }}
 
               hideExtraDays={false}
               showSixWeeks={true}
@@ -116,8 +154,14 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                   today.getFullYear() === new Date(currentMonth).getFullYear() &&
                   today.getMonth() === new Date(currentMonth).getMonth();
 
+                // In RTL: left arrow goes forward (next month), right arrow goes back (prev month)
+                // In LTR: left arrow goes back (prev month), right arrow goes forward (next month)
+                const effectiveDirection = isRTL 
+                  ? (direction === 'left' ? 'right' : 'left')
+                  : direction;
+
                 const arrowColor =
-                  direction === 'left'
+                  effectiveDirection === 'left'
                     ? isCurrentMonth
                       ? 'gray' // 👈 gray if current month
                       : 'black' // 👈 black if not current month
@@ -133,8 +177,8 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                     style={{
                       width: 30,
                       height: 30,
-                      tintColor: arrowColor, // 👈 apply tint color
-
+                      tintColor: arrowColor,
+                      transform: isRTL ? [{ scaleX: -1 }] : [], // Flip arrow horizontally in RTL
                       marginLeft: direction === 'left' ? -15 : 0,
                       marginRight: direction === 'right' ? -15 : 0,
                     }}
@@ -155,7 +199,15 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
               //     setCurrentMonth(newMonth.toISOString().slice(0, 10));
               //   }
               // }}
-              onPressArrowLeft={(subtractMonth) => {
+              onPressArrowLeft={isRTL ? (subtractMonth) => {
+                // RTL: left arrow = next month (forward)
+                const newMonth = new Date(currentMonth);
+                newMonth.setMonth(newMonth.getMonth() + 1);
+                setCurrentMonth(newMonth.toISOString().slice(0, 10));
+                // Manually trigger calendar update by incrementing key
+                setCalendarKey((prev) => prev + 1);
+              } : (subtractMonth) => {
+                // LTR: left arrow = previous month (backward)
                 const newMonth = new Date(currentMonth);
                 newMonth.setMonth(newMonth.getMonth() - 1);
 
@@ -174,7 +226,26 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
               }}
 
 
-              onPressArrowRight={(addMonth) => {
+              onPressArrowRight={isRTL ? (addMonth) => {
+                // RTL: right arrow = previous month (backward)
+                const newMonth = new Date(currentMonth);
+                newMonth.setMonth(newMonth.getMonth() - 1);
+
+                const minDate = new Date(); // today
+                minDate.setDate(1); // only compare months, not days
+
+                // Allow going back until current month (but not before)
+                if (
+                  newMonth.getFullYear() > minDate.getFullYear() ||
+                  (newMonth.getFullYear() === minDate.getFullYear() &&
+                    newMonth.getMonth() >= minDate.getMonth())
+                ) {
+                  // Manually update state since we can't call subtractMonth here
+                  setCurrentMonth(newMonth.toISOString().slice(0, 10));
+                  setCalendarKey((prev) => prev + 1);
+                }
+              } : (addMonth) => {
+                // LTR: right arrow = next month (forward)
                 const newMonth = new Date(currentMonth);
                 newMonth.setMonth(newMonth.getMonth() + 1);
                 addMonth();
@@ -428,6 +499,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(16),
     color: '#003669',
     fontFamily: Fonts.PoppinsSemiBold,
+    textAlign:'left'
   },
   headerTitle1: {
     fontSize: ScaleFont(14),
