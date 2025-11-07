@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Image } from "react-native";
+import Icon from "react-native-vector-icons/Feather"; // ✅ install if not added
 
 interface Props {
-    visaAvailable: boolean; // true = screen1, false = screen2
+    visaAvailable: boolean;
 }
 
 const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
@@ -12,121 +13,149 @@ const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
     const [message, setMessage] = useState("");
     const [agreeTerms, setAgreeTerms] = useState(false);
     const [subscribe, setSubscribe] = useState(false);
-    const isVisaOnline = false;
 
     return (
-        <ScrollView style={styles.container}>
-            {/* Back Title */}
-            <Text style={styles.screenTitle}>Request a call back</Text>
+        <View style={styles.container}>
 
-            {/* ✅ Dynamic Title + Subtitle */}
-            <Text style={styles.heading}>
-                {visaAvailable
-                    ? "Need help with your visa?"
-                    : "We're sorry, this visa isn’t available online yet"}
-            </Text>
+            {/* ✅ FIXED HEADER */}
+            <View style={styles.header}>
+                <TouchableOpacity onPress={() => console.log("Go Back")} style={styles.backBtn}>
+                    <Image
+                        source={require('../assets/arrow_left.png')}
+                        style={[styles.icon]} // apply color here
+                    />
+                </TouchableOpacity>
 
-            <Text style={styles.subText}>
-                {visaAvailable
-                    ? "Share your details & our team will guide you with the next steps"
-                    : "Share your details & our visa experts will contact you with alternate options or assist you with a manual experience"}
-            </Text>
+                <Text style={styles.screenTitle}>Request a call back</Text>
+            </View>
 
-            {/* ✅ Full Name */}
-            <Text style={styles.inputLabel}>Full name</Text>
-            <TextInput
-                style={styles.input}
-                placeholder="Harsh Chaudhari"
-                placeholderTextColor="#A8B3C6"
-                value={fullName}
-                onChangeText={setFullName}
-            />
+            {/* ✅ SCROLL CONTENT BELOW HEADER */}
+            <ScrollView contentContainerStyle={styles.scrollContent}>
 
-            {/* ✅ Phone Number */}
-            <Text style={styles.inputLabel}>Phone number</Text>
-            <TextInput
-                style={styles.input}
-                placeholder="+91"
-                placeholderTextColor="#A8B3C6"
-                keyboardType="phone-pad"
-                value={phone}
-                onChangeText={setPhone}
-            />
-
-            {/* ✅ Email */}
-            <Text style={styles.inputLabel}>Email ID</Text>
-            <TextInput
-                style={styles.input}
-                placeholder="harsh@gmail.com"
-                placeholderTextColor="#A8B3C6"
-                value={email}
-                onChangeText={setEmail}
-            />
-
-            {/* ✅ Help Message */}
-            <Text style={styles.inputLabel}>Tell us how we can help</Text>
-            <TextInput
-                style={styles.messageBox}
-                placeholder="Eg: Need help applying for schengen visa"
-                placeholderTextColor="#A8B3C6"
-                value={message}
-                onChangeText={setMessage}
-                multiline
-            />
-
-            {/* ✅ Terms Checkbox */}
-            <TouchableOpacity
-                style={styles.checkboxContainer}
-                onPress={() => setAgreeTerms(!agreeTerms)}
-            >
-                <View style={[styles.checkbox, agreeTerms && styles.checkboxChecked]} />
-                <Text style={styles.checkboxText}>
-                    I have read & accept the Privacy policy & Terms & conditions
+                <Text style={styles.heading}>
+                    {visaAvailable
+                        ? "Need help with your visa?"
+                        : "We're sorry, this visa isn’t available online yet"}
                 </Text>
-            </TouchableOpacity>
 
-            {/* ✅ Email Updates Checkbox */}
-            <TouchableOpacity
-                style={styles.checkboxContainer}
-                onPress={() => setSubscribe(!subscribe)}
-            >
-                <View style={[styles.checkbox, subscribe && styles.checkboxChecked]} />
-                <Text style={styles.checkboxText}>
-                    Send me visa updates & travel deals by email (optional)
+                <Text style={styles.subText}>
+                    {visaAvailable
+                        ? "Share your details & our team will guide you with the next steps"
+                        : "Share your details & our visa experts will contact you with alternate options or assist you with a manual experience"}
                 </Text>
-            </TouchableOpacity>
 
-            {/* Submit */}
-            <TouchableOpacity
-                style={[styles.button, !agreeTerms && styles.buttonDisabled]}
-                disabled={!agreeTerms} // ✅ disable when unchecked
-                onPress={() => {
-                    if (agreeTerms) {
-                        console.log("Submit form");
-                    }
-                }}
-            >
-                <Text style={styles.buttonText}>Request a call back</Text>
-            </TouchableOpacity>
+                {/* Full Name */}
+                <Text style={styles.inputLabel}>Full name</Text>
+                <TextInput
+                    style={styles.input}
+                    placeholder="Harsh Chaudhari"
+                    placeholderTextColor="#A8B3C6"
+                    value={fullName}
+                    onChangeText={setFullName}
+                />
 
-        </ScrollView>
+                {/* Phone */}
+                <Text style={styles.inputLabel}>Phone number</Text>
+                <TextInput
+                    style={styles.input}
+                    placeholder="+91"
+                    placeholderTextColor="#A8B3C6"
+                    keyboardType="phone-pad"
+                    value={phone}
+                    onChangeText={setPhone}
+                />
+
+                {/* Email */}
+                <Text style={styles.inputLabel}>Email ID</Text>
+                <TextInput
+                    style={styles.input}
+                    placeholder="harsh@gmail.com"
+                    placeholderTextColor="#A8B3C6"
+                    value={email}
+                    onChangeText={setEmail}
+                />
+
+                {/* Help Message */}
+                <Text style={styles.inputLabel}>Tell us how we can help</Text>
+                <TextInput
+                    style={styles.messageBox}
+                    placeholder="Eg: Need help applying for schengen visa"
+                    placeholderTextColor="#A8B3C6"
+                    value={message}
+                    onChangeText={setMessage}
+                    multiline
+                />
+
+                {/* Terms */}
+                <TouchableOpacity
+                    style={styles.checkboxContainer}
+                    onPress={() => setAgreeTerms(!agreeTerms)}
+                >
+                    <View style={[styles.checkbox, agreeTerms && styles.checkboxChecked]} />
+                    <Text style={styles.checkboxText}>
+                        I have read & accept the Privacy policy & Terms & conditions
+                    </Text>
+                </TouchableOpacity>
+
+                {/* Subscribe */}
+                <TouchableOpacity
+                    style={styles.checkboxContainer}
+                    onPress={() => setSubscribe(!subscribe)}
+                >
+                    <View style={[styles.checkbox, subscribe && styles.checkboxChecked]} />
+                    <Text style={styles.checkboxText}>
+                        Send me visa updates & travel deals by email (optional)
+                    </Text>
+                </TouchableOpacity>
+
+                {/* Submit */}
+                <TouchableOpacity
+                    style={[styles.button, !agreeTerms && styles.buttonDisabled]}
+                    disabled={!agreeTerms}
+                >
+                    <Text style={styles.buttonText}>Request a call back</Text>
+                </TouchableOpacity>
+
+            </ScrollView>
+        </View>
     );
 };
 
 export default RequestCallbackScreen;
 
+
 const styles = StyleSheet.create({
     container: {
-        padding: 20,
-        backgroundColor: "#FFFFFF",
         flex: 1,
+        backgroundColor: "#FFFFFF",
+    },
+
+    header: {
+        flexDirection: "row",
+        alignItems: "center",
+        paddingHorizontal: 20,
+        paddingVertical: 15,
+        marginTop: 30,
+    },
+    icon: {
+        width: 24,
+        height: 24,
+        tintColor: '#000000', // default color
+    },
+
+    backBtn: {
+        marginRight: 12,
     },
 
     screenTitle: {
         fontSize: 16,
-        fontWeight: "500",
+        fontWeight: "600",
         color: "#00224F",
-        marginBottom: 15,
+    },
+
+    scrollContent: {
+        paddingHorizontal: 20,
+        paddingBottom: 30,
     },
 
     heading: {
@@ -134,6 +163,7 @@ const styles = StyleSheet.create({
         fontWeight: "700",
         color: "#00224F",
         marginBottom: 6,
+        marginTop: 10,
     },
 
     subText: {
@@ -159,7 +189,6 @@ const styles = StyleSheet.create({
         padding: 14,
         fontSize: 15,
         color: "#002C77",
-        marginBottom: 4,
     },
 
     messageBox: {
@@ -171,7 +200,6 @@ const styles = StyleSheet.create({
         padding: 14,
         fontSize: 15,
         color: "#002C77",
-        marginBottom: 10,
         textAlignVertical: "top",
     },
 
@@ -208,7 +236,6 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         alignItems: "center",
         marginTop: 20,
-        marginBottom: 30,
     },
 
     buttonText: {
@@ -216,8 +243,8 @@ const styles = StyleSheet.create({
         fontSize: 15,
         fontWeight: "600",
     },
-    buttonDisabled: {
-        backgroundColor: "#B7C3D1", // light grey when disabled
-    }
 
+    buttonDisabled: {
+        backgroundColor: "#B7C3D1",
+    }
 });

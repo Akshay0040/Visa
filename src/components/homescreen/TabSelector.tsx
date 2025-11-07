@@ -69,7 +69,7 @@ export default function TabSelector() {
   const [selectedCountry, setSelectedCountry] = useState<string>("");
   const [countries, setCountries] = useState<Destination[]>([]);
   const [showVisaModal, setShowVisaModal] = useState(false);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
 
 
@@ -109,7 +109,7 @@ export default function TabSelector() {
     };
 
     fetchCountries();
-  }, []);
+  }, [i18n.language]); // ✅ Re-fetch when language changes
 
   useEffect(() => {
     const fetchVisaModes = async () => {
@@ -266,9 +266,9 @@ export default function TabSelector() {
                   //   navigation.navigate("VisaModeScreen", { initialTab: item.Name });
                   // }}
                   onPress={() => {
-                    const value = item.Name.toLowerCase().replace(/\s+/g, '')
+                    // ✅ Pass the Code from API to match mockVisaData.json code field
                     setShowVisaModal(false);
-                    navigation.navigate("VisaModeScreen", { initialTab: value });
+                    navigation.navigate("VisaModeScreen", { initialTab: item.Code });
                   }}
 
                 >
@@ -281,7 +281,7 @@ export default function TabSelector() {
                       {item.Name}
                     </Text>
                     <MaterialIcons style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }}
- name="chevron-right" size={18} color="#003669" />
+                      name="chevron-right" size={18} color="#003669" />
                   </View>
                 </TouchableOpacity>
               )}
@@ -303,7 +303,7 @@ export default function TabSelector() {
       {/* -------- Tabs -------- */}
       <View style={styles.tabsRow}>
         <TabButton
-        title={t('destination')}
+          title={t('destination')}
           active={active === 'destination'}
           onPress={() => setActive('destination')}
           icon={require('../../assets/destination.png')}
@@ -325,9 +325,9 @@ export default function TabSelector() {
       {/* -------- Destination Tab -------- */}
       {active === 'destination' && (
         <>
-         <Card style={styles.dateFieldCard}>
-              <View style={styles.dateFieldRow}>
-                {/* <Text style={styles.dateFieldPlaceholder}> */}
+          <Card style={styles.dateFieldCard}>
+            <View style={styles.dateFieldRow}>
+              {/* <Text style={styles.dateFieldPlaceholder}> */}
               <TouchableOpacity
                 style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}
                 onPress={() => setShowDestinationModal(true)}
@@ -391,8 +391,8 @@ export default function TabSelector() {
                       style={styles.visaChip}
                       // onPress={() => navigation.navigate("VisaModeScreen", { initialTab: item.Name.toLowerCase() })}
                       onPress={() => {
-                        const value = item.Name.toLowerCase().replace(/\s+/g, '');
-                        navigation.navigate("VisaModeScreen", { initialTab: value });
+                        // ✅ Pass the Code from API to match mockVisaData.json code field
+                        navigation.navigate("VisaModeScreen", { initialTab: item.Code });
                       }}
 
                     >
@@ -414,7 +414,7 @@ export default function TabSelector() {
                         <Image source={require('../../assets/others.png')} style={styles.visaChipIcon} />
                         <Text style={styles.visaChipText}>{t('others')}</Text>
                         <MaterialIcons style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }}
- name="chevron-right" size={18} color="#003669" />
+                          name="chevron-right" size={18} color="#003669" />
                       </View>
                     </TouchableOpacity>
                   )}

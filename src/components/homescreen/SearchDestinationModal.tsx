@@ -56,14 +56,36 @@ const SearchDestinationModal: React.FC<Props> = ({
     const [recentSearches, setRecentSearches] = useState<Destination[]>([]);
     const [noDestinationModalVisible, setNoDestinationModalVisible] = useState(false);
     const [toastVisible, setToastVisible] = useState(false);
-const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    
+    // ✅ Load recent searches and match with localized destinations
     useEffect(() => {
         if (visible) loadRecent();
-    }, [visible]);
+    }, [visible, destinations, i18n.language]); // ✅ Re-load when language or destinations change
+    
     console.log("##isRequestDestination", isRequestDestination)
+    
     const loadRecent = async () => {
-        const recents = await getRecentDestinations();
-        setRecentSearches(recents);
+        const storedRecents = await getRecentDestinations();
+        
+        // ✅ Match stored recent destinations with current localized destinations by code
+        const localizedRecents = storedRecents.map((stored) => {
+            // Find matching destination in current destinations array (which has localized names)
+            const matched = destinations.find((dest) => dest.code === stored.code);
+            if (matched) {
+                // Use the localized name from current destinations
+                return {
+                    ...stored,
+                    name: matched.name, // ✅ Use localized name
+                    residency: matched.residency, // ✅ Update other localized fields too
+                    nationality: matched.nationality,
+                };
+            }
+            // Fallback to stored data if not found in current destinations
+            return stored;
+        });
+        
+        setRecentSearches(localizedRecents);
     };
 
     const handleSelect = async (destination: Destination) => {
