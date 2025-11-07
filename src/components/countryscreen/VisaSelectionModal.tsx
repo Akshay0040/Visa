@@ -156,6 +156,8 @@ const VisaSelectionModal: React.FC<Props> = ({
   const [visaCategories, setVisaCategories] = useState<VisaCategory[]>([]);
   const [apiLoading, setApiLoading] = useState(false);
   const [visaSkus, setVisaSkus] = useState<VisaSkuResponse[]>([]);
+  // Store initial price to keep it constant
+  const [fixedPrice, setFixedPrice] = useState<string>(currentVisa.price);
 
   // Fetch visa options from API
   const fetchVisaOptions = async () => {
@@ -216,7 +218,7 @@ const VisaSelectionModal: React.FC<Props> = ({
       const durationMatch = sku.stayDuration.match(/\d+/);
       if (durationMatch) {
         const durationValue = durationMatch[0];
-        availableDurations.set(durationValue, `Up to ${durationValue} days`);
+        availableDurations.set(durationValue, `${durationValue} days`);
       }
 
       // Extract validity (90 Days Validity -> 90)
@@ -267,9 +269,13 @@ const VisaSelectionModal: React.FC<Props> = ({
           }
         });
       } else if (category.id === 'duration') {
-        // Mark existing options as available
+        // Mark existing options as available and update labels to remove "Up to"
         updatedOptions.forEach(option => {
           option.available = availableDurations.has(option.value);
+          // Remove "Up to" from label if present
+          if (option.label.includes('Up to')) {
+            option.label = option.label.replace('Up to ', '');
+          }
         });
         // Add missing options from API
         availableDurations.forEach((label, value) => {
@@ -347,11 +353,14 @@ const VisaSelectionModal: React.FC<Props> = ({
 
   // Find matching SKU from API response based on selections
   const findMatchingSku = (options: Record<string, string>): VisaSkuResponse | null => {
+    if (!visaSkus || visaSkus.length === 0) return null;
+    
     return visaSkus.find(sku => {
       const purposeMatch = sku.purposeCode.toLowerCase().includes(options.purpose);
       const durationMatch = sku.stayDuration.includes(options.duration);
+      const validityMatch = sku.validity.includes(options.validity);
       const entryMatch = sku.entryType.toLowerCase().includes(options.entry);
-      return purposeMatch && durationMatch && entryMatch;
+      return purposeMatch && durationMatch && validityMatch && entryMatch;
     }) || null;
   };
 
@@ -414,8 +423,7 @@ const VisaSelectionModal: React.FC<Props> = ({
     const matchingSku = findMatchingSku(options);
     
     if (matchingSku) {
-      // Use data from API
-      const price = matchingSku.skuPricing;
+      // Use data from API (but keep price fixed)
       const deliveryDate = new Date(matchingSku.deliveryDate);
       
       // Calculate processing days (difference between today and delivery date)
@@ -457,7 +465,7 @@ const VisaSelectionModal: React.FC<Props> = ({
       }
 
       return {
-        price: `₹${price}`,
+        price: fixedPrice, // Keep price fixed from initial visa
         visaType: `${purposeLabel} e-Visa • ${durationText} • ${entryText}`,
         getDate: formattedDate,
         validity: formattedValidity,
@@ -479,13 +487,25 @@ const VisaSelectionModal: React.FC<Props> = ({
     const year = fallbackDate.getFullYear();
     const formattedFallbackDate = `Get on ${day} ${month} ${year}`;
 
+    // Format stay window (Stay window selection)
+    let formattedStayValidity = '';
+    if (options.window) {
+      const windowCategory = visaCategories.find(cat => cat.id === 'window');
+      if (windowCategory) {
+        const windowOption = windowCategory.options.find(opt => opt.value === options.window);
+        if (windowOption) {
+          formattedStayValidity = windowOption.label;
+        }
+      }
+    }
+
     return {
-      price: `₹0`,
+      price: fixedPrice, // Keep price fixed from initial visa
       visaType: `${purposeLabel} e-Visa • ${options.duration} days • ${entryLabel} Entry`,
       getDate: formattedFallbackDate,
       validity: `Validity: ${options.validity} days`,
       processingTime: `3 days`,
-      stayValidity: `Up to ${options.duration} days`,
+      stayValidity: formattedStayValidity,
     };
   };
 
@@ -498,16 +518,10 @@ const VisaSelectionModal: React.FC<Props> = ({
     if (!category) return [];
 
     return category.options.map(option => {
-      // Check if this option combination exists in API data
-      const testSelections = { ...currentSelections, [categoryId]: option.value };
-      const hasMatchingSku = findMatchingSku(testSelections) !== null;
-      
-      // Option is disabled if:
-      // 1. It's not available from API (available: false)
-      // 2. OR no matching SKU exists for this combination
-      // Note: For window category, since API doesn't provide window info, 
-      // we still check if selecting it results in a valid SKU combination
-      let disabled = !option.available || !hasMatchingSku;
+      // Option is disabled only if it's not available from API
+      // If option exists in API (available: true), it should be enabled
+      // We don't disable based on combination matching - let users select any available option
+      let disabled = !option.available;
 
       // Keep original business logic for valid combinations
       if (
@@ -569,7 +583,8 @@ const VisaSelectionModal: React.FC<Props> = ({
   const resetToInitialState = () => {
     const initialSelections = parseVisaToSelections(currentVisa);
     setSelectedOptions(initialSelections);
-    setPreviewVisa(currentVisa);
+    // Reset to initial visa but keep price fixed
+    setPreviewVisa({ ...currentVisa, price: fixedPrice });
   };
 
   // UPDATED: Fetch visa options and initialize when modal opens
@@ -578,6 +593,9 @@ const VisaSelectionModal: React.FC<Props> = ({
       // Initialize with base categories from mock data first
       const baseCategories: VisaCategory[] = JSON.parse(JSON.stringify(visaSelectionMockData.visaCategories));
       setVisaCategories(baseCategories);
+      
+      // Update fixed price when currentVisa changes
+      setFixedPrice(currentVisa.price);
       
       fetchVisaOptions();
       const initialSelections = parseVisaToSelections(currentVisa);
@@ -613,23 +631,23 @@ const VisaSelectionModal: React.FC<Props> = ({
     return selections;
   };
 
-  // Update selections when API data loads - auto-select matching option from API
+  // Update selections when API data loads - auto-select first option from API
   useEffect(() => {
     if (visaSkus.length > 0 && visible && visaCategories.length > 0) {
-      // Try to find a matching SKU for current visa
+      // Auto-select the first available option from API
+      const firstSku = visaSkus[0];
+      const apiSelections = extractSelectionsFromSku(firstSku);
+      // Set default window if not provided
+      if (!apiSelections.window) {
+        apiSelections.window = '90';
+      }
+      
+      // Only update if we haven't set selections yet or if current selections don't match API
       const currentSelections = parseVisaToSelections(currentVisa);
       const matchingSku = findMatchingSku(currentSelections);
       
       if (matchingSku) {
-        // Update selections with exact values from API (auto-select)
-        const apiSelections = extractSelectionsFromSku(matchingSku);
-        // Preserve window selection if it exists
-        if (currentSelections.window) {
-          apiSelections.window = currentSelections.window;
-        }
-        setSelectedOptions(apiSelections);
-        
-        // Update preview visa with API data
+        // If current selections match a SKU, use that SKU
         const deliveryDate = new Date(matchingSku.deliveryDate);
         const today = new Date();
         const processingDays = Math.ceil(
@@ -667,7 +685,7 @@ const VisaSelectionModal: React.FC<Props> = ({
         }
         
         const updatedVisa: VisaDetails = {
-          price: `₹${matchingSku.skuPricing}`,
+          price: fixedPrice, // Keep price fixed
           visaType: `${purposeLabel} e-Visa • ${durationText} • ${entryText}`,
           getDate: formattedDate,
           validity: formattedValidity,
@@ -676,66 +694,57 @@ const VisaSelectionModal: React.FC<Props> = ({
         };
         setPreviewVisa(updatedVisa);
       } else {
-        // If no exact match, try to find first available SKU and auto-select it
-        if (visaSkus.length > 0) {
-          const firstSku = visaSkus[0];
-          const apiSelections = extractSelectionsFromSku(firstSku);
-          // Preserve window selection if it exists
-          if (currentSelections.window) {
-            apiSelections.window = currentSelections.window;
+        // Auto-select first option from API if no matching SKU found
+        setSelectedOptions(apiSelections);
+        
+        // Update preview visa with first SKU data
+        const deliveryDate = new Date(firstSku.deliveryDate);
+        const today = new Date();
+        const processingDays = Math.ceil(
+          (deliveryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+        );
+        const purposeLabel = firstSku.purposeCode.replace(' Visa', '');
+        // Extract duration number and format as "X days stay"
+        const durationMatch = firstSku.stayDuration.match(/\d+/);
+        const durationText = durationMatch ? `${durationMatch[0]} days stay` : firstSku.stayDuration;
+        // Format entry type (Single Entry -> Single entry)
+        const entryText = firstSku.entryType.charAt(0) + firstSku.entryType.slice(1).toLowerCase();
+        
+        // Format delivery date as "Get on 10 Nov 2025"
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const day = deliveryDate.getDate();
+        const month = months[deliveryDate.getMonth()];
+        const year = deliveryDate.getFullYear();
+        const formattedDate = `Get on ${day} ${month} ${year}`;
+        
+        // Format validity as "Validity: 90days"
+        const validityMatch = firstSku.validity.match(/\d+/);
+        const validityNumber = validityMatch ? validityMatch[0] : '0';
+        const formattedValidity = `Validity: ${validityNumber} days`;
+        
+        // Format stay window (Stay window selection)
+        let formattedStayValidity = '';
+        const windowCategory = visaCategories.find(cat => cat.id === 'window');
+        const windowValue = apiSelections.window || '90';
+        if (windowCategory && windowValue) {
+          const windowOption = windowCategory.options.find(opt => opt.value === windowValue);
+          if (windowOption) {
+            formattedStayValidity = windowOption.label;
           }
-          setSelectedOptions(apiSelections);
-          
-          // Update preview visa with first SKU data
-          const deliveryDate = new Date(firstSku.deliveryDate);
-          const today = new Date();
-          const processingDays = Math.ceil(
-            (deliveryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
-          );
-          const purposeLabel = firstSku.purposeCode.replace(' Visa', '');
-          // Extract duration number and format as "X days stay"
-          const durationMatch = firstSku.stayDuration.match(/\d+/);
-          const durationText = durationMatch ? `${durationMatch[0]} days stay` : firstSku.stayDuration;
-          // Format entry type (Single Entry -> Single entry)
-          const entryText = firstSku.entryType.charAt(0) + firstSku.entryType.slice(1).toLowerCase();
-          
-          // Format delivery date as "Get on 10 Nov 2025"
-          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-          const day = deliveryDate.getDate();
-          const month = months[deliveryDate.getMonth()];
-          const year = deliveryDate.getFullYear();
-          const formattedDate = `Get on ${day} ${month} ${year}`;
-          
-          // Format validity as "Validity: 90days"
-          const validityMatch = firstSku.validity.match(/\d+/);
-          const validityNumber = validityMatch ? validityMatch[0] : '0';
-          const formattedValidity = `Validity: ${validityNumber}days`;
-          
-          // Format stay window (Stay window selection)
-          let formattedStayValidity = '';
-          const windowCategory = visaCategories.find(cat => cat.id === 'window');
-          // Use preserved window from apiSelections, or fallback to currentSelections
-          const windowValue = apiSelections.window || currentSelections.window;
-          if (windowCategory && windowValue) {
-            const windowOption = windowCategory.options.find(opt => opt.value === windowValue);
-            if (windowOption) {
-              formattedStayValidity = windowOption.label;
-            }
-          }
-          
-          const updatedVisa: VisaDetails = {
-            price: `₹${firstSku.skuPricing}`,
-            visaType: `${purposeLabel} e-Visa • ${durationText} • ${entryText}`,
-            getDate: formattedDate,
-            validity: formattedValidity,
-            processingTime: `${processingDays > 0 ? processingDays : 3} days`,
-            stayValidity: formattedStayValidity,
-          };
-          setPreviewVisa(updatedVisa);
         }
+        
+        const updatedVisa: VisaDetails = {
+          price: fixedPrice, // Keep price fixed
+          visaType: `${purposeLabel} e-Visa • ${durationText} • ${entryText}`,
+          getDate: formattedDate,
+          validity: formattedValidity,
+          processingTime: `${processingDays > 0 ? processingDays : 3} days`,
+          stayValidity: formattedStayValidity,
+        };
+        setPreviewVisa(updatedVisa);
       }
     }
-  }, [visaSkus, visible, currentVisa, visaCategories]);
+  }, [visaSkus, visible, currentVisa, visaCategories, fixedPrice]);
 
   const handleInfoPress = (categoryId: string) => {
     setShowInfo(showInfo === categoryId ? null : categoryId);
