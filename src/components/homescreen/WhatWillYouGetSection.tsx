@@ -1,27 +1,116 @@
 
-import React, { useState } from 'react';
-import { StyleSheet, View, Image, Dimensions, TouchableOpacity, Modal } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { StyleSheet, View, Image, Dimensions, TouchableOpacity, Modal, ActivityIndicator } from 'react-native';
 import { Text } from 'react-native-paper';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
-import visaInfo from '../../data/visaInfo.json';
 import { useTranslation } from 'react-i18next';
 import ImageViewer from 'react-native-image-zoom-viewer';
+import ApiService from '../../services/ApiService';
 
 const { width: screenWidth } = Dimensions.get('window');
 
-const WhatWillYouGetSection: React.FC = () => {
+interface VisaStepsResponse {
+  context: {
+    statusCode: number;
+    trackingId: string;
+    message: string;
+    tte: null;
+    transactionId: string;
+  };
+  response: Array<{
+    visaMode: string;
+    visaName: string;
+    icon: string;
+    steps: Array<{
+      order: number;
+      title: string;
+      description: string;
+    }>;
+    sampleVisa: {
+      fileName: string;
+    };
+  }>;
+  error: null;
+}
+
+interface Props {
+  code?: string;
+}
+
+const WhatWillYouGetSection: React.FC<Props> = ({ code }) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const sampleVisa = visaInfo.sampleVisa;
+  const [sampleVisaImageUrl, setSampleVisaImageUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const { t } = useTranslation();
 
-  // Helper function to get image source based on path
-  const getImageSource = (imagePath: string) => {
-    const imageMap: { [key: string]: any } = {
-      '../assets/sample_visa.jpg': require('../../assets/sample_visa.jpg'),
-      '../assets/sample_stamp.png': require('../../assets/sample_stamp.png'),
+  // Fetch sample visa image from API
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchSampleVisa = async () => {
+      if (!code) {
+        // Fallback to local image if no code provided
+        if (isMounted) {
+          setSampleVisaImageUrl(null);
+          setLoading(false);
+        }
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setError(null);
+
+        const response = await ApiService.request<VisaStepsResponse>(
+          `meta/visasteps?EntityId=68df7149872198361965b962&IsoCode2=${code}`,
+          {},
+          'GET'
+        );
+
+        console.log('Sample Visa API Response:', JSON.stringify(response, null, 2));
+
+        if (
+          response?.context?.statusCode === 200 &&
+          Array.isArray(response?.response) &&
+          response.response.length > 0
+        ) {
+          const visaData = response.response[0];
+          const fileName = visaData?.sampleVisa?.fileName;
+
+          if (fileName) {
+            if (isMounted) {
+              setSampleVisaImageUrl(fileName);
+              setError(null);
+            }
+          } else {
+            throw new Error('No sample visa image found in API response.');
+          }
+        } else {
+          throw new Error('Invalid API response structure.');
+        }
+      } catch (e: any) {
+        console.error('❌ Sample Visa API Error:', e);
+        if (isMounted) {
+          setError(e?.message || 'Failed to load sample visa image.');
+          setSampleVisaImageUrl(null);
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
     };
-    return imageMap[imagePath] || require('../../assets/sample_visa.jpg');
+
+    fetchSampleVisa();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [code]);
+
+  // Helper function to get fallback image source
+  const getFallbackImageSource = () => {
+    return require('../../assets/sample_visa.jpg');
   };
 
   const openGallery = () => {
@@ -32,15 +121,40 @@ const WhatWillYouGetSection: React.FC = () => {
     setIsModalVisible(false);
   };
 
-  // Fix: Use url with empty string and props for local images
-  const images = [
-    {
-      url: '', // Empty URL for local images
-      props: {
-        source: getImageSource(sampleVisa.visaImage),
-      },
-    },
-  ];
+  // Prepare images for ImageViewer
+  const images = sampleVisaImageUrl
+    ? [
+        {
+          url: sampleVisaImageUrl,
+        },
+      ]
+    : [
+        {
+          url: '',
+          props: {
+            source: getFallbackImageSource(),
+          },
+        },
+      ];
+
+  // Show loading state
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.widgetContainer}>
+          <Text style={styles.heading}>{t('what_you_will_get')}</Text>
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#0080FF" />
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  // Don't render if there's an error and no fallback
+  if (error && !sampleVisaImageUrl) {
+    return null;
+  }
 
   return (
     <View style={styles.container}>
@@ -48,17 +162,25 @@ const WhatWillYouGetSection: React.FC = () => {
         <Text style={styles.heading}>{t('what_you_will_get')}</Text>
 
         <View style={styles.visaContainer}>
-          <TouchableOpacity onPress={openGallery} style={styles.visaImageContainer}>
-            <Image
-              source={getImageSource(sampleVisa.visaImage)}
-              style={styles.visaImage}
-              resizeMode="contain"
-            />
+          <TouchableOpacity onPress={openGallery} style={styles.visaImageContainer} disabled={loading}>
+            {sampleVisaImageUrl ? (
+              <Image
+                source={{ uri: sampleVisaImageUrl }}
+                style={styles.visaImage}
+                resizeMode="contain"
+              />
+            ) : (
+              <Image
+                source={getFallbackImageSource()}
+                style={styles.visaImage}
+                resizeMode="contain"
+              />
+            )}
 
             {/* Stamp overlay positioned exactly as in the image */}
             <View style={styles.stampContainer}>
               <Image
-                source={getImageSource(sampleVisa.stampImage)}
+                source={require('../../assets/sample_stamp.png')}
                 style={styles.stampImage}
                 resizeMode="contain"
               />
@@ -154,6 +276,11 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: ScaleFont(10),
+  },
+  loadingContainer: {
+    height: screenWidth * 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 

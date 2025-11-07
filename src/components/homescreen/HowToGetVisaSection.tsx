@@ -35,12 +35,29 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName, code }) => {
     let isMounted = true;
 
     const fetchVisaSteps = async () => {
+      if (!code) {
+        if (isMounted) {
+          setLoading(false);
+          setError('Country code is required');
+        }
+        return;
+      }
+
       try {
+        setLoading(true);
+        setError(null);
+        
+        const endpoint = `meta/visasteps?EntityId=68df7149872198361965b962&IsoCode2=${code}`;
+        console.log('🌐 Fetching visa steps from:', endpoint);
+        console.log('📋 Country code:', code);
+        
         const response = await ApiService.request<any>(
-          `countries/visasteps?EntityId=68df7149872198361965b962&IsoCode2=${code}`,
+          endpoint,
           {},
           'GET'
         );
+
+        console.log('✅ Visa Steps API Response:', JSON.stringify(response, null, 2));
 
         if (
           response?.context?.statusCode === 200 &&
@@ -48,18 +65,30 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName, code }) => {
           response.response.length > 0
         ) {
           const visaData = response.response[0];
-          const formattedData: HowToGetVisaData = {
-            countryName: countryName || '',
-            steps: visaData?.steps || [],
-          };
+          const steps = visaData?.steps || [];
+          
+          if (steps.length > 0) {
+            const formattedData: HowToGetVisaData = {
+              countryName: countryName || visaData?.countryName || '',
+              steps: steps,
+            };
 
-          if (isMounted) setData(formattedData);
+            if (isMounted) {
+              setData(formattedData);
+              setError(null);
+            }
+          } else {
+            throw new Error('No steps found in visa data.');
+          }
         } else {
-          throw new Error('No visa steps data found.');
+          throw new Error('Invalid API response structure.');
         }
       } catch (e: any) {
-        if (isMounted) setError('Failed to load visa steps. Please try again later.');
         console.error('❌ Visa Steps API Error:', e);
+        if (isMounted) {
+          setError(e?.message || 'Failed to load visa steps. Please try again later.');
+          setData(null);
+        }
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -85,15 +114,11 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName, code }) => {
     );
   }
 
-  if (error) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.errorText}>{error}</Text>
-      </View>
-    );
+  if (error || !data || !data.steps || data.steps.length === 0) {
+    return null;
   }
 
-  const steps = data?.steps || [];
+  const steps = data.steps;
   const totalSteps = steps.length;
   const visibleSteps = totalSteps <= 4 || showAll ? steps : steps.slice(0, 4);
 

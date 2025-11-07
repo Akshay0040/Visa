@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import VisaSelectionModal from './VisaSelectionModal';
+import ApiService from '../../services/ApiService';
+import VisaInfoCardSkeleton from '../skeletons/VisaInfoCardSkeleton';
 
 interface VisaDetails {
   price: string;
@@ -12,6 +14,32 @@ interface VisaDetails {
   validity: string;
   processingTime: string;
   stayValidity: string;
+}
+
+interface VisaSkuResponse {
+  skuId: string;
+  code: string;
+  isoCode2: string;
+  purposeCode: string;
+  stayDuration: string;
+  validity: string;
+  entryType: string;
+  mode: string;
+  skuPricing: number;
+  status: string;
+  deliveryDate: string;
+}
+
+interface ApiResponse {
+  context: {
+    statusCode: number;
+    trackingId: string;
+    message: string;
+    tte: any;
+    transactionId: string;
+  };
+  response: VisaSkuResponse[];
+  error: any;
 }
 
 interface Props {
@@ -23,6 +51,7 @@ interface Props {
   onVisaUpdate?: (visa: VisaDetails) => void;
   onShowToast?: () => void;
   countryName: string;
+  isoCode2: string;
 }
 
 const VisaInfoCard: React.FC<Props> = ({
@@ -33,7 +62,8 @@ const VisaInfoCard: React.FC<Props> = ({
   stayValidity,
   onVisaUpdate,
   onShowToast,
-  countryName
+  countryName,
+  isoCode2,
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [currentVisa, setCurrentVisa] = useState<VisaDetails>({
@@ -44,6 +74,7 @@ const VisaInfoCard: React.FC<Props> = ({
     stayValidity,
     processingTime: '3 days',
   });
+  const [loading, setLoading] = useState(true);
 
   // NEW: Track current selections
   const [currentSelections, setCurrentSelections] = useState<
@@ -55,6 +86,107 @@ const VisaInfoCard: React.FC<Props> = ({
     entry: 'single',
     window: '90',
   });
+
+  // Helper to extract selections from SKU
+  const extractSelectionsFromSku = (sku: VisaSkuResponse): Record<string, string> => {
+    const selections: Record<string, string> = {};
+    
+    // Extract purpose
+    const purposeLower = sku.purposeCode.toLowerCase();
+    if (purposeLower.includes('tourist')) selections.purpose = 'tourist';
+    else if (purposeLower.includes('business')) selections.purpose = 'business';
+    else if (purposeLower.includes('medical')) selections.purpose = 'medical';
+    else if (purposeLower.includes('transit')) selections.purpose = 'transit';
+    
+    // Extract duration
+    const durationMatch = sku.stayDuration.match(/\d+/);
+    if (durationMatch) selections.duration = durationMatch[0];
+    
+    // Extract validity
+    const validityMatch = sku.validity.match(/\d+/);
+    if (validityMatch) selections.validity = validityMatch[0];
+    
+    // Extract entry type
+    const entryLower = sku.entryType.toLowerCase();
+    if (entryLower.includes('single')) selections.entry = 'single';
+    else if (entryLower.includes('multiple')) selections.entry = 'multiple';
+    
+    return selections;
+  };
+
+  // Fetch initial visa data from API
+  useEffect(() => {
+    const fetchInitialVisaData = async () => {
+      if (!isoCode2) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const endpoint = `v1/sku/visaselection?entityId=68df7149872198361965b962&isoCode2=${isoCode2}`;
+        const response = await ApiService.request<ApiResponse>(
+          endpoint,
+          {},
+          'GET'
+        );
+
+        if (response?.context?.statusCode === 200 && Array.isArray(response.response) && response.response.length > 0) {
+          // Get first available SKU (or you can implement logic to select best match)
+          const firstSku = response.response[0];
+          
+          // Calculate processing days
+          const deliveryDate = new Date(firstSku.deliveryDate);
+          const today = new Date();
+          const processingDays = Math.ceil(
+            (deliveryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+          );
+          
+          // Format delivery date as "Get on 10 Nov 2025"
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          const day = deliveryDate.getDate();
+          const month = months[deliveryDate.getMonth()];
+          const year = deliveryDate.getFullYear();
+          const formattedDate = `Get on ${day} ${month} ${year}`;
+          
+          // Format visa type
+          const purposeLabel = firstSku.purposeCode.replace(' Visa', '');
+          // Extract duration number and format as "X days stay"
+          const durationMatch = firstSku.stayDuration.match(/\d+/);
+          const durationText = durationMatch ? `${durationMatch[0]} days stay` : firstSku.stayDuration;
+          // Format entry type (Single Entry -> Single entry)
+          const entryText = firstSku.entryType.charAt(0) + firstSku.entryType.slice(1).toLowerCase();
+          
+          // Format validity as "Validity: 90days"
+          const validityMatch = firstSku.validity.match(/\d+/);
+          const validityNumber = validityMatch ? validityMatch[0] : '0';
+          const formattedValidity = `Validity: ${validityNumber} days`;
+          
+          // Update visa details with API data
+          const apiVisa: VisaDetails = {
+            price: `₹${firstSku.skuPricing}`,
+            visaType: `${purposeLabel} e-Visa • ${durationText} • ${entryText}`,
+            getDate: formattedDate,
+            validity: formattedValidity,
+            processingTime: `${processingDays > 0 ? processingDays : 3} days`,
+            stayValidity: '', // Don't duplicate - already in visaType
+          };
+          
+          setCurrentVisa(apiVisa);
+          
+          // Extract and set selections from API data
+          const apiSelections = extractSelectionsFromSku(firstSku);
+          setCurrentSelections(apiSelections);
+        }
+      } catch (err: any) {
+        console.error('Error fetching initial visa data:', err);
+        // Keep default values if API fails
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInitialVisaData();
+  }, [isoCode2]);
 
   const handleEditPress = () => {
     setModalVisible(true);
@@ -110,6 +242,10 @@ const VisaInfoCard: React.FC<Props> = ({
   const handleModalClose = () => {
     setModalVisible(false);
   };
+
+  if (loading) {
+    return <VisaInfoCardSkeleton />;
+  }
 
   return (
     <View style={styles.container}>
@@ -179,6 +315,7 @@ const VisaInfoCard: React.FC<Props> = ({
         currentSelections={currentSelections}
         onShowToast={onShowToast}
         countryName={countryName}
+        isoCode2={isoCode2}
       />
     </View>
   );
