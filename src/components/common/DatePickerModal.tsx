@@ -18,6 +18,7 @@ type DatePickerModalProps = {
   onClose: () => void;
   onSelect: (date: string) => void;
   maxDate?: string; // ISO date string - no dates after this
+  minDate?: string; // ISO date string - no dates before this
   title?: string;
 };
 
@@ -26,10 +27,12 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
   onClose,
   onSelect,
   maxDate,
+  minDate,
   title = 'Select Date',
 }) => {
   const today = new Date().toISOString().split('T')[0];
   const maxAllowedDate = maxDate || today; // Default to today (no future dates)
+  const minAllowedDate = minDate; // Optional minimum date
   
   const [tempSelectedDate, setTempSelectedDate] = useState('');
   const [currentMonth, setCurrentMonth] = useState(today);
@@ -67,9 +70,17 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
     const selectedDate = new Date(selectedDateStr);
     const maxDateObj = new Date(maxAllowedDate);
     
-    // Check if selected date is in the future
+    // Check if selected date is after maxDate
     if (selectedDate > maxDateObj) {
-      return; // Don't allow future dates
+      return; // Don't allow dates after maxDate
+    }
+    
+    // Check if selected date is before minDate (if specified)
+    if (minAllowedDate) {
+      const minDateObj = new Date(minAllowedDate);
+      if (selectedDate < minDateObj) {
+        return; // Don't allow dates before minDate
+      }
     }
     
     setTempSelectedDate(selectedDateStr);
@@ -105,6 +116,7 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
               current={currentMonth}
               style={{ height: 6 * 70 }}
               maxDate={maxAllowedDate}
+              minDate={minAllowedDate}
               onDayPress={handleDayPress}
               renderHeader={(date) => (
                 <TouchableOpacity onPress={() => setShowMonthYearModal(true)}>
@@ -116,6 +128,40 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
               hideExtraDays={false}
               showSixWeeks={true}
               renderArrow={(direction) => {
+                // ✅ Check if arrow should be disabled
+                const isRightArrow = direction === 'right';
+                const isLeftArrow = direction === 'left';
+                
+                // Check if right arrow should be disabled (when current month >= maxDate month)
+                let isRightDisabled = false;
+                if (isRightArrow) {
+                  const currentMonthDate = new Date(currentMonth);
+                  const maxDateObj = new Date(maxAllowedDate);
+                  // Get the first day of next month
+                  const nextMonth = new Date(currentMonthDate);
+                  nextMonth.setMonth(nextMonth.getMonth() + 1);
+                  // Disable if next month would be after maxDate
+                  if (nextMonth > maxDateObj) {
+                    isRightDisabled = true;
+                  }
+                }
+                
+                // Check if left arrow should be disabled (when current month <= minDate month)
+                let isLeftDisabled = false;
+                if (isLeftArrow && minAllowedDate) {
+                  const currentMonthDate = new Date(currentMonth);
+                  const minDateObj = new Date(minAllowedDate);
+                  // Get the first day of previous month
+                  const prevMonth = new Date(currentMonthDate);
+                  prevMonth.setMonth(prevMonth.getMonth() - 1);
+                  // Disable if previous month would be before minDate
+                  if (prevMonth < minDateObj) {
+                    isLeftDisabled = true;
+                  }
+                }
+                
+                const isDisabled = isRightArrow ? isRightDisabled : isLeftDisabled;
+                
                 return (
                   <Image
                     source={
@@ -123,13 +169,23 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
                         ? require('../../assets/date_left_arrow.png')
                         : require('../../assets/date_right_arrow.png')
                     }
-                    style={styles.arrowImage}
+                    style={[
+                      styles.arrowImage,
+                      isDisabled && styles.arrowImageDisabled
+                    ]}
                   />
                 );
               }}
               onPressArrowLeft={(subtractMonth) => {
                 const newMonth = new Date(currentMonth);
                 newMonth.setMonth(newMonth.getMonth() - 1);
+                // Check if new month is before minDate
+                if (minAllowedDate) {
+                  const minDateObj = new Date(minAllowedDate);
+                  if (newMonth < minDateObj) {
+                    return; // Don't allow going before minDate
+                  }
+                }
                 subtractMonth();
                 setCurrentMonth(newMonth.toISOString().slice(0, 10));
               }}
@@ -137,10 +193,14 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
                 const newMonth = new Date(currentMonth);
                 newMonth.setMonth(newMonth.getMonth() + 1);
                 const maxDateObj = new Date(maxAllowedDate);
-                // Only allow going forward if resulting month is not in the future
+                // ✅ Only allow going forward if resulting month is not after maxDate
+                // This prevents navigation to future months when maxDate is today (Date of Birth)
                 if (newMonth <= maxDateObj) {
                   addMonth();
                   setCurrentMonth(newMonth.toISOString().slice(0, 10));
+                } else {
+                  // ✅ Don't allow navigation if we're already at or past maxDate
+                  return;
                 }
               }}
               theme={{
@@ -177,7 +237,9 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
 
                 const current = new Date(date.dateString);
                 const maxDateObj = new Date(maxAllowedDate);
-                const isFuture = current > maxDateObj;
+                const isAfterMax = current > maxDateObj;
+                const isBeforeMin = minAllowedDate ? current < new Date(minAllowedDate) : false;
+                const isDisabled = isAfterMax || isBeforeMin;
 
                 const isInCurrentMonth =
                   new Date(currentMonth).getMonth() === current.getMonth();
@@ -186,11 +248,11 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
                 if (!isInCurrentMonth) textColor = '#d9d9d9';
                 if (isToday) textColor = '#0087FA';
                 if (isSelected) textColor = 'white';
-                if (isFuture) textColor = '#d9d9d9';
+                if (isDisabled) textColor = '#d9d9d9';
 
                 return (
                   <TouchableOpacity
-                    disabled={isFuture}
+                    disabled={isDisabled}
                     onPress={() => handleDayPress(date)}
                     style={styles.dayContainer}
                   >
@@ -226,15 +288,29 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
           const maxYear = maxDateObj.getFullYear();
           const maxMonth = maxDateObj.getMonth();
           
-          // Prevent selecting future years/months
+          // Prevent selecting dates beyond maxDate
           if (year > maxYear || (year === maxYear && month > maxMonth)) {
             return;
+          }
+          
+          // Prevent selecting dates before minDate if specified
+          if (minAllowedDate) {
+            const minDateObj = new Date(minAllowedDate);
+            const minYear = minDateObj.getFullYear();
+            const minMonth = minDateObj.getMonth();
+            if (year < minYear || (year === minYear && month < minMonth)) {
+              return;
+            }
           }
           
           const newDate = `${year}-${String(month + 1).padStart(2, '0')}-01`;
           setCurrentMonth(newDate);
           setCalendarKey(prev => prev + 1);
         }}
+        minYear={minAllowedDate ? new Date(minAllowedDate).getFullYear() : undefined}
+        maxYear={new Date(maxAllowedDate).getFullYear()}
+        allowPastYears={minAllowedDate ? new Date(minAllowedDate) < new Date(today) : false}
+        allowFutureYears={new Date(maxAllowedDate) > new Date(today)}
       />
     </Modal>
   );
@@ -291,6 +367,9 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     marginLeft: -15,
+  },
+  arrowImageDisabled: {
+    opacity: 0.3,
   },
   dayContainer: {
     alignItems: 'center',

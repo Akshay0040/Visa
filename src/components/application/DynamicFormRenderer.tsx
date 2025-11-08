@@ -114,8 +114,11 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
             <View style={[styles.inputContainer, error && styles.inputError]}>
               <TextInput
                 style={styles.textInput}
-                value={value}
-                onChangeText={v => onFieldChange(field.id, v)}
+                value={value || ''}
+                onChangeText={v => {
+                  // ✅ Pass empty string when cleared so parent can handle it properly
+                  onFieldChange(field.id, v || '');
+                }}
                 onBlur={() => onFieldBlur?.(field.id)}
                 placeholder={
                   field.placeholder || `Enter ${field.label.toLowerCase()}`
@@ -146,8 +149,11 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
             <View style={[styles.inputContainer, error && styles.inputError]}>
               <TextInput
                 style={styles.textInput}
-                value={value}
-                onChangeText={v => onFieldChange(field.id, v)}
+                value={value || ''}
+                onChangeText={v => {
+                  // ✅ Pass empty string when cleared so parent can handle it properly
+                  onFieldChange(field.id, v || '');
+                }}
                 onBlur={() => onFieldBlur?.(field.id)}
                 placeholder={field.placeholder || 'Select date'}
                 placeholderTextColor="#9CA3AF"
@@ -226,12 +232,11 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
                 }))}
                 onClose={() => setModalVisible(null)}
                 onSelect={country => {
-                  onFieldChange(
-                    field.id,
-                    field.id === 'nationality'
-                      ? country.nationality
-                      : country.name,
-                  );
+                  // ✅ Update field with selected value
+                  const selectedValue = field.id === 'nationality'
+                    ? country.nationality
+                    : country.name;
+                  onFieldChange(field.id, selectedValue || '');
                   setModalVisible(null);
                 }}
               />
@@ -277,7 +282,8 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
                       key={option.value}
                       style={styles.optionItem}
                       onPress={() => {
-                        onFieldChange(field.id, option.value);
+                        // ✅ Update field with selected option value
+                        onFieldChange(field.id, option.value || '');
                         setModalVisible(null);
                       }}
                     >

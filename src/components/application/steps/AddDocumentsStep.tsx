@@ -47,16 +47,17 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
         const updated = { ...uploaded, [id]: fileObj };
         setUploaded(updated);
 
-        // ✅ save correctly in draft
-        await onFieldChange?.("documents", {
-            ...(initialValues?.documents || {}),
-            [id]: fileObj
-        });
+        // ✅ Call onFileUploaded FIRST to update formData in parent (for progress calculation)
+        // This immediately updates formData and triggers progress recalculation
+        await onFileUploaded?.({ id, file: fileObj });
 
-        const completed = Object.keys(updated).length;
-        onProgressUpdate(completed);
+        // ✅ Then save in draft - use the updated state (which includes all files)
+        // Wait a bit to ensure formData state has been updated before syncing
+        // This ensures all uploaded files are included in the data passed to onFieldChange
+        await new Promise(resolve => setTimeout(resolve, 0)); // Allow React to process state update
+        await onFieldChange?.("documents", updated);
 
-        onFileUploaded?.({ id, file: fileObj });
+        // Progress will be calculated from formData automatically, so we don't need onProgressUpdate
         onShowToast?.("Document uploaded", "success");
     };
 
@@ -88,7 +89,8 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
         });
 
         setUploaded(validDocs);
-        onProgressUpdate(Object.keys(validDocs).length);
+        // Progress will be calculated from formData automatically when screen loads
+        // No need to call onProgressUpdate here
     }, [initialValues]);
 
 
@@ -99,13 +101,13 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
         delete updated[id];
         setUploaded(updated);
 
-        await onFieldChange?.("documents", {
-            ...(initialValues?.documents || {}),
-            [id]: null
-        });
+        // ✅ Call onFileUploaded with null to update formData (remove the field)
+        onFileUploaded?.({ id: id.toString(), file: null });
 
-        const completed = Object.keys(updated).length;
-        onProgressUpdate(completed);
+        // ✅ Then update draft - use the updated state (which excludes the removed file)
+        await onFieldChange?.("documents", updated);
+
+        // Progress will be calculated from formData automatically
         onShowToast?.("Document removed", "info");
     };
 

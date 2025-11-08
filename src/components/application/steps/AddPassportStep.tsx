@@ -849,13 +849,20 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
           onPress: () => {
             setIsFileUploaded(false);
             setUploadedFile(null);
-            onProgressUpdate(0);
+            
+            // ✅ Call onFileUploaded with null to update formData in parent (for progress calculation)
+            onFileUploaded(null);
+            
+            // ✅ Also update draft
             onFieldChange?.('passport', {
               passportFileUri: null,
               passportFileName: null,
               fileType: null,
-
             });
+            
+            // Progress will be calculated from formData automatically
+            onProgressUpdate(0);
+            onShowToast?.('Passport removed', 'info');
           },
         },
       ],

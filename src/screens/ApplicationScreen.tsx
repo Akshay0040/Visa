@@ -103,7 +103,7 @@ const ApplicationScreen: React.FC = () => {
 
   // Terms modal state
   const [isTermsAccepted, setIsTermsAccepted] = useState(false);
-  const [isTermsModalVisible, setIsTermsModalVisible] = useState(true);
+  const [isTermsModalVisible, setIsTermsModalVisible] = useState(false);
 
   // Toast state
   const [toastVisible, setToastVisible] = useState(false);
@@ -185,51 +185,202 @@ const ApplicationScreen: React.FC = () => {
         if (currentStep) {
           const screen = ApplicationService.getCurrentScreen(currentStep);
           setCurrentScreen(screen);
-          setCurrentProgress(currentStep.progressPercentage);
-
-          // Initialize form data with default values
+          
+          // Initialize form data with default values AND draft data
+          const initialData: Record<string, any> = {};
+          
+          // First, get default values from screen fields
           if (screen?.fields) {
-            const initialData: Record<string, any> = {};
             screen.fields.forEach(field => {
               if (field.defaultValue) {
                 initialData[field.id] = field.defaultValue;
               }
             });
-
-
-            // Try to load saved form data for this step/screen
-            // try {
-            //   const savedStep1Data = await AsyncStorage.getItem('step1FormData');
-            //   if (savedStep1Data && currentStep.stepNumber === 1) {
-            //     const savedData = JSON.parse(savedStep1Data);
-            //     // Merge saved data with field defaults
-            //     screen.fields.forEach(field => {
-            //       if (savedData[field.id] !== undefined) {
-            //         initialData[field.id] = savedData[field.id];
-            //       } else if (field.defaultValue) {
-            //         initialData[field.id] = field.defaultValue;
-            //       }
-            //     });
-            //     console.log('✅ Loaded saved form data for step 1');
-            //   } else {
-            //     // No saved data, use defaults
-            //     screen.fields.forEach(field => {
-            //       if (field.defaultValue) {
-            //         initialData[field.id] = field.defaultValue;
-            //       }
-            //     });
-            //   }
-            // } catch (error) {
-            //   console.error('Error loading saved form data:', error);
-            //   // Fallback to defaults
-            //   screen.fields.forEach(field => {
-            //     if (field.defaultValue) {
-            //       initialData[field.id] = field.defaultValue;
-            //     }
-            //   });
-            // }
-
-            setFormData(initialData);
+          }
+          
+          // Then, merge with draft data if it exists
+          const currentDraft = await getDraft();
+          if (currentDraft && screen) {
+            // For passport-review screen, check draft.passport
+            if (screen.id === 'passport-review' && currentDraft.passport) {
+              const passport = currentDraft.passport;
+              if (passport.fullName) initialData.fullName = passport.fullName;
+              if (passport.nationality) initialData.nationality = passport.nationality;
+              if (passport.passportNumber) initialData.passportNumber = passport.passportNumber;
+              if (passport.passportExpiry) initialData.passportExpiry = passport.passportExpiry;
+              if (passport.dateOfBirth) initialData.dateOfBirth = passport.dateOfBirth;
+            }
+            // For personal-details screen, check draft.personal
+            else if (screen.id === 'personal-details' && currentDraft.personal) {
+              const personal = currentDraft.personal;
+              
+              // ✅ Map draft fields to screen field IDs
+              // Screen field 'email' → draft.personal.email
+              if (personal.email) {
+                initialData['email'] = personal.email;
+              }
+              
+              // Screen field 'id-photo' → draft.personal.emiratesIdUri
+              if (personal.emiratesIdUri) {
+                const uriValue = personal.emiratesIdUri;
+                // Convert string URI to file object if needed
+                if (typeof uriValue === 'string' && uriValue.trim() !== '') {
+                  initialData['id-photo'] = {
+                    uri: uriValue,
+                    name: 'id-photo',
+                    type: uriValue.includes('.pdf') ? 'pdf' : 'image'
+                  };
+                } else if (typeof uriValue === 'object' && uriValue !== null) {
+                  // Already a file object
+                  initialData['id-photo'] = uriValue;
+                }
+              }
+              
+              // ✅ Also check for any other fields that might be stored with screen field IDs
+              Object.keys(personal).forEach(key => {
+                // Skip fields we've already handled
+                if (key === 'email' || key === 'emiratesIdUri') return;
+                
+                const value = (personal as any)[key];
+                if (value !== undefined && value !== null) {
+                  if (typeof value === 'string' && value.trim() !== '') {
+                    initialData[key] = value;
+                  } else if (typeof value === 'object') {
+                    // File object - store as-is (for progress calculation)
+                    initialData[key] = value;
+                  }
+                }
+              });
+            }
+            // For documents-upload screen, check draft.documents
+            else if (screen.id === 'documents-upload') {
+              console.log('📋 Loading documents-upload screen (initial load)');
+              console.log('📋 Current draft:', JSON.stringify(currentDraft, null, 2));
+              console.log('📋 Draft.documents:', currentDraft?.documents);
+              
+              if (currentDraft?.documents) {
+                const documents = currentDraft.documents;
+                
+                // ✅ FIRST: Check if documents are stored with screen field IDs directly (new format)
+                const fieldIds = screen.fields?.filter(f => f.fieldType === 'file').map(f => f.id) || [];
+                console.log('📋 Screen file field IDs:', fieldIds);
+                console.log('📋 All document keys in draft:', Object.keys(documents));
+                
+                fieldIds.forEach(fieldId => {
+                  const docValue = (documents as any)[fieldId];
+                  console.log(`📋 Checking field "${fieldId}":`, docValue);
+                  
+                  if (docValue) {
+                    const value = docValue;
+                    console.log(`📋 Found document with field ID "${fieldId}":`, JSON.stringify(value, null, 2));
+                    
+                    if (typeof value === 'string' && value.trim() !== '') {
+                      initialData[fieldId] = {
+                        uri: value,
+                        name: fieldId,
+                        type: value.includes('.pdf') ? 'pdf' : 'image'
+                      };
+                      console.log(`✅ Converted string URI to file object for "${fieldId}"`);
+                    } else if (typeof value === 'object' && value !== null) {
+                      if (value.uri || (value.name && value.type)) {
+                        initialData[fieldId] = value;
+                        console.log(`✅ Using file object as-is for "${fieldId}"`);
+                      } else {
+                        console.log(`⚠️ File object for "${fieldId}" missing uri/name/type, skipping`);
+                      }
+                    }
+                  } else {
+                    console.log(`❌ No document found for field "${fieldId}"`);
+                  }
+                });
+                
+                // ✅ SECOND: Fallback to old format (URI properties)
+                if (!initialData['passport-photo'] && documents.passportPhotoUri) {
+                  const uriValue = documents.passportPhotoUri;
+                  console.log('📋 Found passportPhotoUri (old format):', uriValue);
+                  if (typeof uriValue === 'string' && uriValue.trim() !== '') {
+                    initialData['passport-photo'] = {
+                      uri: uriValue,
+                      name: 'passport-photo',
+                      type: uriValue.includes('.pdf') ? 'pdf' : 'image'
+                    };
+                    console.log('✅ Converted passportPhotoUri to file object');
+                  } else if (typeof uriValue === 'object' && uriValue !== null) {
+                    initialData['passport-photo'] = uriValue;
+                    console.log('✅ Using passportPhotoUri object as-is');
+                  }
+                }
+                
+                if (!initialData['bank-statement'] && documents.bankStatementUri) {
+                  const uriValue = documents.bankStatementUri;
+                  console.log('📋 Found bankStatementUri (old format):', uriValue);
+                  if (typeof uriValue === 'string' && uriValue.trim() !== '') {
+                    initialData['bank-statement'] = {
+                      uri: uriValue,
+                      name: 'bank-statement',
+                      type: uriValue.includes('.pdf') ? 'pdf' : 'image'
+                    };
+                    console.log('✅ Converted bankStatementUri to file object');
+                  } else if (typeof uriValue === 'object' && uriValue !== null) {
+                    initialData['bank-statement'] = uriValue;
+                    console.log('✅ Using bankStatementUri object as-is');
+                  }
+                }
+                
+                // ✅ THIRD: Check ALL keys in documents object
+                Object.keys(documents).forEach(key => {
+                  if (initialData[key] || key === 'passportPhotoUri' || key === 'bankStatementUri') return;
+                  
+                  const value = (documents as any)[key];
+                  if (value !== undefined && value !== null && fieldIds.includes(key)) {
+                    console.log(`📋 Found unexpected document key "${key}":`, value);
+                    if (typeof value === 'string' && value.trim() !== '') {
+                      initialData[key] = {
+                        uri: value,
+                        name: key,
+                        type: value.includes('.pdf') ? 'pdf' : 'image'
+                      };
+                    } else if (typeof value === 'object' && value !== null && (value.uri || (value.name && value.type))) {
+                      initialData[key] = value;
+                    }
+                  }
+                });
+                
+                console.log('📋 Final initialized formData for documents-upload (initial load):', JSON.stringify(initialData, null, 2));
+              } else {
+                console.log('⚠️ No documents found in draft (initial load)');
+              }
+            }
+            // For passport-upload screen, check draft.passport for passport file
+            else if (screen.id === 'passport-upload' && currentDraft.passport) {
+              // Check for passport file in draft
+              const passport = currentDraft.passport;
+              if (passport.passportFileUri) {
+                initialData['passport-file'] = {
+                  uri: passport.passportFileUri,
+                  name: (passport as any).passportFileName || 'passport',
+                  type: (passport as any).fileType || 'image'
+                };
+              }
+            }
+          }
+          
+          console.log('📋 Initial screen load - formData initialization:', initialData);
+          console.log('📋 Screen fields:', screen?.fields?.map(f => ({ id: f.id, defaultValue: f.defaultValue, required: f.required })));
+          console.log('📋 Draft data used:', currentDraft);
+          
+          setFormData(initialData);
+          
+          // Calculate initial progress based on required fields
+          if (screen) {
+            const initialProgress = ApplicationService.calculateStepProgress(
+              screen,
+              initialData,
+            );
+            console.log('📊 Initial progress calculated:', initialProgress + '%');
+            setCurrentProgress(initialProgress);
+          } else {
+            setCurrentProgress(0);
           }
         }
       } catch (error) {
@@ -252,21 +403,250 @@ const ApplicationScreen: React.FC = () => {
     }, [loadApplicationConfig])
   );
 
-  // Calculate completed fields whenever form data changes
+  // ✅ Show terms modal only on step 1, first screen (passport-upload)
   useEffect(() => {
-    if (currentScreen?.fields) {
-      const completed = currentScreen.fields.filter(field => {
-        const value = formData[field.id];
-        return value && value.toString().trim() !== '';
-      }).length;
-      setTotalCompletedFields(completed);
+    if (currentStepData && currentScreen) {
+      // Only show modal on step 1, first screen (passport-upload)
+      const shouldShowModal = 
+        currentStepData.stepNumber === 1 && 
+        currentScreen.id === 'passport-upload' &&
+        !isTermsAccepted;
+      
+      setIsTermsModalVisible(shouldShowModal);
+    } else {
+      setIsTermsModalVisible(false);
+    }
+  }, [currentStepData, currentScreen, isTermsAccepted]);
+
+
+  // Calculate progress based on required fields only whenever form data or screen changes
+  useEffect(() => {
+    if (currentScreen) {
+      console.log('🔄 Recalculating progress for screen:', currentScreen.id);
+      console.log('📋 FormData:', JSON.stringify(formData, null, 2));
+      
+      // Log required fields and their values
+      const requiredFields = currentScreen.fields?.filter(f => f.required) || [];
+      console.log('📋 Required fields:', requiredFields.map(f => ({ 
+        id: f.id, 
+        type: f.fieldType, 
+        required: f.required,
+        hasValue: formData[f.id] !== undefined && formData[f.id] !== null,
+        value: formData[f.id] ? (typeof formData[f.id] === 'object' ? 'object' : formData[f.id]) : 'none'
+      })));
+      
+      const progress = ApplicationService.calculateStepProgress(
+        currentScreen,
+        formData,
+      );
+      
+      console.log('📊 Calculated progress:', progress + '%');
+      setCurrentProgress(progress);
+      
+      // Also calculate completed fields count for display/other purposes
+      if (currentScreen.fields) {
+        const requiredFields = currentScreen.fields.filter(f => f.required);
+        const completed = requiredFields.filter(field => {
+          const value = formData[field.id];
+          // For file fields, check if file is uploaded
+          if (field.fieldType === 'file') {
+            if (value) {
+              if (typeof value === 'object' && (value.uri || value.passportFileUri || (value.name && value.type))) {
+                return true;
+              } else if (typeof value === 'string' && value.trim() !== '') {
+                return true;
+              }
+            }
+            return false;
+          }
+          // For other fields, check if value exists and not empty
+          return value !== undefined && value !== null && value.toString().trim() !== '';
+        }).length;
+        setTotalCompletedFields(completed);
+      }
     }
   }, [formData, currentScreen]);
 
-  const handleBackPress = () => {
+  const handleBackPress = async () => {
     console.log('Back pressed'); // Handle navigation back
     
-    // ✅ Check if we can go back - if previous screen is a login screen, navigate to Dashboard instead
+    if (!applicationConfig || !currentStepData || !currentScreen) {
+      // Fallback: navigate to Dashboard
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      } else {
+        navigation.navigate('DashBoard');
+      }
+      return;
+    }
+
+    // ✅ Check if there's a previous screen within the current step
+    const currentScreens = currentStepData.screens || [];
+    const currentScreenIndex = currentScreens.findIndex(
+      s => s.id === currentScreen.id,
+    );
+    
+    if (currentScreenIndex > 0) {
+      // ✅ Go to previous screen within the same step
+      const previousScreen = currentScreens[currentScreenIndex - 1];
+      console.log('➡️ Going back to previous screen:', previousScreen.id);
+      
+      // Initialize form data for previous screen (with default values + draft data)
+      const initialData: Record<string, any> = {};
+      
+      // First, get default values from screen fields
+      previousScreen.fields?.forEach(field => {
+        if (field.defaultValue) {
+          initialData[field.id] = field.defaultValue;
+        }
+      });
+      
+      // Then, merge with draft data if it exists
+      const currentDraft = await getDraft();
+      if (currentDraft) {
+        // For passport-review screen, check draft.passport
+        if (previousScreen.id === 'passport-review' && currentDraft.passport) {
+          const passport = currentDraft.passport;
+          if (passport.fullName) initialData.fullName = passport.fullName;
+          if (passport.nationality) initialData.nationality = passport.nationality;
+          if (passport.passportNumber) initialData.passportNumber = passport.passportNumber;
+          if (passport.passportExpiry) initialData.passportExpiry = passport.passportExpiry;
+          if (passport.dateOfBirth) initialData.dateOfBirth = passport.dateOfBirth;
+        }
+        // For passport-upload screen, check draft.passport for passport file
+        else if (previousScreen.id === 'passport-upload' && currentDraft.passport) {
+          const passport = currentDraft.passport;
+          if (passport.passportFileUri) {
+            initialData['passport-file'] = {
+              uri: passport.passportFileUri,
+              name: (passport as any).passportFileName || 'passport',
+              type: (passport as any).fileType || 'image'
+            };
+          }
+        }
+        // For personal-details screen, check draft.personal
+        else if (previousScreen.id === 'personal-details' && currentDraft.personal) {
+          const personal = currentDraft.personal;
+          
+          // ✅ Map draft fields to screen field IDs
+          // Screen field 'email' → draft.personal.email
+          if (personal.email) {
+            initialData['email'] = personal.email;
+          }
+          
+          // Screen field 'id-photo' → draft.personal.emiratesIdUri
+          if (personal.emiratesIdUri) {
+            const uriValue = personal.emiratesIdUri;
+            // Convert string URI to file object if needed
+            if (typeof uriValue === 'string' && uriValue.trim() !== '') {
+              initialData['id-photo'] = {
+                uri: uriValue,
+                name: 'id-photo',
+                type: uriValue.includes('.pdf') ? 'pdf' : 'image'
+              };
+            } else if (typeof uriValue === 'object' && uriValue !== null) {
+              // Already a file object
+              initialData['id-photo'] = uriValue;
+            }
+          }
+          
+          // ✅ Also check for any other fields that might be stored with screen field IDs
+          Object.keys(personal).forEach(key => {
+            // Skip fields we've already handled
+            if (key === 'email' || key === 'emiratesIdUri') return;
+            
+            const value = (personal as any)[key];
+            if (value !== undefined && value !== null) {
+              if (typeof value === 'string' && value.trim() !== '') {
+                initialData[key] = value;
+              } else if (typeof value === 'object') {
+                // File object - store as-is (for progress calculation)
+                initialData[key] = value;
+              }
+            }
+          });
+        }
+        // For documents-upload screen, check draft.documents
+        else if (previousScreen.id === 'documents-upload' && currentDraft.documents) {
+          const documents = currentDraft.documents;
+          
+          console.log('📋 Loading documents-upload screen (back navigation) - draft.documents:', documents);
+          
+          // ✅ FIRST: Check if documents are stored with screen field IDs directly (new format)
+          const fieldIds = previousScreen.fields?.filter(f => f.fieldType === 'file').map(f => f.id) || [];
+          console.log('📋 Screen file field IDs:', fieldIds);
+          
+          fieldIds.forEach(fieldId => {
+            const docValue = (documents as any)[fieldId];
+            if (docValue) {
+              const value = docValue;
+              console.log(`📋 Found document with field ID "${fieldId}":`, value);
+              
+              if (typeof value === 'string' && value.trim() !== '') {
+                // String URI - convert to file object
+                initialData[fieldId] = {
+                  uri: value,
+                  name: fieldId,
+                  type: value.includes('.pdf') ? 'pdf' : 'image'
+                };
+              } else if (typeof value === 'object' && value !== null) {
+                // Already a file object - store as-is
+                initialData[fieldId] = value;
+              }
+            }
+          });
+          
+          // ✅ SECOND: Fallback to old format (URI properties) for backward compatibility
+          // Screen field 'passport-photo' → draft.documents.passportPhotoUri
+          if (!initialData['passport-photo'] && documents.passportPhotoUri) {
+            const uriValue = documents.passportPhotoUri;
+            if (typeof uriValue === 'string' && uriValue.trim() !== '') {
+              initialData['passport-photo'] = {
+                uri: uriValue,
+                name: 'passport-photo',
+                type: uriValue.includes('.pdf') ? 'pdf' : 'image'
+              };
+            } else if (typeof uriValue === 'object' && uriValue !== null) {
+              initialData['passport-photo'] = uriValue;
+            }
+          }
+          
+          // Screen field 'bank-statement' → draft.documents.bankStatementUri
+          if (!initialData['bank-statement'] && documents.bankStatementUri) {
+            const uriValue = documents.bankStatementUri;
+            if (typeof uriValue === 'string' && uriValue.trim() !== '') {
+              initialData['bank-statement'] = {
+                uri: uriValue,
+                name: 'bank-statement',
+                type: uriValue.includes('.pdf') ? 'pdf' : 'image'
+              };
+            } else if (typeof uriValue === 'object' && uriValue !== null) {
+              initialData['bank-statement'] = uriValue;
+            }
+          }
+          
+          console.log('📋 Initialized formData for documents-upload (back navigation):', initialData);
+        }
+      }
+      
+      // Update current screen and formData
+      setCurrentScreen(previousScreen);
+      setFormData(initialData);
+      setFormErrors({});
+      
+      // ✅ Calculate progress immediately based on initialized formData
+      const previousScreenProgress = ApplicationService.calculateStepProgress(
+        previousScreen,
+        initialData,
+      );
+      console.log('📊 Previous screen - progress calculated:', previousScreenProgress + '%');
+      setCurrentProgress(previousScreenProgress);
+      
+      // ✅ Progress will also be recalculated automatically by useEffect when formData/currentScreen changes
+      return;
+    }
+    
+    // ✅ If no previous screen in step, check navigation stack
     const state = navigation.getState();
     if (state) {
       const routes = state.routes;
@@ -303,21 +683,48 @@ const ApplicationScreen: React.FC = () => {
 
   const handleFieldChange = (fieldId: string, value: any) => {
     setFormData(prevData => {
-      const updated = { ...prevData, [fieldId]: value };
-
-      // ✅ Recalculate Next button enablement
-      const requiredFields =
-        currentScreen?.fields?.filter(f => f.required) || [];
-      const completedCount = requiredFields.filter(f => {
-        const val = updated[f.id];
-        return val !== undefined && val !== '' && val !== null;
-      }).length;
-
-      // Optional: if you have a state for isNextEnabled
-      // setIsNextEnabled(completedCount === requiredFields.length);
-
+      // ✅ Get the field definition to understand its type
+      const field = currentScreen?.fields?.find(f => f.id === fieldId);
+      const updated = { ...prevData };
+      
+      // ✅ Handle file fields separately
+      if (field && field.fieldType === 'file') {
+        // For file fields: if value is null/undefined, delete the field
+        // Otherwise, store the file object
+        if (value === null || value === undefined) {
+          delete updated[fieldId];
+          console.log('🔄 handleFieldChange (file removed):', fieldId, 'Deleted from formData');
+        } else {
+          updated[fieldId] = value;
+          console.log('🔄 handleFieldChange (file added):', fieldId, 'Updated in formData');
+        }
+        return updated;
+      }
+      
+      // ✅ For non-file fields: convert to string and handle empty values
+      let fieldValue: string;
+      if (value === null || value === undefined) {
+        fieldValue = '';
+      } else {
+        fieldValue = String(value).trim();
+      }
+      
+      // ✅ If field is cleared (empty string), delete it from formData for cleaner state
+      // Progress calculation will treat missing fields as incomplete
+      if (fieldValue === '') {
+        delete updated[fieldId];
+        console.log('🔄 handleFieldChange (field cleared):', fieldId, 'Deleted from formData');
+      } else {
+        updated[fieldId] = fieldValue;
+        console.log('🔄 handleFieldChange (field updated):', fieldId, '=', fieldValue);
+      }
+      
+      // Progress will be recalculated automatically in useEffect when formData changes
       return updated;
     });
+    
+    // ✅ Trigger saving/saved status
+    triggerSaveStatus();
   };
 
   const handleFieldBlur = (fieldId: string) => {
@@ -330,12 +737,38 @@ const ApplicationScreen: React.FC = () => {
     }
   };
 
+  // ✅ Helper function to trigger saving/saved status for any field change
+  const triggerSaveStatus = async () => {
+    try {
+      setIsSaving(true);
+      setIsSaved(false);
+
+      // Simulate save operation
+      await new Promise(resolve => setTimeout(resolve, 800));
+      
+      setIsSaving(false);
+      setIsSaved(true);
+
+      // Hide saved status after 2 seconds
+      setTimeout(() => {
+        setIsSaved(false);
+      }, 2000);
+    } catch (error) {
+      console.error('Error in save status:', error);
+      setIsSaving(false);
+      setIsSaved(false);
+    }
+  };
+
   const handleAutoSave = async (fieldId: string, value: any) => {
     if (!currentStepData || !currentScreen) return;
 
     try {
       setIsSaving(true);
       setIsSaved(false);
+
+      // Update form data first
+      setFormData(prevData => ({ ...prevData, [fieldId]: value }));
 
       // Save to backend
       await ApplicationService.saveScreenData(
@@ -346,19 +779,20 @@ const ApplicationScreen: React.FC = () => {
         },
       );
 
-      // Calculate progress
-      const allFieldsCount = currentStepData.totalFields || 0;
-      const completedFieldsCount = totalCompletedFields;
-
+      // Calculate progress based on current screen and updated form data
+      const updatedFormData = { ...formData, [fieldId]: value };
+      const progress = ApplicationService.calculateStepProgress(
+        currentScreen,
+        updatedFormData,
+      );
+      
+      // Update step progress in backend
       await ApplicationService.updateStepFields(
         currentStepData.id,
-        completedFieldsCount,
+        currentScreen.id,
+        updatedFormData,
       );
-
-      const progress = ApplicationService.calculateStepProgress(
-        currentStepData,
-        completedFieldsCount,
-      );
+      
       setCurrentProgress(progress);
 
       await new Promise(resolve => setTimeout(resolve, 800));
@@ -401,7 +835,8 @@ const ApplicationScreen: React.FC = () => {
 
 
     // ✅ Special case: Navigate to VerificationScreen when on step 1's passport-review screen (2nd UI)
-    if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-review' && !isLogin) {
+    // ✅ BUT: Skip VerificationScreen if we're in editing mode (user already verified before)
+    if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-review' && !isLogin && flowMode !== 'editing') {
       console.log('➡️ Navigating to VerificationScreen from passport-review');
 
       // ✅ Mark step 1 as completed and save to AsyncStorage
@@ -429,6 +864,14 @@ const ApplicationScreen: React.FC = () => {
       });
       return;
     }
+    
+    // ✅ If in editing mode and on passport-review screen, skip VerificationScreen and go to next step
+    if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-review' && flowMode === 'editing') {
+      console.log('➡️ Editing mode: Skipping VerificationScreen, moving to next step');
+      
+      // Continue to normal flow (next step or next screen within step)
+      // Don't navigate to VerificationScreen since user already verified
+    }
 
     try {
       // ✅ Step 1: Get all steps sorted by stepNumber
@@ -448,20 +891,239 @@ const ApplicationScreen: React.FC = () => {
       const hasNextScreen = currentScreenIndex < currentScreens.length - 1;
 
       if (hasNextScreen) {
-        // ✅ Move to next screen within same step
+        // ✅ Move to next screen within same step - progress will recalculate based on default values + draft
         const nextScreen = currentScreens[currentScreenIndex + 1];
         console.log('➡️ Moving to next screen:', nextScreen.title);
 
-        setCurrentScreen(nextScreen);
-
-        // Re-init form data
+        // Re-init form data first (with default values + draft data)
         const initialData: Record<string, any> = {};
+        
+        // First, get default values from screen fields
         nextScreen.fields?.forEach(field => {
-          if (field.defaultValue) initialData[field.id] = field.defaultValue;
+          if (field.defaultValue) {
+            initialData[field.id] = field.defaultValue;
+          }
         });
+        
+        // Then, merge with draft data if it exists
+        const currentDraft = await getDraft();
+        if (currentDraft) {
+          // For passport-review screen, check draft.passport
+          if (nextScreen.id === 'passport-review' && currentDraft.passport) {
+            const passport = currentDraft.passport;
+            if (passport.fullName) initialData.fullName = passport.fullName;
+            if (passport.nationality) initialData.nationality = passport.nationality;
+            if (passport.passportNumber) initialData.passportNumber = passport.passportNumber;
+            if (passport.passportExpiry) initialData.passportExpiry = passport.passportExpiry;
+            if (passport.dateOfBirth) initialData.dateOfBirth = passport.dateOfBirth;
+          }
+          // For personal-details screen, check draft.personal
+          else if (nextScreen.id === 'personal-details' && currentDraft.personal) {
+            const personal = currentDraft.personal;
+            
+            // ✅ Map draft fields to screen field IDs
+            // Screen field 'email' → draft.personal.email
+            if (personal.email) {
+              initialData['email'] = personal.email;
+            }
+            
+            // Screen field 'id-photo' → draft.personal.emiratesIdUri
+            if (personal.emiratesIdUri) {
+              const uriValue = personal.emiratesIdUri;
+              // Convert string URI to file object if needed
+              if (typeof uriValue === 'string' && uriValue.trim() !== '') {
+                initialData['id-photo'] = {
+                  uri: uriValue,
+                  name: 'id-photo',
+                  type: uriValue.includes('.pdf') ? 'pdf' : 'image'
+                };
+              } else if (typeof uriValue === 'object' && uriValue !== null) {
+                // Already a file object
+                initialData['id-photo'] = uriValue;
+              }
+            }
+            
+            // ✅ Also check for any other fields that might be stored with screen field IDs
+            Object.keys(personal).forEach(key => {
+              // Skip fields we've already handled
+              if (key === 'email' || key === 'emiratesIdUri') return;
+              
+              const value = (personal as any)[key];
+              if (value !== undefined && value !== null) {
+                if (typeof value === 'string' && value.trim() !== '') {
+                  initialData[key] = value;
+                } else if (typeof value === 'object') {
+                  // File object - store as-is (for progress calculation)
+                  initialData[key] = value;
+                }
+              }
+            });
+          }
+          // For documents-upload screen, check draft.documents
+          else if (nextScreen.id === 'documents-upload') {
+            console.log('📋 Loading documents-upload screen');
+            console.log('📋 Current draft:', JSON.stringify(currentDraft, null, 2));
+            console.log('📋 Draft.documents:', currentDraft?.documents);
+            
+            if (currentDraft?.documents) {
+              const documents = currentDraft.documents;
+              
+              // ✅ FIRST: Check if documents are stored with screen field IDs directly (new format)
+              // This is the format used by AddDocumentsStep when saving
+              const fieldIds = nextScreen.fields?.filter(f => f.fieldType === 'file').map(f => f.id) || [];
+              console.log('📋 Screen file field IDs:', fieldIds);
+              console.log('📋 All document keys in draft:', Object.keys(documents));
+              
+              fieldIds.forEach(fieldId => {
+                const docValue = (documents as any)[fieldId];
+                console.log(`📋 Checking field "${fieldId}":`, docValue);
+                
+                if (docValue) {
+                  const value = docValue;
+                  console.log(`📋 Found document with field ID "${fieldId}":`, JSON.stringify(value, null, 2));
+                  
+                  if (typeof value === 'string' && value.trim() !== '') {
+                    // String URI - convert to file object
+                    initialData[fieldId] = {
+                      uri: value,
+                      name: fieldId,
+                      type: value.includes('.pdf') ? 'pdf' : 'image'
+                    };
+                    console.log(`✅ Converted string URI to file object for "${fieldId}"`);
+                  } else if (typeof value === 'object' && value !== null) {
+                    // Already a file object - store as-is, but ensure it has required properties
+                    if (value.uri || (value.name && value.type)) {
+                      initialData[fieldId] = value;
+                      console.log(`✅ Using file object as-is for "${fieldId}"`);
+                    } else {
+                      console.log(`⚠️ File object for "${fieldId}" missing uri/name/type, skipping`);
+                    }
+                  }
+                } else {
+                  console.log(`❌ No document found for field "${fieldId}"`);
+                }
+              });
+              
+              // ✅ SECOND: Fallback to old format (URI properties) for backward compatibility
+              // Screen field 'passport-photo' → draft.documents.passportPhotoUri
+              if (!initialData['passport-photo'] && documents.passportPhotoUri) {
+                const uriValue = documents.passportPhotoUri;
+                console.log('📋 Found passportPhotoUri (old format):', uriValue);
+                if (typeof uriValue === 'string' && uriValue.trim() !== '') {
+                  initialData['passport-photo'] = {
+                    uri: uriValue,
+                    name: 'passport-photo',
+                    type: uriValue.includes('.pdf') ? 'pdf' : 'image'
+                  };
+                  console.log('✅ Converted passportPhotoUri to file object');
+                } else if (typeof uriValue === 'object' && uriValue !== null) {
+                  initialData['passport-photo'] = uriValue;
+                  console.log('✅ Using passportPhotoUri object as-is');
+                }
+              }
+              
+              // Screen field 'bank-statement' → draft.documents.bankStatementUri
+              if (!initialData['bank-statement'] && documents.bankStatementUri) {
+                const uriValue = documents.bankStatementUri;
+                console.log('📋 Found bankStatementUri (old format):', uriValue);
+                if (typeof uriValue === 'string' && uriValue.trim() !== '') {
+                  initialData['bank-statement'] = {
+                    uri: uriValue,
+                    name: 'bank-statement',
+                    type: uriValue.includes('.pdf') ? 'pdf' : 'image'
+                  };
+                  console.log('✅ Converted bankStatementUri to file object');
+                } else if (typeof uriValue === 'object' && uriValue !== null) {
+                  initialData['bank-statement'] = uriValue;
+                  console.log('✅ Using bankStatementUri object as-is');
+                }
+              }
+              
+              // ✅ THIRD: Also check ALL keys in documents object (in case they're stored with unexpected keys)
+              Object.keys(documents).forEach(key => {
+                // Skip if we've already handled this field
+                if (initialData[key]) {
+                  console.log(`⏭️ Skipping "${key}" - already in initialData`);
+                  return;
+                }
+                
+                // Skip old format keys
+                if (key === 'passportPhotoUri' || key === 'bankStatementUri') {
+                  console.log(`⏭️ Skipping "${key}" - old format key`);
+                  return;
+                }
+                
+                const value = (documents as any)[key];
+                if (value !== undefined && value !== null) {
+                  console.log(`📋 Found unexpected document key "${key}":`, value);
+                  // If it matches a field ID, use it
+                  if (fieldIds.includes(key)) {
+                    if (typeof value === 'string' && value.trim() !== '') {
+                      initialData[key] = {
+                        uri: value,
+                        name: key,
+                        type: value.includes('.pdf') ? 'pdf' : 'image'
+                      };
+                    } else if (typeof value === 'object' && value !== null && (value.uri || (value.name && value.type))) {
+                      initialData[key] = value;
+                    }
+                  }
+                }
+              });
+              
+              console.log('📋 Final initialized formData for documents-upload:', JSON.stringify(initialData, null, 2));
+            } else {
+              console.log('⚠️ No documents found in draft');
+            }
+          }
+          // For passport-upload screen, check draft.passport for passport file
+          else if (nextScreen.id === 'passport-upload' && currentDraft.passport) {
+            // Check for passport file in draft
+            const passport = currentDraft.passport;
+            // ✅ Check for passport-file field ID or passportFileUri
+            const passportFileFieldId = nextScreen.fields?.find(f => f.fieldType === 'file')?.id || 'passport-file';
+            if (passport.passportFileUri) {
+              initialData[passportFileFieldId] = {
+                uri: passport.passportFileUri,
+                name: (passport as any).passportFileName || 'passport',
+                type: (passport as any).fileType || 'image'
+              };
+            }
+          }
+        }
+        
+        console.log('➡️ Moving to next screen:', nextScreen.id);
+        console.log('📋 Initializing formData with:', JSON.stringify(initialData, null, 2));
+        console.log('📋 Fields with defaults:', nextScreen.fields?.filter(f => f.defaultValue).map(f => ({ id: f.id, defaultValue: f.defaultValue })));
+        console.log('📋 Draft data merged:', currentDraft);
+        
+        // ✅ For documents-upload screen, log required fields
+        if (nextScreen.id === 'documents-upload') {
+          const requiredFields = nextScreen.fields?.filter(f => f.required) || [];
+          console.log('📋 Required fields for documents-upload:', requiredFields.map(f => ({ id: f.id, type: f.fieldType })));
+          console.log('📋 FormData keys:', Object.keys(initialData));
+          requiredFields.forEach(field => {
+            console.log(`📋 Field "${field.id}":`, initialData[field.id] ? 'PRESENT' : 'MISSING', initialData[field.id]);
+          });
+        }
+        
+        // Set screen and formData
+        setCurrentScreen(nextScreen);
         setFormData(initialData);
         setFormErrors({});
         setTotalCompletedFields(0);
+        
+        // ✅ Calculate progress immediately based on initialized formData
+        // This ensures progress is set correctly even before useEffect runs
+        const nextScreenProgress = ApplicationService.calculateStepProgress(
+          nextScreen,
+          initialData,
+        );
+        console.log('📊 Next screen - progress calculated:', nextScreenProgress + '%');
+        console.log('📊 FormData used for calculation:', JSON.stringify(initialData, null, 2));
+        setCurrentProgress(nextScreenProgress);
+        
+        // ✅ Progress will also be recalculated automatically by useEffect when formData/currentScreen changes
         handleShowToast('Moving to next section', 'info');
         return;
       }
@@ -503,17 +1165,134 @@ const ApplicationScreen: React.FC = () => {
         setCurrentScreen(firstScreen);
 
         const initialData: Record<string, any> = {};
+        
+        // First, get default values from screen fields
         firstScreen.fields?.forEach(field => {
           if (field.defaultValue) initialData[field.id] = field.defaultValue;
         });
-
+        
+        // Then, merge with draft data if it exists (for edit mode)
+        const currentDraft = await getDraft();
+        if (currentDraft) {
+          // For passport-review screen, check draft.passport
+          if (firstScreen.id === 'passport-review' && currentDraft.passport) {
+            const passport = currentDraft.passport;
+            if (passport.fullName) initialData.fullName = passport.fullName;
+            if (passport.nationality) initialData.nationality = passport.nationality;
+            if (passport.passportNumber) initialData.passportNumber = passport.passportNumber;
+            if (passport.passportExpiry) initialData.passportExpiry = passport.passportExpiry;
+            if (passport.dateOfBirth) initialData.dateOfBirth = passport.dateOfBirth;
+          }
+          // For personal-details screen, check draft.personal
+          else if (firstScreen.id === 'personal-details' && currentDraft.personal) {
+            const personal = currentDraft.personal;
+            if (personal.email) {
+              initialData['email'] = personal.email;
+            }
+            if (personal.emiratesIdUri) {
+              const uriValue = personal.emiratesIdUri;
+              if (typeof uriValue === 'string' && uriValue.trim() !== '') {
+                initialData['id-photo'] = {
+                  uri: uriValue,
+                  name: 'id-photo',
+                  type: uriValue.includes('.pdf') ? 'pdf' : 'image'
+                };
+              } else if (typeof uriValue === 'object' && uriValue !== null) {
+                initialData['id-photo'] = uriValue;
+              }
+            }
+          }
+          // For documents-upload screen, check draft.documents
+          else if (firstScreen.id === 'documents-upload' && currentDraft.documents) {
+            const documents = currentDraft.documents;
+            console.log('📋 Loading documents-upload screen (new step navigation)');
+            console.log('📋 Draft.documents:', documents);
+            
+            const fieldIds = firstScreen.fields?.filter(f => f.fieldType === 'file').map(f => f.id) || [];
+            console.log('📋 Screen file field IDs:', fieldIds);
+            console.log('📋 All document keys in draft:', Object.keys(documents));
+            
+            fieldIds.forEach(fieldId => {
+              const docValue = (documents as any)[fieldId];
+              console.log(`📋 Checking field "${fieldId}":`, docValue);
+              
+              if (docValue) {
+                const value = docValue;
+                if (typeof value === 'string' && value.trim() !== '') {
+                  initialData[fieldId] = {
+                    uri: value,
+                    name: fieldId,
+                    type: value.includes('.pdf') ? 'pdf' : 'image'
+                  };
+                  console.log(`✅ Converted string URI to file object for "${fieldId}"`);
+                } else if (typeof value === 'object' && value !== null) {
+                  if (value.uri || (value.name && value.type)) {
+                    initialData[fieldId] = value;
+                    console.log(`✅ Using file object as-is for "${fieldId}"`);
+                  }
+                }
+              }
+            });
+            
+            // Fallback to old format
+            if (!initialData['passport-photo'] && documents.passportPhotoUri) {
+              const uriValue = documents.passportPhotoUri;
+              if (typeof uriValue === 'string' && uriValue.trim() !== '') {
+                initialData['passport-photo'] = {
+                  uri: uriValue,
+                  name: 'passport-photo',
+                  type: uriValue.includes('.pdf') ? 'pdf' : 'image'
+                };
+              } else if (typeof uriValue === 'object' && uriValue !== null) {
+                initialData['passport-photo'] = uriValue;
+              }
+            }
+            
+            if (!initialData['bank-statement'] && documents.bankStatementUri) {
+              const uriValue = documents.bankStatementUri;
+              if (typeof uriValue === 'string' && uriValue.trim() !== '') {
+                initialData['bank-statement'] = {
+                  uri: uriValue,
+                  name: 'bank-statement',
+                  type: uriValue.includes('.pdf') ? 'pdf' : 'image'
+                };
+              } else if (typeof uriValue === 'object' && uriValue !== null) {
+                initialData['bank-statement'] = uriValue;
+              }
+            }
+            
+            console.log('📋 Final initialized formData for documents-upload (new step):', JSON.stringify(initialData, null, 2));
+          }
+          // For passport-upload screen, check draft.passport for passport file
+          else if (firstScreen.id === 'passport-upload' && currentDraft.passport) {
+            const passport = currentDraft.passport;
+            const passportFileFieldId = firstScreen.fields?.find(f => f.fieldType === 'file')?.id || 'passport-file';
+            if (passport.passportFileUri) {
+              initialData[passportFileFieldId] = {
+                uri: passport.passportFileUri,
+                name: (passport as any).passportFileName || 'passport',
+                type: (passport as any).fileType || 'image'
+              };
+            }
+          }
+        }
+        
+        console.log('➡️ Moving to new step:', nextStep.title, 'Screen:', firstScreen.id);
+        console.log('📋 Initializing formData:', JSON.stringify(initialData, null, 2));
+        
         setFormData(initialData);
         setFormErrors({});
         setTotalCompletedFields(0);
-        setCurrentProgress(nextStep.progressPercentage);
+        
+        // ✅ Calculate progress immediately based on initialized formData
+        const firstScreenProgress = ApplicationService.calculateStepProgress(
+          firstScreen,
+          initialData,
+        );
+        console.log('📊 New step - progress calculated:', firstScreenProgress + '%');
+        setCurrentProgress(firstScreenProgress);
 
         handleShowToast('Step completed successfully!', 'success');
-        setCurrentProgress(100);
       } else {
         // ✅ If we're completing the last step in normal flow, commit draft to first traveler
         if (flowMode === 'normal') {
@@ -554,28 +1333,48 @@ const ApplicationScreen: React.FC = () => {
   // };
 
   const handleFileUploaded = async ({ id, file }: any) => {
-    console.log('📎 Saving file to formData:', id);
+    console.log('📎 Saving file to formData:', id, file);
 
-    setFormData(prev => ({
-      ...prev,
-      [id]: file, // ✅ store uploaded file as field value
-    }));
+    // Update form data - progress will be recalculated automatically in useEffect
+    setFormData(prev => {
+      const updated = { ...prev };
+      
+      // ✅ If file is null or undefined, delete the field from formData (for proper progress calculation)
+      // Otherwise, store the file object
+      if (file === null || file === undefined) {
+        delete updated[id];
+        console.log('📎 Passport file removed:', id, 'Deleted from formData');
+      } else {
+        updated[id] = file; // ✅ store uploaded file as field value
+        console.log('📎 Passport file uploaded:', id, 'Updated formData');
+      }
+      
+      console.log('📎 Updated formData:', updated);
+      return updated;
+    });
 
-    await handleAutoSave(id, file);
+    // ✅ Trigger saving/saved status for file uploads
+    await triggerSaveStatus();
 
-    setCurrentProgress(prev => 100);
+    // Progress will be recalculated automatically by useEffect when formData changes
+    // Also trigger auto-save if file exists
+    if (id && file) {
+      await handleAutoSave(id, file);
+    }
   };
 
   const handleProgressUpdate = async (completedFields: number) => {
-    if (!currentStepData) return;
+    if (!currentStepData || !currentScreen) return;
 
     try {
       setIsSaving(true);
       setIsSaved(false);
 
+      // Calculate progress based on current screen and form data
       const progressPercentage = await ApplicationService.updateStepFields(
         currentStepData.id,
-        completedFields,
+        currentScreen.id,
+        formData,
       );
       setCurrentProgress(progressPercentage);
 
@@ -735,7 +1534,45 @@ const ApplicationScreen: React.FC = () => {
 
       setCurrentStepData(step1);
       setCurrentScreen(passportReview);
-      setCurrentProgress(100);
+      
+      // ✅ Initialize formData with draft data for the passport-review screen
+      const initialData: Record<string, any> = {};
+      
+      // First, get default values from screen fields
+      if (passportReview?.fields) {
+        passportReview.fields.forEach(field => {
+          if (field.defaultValue) {
+            initialData[field.id] = field.defaultValue;
+          }
+        });
+      }
+      
+      // Then, merge with draft data if it exists
+      if (d && passportReview) {
+        if (passportReview.id === 'passport-review' && d.passport) {
+          const passport = d.passport;
+          if (passport.fullName) initialData.fullName = passport.fullName;
+          if (passport.nationality) initialData.nationality = passport.nationality;
+          if (passport.passportNumber) initialData.passportNumber = passport.passportNumber;
+          if (passport.passportExpiry) initialData.passportExpiry = passport.passportExpiry;
+          if (passport.dateOfBirth) initialData.dateOfBirth = passport.dateOfBirth;
+        }
+      }
+      
+      console.log('📋 Edit mode - formData initialization:', initialData);
+      setFormData(initialData);
+      
+      // ✅ Calculate progress based on initialized formData
+      if (passportReview) {
+        const initialProgress = ApplicationService.calculateStepProgress(
+          passportReview,
+          initialData,
+        );
+        console.log('📊 Edit mode - initial progress calculated:', initialProgress + '%');
+        setCurrentProgress(initialProgress);
+      } else {
+        setCurrentProgress(0);
+      }
 
     } catch (e) {
       handleShowToast('Could not start edit', 'error');
@@ -755,7 +1592,14 @@ const ApplicationScreen: React.FC = () => {
           return (
             <AddPassportStep
               initialValues={draft}
-              onFileUploaded={async ({ id, file }) => {
+              onFileUploaded={async (file) => {
+                // ✅ Get the field ID from current screen (should be 'passport-file')
+                const fieldId = currentScreen?.fields?.find(f => f.fieldType === 'file')?.id || 'passport-file';
+                
+                // ✅ Update formData immediately so progress calculation can react
+                // If file is null, delete the field from formData (for proper progress calculation)
+                handleFileUploaded({ id: fieldId, file });
+                
                 // ✅ Ensure draft exists and is associated with first traveler in normal flow
                 let currentDraft = draft;
                 if (!currentDraft && flowMode === 'normal') {
@@ -770,10 +1614,20 @@ const ApplicationScreen: React.FC = () => {
                   currentDraft = await startNewDraft();
                   setDraft(currentDraft);
                 }
-                await updateDraft({ passport: { [id]: file } }); // ✅ save file
-                handleFileUploaded({ id, file });
+                
+                // ✅ Update draft: if file is null, remove it; otherwise save it
+                if (file === null || file === undefined) {
+                  // Remove passport file from draft
+                  await updateDraft({ passport: { [fieldId]: null } });
+                } else {
+                  await updateDraft({ passport: { [fieldId]: file } }); // ✅ save file
+                }
               }}
-              onProgressUpdate={handleProgressUpdate}
+              onProgressUpdate={(completedFields) => {
+                // Progress is now calculated from formData automatically
+                // This callback is kept for backward compatibility but progress calculation
+                // happens in the useEffect that watches formData changes
+              }}
               onFieldChange={async (id, value) => {
                 let currentDraft = draft;
                 if (!currentDraft && flowMode === 'normal') {
@@ -810,6 +1664,41 @@ const ApplicationScreen: React.FC = () => {
               description={currentScreen.description}
               initialValues={draft}
               onFileUploaded={async ({ id, file }) => {
+                // ✅ Get the field ID from current screen
+                const fieldId = id; // id should match the field id from screen config
+                
+                // ✅ Update formData immediately so progress calculation can react
+                // Use functional update to ensure we have the latest formData state
+                setFormData(prev => {
+                  const updated = { ...prev };
+                  
+                  // If file is null, delete the field from formData (for proper progress calculation)
+                  // Otherwise, store the file object
+                  if (file === null || file === undefined) {
+                    delete updated[fieldId];
+                    console.log('📎 Documents file removed:', fieldId, 'Deleted from formData');
+                  } else {
+                    updated[fieldId] = file; // Store file object in formData
+                    console.log('📎 Documents file uploaded:', fieldId, 'Updated formData');
+                  }
+                  
+                  // Log all document fields to verify both files are present
+                  const documentFieldIds = currentScreen?.fields
+                    ?.filter(f => f.fieldType === 'file')
+                    ?.map(f => f.id) || [];
+                  console.log('📎 All document fields after update:', documentFieldIds.map(fid => ({
+                    id: fid,
+                    exists: fid in updated,
+                    hasFile: updated[fid] ? 'yes' : 'no'
+                  })));
+                  
+                  console.log('📎 Updated formData:', updated);
+                  return updated;
+                });
+
+                // ✅ Trigger saving/saved status
+                await triggerSaveStatus();
+
                 // ✅ Ensure draft exists and is associated with first traveler in normal flow
                 let currentDraft = draft;
                 if (!currentDraft && flowMode === 'normal') {
@@ -824,9 +1713,53 @@ const ApplicationScreen: React.FC = () => {
                   currentDraft = await startNewDraft();
                   setDraft(currentDraft);
                 }
-                await updateDraft({ documents: { [id]: file } });
+                // ✅ Update draft with the new file (merging with existing documents)
+                if (file !== null && file !== undefined) {
+                  // Merge with existing documents in draft to preserve other files
+                  const currentDocs = currentDraft?.documents || {};
+                  await updateDraft({ documents: { ...currentDocs, [id]: file } });
+                }
               }}
               onFieldChange={async (key, data) => {
+                // ✅ If key is "documents", update formData to sync with draft state
+                // This is mainly for draft synchronization - progress is handled by onFileUploaded
+                if (key === 'documents' && typeof data === 'object') {
+                  // ✅ Use functional update to merge with existing formData
+                  // This ensures we don't lose files that were added via onFileUploaded
+                  setFormData(prev => {
+                    const updated = { ...prev };
+                    
+                    // Identify which document fields exist in current screen
+                    const documentFieldIds = currentScreen?.fields
+                      ?.filter(f => f.fieldType === 'file')
+                      ?.map(f => f.id) || [];
+                    
+                    // ✅ Sync formData with the documents data, but preserve any files that exist in formData
+                    // This handles the case where onFileUploaded already updated formData
+                    Object.keys(data).forEach(docId => {
+                      const value = data[docId];
+                      // Only update if the value is valid (not null/undefined)
+                      // This ensures we don't overwrite valid files with invalid data
+                      if (value !== null && value !== undefined) {
+                        updated[docId] = value;
+                        console.log('📎 Document field synced from draft:', docId);
+                      }
+                    });
+                    
+                    // Log all document fields to verify synchronization
+                    console.log('📎 Documents synced from draft, formData:', documentFieldIds.map(id => ({
+                      id,
+                      exists: id in updated,
+                      hasFile: updated[id] ? 'yes' : 'no'
+                    })));
+                    
+                    return updated;
+                  });
+
+                  // ✅ Trigger saving/saved status
+                  await triggerSaveStatus();
+                }
+
                 // ✅ Ensure draft exists and is associated with first traveler in normal flow
                 let currentDraft = draft;
                 if (!currentDraft && flowMode === 'normal') {
@@ -843,7 +1776,11 @@ const ApplicationScreen: React.FC = () => {
                 }
                 await updateDraft({ documents: data });
               }}
-              onProgressUpdate={handleProgressUpdate}
+              onProgressUpdate={(completedFields) => {
+                // Progress is now calculated from formData automatically
+                // This callback is kept for backward compatibility but progress calculation
+                // happens in the useEffect that watches formData changes
+              }}
               onShowToast={handleShowToast}
               onUploadComplete={() => handleNext()}
             />
@@ -874,6 +1811,34 @@ const ApplicationScreen: React.FC = () => {
               // }}
               initialValues={draft}
               onFieldUpdate={async (id, value) => {
+                // ✅ Update formData immediately so progress calculation can react
+                setFormData(prev => {
+                  const updated = { ...prev };
+                  
+                  // ✅ For file fields: if value is null, delete the field
+                  // For text fields: if empty string, delete the field
+                  if (value === null || value === undefined) {
+                    delete updated[id];
+                    console.log('🔄 Field removed (PersonalDetails):', id, 'Deleted from formData');
+                  } else if (typeof value === 'string' && value.trim() === '') {
+                    delete updated[id];
+                    console.log('🔄 Field cleared (PersonalDetails):', id, 'Deleted from formData');
+                  } else if (typeof value === 'object' && value !== null) {
+                    // File object - store as-is
+                    updated[id] = value;
+                    console.log('🔄 File uploaded (PersonalDetails):', id, 'Updated in formData');
+                  } else {
+                    // Text value - store trimmed string
+                    updated[id] = String(value).trim();
+                    console.log('🔄 Field updated (PersonalDetails):', id, '=', String(value).trim());
+                  }
+                  
+                  return updated;
+                });
+                
+                // ✅ Trigger saving/saved status
+                await triggerSaveStatus();
+
                 // ✅ Ensure draft exists and is associated with first traveler in normal flow
                 let currentDraft = draft;
                 if (!currentDraft && flowMode === 'normal') {
@@ -890,7 +1855,11 @@ const ApplicationScreen: React.FC = () => {
                 }
                 await updateDraft({ personal: { [id]: value } });
               }}
-              onProgressUpdate={handleProgressUpdate}
+              onProgressUpdate={(completedFields) => {
+                // Progress is now calculated from formData automatically
+                // This callback is kept for backward compatibility but progress calculation
+                // happens in the useEffect that watches formData changes
+              }}
             />
           );
         }
@@ -965,10 +1934,39 @@ const ApplicationScreen: React.FC = () => {
             }
           };
 
+          // Note: formData should already be initialized with draft data in loadApplicationConfig
+          // This mergedInitialValues is used for the ReviewPassportStep component props
+          // Progress calculation will use formData which is updated separately
+
+
           return (
             <ReviewPassportStep
               initialValues={mergedInitialValues}
               onFieldChange={async (id, v) => {
+                // ✅ Update formData immediately so progress calculation can react
+                setFormData(prev => {
+                  const updated = { ...prev };
+                  
+                  // ✅ Normalize value: convert to string and trim
+                  const fieldValue = v !== undefined && v !== null ? String(v).trim() : '';
+                  
+                  // ✅ If field is cleared (empty string), delete it from formData
+                  // Progress calculation will treat missing fields as incomplete
+                  if (fieldValue === '') {
+                    delete updated[id];
+                    console.log('🔄 Field cleared (ReviewPassport):', id, 'Deleted from formData');
+                  } else {
+                    updated[id] = fieldValue;
+                    console.log('🔄 Field updated (ReviewPassport):', id, '=', fieldValue);
+                  }
+                  
+                  console.log('📋 Updated formData:', JSON.stringify(updated, null, 2));
+                  return updated;
+                });
+
+                // ✅ Trigger saving/saved status for this field change
+                await triggerSaveStatus();
+
                 // ✅ Ensure draft exists before updating
                 let currentDraft = draft;
                 if (!currentDraft) {
@@ -989,16 +1987,31 @@ const ApplicationScreen: React.FC = () => {
                 }
 
                 // ✅ If updating fullName, also update the draft name field
-                const updateData: any = { passport: { [id]: v } };
+                const updateData: any = { passport: { [id]: v || '' } }; // Ensure empty string is stored, not undefined
                 if (id === 'fullName' && v) {
                   updateData.name = v; // ✅ Update name when fullName changes
+                } else if (id === 'fullName' && !v) {
+                  // If fullName is cleared, also clear the name field
+                  updateData.name = '';
                 }
 
                 await updateDraft(updateData);
-                // ✅ Don't update draft state immediately - let user continue typing
-                // The draft will be read on next navigation or screen change
+                // Progress will be recalculated automatically by useEffect when formData changes
+                // Don't update initialValues/draft state immediately to prevent re-renders that reset formData
               }}
               onFileChange={async (id, file) => {
+                // ✅ Update formData immediately so progress calculation can react
+                setFormData(prev => {
+                  const updated = {
+                    ...prev,
+                    [id]: file || null, // Update the field value in formData
+                  };
+                  return updated;
+                });
+
+                // ✅ Trigger saving/saved status
+                await triggerSaveStatus();
+
                 let currentDraft = draft;
                 if (!currentDraft) {
                   // ✅ In normal flow, associate draft with first traveler (Harsh Chaudhari)
@@ -1018,6 +2031,20 @@ const ApplicationScreen: React.FC = () => {
                 await updateDraft({ passport: { [id]: file } });
               }}
               onFieldUpdate={async (id: any, value: any) => {
+                // ✅ Update formData immediately so progress calculation can react
+                setFormData(prev => {
+                  const fieldValue = value !== undefined && value !== null ? String(value) : '';
+                  const updated = {
+                    ...prev,
+                    [id]: fieldValue, // Update the field value in formData
+                  };
+                  console.log('🔄 Field updated (onFieldUpdate):', id, '=', value, '→', fieldValue, 'Complete?', fieldValue.trim() !== '');
+                  return updated;
+                });
+
+                // ✅ Trigger saving/saved status
+                await triggerSaveStatus();
+
                 let currentDraft = draft;
                 if (!currentDraft) {
                   // ✅ In normal flow, associate draft with first traveler (Harsh Chaudhari)
@@ -1037,7 +2064,11 @@ const ApplicationScreen: React.FC = () => {
                 await updateDraft({ passport: { [id]: value } });
                 // ✅ Don't update draft state immediately to prevent re-render loops
               }}
-              onProgressUpdate={handleProgressUpdate}
+              onProgressUpdate={(completedFields) => {
+                // Progress is now calculated from formData automatically
+                // This callback is kept for backward compatibility but progress calculation
+                // happens in the useEffect that watches formData changes
+              }}
               onShowToast={handleShowToast}
             />
           );
@@ -1147,7 +2178,7 @@ const ApplicationScreen: React.FC = () => {
         <ApplicationHeader
           countryName={applicationConfig.countryName}
           currentStep={currentStepData.stepNumber}
-          totalSteps={applicationConfig.totalSteps}
+          totalSteps={applicationConfig.steps.length}
           stepTitle={currentScreen.title}
           progressPercentage={currentProgress}
           onBackPress={handleBackPress}
