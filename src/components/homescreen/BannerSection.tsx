@@ -45,6 +45,8 @@ export default function BannerSection({ loading = false }) {
     `;
   };
 
+
+
   return (
     <View style={styles.container}>
       {/* Dynamic gradient background with custom shape */}
@@ -61,6 +63,10 @@ export default function BannerSection({ loading = false }) {
               <Stop offset="0%" stopColor="#D536F6" stopOpacity="0.3" />
               <Stop offset="100%" stopColor="#75ECF3" stopOpacity="0.2" />
             </LinearGradient>
+            <LinearGradient id="inspireBorderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <Stop offset="0%" stopColor="#D536F6" />
+              <Stop offset="100%" stopColor="#0AB1BA" />
+            </LinearGradient>
           </Defs>
 
           {/* Background fill with only bottom rounded corners */}
@@ -69,12 +75,19 @@ export default function BannerSection({ loading = false }) {
             fill="url(#grad)"
           />
 
-          {/* Border (stroke) with same shape */}
+          {/* Bottom border as filled 1.5px strip - creates consistent visual width */}
+          {/* Outer edge follows rounded corners, inner edge is 1.5px up with smaller corner radius */}
           <Path
-            d={getBottomRoundedPath(width, contentHeight, CORNER_RADIUS)}
-            fill="none"
-            stroke="url(#borderGrad)"
-            strokeWidth="1"
+            d={`M0,${contentHeight - CORNER_RADIUS}
+                Q0,${contentHeight} ${CORNER_RADIUS},${contentHeight}
+                L${width - CORNER_RADIUS},${contentHeight}
+                Q${width},${contentHeight} ${width},${contentHeight - CORNER_RADIUS}
+                L${width},${contentHeight - CORNER_RADIUS - 1.5}
+                Q${width},${contentHeight - 1.5} ${width - (CORNER_RADIUS - 0.75)},${contentHeight - 1.5}
+                L${CORNER_RADIUS - 0.75},${contentHeight - 1.5}
+                Q0,${contentHeight - 1.5} 0,${contentHeight - CORNER_RADIUS - 1.5}
+                Z`}
+            fill="url(#inspireBorderGrad)"
           />
         </Svg>
       </View>

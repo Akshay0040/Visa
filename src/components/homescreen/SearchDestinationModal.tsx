@@ -222,7 +222,7 @@ const SearchDestinationModal: React.FC<Props> = ({
                             )}
                             <TextInput
                                 style={styles.searchInput}
-                                placeholder={t("search_destination")}
+                                placeholder={t("search_by_country_or_city")}
                                 placeholderTextColor="#B5B5B5"
                                 value={searchQuery}
                                 onChangeText={setSearchQuery}

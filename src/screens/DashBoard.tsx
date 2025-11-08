@@ -36,6 +36,7 @@ const VisaInfoSection: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const insets = useSafeAreaInsets();
   const [navbarHeight, setNavbarHeight] = useState(0);
+  const [bannerHeight, setBannerHeight] = useState(0);
 
   useEffect(() => {
     let mounted = true;
@@ -52,7 +53,8 @@ const VisaInfoSection: React.FC = () => {
 
   const handleScroll = (event: any) => {
     const scrollY = event.nativeEvent.contentOffset.y;
-    setIsScrolled(scrollY > 50);
+    // Show navbar only when scrolling to top destinations section (after banner)
+    setIsScrolled(scrollY > bannerHeight);
   };
 
   // Generate SVG path for rectangle with only bottom corners rounded
@@ -67,6 +69,7 @@ const VisaInfoSection: React.FC = () => {
       Z
     `;
   };
+
 
   return (
     <SafeAreaProvider>
@@ -91,9 +94,9 @@ const VisaInfoSection: React.FC = () => {
                     <Stop offset="35%" stopColor="#75ECF3" stopOpacity="0.4" />
                     <Stop offset="150%" stopColor="#D536F6" stopOpacity="0.2" />
                   </LinearGradient>
-                  <LinearGradient id="stickyBorderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <Stop offset="0%" stopColor="#D536F6" stopOpacity="0.3" />
-                    <Stop offset="100%" stopColor="#75ECF3" stopOpacity="0.2" />
+                  <LinearGradient id="inspireBorderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <Stop offset="0%" stopColor="#D536F6" />
+                    <Stop offset="100%" stopColor="#0AB1BA" />
                   </LinearGradient>
                 </Defs>
                 {/* White background first */}
@@ -106,11 +109,18 @@ const VisaInfoSection: React.FC = () => {
                   d={getBottomRoundedPath(width, navbarHeight || 100, CORNER_RADIUS)}
                   fill="url(#stickyGrad)"
                 />
+                {/* Bottom border as filled 1.5px strip - creates consistent visual width */}
                 <Path
-                  d={getBottomRoundedPath(width, navbarHeight || 100, CORNER_RADIUS)}
-                  fill="none"
-                  stroke="url(#stickyBorderGrad)"
-                  strokeWidth="1"
+                  d={`M0,${(navbarHeight || 100) - CORNER_RADIUS}
+                      Q0,${navbarHeight || 100} ${CORNER_RADIUS},${navbarHeight || 100}
+                      L${width - CORNER_RADIUS},${navbarHeight || 100}
+                      Q${width},${navbarHeight || 100} ${width},${(navbarHeight || 100) - CORNER_RADIUS}
+                      L${width},${(navbarHeight || 100) - CORNER_RADIUS - 1.5}
+                      Q${width},${(navbarHeight || 100) - 1.5} ${width - (CORNER_RADIUS - 0.75)},${(navbarHeight || 100) - 1.5}
+                      L${CORNER_RADIUS - 0.75},${(navbarHeight || 100) - 1.5}
+                      Q0,${(navbarHeight || 100) - 1.5} 0,${(navbarHeight || 100) - CORNER_RADIUS - 1.5}
+                      Z`}
+                  fill="url(#inspireBorderGrad)"
                 />
               </Svg>
             </View>
@@ -131,7 +141,18 @@ const VisaInfoSection: React.FC = () => {
         >
           <View style={styles.container}>
             {/* ✅ Banner skeleton during loading */}
-            {loading ? <BannerSkeleton /> : !isScrolled && <BannerSection />}
+            {loading ? (
+              <BannerSkeleton />
+            ) : (
+              <View
+                onLayout={(event) => {
+                  const { height } = event.nativeEvent.layout;
+                  setBannerHeight(height);
+                }}
+              >
+                <BannerSection />
+              </View>
+            )}
             {loading ? <TopDestinationsSkeleton /> : <TopDestinations />}
             {/* {loading ? <OfferSkeleton /> : <OfferSection />} */}
             {loading ? <NationalityWidgetSkeleton /> : <NationalityWidget />}
