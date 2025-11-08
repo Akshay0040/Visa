@@ -67,25 +67,36 @@ const ReviewPassportStep: React.FC<Props> = ({
   // ✅ Track the initial values we started with to prevent overwriting user input
   const initialValuesRef = React.useRef(initialValues);
   const isMounted = React.useRef(false);
-
+  const userHasEdited = React.useRef(false); // Track if user has made any edits
 
   // ✅ Only sync on mount or when initialValues fundamentally changes (different traveler)
-
   useEffect(() => {
     // On first mount, initialize from initialValues
     if (!isMounted.current) {
-
       if (initialValues?.passport) {
+        // Format dates if they exist (in case they come as ISO strings from mock data)
+        const formatDateIfNeeded = (dateValue: any): string => {
+          if (!dateValue) return '';
+          // If it's already in display format (contains month name like "Sep"), return as is
+          if (typeof dateValue === 'string' && /[A-Za-z]{3}/.test(dateValue)) {
+            return dateValue;
+          }
+          // If it's an ISO date string, format it
+          try {
+            return formatDateDisplay(dateValue);
+          } catch {
+            return dateValue;
+          }
+        };
+
         setDetails({
           fullName: initialValues.passport.fullName || '',
           nationality: initialValues.passport.nationality || '',
           passportNumber: initialValues.passport.passportNumber || '',
-          passportExpiry: initialValues.passport.passportExpiry || '',
-          dateOfBirth: initialValues.passport.dateOfBirth || '',
+          passportExpiry: formatDateIfNeeded(initialValues.passport.passportExpiry),
+          dateOfBirth: formatDateIfNeeded(initialValues.passport.dateOfBirth),
         });
-
       } else {
-
         // Clear fields if initialValues is empty (new traveler)
         setDetails({
           fullName: '',
@@ -97,18 +108,19 @@ const ReviewPassportStep: React.FC<Props> = ({
       }
       initialValuesRef.current = initialValues;
       isMounted.current = true;
+      userHasEdited.current = false;
       return;
     }
 
     // After mount, only update if the initialValues represent a completely different traveler
-    // Compare by checking if the passport data structure is fundamentally different
+    // AND user hasn't made any edits (to prevent overwriting user input)
+    if (userHasEdited.current) {
+      // User has edited, don't overwrite their changes
+      return;
+    }
+
     const prevPassport = initialValuesRef.current?.passport || {};
     const currPassport = initialValues?.passport || {};
-
-
-
-    // Only update if we're switching to a different traveler (different fullName or completely empty)
-
     const prevName = prevPassport.fullName || '';
     const currName = currPassport.fullName || '';
     const isDifferentTraveler = prevName && currName && prevName !== currName;
@@ -123,6 +135,7 @@ const ReviewPassportStep: React.FC<Props> = ({
         dateOfBirth: currPassport.dateOfBirth || '',
       });
       initialValuesRef.current = initialValues;
+      userHasEdited.current = false; // Reset edit flag for new traveler
     }
   }, [initialValues]);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -219,18 +232,22 @@ const ReviewPassportStep: React.FC<Props> = ({
 
   // Update field value
   const setField = (field: keyof PassportDetails, value: string) => {
+    // Mark that user has edited
+    userHasEdited.current = true;
+    
+    // ✅ Normalize value: trim and convert to string, empty string if null/undefined
+    const normalizedValue = value !== undefined && value !== null ? String(value).trim() : '';
+    
+    // ✅ Update parent formData FIRST so progress calculation can use it
+    // Pass empty string when field is cleared - parent will handle deletion from formData
+    onFieldChange?.(field, normalizedValue);
+    
+    // Then update local state
     setDetails(prev => {
-      const updated = { ...prev, [field]: value };
-      const completed = calculateCompletedFields(updated);
-      onProgressUpdate(completed);
+      const updated = { ...prev, [field]: normalizedValue };
+      // Don't call onProgressUpdate here - let parent handle progress calculation from formData
       return updated;
     });
-    // ✅ update draft in parent
-    onFieldChange?.(field, value);
-    // Notify parent of field changes
-    if (onFieldChange) {
-      onFieldChange(field, value);
-    }
 
     // Clear error when user starts typing
     if (errors[field]) {
@@ -297,10 +314,11 @@ const ReviewPassportStep: React.FC<Props> = ({
   }, []);
 
   // Initialize progress
-  useEffect(() => {
-    const completed = calculateCompletedFields(details);
-    onProgressUpdate(completed);
-  }, []);
+  // Removed initial progress update - progress is now calculated from formData in parent
+  // useEffect(() => {
+  //   const completed = calculateCompletedFields(details);
+  //   onProgressUpdate(completed);
+  // }, []);
 
   const modalCountries = countries.map(c => ({
     name: c.name,
@@ -435,8 +453,8 @@ const ReviewPassportStep: React.FC<Props> = ({
             </Text> */}
             <TextInput
               style={styles.textInput}
-              value={details.passportExpiry || t('review_passport_select_expiry')}
-              onChangeText={v => setField('passportExpiry', v)}
+              value={details.passportExpiry}
+              editable={false}
               placeholder="Select expiry date"
               placeholderTextColor="#9CA3AF"
             />
@@ -465,8 +483,8 @@ const ReviewPassportStep: React.FC<Props> = ({
             </Text> */}
             <TextInput
               style={styles.textInput}
-              value={details.dateOfBirth || t('review_passport_select_dob')}
-              onChangeText={v => setField('dateOfBirth', v)}
+              value={details.dateOfBirth}
+              editable={false}
               placeholder="Select date of birth"
               placeholderTextColor="#707478"
             />
@@ -504,6 +522,8 @@ const ReviewPassportStep: React.FC<Props> = ({
           setTouched(prev => ({ ...prev, dateOfBirth: true }));
         }}
         maxDate={new Date().toISOString().split('T')[0]}
+        // ✅ Allow past years, disable future years for date of birth
+        minDate={new Date(new Date().setFullYear(new Date().getFullYear() - 100)).toISOString().split('T')[0]}
         title="Select Date of Birth"
       />
 
@@ -516,7 +536,10 @@ const ReviewPassportStep: React.FC<Props> = ({
           setField('passportExpiry', formattedDate);
           setTouched(prev => ({ ...prev, passportExpiry: true }));
         }}
-        maxDate={new Date().toISOString().split('T')[0]}
+        // ✅ Allow future dates for passport expiry (set maxDate to a far future date, e.g., 50 years from now)
+        maxDate={new Date(new Date().setFullYear(new Date().getFullYear() + 50)).toISOString().split('T')[0]}
+        // ✅ Allow past dates (e.g., if passport was issued in the past and expires soon)
+        minDate={new Date(new Date().setFullYear(new Date().getFullYear() - 10)).toISOString().split('T')[0]}
         title={t('select_passport_expiry_date')}
       />
     </View>

@@ -56,7 +56,6 @@ export interface ApplicationConfig {
   applicationId: string;
   countryName: string;
   visaType: string;
-  totalSteps: number;
   currentStepId: number;
   steps: ApplicationStep[];
   metadata?: {
@@ -71,7 +70,6 @@ export const mockApplicationConfig: ApplicationConfig = {
   applicationId: 'APP-2025-001',
   countryName: 'France',
   visaType: 'Tourist Visa',
-  totalSteps: 6,
   currentStepId: 1,
   steps: [
     {
@@ -188,7 +186,7 @@ export const mockApplicationConfig: ApplicationConfig = {
               fieldType: 'file',
               label: 'Add photo',
               subtitle: 'Upload your photo for identification.',
-              required: false,
+              required: true,
               icon: require('../assets/upload_passport.png'),
             },
             {
@@ -403,30 +401,122 @@ export class ApplicationService {
   }
 
   /**
-   * Calculate progress for the entire step based on all screens and fields
+   * Calculate progress for the current screen based on required fields only
+   * - For file/image fields: if uploaded (value exists) = complete, else incomplete
+   * - For other fields: if value exists and not empty = complete
+   * - Progress = (completedRequiredFields / totalRequiredFields) * 100
    */
   static calculateStepProgress(
     screen: ScreenConfig,
     formData: Record<string, any>,
   ): number {
-    if (!screen.fields) return 0;
+    if (!screen.fields) {
+      console.log('⚠️ No fields in screen:', screen.id);
+      return 0;
+    }
 
     const requiredFields = screen.fields.filter(f => f.required);
-    if (requiredFields.length === 0) return 100; // No required fields means auto complete
+    console.log(`📊 Progress calculation: ${requiredFields.length} required fields found for screen ${screen.id}`);
+    
+    if (requiredFields.length === 0) {
+      console.log('✅ No required fields - returning 100%');
+      return 100; // No required fields means auto complete
+    }
 
     let completedCount = 0;
 
     for (const field of requiredFields) {
       const value = formData[field.id];
-      if (value && value.toString().trim() !== '') {
-        completedCount++;
+      console.log(`🔍 Checking field ${field.id} (${field.fieldType}, required: ${field.required}):`, value !== undefined && value !== null ? (typeof value === 'object' ? 'object' : value) : 'missing');
+      
+      // For file/image fields: check if file is uploaded
+      if (field.fieldType === 'file') {
+        // File can be stored in different formats:
+        // 1. Object with uri property: { uri: string, name: string, type: string }
+        // 2. Object with passportFileUri (nested structure): { passportFileUri: string, ... }
+        // 3. String URI directly: "file://..."
+        // 4. Object with name and type (even without explicit uri, if it's a file object)
+        if (value) {
+          let isComplete = false;
+          
+          // Check if it's an object
+          if (typeof value === 'object' && value !== null) {
+            // Check for uri property (most common)
+            if (value.uri) {
+              isComplete = true;
+            }
+            // Check for passportFileUri (nested structure)
+            else if (value.passportFileUri) {
+              isComplete = true;
+            }
+            // Check for file-like structure with name and type (document uploads create { uri, name, type })
+            // Also accept if it has name and type (even without uri, as long as it's a valid file object)
+            else if (value.name && value.type) {
+              isComplete = true;
+            }
+            // Fallback: if it has name OR type, consider it complete (for edge cases)
+            else if (value.name || value.type) {
+              isComplete = true;
+            }
+          } 
+          // Check if it's a string URI
+          else if (typeof value === 'string' && value.trim() !== '') {
+            isComplete = true;
+          }
+          
+          if (isComplete) {
+            completedCount++;
+            console.log(`✅ File field ${field.id} is complete:`, JSON.stringify(value));
+          } else {
+            console.log(`❌ File field ${field.id} is incomplete:`, JSON.stringify(value), 'Type:', typeof value);
+          }
+        } else {
+          console.log(`❌ File field ${field.id} has no value (undefined/null/empty)`);
+        }
+      } 
+      // For other field types: check if value exists and not empty
+      else {
+        // ✅ If field is not in formData (deleted when cleared), it's incomplete
+        if (!(field.id in formData)) {
+          console.log(`❌ Field ${field.id} is not in formData (field was cleared/deleted)`);
+          // Don't increment completedCount - field is incomplete
+        }
+        // Check if value exists, is not null/undefined, and is not an empty string
+        else if (value !== undefined && value !== null) {
+          // For date fields, check if it's a valid date string
+          if (field.fieldType === 'date') {
+            const stringValue = String(value).trim();
+            // Check if it's not empty and not a placeholder text
+            const placeholderTexts = ['Select date of birth', 'Select expiry date', 'Select date', ''];
+            if (stringValue !== '' && !placeholderTexts.includes(stringValue)) {
+              completedCount++;
+              console.log(`✅ Date field ${field.id} is complete: "${stringValue}"`);
+            } else {
+              console.log(`❌ Date field ${field.id} is empty or placeholder (value: "${stringValue}")`);
+            }
+          } else {
+            // For text, email, phone, number, dropdown fields
+            // Convert to string and check if it's not empty after trimming
+            const stringValue = String(value).trim();
+            if (stringValue !== '' && stringValue !== 'undefined' && stringValue !== 'null') {
+              completedCount++;
+              console.log(`✅ Field ${field.id} is complete: "${stringValue}"`);
+            } else {
+              console.log(`❌ Field ${field.id} is empty or invalid (value: "${stringValue}")`);
+            }
+          }
+        } else {
+          console.log(`❌ Field ${field.id} has no value (undefined or null)`);
+        }
       }
     }
 
-    const percentage = Math.round(
-      (completedCount / requiredFields.length) * 100,
-    );
-    return Math.min(percentage, 100);
+    const percentage = requiredFields.length > 0
+      ? Math.round((completedCount / requiredFields.length) * 100)
+      : 100;
+    
+    console.log(`📊 Progress summary: ${completedCount}/${requiredFields.length} fields complete = ${percentage}%`);
+    return Math.min(Math.max(percentage, 0), 100);
   }
 
   /**
@@ -465,6 +555,7 @@ export class ApplicationService {
 
   /**
    * Move to next screen within current step
+   * Progress is reset to 0% when moving to next screen (sub-screen)
    */
   static async moveToNextScreen(stepId: number): Promise<boolean> {
     await new Promise(resolve => setTimeout(resolve, 300));
@@ -474,7 +565,7 @@ export class ApplicationService {
 
     if (step.currentScreenIndex < step.screens.length - 1) {
       step.currentScreenIndex++;
-      step.progressPercentage = 0; // Reset circular progress
+      step.progressPercentage = 0; // Reset circular progress to 0% for sub-screen
       console.log(
         `Moved to screen ${step.currentScreenIndex + 1
         } of step ${stepId} — progress reset to 0%`,

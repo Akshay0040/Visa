@@ -22,6 +22,10 @@ type MonthYearPickerModalProps = {
     initialYear?: number;
     onClose: () => void;
     onSelect: (month: number, year: number) => void;
+    minYear?: number; // Minimum year allowed
+    maxYear?: number; // Maximum year allowed
+    allowPastYears?: boolean; // Whether to allow navigating to past years
+    allowFutureYears?: boolean; // Whether to allow navigating to future years
 };
 
 const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
@@ -30,6 +34,10 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
     initialYear = new Date().getFullYear(),
     onClose,
     onSelect,
+    minYear,
+    maxYear,
+    allowPastYears = false, // Default to false for backward compatibility
+    allowFutureYears = true, // Default to true for backward compatibility
 }) => {
     const [mode, setMode] = useState<"month" | "year">("month");
     const [selectedYear, setSelectedYear] = useState(initialYear);
@@ -42,6 +50,10 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
 
     const currentYear = new Date().getFullYear();
     const currentMonth = new Date().getMonth();
+    
+    // Determine effective min and max years
+    const effectiveMinYear = minYear !== undefined ? minYear : (allowPastYears ? 1900 : currentYear);
+    const effectiveMaxYear = maxYear !== undefined ? maxYear : (allowFutureYears ? currentYear + 50 : currentYear);
 
     // Month names based on language - memoized for performance
     const months = useMemo(() => {
@@ -57,8 +69,11 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
         ];
     }, [currentLanguage]);
 
-    const getYearRange = () =>
-        Array.from({ length: 10 }, (_, i) => yearRangeStart + i);
+    const getYearRange = () => {
+        const years = Array.from({ length: 10 }, (_, i) => yearRangeStart + i);
+        // Filter years to only include those within the allowed range
+        return years.filter(year => year >= effectiveMinYear && year <= effectiveMaxYear);
+    };
 
     useEffect(() => {
         if (isVisible) {
@@ -69,7 +84,12 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
     }, [isVisible, initialYear]);
 
     const handleYearPress = (year: number) => {
-        if (year < currentYear) return;
+        // Check if year is within allowed range
+        if (year < effectiveMinYear || year > effectiveMaxYear) return;
+        // If past years not allowed and year is before current year, prevent selection
+        if (!allowPastYears && year < currentYear) return;
+        // If future years not allowed and year is after current year, prevent selection
+        if (!allowFutureYears && year > currentYear) return;
         setSelectedYear(year);
         setMode("month");
     };
@@ -84,18 +104,28 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
         if (isRTL) {
             // RTL: left arrow = forward (next)
             if (mode === "month") {
-                setSelectedYear(selectedYear + 1);
+                const nextYear = selectedYear + 1;
+                if (nextYear <= effectiveMaxYear && (allowFutureYears || nextYear <= currentYear)) {
+                    setSelectedYear(nextYear);
+                }
             } else {
-                setYearRangeStart(yearRangeStart + 10);
+                const nextRange = yearRangeStart + 10;
+                if (nextRange <= effectiveMaxYear) {
+                    setYearRangeStart(nextRange);
+                }
             }
         } else {
             // LTR: left arrow = backward (previous)
             if (mode === "month") {
                 const prevYear = selectedYear - 1;
-                if (prevYear >= currentYear) setSelectedYear(prevYear);
+                if (prevYear >= effectiveMinYear && (allowPastYears || prevYear >= currentYear)) {
+                    setSelectedYear(prevYear);
+                }
             } else {
                 const prevRange = yearRangeStart - 10;
-                if (prevRange + 9 >= currentYear) setYearRangeStart(prevRange);
+                if (prevRange >= effectiveMinYear - 9) {
+                    setYearRangeStart(prevRange);
+                }
             }
         }
     };
@@ -105,17 +135,27 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
             // RTL: right arrow = backward (previous)
             if (mode === "month") {
                 const prevYear = selectedYear - 1;
-                if (prevYear >= currentYear) setSelectedYear(prevYear);
+                if (prevYear >= effectiveMinYear && (allowPastYears || prevYear >= currentYear)) {
+                    setSelectedYear(prevYear);
+                }
             } else {
                 const prevRange = yearRangeStart - 10;
-                if (prevRange + 9 >= currentYear) setYearRangeStart(prevRange);
+                if (prevRange >= effectiveMinYear - 9) {
+                    setYearRangeStart(prevRange);
+                }
             }
         } else {
             // LTR: right arrow = forward (next)
             if (mode === "month") {
-                setSelectedYear(selectedYear + 1);
+                const nextYear = selectedYear + 1;
+                if (nextYear <= effectiveMaxYear && (allowFutureYears || nextYear <= currentYear)) {
+                    setSelectedYear(nextYear);
+                }
             } else {
-                setYearRangeStart(yearRangeStart + 10);
+                const nextRange = yearRangeStart + 10;
+                if (nextRange <= effectiveMaxYear) {
+                    setYearRangeStart(nextRange);
+                }
             }
         }
     };
@@ -123,29 +163,41 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
     // Check if arrows should be disabled
     const isLeftArrowDisabled = () => {
         if (isRTL) {
-            // RTL: left arrow goes forward, never disabled
-            return false;
-        } else {
-            // LTR: left arrow goes backward
+            // RTL: left arrow goes forward (next)
             if (mode === "month") {
-                return selectedYear <= currentYear;
+                const nextYear = selectedYear + 1;
+                return nextYear > effectiveMaxYear || (!allowFutureYears && nextYear > currentYear);
             } else {
-                return yearRangeStart <= Math.floor(currentYear / 10) * 10;
+                return yearRangeStart + 10 > effectiveMaxYear;
+            }
+        } else {
+            // LTR: left arrow goes backward (previous)
+            if (mode === "month") {
+                const prevYear = selectedYear - 1;
+                return prevYear < effectiveMinYear || (!allowPastYears && prevYear < currentYear);
+            } else {
+                return yearRangeStart - 10 < effectiveMinYear - 9;
             }
         }
     };
 
     const isRightArrowDisabled = () => {
         if (isRTL) {
-            // RTL: right arrow goes backward
+            // RTL: right arrow goes backward (previous)
             if (mode === "month") {
-                return selectedYear <= currentYear;
+                const prevYear = selectedYear - 1;
+                return prevYear < effectiveMinYear || (!allowPastYears && prevYear < currentYear);
             } else {
-                return yearRangeStart <= Math.floor(currentYear / 10) * 10;
+                return yearRangeStart - 10 < effectiveMinYear - 9;
             }
         } else {
-            // LTR: right arrow goes forward, never disabled
-            return false;
+            // LTR: right arrow goes forward (next)
+            if (mode === "month") {
+                const nextYear = selectedYear + 1;
+                return nextYear > effectiveMaxYear || (!allowFutureYears && nextYear > currentYear);
+            } else {
+                return yearRangeStart + 10 > effectiveMaxYear;
+            }
         }
     };
 
@@ -248,7 +300,12 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
                             scrollEnabled={false}
                             contentContainerStyle={styles.yearListContainer}
                             renderItem={({ item }) => {
-                                const isDisabled = item < currentYear;
+                                // Disable year if it's outside the allowed range
+                                const isDisabled = 
+                                    item < effectiveMinYear || 
+                                    item > effectiveMaxYear ||
+                                    (!allowPastYears && item < currentYear) ||
+                                    (!allowFutureYears && item > currentYear);
                                 return (
                                     <TouchableOpacity
                                         disabled={isDisabled}
