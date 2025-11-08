@@ -12,7 +12,7 @@ import CountryScreen from "../screens/countryScreen";
 import { Destination } from "../components/homescreen/RequestDestinationModal";
 import VisaModeScreen from "../screens/VisaModeScreen";
 import TravelDateScreen from "../screens/TravelDateScreen";
-import LoginScreen from "../screens/LoginMainScreen";
+import LoginMainScreen from "../screens/LoginMainScreen";
 import { RegisterScreen } from "../components/login/RegisterScreen";
 import OTPVerificationScreen from "../components/login/OTPVerificationScreen";
 import LoginDetails from "../components/login/LoginDetails";
@@ -33,15 +33,16 @@ export type RootStackParamList = {
         selectedDate?: string;
         fromDatePicker?: boolean;
     };
-    LoginScreen: undefined;
+    LoginMainScreen: undefined;
     RegisterScreen: undefined;
-    OTPVerificationScreen: { email: string; inputType: 'email' | 'phone'; fromLoginDetails?: boolean };
+    OTPVerificationScreen: { email: string; inputType: 'email' | 'phone'; fromLoginDetails?: boolean; fromRegisterScreen?: boolean; fromApplicationScreen?: boolean };
     VerificationScreen: { 
         mode?: 'registration' | 'login';
         inputType?: 'phone' | 'email' | 'phoneOrEmail';
         defaultValue?: string;
+        fromApplicationScreen?: boolean;
     } | undefined;
-    LoginDetails: { inputType: 'email' | 'phone' };
+    LoginDetails: { inputType: 'email' | 'phone'; fromRegisterScreen?: boolean };
     ApplicationScreen: undefined;
     AccountScreen: undefined;
     CompareVisaScreen: undefined;
@@ -94,7 +95,7 @@ const AppNavigator = () => {
             >
                 <Stack.Screen name="OnBoarding" component={OnBoardingScreen} />
                 <Stack.Screen name="DashBoard" component={DashBoard} />
-                <Stack.Screen name="LoginScreen" component={LoginScreen} />
+                <Stack.Screen name="LoginMainScreen" component={LoginMainScreen} />
                 <Stack.Screen name="OTPVerificationScreen" component={OTPVerificationScreen} />
                 <Stack.Screen name="InspireScreen" component={InspireScreen} />
                 <Stack.Screen name="TopDestinations" component={TopDestinations} />

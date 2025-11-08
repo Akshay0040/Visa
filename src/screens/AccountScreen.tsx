@@ -67,11 +67,24 @@ const AccountScreen: React.FC = () => {
   };
 
   const handleRegister = () => {
-    navigation.navigate('RegisterScreen');
+    // navigation.navigate('LoginMainScreen');
+
+    navigation.navigate('VerificationScreen', {
+        mode: "registration",
+        inputType: 'phoneOrEmail',
+      });
+
   };
 
   const handleLogin = () => {
-    navigation.navigate('LoginScreen');
+ 
+    //  navigation.navigate('VerificationScreen', {
+    //     mode: "registration",
+    //     inputType: 'phoneOrEmail',
+    //   });
+    navigation.navigate('LoginMainScreen');
+
+
   };
 
   const handleEditProfile = () => {

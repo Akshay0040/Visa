@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   StyleSheet,
@@ -29,7 +29,7 @@ import ApplicationReviewStep from '../components/application/steps/ApplicationRe
 import FareBreakupModal from '../components/application/applicationComponents/FareBreakupModal';
 import { RootStackParamList } from '../navigations/AppNavigator';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // traveler draft + storage utils
 import {
@@ -62,6 +62,7 @@ const ApplicationScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
 
   const [isLogin, setIsLogin] = useState(false);
+  const [cameFromLogin, setCameFromLogin] = useState(false);
 
 
   // Form data for dynamic fields
@@ -80,6 +81,25 @@ const ApplicationScreen: React.FC = () => {
     })();
   }, []);
 
+  // ✅ Track if we came from login flow
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     const state = navigation.getState();
+  //     if (state) {
+  //       const routes = state.routes;
+  //       const currentIndex = state.index;
+        
+  //       // Check if any previous screen in the stack is a login screen
+  //       const loginScreenNames = ['VerificationScreen', 'OTPVerificationScreen', 'LoginDetails'];
+  //       const hasLoginScreen = routes.slice(0, currentIndex).some(route => 
+  //         loginScreenNames.includes(route.name)
+  //       );
+        
+  //       setCameFromLogin(hasLoginScreen);
+  //     }
+  //   }, [navigation])
+  // );
+
 
   // Terms modal state
   const [isTermsAccepted, setIsTermsAccepted] = useState(false);
@@ -97,36 +117,44 @@ const ApplicationScreen: React.FC = () => {
   const lastScrollY = useRef(0);
   const headerTranslateY = useRef(new Animated.Value(0)).current;
 
+  const handleShowToast = useCallback((
+    message: string,
+    type: 'success' | 'error' | 'info',
+  ) => {
+    setToastMessage(message);
+    setToastType(type);
+    setToastVisible(true);
+  }, []);
+
   // Load application configuration
-  useEffect(() => {
-    const loadApplicationConfig = async () => {
+  const loadApplicationConfig = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const config = await ApplicationService.getApplicationConfig();
+      // ✅ Always sort by stepNumber before using
+      config.steps = [...config.steps].sort(
+        (a, b) => a.stepNumber - b.stepNumber,
+      );
+
+      // ✅ Check if step 1 is completed from AsyncStorage
       try {
-        setIsLoading(true);
-        const config = await ApplicationService.getApplicationConfig();
-        // ✅ Always sort by stepNumber before using
-        config.steps = [...config.steps].sort(
-          (a, b) => a.stepNumber - b.stepNumber,
-        );
+        const step1Completed = await AsyncStorage.getItem('step1Completed');
+        if (step1Completed === 'true') {
+          const step1 = config.steps.find(s => s.id === 1);
+          if (step1) {
+            step1.isCompleted = true;
+            step1.progressPercentage = 100;
+            console.log('✅ Step 1 marked as completed from storage');
+          }
+        }
+      } catch (error) {
+        console.error('Error checking step 1 status:', error);
+      }
 
-        // ✅ Check if step 1 is completed from AsyncStorage
-        // try {
-        //   const step1Completed = await AsyncStorage.getItem('step1Completed');
-        //   if (step1Completed === 'true') {
-        //     const step1 = config.steps.find(s => s.id === 1);
-        //     if (step1) {
-        //       step1.isCompleted = true;
-        //       step1.progressPercentage = 100;
-        //       console.log('✅ Step 1 marked as completed from storage');
-        //     }
-        //   }
-        // } catch (error) {
-        //   console.error('Error checking step 1 status:', error);
-        // }
-
-        // ✅ Pick the first available step based on stepNumber
-        const currentStep =
-          config.steps.find(step => step.isAvailable && !step.isCompleted) ||
-          config.steps[0];
+      // ✅ Pick the first available step based on stepNumber
+      const currentStep =
+        config.steps.find(step => step.isAvailable && !step.isCompleted) ||
+        config.steps[0];
 
         // 🔧 Debug check
         console.log(
@@ -210,10 +238,19 @@ const ApplicationScreen: React.FC = () => {
       } finally {
         setIsLoading(false);
       }
-    };
+    }, [handleShowToast]);
 
+  // Load on mount
+  useEffect(() => {
     loadApplicationConfig();
-  }, []);
+  }, [loadApplicationConfig]);
+
+  // ✅ Reload when screen comes into focus (e.g., returning from verification)
+  useFocusEffect(
+    useCallback(() => {
+      loadApplicationConfig();
+    }, [loadApplicationConfig])
+  );
 
   // Calculate completed fields whenever form data changes
   useEffect(() => {
@@ -228,6 +265,14 @@ const ApplicationScreen: React.FC = () => {
 
   const handleBackPress = () => {
     console.log('Back pressed'); // Handle navigation back
+    
+    // ✅ If we came from login flow, navigate to Dashboard instead of going back to login screens
+    // if (cameFromLogin) {
+    //   console.log('Came from login, navigating to Dashboard instead');
+    //   navigation.navigate('DashBoard');
+    //   return;
+    // }
+    
     // Navigate back to previous screen 
     navigation.goBack();
   };
@@ -333,33 +378,34 @@ const ApplicationScreen: React.FC = () => {
 
 
     // ✅ Special case: Navigate to VerificationScreen when on step 1's passport-review screen (2nd UI)
-    // if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-review' && !isLogin) {
-    //   console.log('➡️ Navigating to VerificationScreen from passport-review');
+    if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-review' && !isLogin) {
+      console.log('➡️ Navigating to VerificationScreen from passport-review');
 
-    //   // Mark step 1 as completed and save form data
-    //   // if (applicationConfig) {
-    //   //   const step1 = applicationConfig.steps.find(s => s.id === 1);
-    //   //   if (step1) {
-    //   //     step1.isCompleted = true;
-    //   //     step1.progressPercentage = 100;
+      // ✅ Mark step 1 as completed and save to AsyncStorage
+      if (applicationConfig) {
+        const step1 = applicationConfig.steps.find(s => s.id === 1);
+        if (step1) {
+          step1.isCompleted = true;
+          step1.progressPercentage = 100;
 
-    //   //     // Save step 1 completion status to AsyncStorage
-    //   //     try {
-    //   //       await AsyncStorage.setItem('step1Completed', 'true');
-    //   //       await AsyncStorage.setItem('step1FormData', JSON.stringify(formData));
-    //   //       console.log('✅ Step 1 marked as completed and data saved');
-    //   //     } catch (error) {
-    //   //       console.error('Error saving step 1 data:', error);
-    //   //     }
-    //   //   }
-    //   // }
+          // Save step 1 completion status to AsyncStorage
+          try {
+            await AsyncStorage.setItem('step1Completed', 'true');
+            await AsyncStorage.setItem('step1FormData', JSON.stringify(formData));
+            console.log('✅ Step 1 marked as completed and data saved');
+          } catch (error) {
+            console.error('Error saving step 1 data:', error);
+          }
+        }
+      }
 
-    //   navigation.navigate('VerificationScreen', {
-    //     mode: "login",
-    //     inputType: 'phoneOrEmail',
-    //   });
-    //   return;
-    // }
+      navigation.navigate('VerificationScreen', {
+        mode: "login",
+        inputType: 'phoneOrEmail',
+        fromApplicationScreen: true,
+      });
+      return;
+    }
 
     try {
       // ✅ Step 1: Get all steps sorted by stepNumber
@@ -533,15 +579,6 @@ const ApplicationScreen: React.FC = () => {
         setIsTermsModalVisible(false);
       }, 300);
     }
-  };
-
-  const handleShowToast = (
-    message: string,
-    type: 'success' | 'error' | 'info',
-  ) => {
-    setToastMessage(message);
-    setToastType(type);
-    setToastVisible(true);
   };
 
   const handleToastHide = () => {

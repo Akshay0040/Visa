@@ -40,8 +40,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
   // Get inputType from route params or props (phone means show phone input, email means show email input)
   const inputType = (route?.params?.inputType) || propInputType || 'phone';
   const isPhoneInput = inputType === 'phone';
-
-  const [fullName, setFullName] = useState('');
+  const [fullName, setFullName] = useState('Harshal');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [email, setEmail] = useState('');
   const [selectedCountryCode, setSelectedCountryCode] = useState('+91');
@@ -184,6 +183,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
               placeholderTextColor="#B5B5B5"
               autoCapitalize="words"
               autoCorrect={false}
+              // editable={false}
               textAlign={isRTL ? 'right' : 'left'}
             />
           </View>

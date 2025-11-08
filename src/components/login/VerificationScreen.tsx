@@ -73,6 +73,7 @@ type VerificationScreenRouteProp = RouteProp<{
     inputType?: 'phone' | 'email' | 'phoneOrEmail';
     defaultValue?: string;
     infoBox?: InfoBoxConfig;
+    fromApplicationScreen?: boolean;
   };
 }, 'VerificationScreen'>;
 
@@ -103,6 +104,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
   const routeInputType = route?.params?.inputType;
   const routeDefaultValue = route?.params?.defaultValue;
   const routeInfoBox = route?.params?.infoBox;
+  const fromApplicationScreen = route?.params?.fromApplicationScreen || false;
 
   // ✅ Override inputType based on mode:
   // - registration: force phone only
@@ -229,6 +231,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
       navigation.navigate('OTPVerificationScreen', {
         email: value,
         inputType: finalInputType,
+        fromApplicationScreen: fromApplicationScreen,
       });
     }
   };
