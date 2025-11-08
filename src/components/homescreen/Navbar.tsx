@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Image, StyleSheet, View, Text, TouchableOpacity, I18nManager, DevSettings } from "react-native";
-import { TouchableRipple } from "react-native-paper";
+import { Image, StyleSheet, View, Text, TouchableOpacity, I18nManager } from "react-native";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import NationalityResidencyModal from "./NationalityResidencyModal";
@@ -14,6 +13,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import RNRestart from 'react-native-restart';
 import SearchDestinationModal, { Destination } from "./SearchDestinationModal";
 import ApiService from "../../services/ApiService";
+import { useTranslation } from "react-i18next";
 
 import { RootStackParamList } from "../../navigations/AppNavigator";
 
@@ -21,6 +21,7 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
   if (loading) {
     return <NavbarSkeleton />;
   }
+  const { t } = useTranslation();
   const [modalVisible, setModalVisible] = useState(false);
   const initial = username.trim().charAt(0).toUpperCase();
   const [residencyFlag, setResidencyFlag] = useState<string>("");
@@ -108,14 +109,42 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
         />
         <View style={styles.rightGroup}>
           {isScrolled ? (
-            // Search icon when scrolled
-            <TouchableOpacity
-              style={styles.flagContainer}
-              activeOpacity={0.7}
-              onPress={() => setShowDestinationModal(true)}
-            >
-              <Icon name="search" size={ScaleFont(20)} color="#0087FA" />
-            </TouchableOpacity>
+            // Search icon and language icon when scrolled
+            <>
+              
+              {/* Globe/Language icon */}
+              <View>
+                <TouchableOpacity
+                  style={styles.flagContainer}
+                  activeOpacity={0.7}
+                  onPress={() => setLangVisible(!langVisible)}
+                >
+                  <Icon name="language" size={ScaleFont(20)} color="#0087FA" />
+                </TouchableOpacity>
+
+                {langVisible && (
+                  <View style={styles.langDropdown}>
+                    <TouchableOpacity onPress={() => changeLanguages("en")} style={styles.langOption}>
+                      <Text>English</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => changeLanguages("ar")} style={styles.langOption}>
+                      <Text>العربية</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+              <TouchableOpacity
+                style={styles.flagContainer}
+                activeOpacity={0.7}
+                onPress={() => setShowDestinationModal(true)}
+              >
+                <Image
+                  source={require("../../assets/search.png")}
+                  style={styles.searchIcon}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
+            </>
           ) : (
             // Language switcher when not scrolled
             <View>
@@ -291,5 +320,9 @@ const styles = StyleSheet.create({
     height: ScaleFont(5),
     borderRadius: ScaleFont(5),
     backgroundColor: "#0087FA",
+  },
+  searchIcon: {
+    width: ScaleFont(16),
+    height: ScaleFont(16),
   },
 });
