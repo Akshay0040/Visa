@@ -10,12 +10,13 @@ import {
   Platform,
   Image,
 } from 'react-native';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp, CommonActions } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../../navigations/AppNavigator';
+import { storeVerifiedRegistration, clearVerifiedRegistration } from '../../utils/registrationStorage';
 
 type OTPVerificationScreenRouteProp = RouteProp<RootStackParamList, 'OTPVerificationScreen'>;
 type OTPVerificationScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'OTPVerificationScreen'>;
@@ -177,23 +178,46 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
     }
   };
 
-  const handleVerify = (otpCode: string) => {
+  const handleVerify = async (otpCode: string) => {
     if (propOnVerify) {
       propOnVerify(otpCode);
     } else {
       console.log('OTP verified:', otpCode);
       
-      // ✅ If we came from ApplicationScreen, navigate back to ApplicationScreen
+      // ✅ If we came from ApplicationScreen, reset stack and navigate to ApplicationScreen
       if (fromApplicationScreen) {
-        console.log('OTP verified from ApplicationScreen, navigating back to ApplicationScreen');
-        navigation.navigate('ApplicationScreen');
+        console.log('OTP verified from ApplicationScreen, resetting stack and navigating to ApplicationScreen');
+        // Reset navigation stack to remove login screens
+        // Keep Dashboard in stack for back navigation, but show ApplicationScreen
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 1, // Show ApplicationScreen (index 1)
+            routes: [
+              { name: 'DashBoard' }, // Keep Dashboard in stack for back navigation
+              { name: 'ApplicationScreen' },
+            ],
+          })
+        );
       }
       // If we came from LoginDetails, it means we already completed email OTP
-      // and now completed phone OTP, so navigate to DashBoard
+      // and now completed phone OTP, so reset stack and navigate to DashBoard
       else if (fromLoginDetails) {
-        console.log('Both email and phone OTP verified, navigating to DashBoard');
-        navigation.navigate('DashBoard');
+        console.log('Both email and phone OTP verified, resetting stack and navigating to DashBoard');
+        // Clear verified registration data since full registration is complete
+        await clearVerifiedRegistration();
+        // Reset navigation stack to remove login screens
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 0,
+            routes: [{ name: 'DashBoard' }],
+          })
+        );
       } else {
+        // ✅ Coming from LoginMainScreen - store verified email/phone for later use
+        // This allows user to resume registration if they close the app
+        await storeVerifiedRegistration(email, inputType);
+        console.log('✅ Stored verified registration data:', email);
+        
         // Navigate to LoginDetails with the opposite input type
         // If user logged in with email, show phone input in LoginDetails
         // If user logged in with phone, show email input in LoginDetails

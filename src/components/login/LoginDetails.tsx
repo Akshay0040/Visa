@@ -45,10 +45,18 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
   const [email, setEmail] = useState('');
   const [selectedCountryCode, setSelectedCountryCode] = useState('+91');
   const [selectedCountryFlag, setSelectedCountryFlag] = useState('🇮🇳');
+  const [selectedCountryCodeISO, setSelectedCountryCodeISO] = useState('IN');
   const [showCountryPicker, setShowCountryPicker] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === 'ar';
+
+  // Get flag URL from country code
+  const getFlagUrl = (countryCode: string) => {
+    if (!countryCode) return '';
+    return `https://flagcdn.com/w80/${countryCode.toLowerCase()}.png`;
+  };
+
   // Filter countries based on search query
   const filteredCountries = useMemo(() => {
     if (!searchQuery.trim()) {
@@ -65,6 +73,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
   const handleCountrySelect = (item: any) => {
     setSelectedCountryCode(item.dial_code);
     setSelectedCountryFlag(item.flag);
+    setSelectedCountryCodeISO(item.code || 'IN');
     setShowCountryPicker(false);
     setSearchQuery('');
   };
@@ -82,12 +91,20 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
     </TouchableOpacity>
   );
 
+  // Handler to trim spaces from phone number while typing
+  const handlePhoneNumberChange = (text: string) => {
+    // Remove all spaces from the input
+    const trimmedText = text.replace(/\s/g, '');
+    setPhoneNumber(trimmedText);
+  };
+
   // Validation function
   const validateForm = (): boolean => {
     const isFullNameValid = fullName.trim().length > 0;
 
     if (isPhoneInput) {
-      const isPhoneValid = phoneNumber.trim().length >= 10;
+      // Phone number validation: minimum 10 digits (spaces are already trimmed on input)
+      const isPhoneValid = phoneNumber.length >= 10;
       return isFullNameValid && isPhoneValid;
     } else {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -201,14 +218,18 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
                     onPress={() => setShowCountryPicker(!showCountryPicker)}
                   >
                     <View style={styles.flagCircle}>
-                      <Text style={styles.flag}>{selectedCountryFlag}</Text>
+                      <Image
+                        source={{ uri: getFlagUrl(selectedCountryCodeISO) }}
+                        style={styles.flag}
+                        resizeMode="stretch"
+                      />
                     </View>
                     <Text style={styles.countryCode}>{selectedCountryCode}</Text>
                   </TouchableOpacity>
                   <TextInput
                     style={styles.phoneInput}
                     value={phoneNumber}
-                    onChangeText={setPhoneNumber}
+                    onChangeText={handlePhoneNumberChange}
                     placeholder="9325451346"
                     placeholderTextColor="#B5B5B5"
                     keyboardType="phone-pad"
@@ -394,10 +415,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#F0F0F0',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
     marginRight: ScaleFont(8),
   },
   flag: {
-    fontSize: ScaleFont(20),
+    width: ScaleFont(24),
+    height: ScaleFont(24),
+    borderRadius: ScaleFont(12),
   },
   countryCode: {
     fontSize: ScaleFont(15),
@@ -406,7 +430,7 @@ const styles = StyleSheet.create({
   },
   phoneInput: {
     flex: 1,
-    paddingHorizontal: ScaleFont(12),
+    paddingHorizontal: ScaleFont(5),
     paddingVertical: ScaleFont(14),
     fontSize: ScaleFont(15),
     color: '#00366B',

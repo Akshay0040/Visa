@@ -29,7 +29,7 @@ import ApplicationReviewStep from '../components/application/steps/ApplicationRe
 import FareBreakupModal from '../components/application/applicationComponents/FareBreakupModal';
 import { RootStackParamList } from '../navigations/AppNavigator';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useNavigation, useFocusEffect, CommonActions } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // traveler draft + storage utils
 import {
@@ -266,15 +266,38 @@ const ApplicationScreen: React.FC = () => {
   const handleBackPress = () => {
     console.log('Back pressed'); // Handle navigation back
     
-    // ✅ If we came from login flow, navigate to Dashboard instead of going back to login screens
-    // if (cameFromLogin) {
-    //   console.log('Came from login, navigating to Dashboard instead');
-    //   navigation.navigate('DashBoard');
-    //   return;
-    // }
+    // ✅ Check if we can go back - if previous screen is a login screen, navigate to Dashboard instead
+    const state = navigation.getState();
+    if (state) {
+      const routes = state.routes;
+      const currentIndex = state.index;
+      
+      // Check if previous screen in stack is a login screen
+      if (currentIndex > 0) {
+        const previousRoute = routes[currentIndex - 1];
+        const loginScreenNames = ['VerificationScreen', 'OTPVerificationScreen', 'LoginDetails', 'LoginMainScreen'];
+        
+        if (loginScreenNames.includes(previousRoute.name)) {
+          console.log('Previous screen is a login screen, navigating to Dashboard instead');
+          // Reset stack and navigate to Dashboard to prevent going back to login screens
+          navigation.dispatch(
+            CommonActions.reset({
+              index: 0,
+              routes: [{ name: 'DashBoard' }],
+            })
+          );
+          return;
+        }
+      }
+    }
     
-    // Navigate back to previous screen 
-    navigation.goBack();
+    // Navigate back to previous screen if it's not a login screen
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      // If we can't go back, navigate to Dashboard as fallback
+      navigation.navigate('DashBoard');
+    }
   };
 
 

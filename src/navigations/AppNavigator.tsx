@@ -6,14 +6,13 @@ import OnBoardingScreen from "../screens/OnBoardingScreen";
 import DashBoard from "../screens/DashBoard";
 import { getUserData } from "../utils/onBoardStorage"; // ✅ import your AsyncStorage helper
 import { ActivityIndicator, View } from "react-native";
-import InspireScreen from "../screens/InspireScreen ";
+import InspireScreen from "../screens/InspireScreen";
 import TopDestinations from "../components/homescreen/TopDestinations";
 import CountryScreen from "../screens/countryScreen";
 import { Destination } from "../components/homescreen/RequestDestinationModal";
 import VisaModeScreen from "../screens/VisaModeScreen";
 import TravelDateScreen from "../screens/TravelDateScreen";
 import LoginMainScreen from "../screens/LoginMainScreen";
-import { RegisterScreen } from "../components/login/RegisterScreen";
 import OTPVerificationScreen from "../components/login/OTPVerificationScreen";
 import LoginDetails from "../components/login/LoginDetails";
 import CompareVisaScreen from "../screens/CompareVisaScreen";
@@ -34,7 +33,6 @@ export type RootStackParamList = {
         fromDatePicker?: boolean;
     };
     LoginMainScreen: undefined;
-    RegisterScreen: undefined;
     OTPVerificationScreen: { email: string; inputType: 'email' | 'phone'; fromLoginDetails?: boolean; fromRegisterScreen?: boolean; fromApplicationScreen?: boolean };
     VerificationScreen: { 
         mode?: 'registration' | 'login';
@@ -103,7 +101,7 @@ const AppNavigator = () => {
                 <Stack.Screen name="VisaModeScreen" component={VisaModeScreen} />
                 <Stack.Screen name="TravelDateScreen" component={TravelDateScreen} />
                 <Stack.Screen name="VerificationScreen" component={VerificationScreen} />
-                <Stack.Screen name="RegisterScreen" component={RegisterScreen} />
+                {/* <Stack.Screen name="RegisterScreen" component={RegisterScreen} /> */}
                 <Stack.Screen name="LoginDetails" component={LoginDetails} />
                 <Stack.Screen name="CompareVisaScreen" component={CompareVisaScreen} />
                 <Stack.Screen name="ApplicationScreen" component={ApplicationScreen} />

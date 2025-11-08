@@ -19,8 +19,9 @@ import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../navigations/AppNavigator';
+import { isEmailOrPhoneVerified, getVerifiedRegistration } from '../utils/registrationStorage';
 
-type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'LoginScreen'>;
+type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'LoginMainScreen'>;
 
 const LoginScreen = () => {
     const [phoneOrEmail, setPhoneOrEmail] = useState('');
@@ -73,14 +74,42 @@ const LoginScreen = () => {
         setIsInputFocused(false);
     };
 
-    const handleSendCode = () => {
+    const handleSendCode = async () => {
         if (isValid && phoneOrEmail.trim()) {
             const inputType = getInputType(phoneOrEmail.trim());
             console.log('Sending code to:', phoneOrEmail, 'Type:', inputType);
-            navigation.navigate('OTPVerificationScreen', {
-                email: phoneOrEmail.trim(),
-                inputType: inputType,
-            });
+            
+            // ✅ Check if this email/phone was previously verified during registration
+            const wasVerified = await isEmailOrPhoneVerified(phoneOrEmail.trim());
+            
+            if (wasVerified) {
+                // ✅ User previously verified this email/phone - navigate to VerificationScreen with registration mode
+                // This allows them to continue registration from step 2
+                const verifiedData = await getVerifiedRegistration();
+                
+                console.log('✅ Previously verified email/phone detected, navigating to VerificationScreen');
+                
+                // If they verified email first, they need phone next (VerificationScreen in registration mode shows phone)
+                // If they verified phone first, they need email next, but VerificationScreen in registration mode forces phone
+                // So we navigate to LoginDetails if they verified phone first
+                if (verifiedData?.inputType === 'phone') {
+                    // They verified phone first, need email next - navigate to LoginDetails
+                    navigation.navigate('LoginDetails', {
+                        inputType: 'email',
+                    });
+                } else {
+                    // They verified email first, need phone next - navigate to VerificationScreen
+                    navigation.navigate('VerificationScreen', {
+                        mode: 'registration',
+                    });
+                }
+            } else {
+                // Normal flow - navigate to OTP verification
+                navigation.navigate('OTPVerificationScreen', {
+                    email: phoneOrEmail.trim(),
+                    inputType: inputType,
+                });
+            }
         }
     };
 
@@ -214,6 +243,7 @@ const LoginScreen = () => {
                                 keyboardType="default"
                                 autoCapitalize="none"
                                 textAlign={isRTL ? 'right' : 'left'}
+                                textAlignVertical="center"
                             />
                         </View>
 
@@ -418,6 +448,8 @@ const styles = StyleSheet.create({
         fontSize: ScaleFont(14),
         color: "#3F6B96",
         fontFamily: Fonts.PoppinsRegular,
+        paddingVertical: 0,
+        margin: 0,
     },
     searchInputRTL: {
         textAlign: 'right',
