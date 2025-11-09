@@ -68,15 +68,11 @@ const CountryHeader: React.FC<Props> = ({
 
       if (result.action === Share.sharedAction) {
         if (result.activityType) {
-          console.log('Shared with activity type: ', result.activityType);
         } else {
-          console.log('Content shared successfully');
         }
       } else if (result.action === Share.dismissedAction) {
-        console.log('Share dismissed');
       }
     } catch (error: any) {
-      console.error('Error sharing:', error.message);
     }
   };
 

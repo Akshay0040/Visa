@@ -15,6 +15,7 @@
     "@react-native-community/netinfo": "^11.4.1",
     "@react-native-documents/picker": "^11.0.0",
     "@react-native-masked-view/masked-view": "^0.3.2",
+    "@react-native-ml-kit/text-recognition": "^2.0.0",
     "@react-native-vector-icons/ionicons": "^12.3.0",
     "@react-native-vector-icons/material-icons": "^12.3.0",
     "@react-native/new-app-screen": "0.81.4",

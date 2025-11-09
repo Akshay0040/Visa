@@ -25,8 +25,6 @@
 //     const initialTabFromHome = route.params?.initialTab?.toLowerCase() || "instantwith2week";
 //     const selectedDateFromHome = route.params?.selectedDate;
 //     const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
-//     console.log("###initialTabFromHome", initialTabFromHome)
-//     console.log("###initialTabFromHome123", selectedDateFromHome)
 //     const { t } = useTranslation();
 
 //     // Tabs for travel date filter
@@ -75,7 +73,6 @@
 //             newDate.setDate(today.getDate() + days);
 //             return newDate;
 //         };
-//         console.log("###Tab", tabId)
 //         // ✅ Case 1: Specific date selected
 //         if (selectedDate) {
 //             return `${formatDate(selectedDate)}`;
@@ -340,7 +337,6 @@ const TravelDateScreen = () => {
         const diffTime = selected.getTime() - today.getTime();
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-        console.log("###Days difference:", diffDays);
 
         // Apply your logic:
         // - 0-14 days → Instant
@@ -435,8 +431,6 @@ const TravelDateScreen = () => {
             // 🟢 Determine which tab should be active based on date
             const tabToActivate = getTabFromDate(selected);
 
-            console.log("###Selected date:", selected);
-            console.log("###Tab to activate:", tabToActivate);
 
             // ✅ Set the appropriate tab
             setSelectedTab(tabToActivate);

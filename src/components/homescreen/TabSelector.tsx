@@ -97,12 +97,9 @@ export default function TabSelector() {
           }));
 
           setCountries(mappedCountries);
-          console.log("Mapped countries:", mappedCountries);
         } else {
-          console.warn("No countries found in API response:", result);
         }
       } catch (error) {
-        console.log("❌ Error fetching countries:", error);
       } finally {
         setLoading(false);
       }
@@ -117,7 +114,6 @@ export default function TabSelector() {
 
       try {
         const result: any = await ApiService.request("v1/visa/modes", "", 'GET');
-        console.log("#Apiss", result.Response)
         if (result?.Response) {
           const formattedVisaModes = result.Response.map((item: VisaMode) => ({
             Code: item.Code,   // uppercase key to match your UI
@@ -128,7 +124,6 @@ export default function TabSelector() {
           setVisaModes(formattedVisaModes);
         }
       } catch (error) {
-        console.log('Error fetching VisaModes:', error);
       } finally {
         setLoading(false);
       }
@@ -229,7 +224,6 @@ export default function TabSelector() {
                       margin: 5,
                     },
                   ]}
-                  onPress={() => console.log(item)}
                 >
                   <View style={styles.visaChipLeft}>
                     <Image

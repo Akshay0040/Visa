@@ -19,7 +19,8 @@ const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
 
             {/* ✅ FIXED HEADER */}
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => console.log("Go Back")} style={styles.backBtn}>
+                <TouchableOpacity 
+                style={styles.backBtn}>
                     <Image
                         source={require('../assets/arrow_left.png')}
                         style={[styles.icon]} // apply color here

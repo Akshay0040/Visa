@@ -186,7 +186,6 @@ const VisaInfoCard: React.FC<Props> = ({
           setHasData(false);
         }
       } catch (err: any) {
-        console.error('Error fetching initial visa data:', err);
         // No data available on error
         setHasData(false);
       } finally {

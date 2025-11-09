@@ -85,7 +85,6 @@ export const useLocalizedUserData = (): LocalizedUserData => {
                     setResidency(storedData.residency);
                 }
             } catch (error) {
-                console.error("❌ Error fetching localized user data:", error);
                 // Fallback: use stored data directly on error
                 const storedData = await getUserData();
                 setNationality(storedData.nationality);

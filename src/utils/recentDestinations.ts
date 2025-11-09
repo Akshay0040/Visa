@@ -11,7 +11,6 @@ export const getRecentDestinations = async (): Promise<Destination[]> => {
         const data = await AsyncStorage.getItem(RECENT_SEARCHES_KEY);
         return data ? JSON.parse(data) : [];
     } catch (error) {
-        console.log("Error reading recent destinations:", error);
         return [];
     }
 };
@@ -32,7 +31,6 @@ export const saveRecentDestination = async (
         await AsyncStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
         return updated;
     } catch (error) {
-        console.log("Error saving recent destination:", error);
         return [];
     }
 };
@@ -44,6 +42,5 @@ export const clearRecentDestinations = async (): Promise<void> => {
     try {
         await AsyncStorage.removeItem(RECENT_SEARCHES_KEY);
     } catch (error) {
-        console.log("Error clearing recent destinations:", error);
     }
 };

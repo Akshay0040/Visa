@@ -48,7 +48,6 @@ const ChatbotLauncher = () => {
 
   const handlePress = () => {
     navigation.navigate("InspireScreen", { fromLauncher: true } as never);
-    console.log('Navigate to chatbot');
   };
 
   return (

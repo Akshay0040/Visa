@@ -89,10 +89,8 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                         }
                     }
                 } else {
-                    console.warn("⚠️ Invalid countries response:", result);
                 }
             } catch (error) {
-                console.error("❌ Error fetching countries:", error);
             } finally {
                 setLoading(false);
             }

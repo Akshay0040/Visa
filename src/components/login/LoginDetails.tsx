@@ -40,7 +40,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
   // Get inputType from route params or props (phone means show phone input, email means show email input)
   const inputType = (route?.params?.inputType) || propInputType || 'phone';
   const isPhoneInput = inputType === 'phone';
-  const [fullName, setFullName] = useState('Harshal');
+  const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [email, setEmail] = useState('');
   const [selectedCountryCode, setSelectedCountryCode] = useState('+91');
@@ -76,6 +76,8 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
     setSelectedCountryCodeISO(item.code || 'IN');
     setShowCountryPicker(false);
     setSearchQuery('');
+    // Clear phone number when country changes to avoid validation issues
+    setPhoneNumber('');
   };
 
   const renderCountryItem = ({ item }: any) => (
@@ -98,13 +100,88 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
     setPhoneNumber(trimmedText);
   };
 
+  // Get max length for phone number based on country code
+  const getMaxPhoneLength = (countryCode: string): number => {
+    // India (+91) - 10 digits
+    if (countryCode === '+91') {
+      return 10;
+    }
+    
+    // US/Canada (+1) - 10 digits
+    if (countryCode === '+1') {
+      return 10;
+    }
+    
+    // UK (+44) - 10 digits
+    if (countryCode === '+44') {
+      return 10;
+    }
+    
+    // Australia (+61) - 9 digits
+    if (countryCode === '+61') {
+      return 9;
+    }
+    
+    // Germany (+49) - 11 digits max
+    if (countryCode === '+49') {
+      return 11;
+    }
+    
+    // France (+33) - 9 digits
+    if (countryCode === '+33') {
+      return 9;
+    }
+    
+    // Default: 15 digits (most countries fall in this range)
+    return 15;
+  };
+
+  // Country-specific phone number validation
+  const validatePhoneNumber = (phone: string, countryCode: string): boolean => {
+    // Remove all non-digit characters for validation
+    const digitsOnly = phone.replace(/\D/g, '');
+    
+    // India (+91) - exactly 10 digits
+    if (countryCode === '+91') {
+      return digitsOnly.length === 10;
+    }
+    
+    // US/Canada (+1) - 10 digits
+    if (countryCode === '+1') {
+      return digitsOnly.length === 10;
+    }
+    
+    // UK (+44) - 10 digits
+    if (countryCode === '+44') {
+      return digitsOnly.length === 10;
+    }
+    
+    // Australia (+61) - 9 digits
+    if (countryCode === '+61') {
+      return digitsOnly.length === 9;
+    }
+    
+    // Germany (+49) - 10-11 digits
+    if (countryCode === '+49') {
+      return digitsOnly.length >= 10 && digitsOnly.length <= 11;
+    }
+    
+    // France (+33) - 9 digits
+    if (countryCode === '+33') {
+      return digitsOnly.length === 9;
+    }
+    
+    // Default: validate for 7-15 digits (most countries fall in this range)
+    return digitsOnly.length >= 7 && digitsOnly.length <= 15;
+  };
+
   // Validation function
   const validateForm = (): boolean => {
     const isFullNameValid = fullName.trim().length > 0;
 
     if (isPhoneInput) {
-      // Phone number validation: minimum 10 digits (spaces are already trimmed on input)
-      const isPhoneValid = phoneNumber.length >= 10;
+      // Phone number validation based on country code
+      const isPhoneValid = validatePhoneNumber(phoneNumber, selectedCountryCode);
       return isFullNameValid && isPhoneValid;
     } else {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -132,21 +209,27 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
         }
       } else {
         // Navigate to OTPVerificationScreen
-        // Set fromLoginDetails to true since we're coming from LoginDetails screen
+        // Check if we're in the ApplicationScreen flow
+        const routeParams = route?.params as any;
+        const fromApplicationScreen = routeParams?.fromApplicationScreen || false;
+        
         if (isPhoneInput) {
           const fullPhoneNumber = `${selectedCountryCode}${phoneNumber.trim()}`;
           console.log('Send code for:', { fullName, phoneNumber: fullPhoneNumber, countryCode: selectedCountryCode });
+          // Pass fromApplicationScreen flag so it knows to navigate back to ApplicationScreen after phone OTP
           navigation.navigate('OTPVerificationScreen', {
             email: fullPhoneNumber,
             inputType: 'phone',
-            fromLoginDetails: true,
+            fromLoginDetails: !fromApplicationScreen, // Only true if not from ApplicationScreen
+            fromApplicationScreen: fromApplicationScreen, // Pass through the flag if from ApplicationScreen
           });
         } else {
           console.log('Send code for:', { fullName, email });
           navigation.navigate('OTPVerificationScreen', {
             email: email.trim(),
             inputType: 'email',
-            fromLoginDetails: true,
+            fromLoginDetails: !fromApplicationScreen, // Only true if not from ApplicationScreen
+            fromApplicationScreen: fromApplicationScreen, // Pass through the flag if from ApplicationScreen
           });
         }
       }
@@ -188,6 +271,8 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
         >
           {/* Full name Section */}
           <View style={styles.formSection}>
@@ -230,10 +315,10 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
                     style={styles.phoneInput}
                     value={phoneNumber}
                     onChangeText={handlePhoneNumberChange}
-                    placeholder="9325451346"
+                    placeholder={selectedCountryCode === '+91' ? "9325451346" : "Enter mobile number"}
                     placeholderTextColor="#B5B5B5"
                     keyboardType="phone-pad"
-                    maxLength={15}
+                    maxLength={getMaxPhoneLength(selectedCountryCode)}
                     textAlign={isRTL ? 'right' : 'left'}
                   />
                 </View>
@@ -386,9 +471,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 2,
     borderColor: '#F2F2F8',
-    borderRadius: ScaleFont(14),
-    paddingHorizontal: ScaleFont(16),
-    paddingVertical: ScaleFont(14),
+    borderRadius: ScaleFont(18),
+    paddingHorizontal: ScaleFont(10),
+    paddingVertical: ScaleFont(10),
     fontSize: ScaleFont(15),
     color: '#00366B',
     fontFamily: Fonts.PoppinsRegular,
@@ -399,20 +484,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 2,
     borderColor: '#F2F2F8',
-    borderRadius: ScaleFont(14),
+    borderRadius: ScaleFont(20),
     overflow: 'hidden',
   },
   countryCodeContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: ScaleFont(12),
-    paddingVertical: ScaleFont(10),
+    paddingVertical: ScaleFont(7),
   },
   flagCircle: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#F0F0F0',
+    // backgroundColor: '#F0F0F0',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -430,8 +515,9 @@ const styles = StyleSheet.create({
   },
   phoneInput: {
     flex: 1,
+    borderRadius: ScaleFont(18),
     paddingHorizontal: ScaleFont(5),
-    paddingVertical: ScaleFont(14),
+    // paddingVertical: ScaleFont(0),
     fontSize: ScaleFont(15),
     color: '#00366B',
     fontFamily: Fonts.PoppinsRegular,

@@ -48,16 +48,12 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName, code }) => {
         setError(null);
         
         const endpoint = `meta/visasteps?EntityId=68df7149872198361965b962&IsoCode2=${code}`;
-        console.log('🌐 Fetching visa steps from:', endpoint);
-        console.log('📋 Country code:', code);
-        
         const response = await ApiService.request<any>(
           endpoint,
           {},
           'GET'
         );
 
-        console.log('✅ Visa Steps API Response:', JSON.stringify(response, null, 2));
 
         if (
           response?.context?.statusCode === 200 &&
@@ -84,7 +80,6 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName, code }) => {
           throw new Error('Invalid API response structure.');
         }
       } catch (e: any) {
-        console.error('❌ Visa Steps API Error:', e);
         if (isMounted) {
           setError(e?.message || 'Failed to load visa steps. Please try again later.');
           setData(null);

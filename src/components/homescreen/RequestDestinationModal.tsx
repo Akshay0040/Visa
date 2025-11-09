@@ -89,7 +89,6 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
 
         // All validations passed
         const payload = { country, email, message };
-        console.log("Submitting request:", payload);
         // Reset fields
         setCountry("");
         setSelectedNationality(null);

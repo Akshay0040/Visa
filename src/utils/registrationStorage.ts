@@ -22,9 +22,7 @@ export const storeVerifiedRegistration = async (
             verifiedAt: Date.now(),
         };
         await AsyncStorage.setItem(VERIFIED_REGISTRATION_KEY, JSON.stringify(data));
-        console.log('✅ Verified registration data stored:', emailOrPhone);
     } catch (error) {
-        console.error('❌ Error storing verified registration:', error);
     }
 };
 
@@ -39,7 +37,6 @@ export const getVerifiedRegistration = async (): Promise<VerifiedRegistrationDat
         }
         return null;
     } catch (error) {
-        console.error('❌ Error reading verified registration:', error);
         return null;
     }
 };
@@ -60,7 +57,6 @@ export const isEmailOrPhoneVerified = async (
         
         return normalizedInput === normalizedStored;
     } catch (error) {
-        console.error('❌ Error checking verified registration:', error);
         return false;
     }
 };
@@ -71,9 +67,7 @@ export const isEmailOrPhoneVerified = async (
 export const clearVerifiedRegistration = async (): Promise<void> => {
     try {
         await AsyncStorage.removeItem(VERIFIED_REGISTRATION_KEY);
-        console.log('🧹 Verified registration data cleared');
     } catch (error) {
-        console.error('❌ Error clearing verified registration:', error);
     }
 };
 

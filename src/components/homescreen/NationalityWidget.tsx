@@ -61,13 +61,10 @@ const NationalityWidget: React.FC = () => {
         Math.abs(gestureState.dx) > 20,
       onPanResponderRelease: (_, gestureState) => {
         if (gestureState.dx > 50) {
-          console.log('###Valuespre');
           handlePrevContinent();
         } else if (gestureState.dx < -50) {
-          console.log('###ValuesNext');
           handleNextContinent();
         } else {
-          console.log('###kks');
         }
       },
     }),
@@ -124,7 +121,6 @@ const NationalityWidget: React.FC = () => {
       const isoCode = selectedNationality?.id;
 
       if (!isoCode) {
-        console.warn('⚠️ No nationality selected, cannot fetch countries');
         setApiCountries([]);
         setApiError(false);
         return;
@@ -136,13 +132,11 @@ const NationalityWidget: React.FC = () => {
         'GET',
       );
 
-      console.log('API Response:', JSON.stringify(result, null, 2)); // Debug log
 
       // ✅ FIXED: Check for 'response' (lowercase) instead of 'Response'
       if (result?.response && Array.isArray(result.response)) {
         const mappedCountries: ApiCountry[] = result.response.map(
           (item: any) => {
-            console.log('Mapping item:', item); // Debug log
             return {
               // ✅ FIXED: Use correct field names from API response (lowercase)
               id: item.isoCode2 || item.id,
@@ -158,16 +152,13 @@ const NationalityWidget: React.FC = () => {
             };
           },
         );
-        console.log('Mapped countries:', mappedCountries); // Debug log
         setApiCountries(mappedCountries);
         setApiError(false);
       } else {
-        console.warn('⚠️ Invalid countries response:', result);
         setApiCountries([]);
         setApiError(false);
       }
     } catch (error) {
-      console.error('❌ Error fetching countries:', error);
       setApiCountries([]);
       setApiError(true);
     } finally {
@@ -179,7 +170,6 @@ const NationalityWidget: React.FC = () => {
   const selectedContinent = availableContinents[selectedContinentIndex];
 
   const handlePrevContinent = () => {
-    console.log('###handlePrevContinent', continents);
     if (availableContinents.length > 0) {
       setSelectedContinentIndex(prev =>
         prev > 0 ? prev - 1 : availableContinents.length - 1,
@@ -188,7 +178,6 @@ const NationalityWidget: React.FC = () => {
   };
 
   const handleNextContinent = () => {
-    console.log('###handleNextContinent', continents);
     if (availableContinents.length > 0) {
       setSelectedContinentIndex(prev =>
         prev < availableContinents.length - 1 ? prev + 1 : 0,
@@ -212,16 +201,13 @@ const NationalityWidget: React.FC = () => {
         await storeUserData(country, country);
       }
 
-      console.log('✅ Nationality updated in AsyncStorage');
     } catch (error) {
-      console.error('❌ Error updating nationality:', error);
     } finally {
       setIsDropdownVisible(false);
     }
   };
 
   const handleCountrySelect = (country: Country) => {
-    console.log('Navigate to country detail:', country.name);
   };
 
   const modalCountries = dropdownCountries.map(c => ({
@@ -259,10 +245,8 @@ const NationalityWidget: React.FC = () => {
 
           setDropdownCountries(mapped);
         } else {
-          console.warn('⚠️ Invalid countries response:', result);
         }
       } catch (error) {
-        console.error('❌ Error fetching countries:', error);
       } finally {
         setLoading(false);
       }
@@ -394,7 +378,6 @@ const NationalityWidget: React.FC = () => {
     try {
       flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
     } catch (e) {
-      console.log('Scroll reset failed:', e);
     }
   }, [selectedContinentIndex]);
 

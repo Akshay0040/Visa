@@ -102,12 +102,6 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
   useEffect(() => {
     const valid = validateInput(inputValue);
     setInputValid(valid);
-    console.log('[PersonalStep] mount → initial', {
-      inputField: inputField?.id,
-      inputValue,
-      inputValid: valid,
-      uploadItems: uploadItems.map(u => u.id),
-    });
     updateProgress(Object.keys(uploadedItems), valid);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -118,13 +112,11 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
 
     if (inputField.fieldType === 'email') {
       const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-      console.log('[PersonalStep] validateEmail', { value, ok });
       return ok;
     }
 
     if (inputField.fieldType === 'phone') {
       const ok = /^[0-9]{7,14}$/.test(value);
-      console.log('[PersonalStep] validatePhone', { value, ok });
       return ok;
     }
 
@@ -135,11 +127,7 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
     setInputValue(text);
     const valid = validateInput(text);
     setInputValid(valid);
-    console.log('[PersonalStep] handleInputChange', {
-      id: inputField?.id,
-      text,
-      valid,
-    });
+    
     if (inputField) onFieldUpdate(inputField.id, text); // ✅ send back to store
     updateProgress(Object.keys(uploadedItems), valid);
   };
@@ -151,12 +139,9 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
       const updated = { ...uploadedItems, [id]: fileObj };
       setUploadedItems(updated);
       onFieldUpdate(id, fileObj); // ✅ Save in draft
-      console.log('[PersonalStep] handleUploadComplete', { id, updated });
       updateProgress(Object.keys(updated), inputValid);
     } else {
-      console.log('[PersonalStep] handleUploadComplete (already present)', {
-        id,
-      });
+      
     }
   };
 
@@ -165,7 +150,6 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
     delete updated[id];
     setUploadedItems(updated);
     onFieldUpdate(id, null);
-    console.log('[PersonalStep] handleFileRemoved', { id, updated });
     updateProgress(Object.keys(updated), inputValid);
   };
 
@@ -173,7 +157,6 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
   const updateProgress = (uploads: string[], valid: boolean) => {
     // ✅ Safety check: ensure uploads is an array
     if (!Array.isArray(uploads)) {
-      console.warn('[PersonalStep] updateProgress: uploads is not an array', uploads);
       uploads = [];
     }
 
@@ -187,13 +170,6 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
     if (valid) completed += 1;
 
     const percent = Math.round((completed / totalRequired) * 100);
-
-    console.log('[PersonalStep] progress', {
-      completed,
-      totalRequired,
-      percent,
-    });
-
     onProgressUpdate?.(percent);
   };
 

@@ -411,15 +411,12 @@ export class ApplicationService {
     formData: Record<string, any>,
   ): number {
     if (!screen.fields) {
-      console.log('⚠️ No fields in screen:', screen.id);
       return 0;
     }
 
     const requiredFields = screen.fields.filter(f => f.required);
-    console.log(`📊 Progress calculation: ${requiredFields.length} required fields found for screen ${screen.id}`);
     
     if (requiredFields.length === 0) {
-      console.log('✅ No required fields - returning 100%');
       return 100; // No required fields means auto complete
     }
 
@@ -427,7 +424,6 @@ export class ApplicationService {
 
     for (const field of requiredFields) {
       const value = formData[field.id];
-      console.log(`🔍 Checking field ${field.id} (${field.fieldType}, required: ${field.required}):`, value !== undefined && value !== null ? (typeof value === 'object' ? 'object' : value) : 'missing');
       
       // For file/image fields: check if file is uploaded
       if (field.fieldType === 'file') {
@@ -466,19 +462,15 @@ export class ApplicationService {
           
           if (isComplete) {
             completedCount++;
-            console.log(`✅ File field ${field.id} is complete:`, JSON.stringify(value));
           } else {
-            console.log(`❌ File field ${field.id} is incomplete:`, JSON.stringify(value), 'Type:', typeof value);
           }
         } else {
-          console.log(`❌ File field ${field.id} has no value (undefined/null/empty)`);
         }
       } 
       // For other field types: check if value exists and not empty
       else {
         // ✅ If field is not in formData (deleted when cleared), it's incomplete
         if (!(field.id in formData)) {
-          console.log(`❌ Field ${field.id} is not in formData (field was cleared/deleted)`);
           // Don't increment completedCount - field is incomplete
         }
         // Check if value exists, is not null/undefined, and is not an empty string
@@ -490,9 +482,7 @@ export class ApplicationService {
             const placeholderTexts = ['Select date of birth', 'Select expiry date', 'Select date', ''];
             if (stringValue !== '' && !placeholderTexts.includes(stringValue)) {
               completedCount++;
-              console.log(`✅ Date field ${field.id} is complete: "${stringValue}"`);
             } else {
-              console.log(`❌ Date field ${field.id} is empty or placeholder (value: "${stringValue}")`);
             }
           } else {
             // For text, email, phone, number, dropdown fields
@@ -500,13 +490,10 @@ export class ApplicationService {
             const stringValue = String(value).trim();
             if (stringValue !== '' && stringValue !== 'undefined' && stringValue !== 'null') {
               completedCount++;
-              console.log(`✅ Field ${field.id} is complete: "${stringValue}"`);
             } else {
-              console.log(`❌ Field ${field.id} is empty or invalid (value: "${stringValue}")`);
             }
           }
         } else {
-          console.log(`❌ Field ${field.id} has no value (undefined or null)`);
         }
       }
     }
@@ -515,7 +502,6 @@ export class ApplicationService {
       ? Math.round((completedCount / requiredFields.length) * 100)
       : 100;
     
-    console.log(`📊 Progress summary: ${completedCount}/${requiredFields.length} fields complete = ${percentage}%`);
     return Math.min(Math.max(percentage, 0), 100);
   }
 
@@ -543,12 +529,9 @@ export class ApplicationService {
 
     // If this screen is 100% complete and it’s not the last one, reset to 0 when moving next
     if (progress === 100 && step.currentScreenIndex < step.screens.length - 1) {
-      console.log(
-        `Screen ${screenId} completed (100%). On Next → reset progress to 0%.`,
-      );
+       
     }
 
-    console.log(`Step ${stepId} (${screenId}) progress: ${progress}%`);
 
     return progress;
   }
@@ -566,10 +549,7 @@ export class ApplicationService {
     if (step.currentScreenIndex < step.screens.length - 1) {
       step.currentScreenIndex++;
       step.progressPercentage = 0; // Reset circular progress to 0% for sub-screen
-      console.log(
-        `Moved to screen ${step.currentScreenIndex + 1
-        } of step ${stepId} — progress reset to 0%`,
-      );
+     
       return true;
     }
 
@@ -587,9 +567,7 @@ export class ApplicationService {
 
     if (step.currentScreenIndex > 0) {
       step.currentScreenIndex--;
-      console.log(
-        `Moved back to screen ${step.currentScreenIndex + 1} of step ${stepId}`,
-      );
+      
       return true;
     }
 
@@ -616,13 +594,10 @@ export class ApplicationService {
 
     if (nextStep) {
       mockApplicationConfig.currentStepId = nextStep.id;
-      console.log(
-        `Completed step ${currentStep.id}, moving to step ${nextStep.id}`,
-      );
+     
       return nextStep;
     }
 
-    console.log('Application completed - no more steps');
     return null;
   }
 
@@ -635,7 +610,6 @@ export class ApplicationService {
     data: Record<string, any>,
   ): Promise<void> {
     await new Promise(resolve => setTimeout(resolve, 300));
-    console.log(`Saving data for screen ${screenId} in step ${stepId}:`, data);
   }
 
   /**

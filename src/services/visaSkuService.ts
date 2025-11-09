@@ -68,7 +68,6 @@ export const fetchVisaSkus = async (
     // Fallback to mock data if API fails
     return getMockVisaSkus(countryCode);
   } catch (error) {
-    console.error('❌ Error fetching visa SKUs:', error);
     // Return mock data as fallback
     return getMockVisaSkus(countryCode);
   }

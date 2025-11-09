@@ -8,9 +8,7 @@ export const storeUserData = async (nationality: Country, residency: Country) =>
     try {
         await AsyncStorage.setItem(NATIONALITY_KEY, JSON.stringify(nationality));
         await AsyncStorage.setItem(RESIDENCY_KEY, JSON.stringify(residency));
-        console.log('✅ User data stored successfully');
     } catch (error) {
-        console.error('❌ Error saving user data:', error);
     }
 };
 
@@ -27,7 +25,6 @@ export const getUserData = async (): Promise<{
             residency: residencyData ? JSON.parse(residencyData) : null,
         };
     } catch (error) {
-        console.error('❌ Error reading user data:', error);
         return { nationality: null, residency: null };
     }
 };
@@ -35,8 +32,6 @@ export const getUserData = async (): Promise<{
 export const clearUserData = async () => {
     try {
         await AsyncStorage.multiRemove([NATIONALITY_KEY, RESIDENCY_KEY]);
-        console.log('🧹 User data cleared successfully');
     } catch (error) {
-        console.error('❌ Error clearing user data:', error);
     }
 };

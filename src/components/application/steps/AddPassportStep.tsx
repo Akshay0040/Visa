@@ -19,9 +19,7 @@ try {
   const TextRecognitionModule = require('@react-native-ml-kit/text-recognition');
   TextRecognition = TextRecognitionModule.default || TextRecognitionModule;
 } catch (error) {
-  console.warn(
-    'TextRecognition library not available at import time - will check at runtime',
-  );
+  
   TextRecognition = null;
 }
 import { ScaleFont } from '../../../common/ScaleFonts';
@@ -107,7 +105,6 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         return result === RESULTS.GRANTED;
       }
     } catch (error) {
-      console.error('Error requesting camera permission:', error);
       return false;
     }
   };
@@ -116,7 +113,6 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
   // Returns: true if passport, false if not passport, null if OCR unavailable
   const verifyPassport = async (imageUri: string): Promise<boolean | null> => {
     try {
-      console.log('Verifying passport from URI:', imageUri);
 
       // Try to use TextRecognition if available, or try to require it dynamically
       let recognitionModule = TextRecognition;
@@ -126,12 +122,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
           recognitionModule =
             TextRecognitionModule.default || TextRecognitionModule;
         } catch (requireError) {
-          console.warn(
-            'TextRecognition library not available - OCR verification disabled',
-          );
-          console.warn(
-            'To enable OCR verification, please rebuild the app after linking the package',
-          );
+         
           // Return null to indicate manual confirmation needed
           return null;
         }
@@ -140,8 +131,6 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
       // Perform OCR on the image
       const result = await recognitionModule.recognize(imageUri);
       const ocrText = result.text || '';
-      console.log('OCR Result:', ocrText);
-      console.log('OCR Text Length:', ocrText.length);
 
       // Normalize text: remove extra spaces, normalize special characters
       const normalizedText = ocrText
@@ -152,10 +141,6 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
       // Check if OCR returned any meaningful text
       // Require at least 20 characters to ensure we have enough content to verify
       if (!normalizedText || normalizedText.length < 20) {
-        console.log(
-          'Insufficient text extracted from image - cannot verify passport',
-        );
-        console.log('Extracted text length:', normalizedText.length);
         return false;
       }
 
@@ -163,11 +148,6 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
       const originalText = ocrText;
       // Convert to lowercase for keyword matching
       const extractedText = normalizedText.toLowerCase();
-
-      console.log(
-        'Normalized text (first 200 chars):',
-        extractedText.substring(0, 200),
-      );
 
       // Primary passport keywords (strong indicators) - exact and partial matches
       const primaryKeywords = [
@@ -235,7 +215,6 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
       for (const pattern of mrzPatterns) {
         if (pattern.test(originalText) || pattern.test(extractedText)) {
           hasMRZ = true;
-          console.log('Found MRZ pattern:', pattern.toString());
           break;
         }
       }
@@ -244,7 +223,6 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
       // This combination is very specific to passport MRZ
       if (hasLongMRZLine && hasMultipleLessThan) {
         hasMRZ = true;
-        console.log('Found MRZ characteristics: long line + multiple <');
       }
 
       // Count primary keywords with word boundary matching (more precise)
@@ -261,7 +239,6 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         if (wordBoundaryRegex.test(extractedText)) {
           primaryMatches++;
           foundPrimaryKeywords.push(keyword);
-          console.log('Found primary keyword:', keyword);
         }
       }
 
@@ -291,14 +268,12 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
             if (allWordsFound) {
               secondaryMatches++;
               foundSecondaryKeywords.push(keyword);
-              console.log('Found secondary keyword:', keyword);
             }
           } else {
             // Single word in phrase format - use simple includes
             if (extractedText.includes(keywordLower)) {
               secondaryMatches++;
               foundSecondaryKeywords.push(keyword);
-              console.log('Found secondary keyword:', keyword);
             }
           }
         } else {
@@ -310,7 +285,6 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
           if (wordBoundaryRegex.test(extractedText)) {
             secondaryMatches++;
             foundSecondaryKeywords.push(keyword);
-            console.log('Found secondary keyword:', keyword);
           }
         }
       }
@@ -440,31 +414,8 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
       // If we have 3+ code keywords OR definitive code patterns, reject as code
       const isCodeDocument = codeMatches >= 3 || hasDefinitiveCodePatterns;
 
-      console.log('=== PASSPORT VERIFICATION RESULTS ===');
-      console.log('Code keyword matches:', codeMatches);
-      console.log('Found code keywords:', foundCodeKeywords);
-      console.log('Has code pattern:', hasCodePattern);
-      console.log('Has definitive code patterns:', hasDefinitiveCodePatterns);
-      console.log('Is code document (will reject):', isCodeDocument);
-      console.log('Primary keyword matches:', primaryMatches);
-      console.log('Secondary keyword matches:', secondaryMatches);
-      console.log('Total keyword matches:', totalKeywordMatches);
-      console.log('Found primary keywords:', foundPrimaryKeywords);
-      console.log('Found secondary keywords:', foundSecondaryKeywords);
-      console.log('Has MRZ:', hasMRZ);
-      console.log('Has passport word:', hasPassportWord);
-      console.log('Total text length:', extractedText.length);
-      console.log('Text sample:', extractedText.substring(0, 100));
-
       // REJECT CODE DOCUMENTS FIRST - if code is detected, immediately reject
       if (isCodeDocument) {
-        console.warn('Document appears to be programming code - REJECTED');
-        console.warn(
-          'Code indicators found:',
-          codeMatches,
-          'keywords, patterns:',
-          hasCodePattern,
-        );
         return false;
       }
 
@@ -485,41 +436,18 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
       // Additional validation: Even if we have some matches, ensure we're not just matching generic text
       // If we have primary keyword but insufficient secondary keywords, reject
       if (primaryMatches >= 1 && secondaryMatches < 3 && !hasMRZ) {
-        console.warn(
-          '=== REJECTED: Has passport word but insufficient passport fields ===',
-        );
-        console.warn('Required: Passport word + 3+ passport fields, or MRZ');
-        console.warn(
-          'Found: Passport word +',
-          secondaryMatches,
-          'passport fields',
-        );
         return false;
       }
 
-      console.log('=== VERIFICATION RESULT:', isPassport, '===');
 
       if (!isPassport) {
-        console.warn(
-          '=== REJECTED: Document does not meet passport verification criteria ===',
-        );
-        console.warn('Required evidence:');
-        console.warn('  - MRZ pattern, OR');
-        console.warn('  - Passport word + 3+ passport fields, OR');
-        console.warn('  - 5+ passport fields');
-        console.warn('Found:');
-        console.warn('  - MRZ:', hasMRZ);
-        console.warn('  - Passport word:', primaryMatches >= 1);
-        console.warn('  - Passport fields:', secondaryMatches);
-        console.warn('To help debug, please check the OCR text above');
+       
       } else {
-        console.log('=== ACCEPTED: Document verified as passport ===');
       }
 
       return isPassport;
     } catch (error: any) {
-      console.error('Error verifying passport:', error);
-      console.error('Error details:', JSON.stringify(error, null, 2));
+    
 
       // Check if the error is about the package not being linked
       const errorMessage = error?.message || '';
@@ -529,36 +457,27 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         (errorMessage.includes('package') && errorMessage.includes('linked'));
 
       if (isLinkingError) {
-        console.warn(
-          'OCR library not properly linked - manual confirmation required',
-        );
-        console.warn(
-          'To fix: Rebuild the app after ensuring the package is properly linked',
-        );
+       
         // Return null to indicate manual confirmation is needed
         return null;
       }
 
       // If OCR fails completely, we cannot verify it's a passport
-      console.warn('OCR verification failed - cannot verify passport');
       return false;
     }
   };
 
   const handleUploadFromDevice = async () => {
     try {
-      console.log('Starting file upload process...');
 
       const result = await DocumentPicker.pick({
         type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
         allowMultiSelection: false,
       });
 
-      console.log('Document picker result:', result);
 
       if (result && result.length > 0) {
         const file = result[0];
-        console.log('Selected file:', file);
 
         // Verify it's a passport - only images can be verified via OCR
         // PDFs are allowed but user should ensure it's a passport
@@ -686,7 +605,6 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         onShowToast?.('Passport uploaded successfully', 'success');
       }
     } catch (error) {
-      console.error('Error picking document:', error);
       setIsVerifying(false);
 
       if (
@@ -695,7 +613,6 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         'code' in error &&
         (error as any).code === 'DOCUMENT_PICKER_CANCELED'
       ) {
-        console.log('User cancelled document picker');
         return;
       }
 
@@ -716,10 +633,8 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
 
   const handleScanWithCamera = async () => {
     try {
-      console.log('Starting passport scanner...');
 
       const hasPermission = await requestCameraPermission();
-      console.log('Camera permission granted:', hasPermission);
 
       if (!hasPermission) {
         Alert.alert(
@@ -735,7 +650,6 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         croppedImageQuality: 100,
       });
 
-      console.log('Scanned images:', scannedImages);
 
       if (scannedImages && scannedImages.length > 0) {
         const scannedUri = scannedImages[0];
@@ -815,14 +729,12 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         onShowToast?.('No document detected. Please try again.', 'error');
       }
     } catch (error) {
-      console.error('Error scanning document:', error);
       setIsVerifying(false);
 
       // User cancelled the scanner
       if (error && typeof error === 'object' && 'message' in error) {
         const errorMessage = (error as any).message;
         if (errorMessage && errorMessage.toLowerCase().includes('cancel')) {
-          console.log('User cancelled scanner');
           return;
         }
       }

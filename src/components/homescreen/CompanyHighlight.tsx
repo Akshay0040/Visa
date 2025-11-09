@@ -31,9 +31,6 @@ const CompanyHighlight = () => {
       
       // Get current API language from AsyncStorage
       const apiLanguage = await AsyncStorage.getItem('apiLanguage') || 'en-US';
-      
-      console.log('🌐 Fetching company highlight with language:', apiLanguage);
-      
       const response = await ApiService.request<any>(
         'countries/companyhighlights?EntityId=68df7149872198361965b962',
         {},
@@ -60,7 +57,6 @@ const CompanyHighlight = () => {
         setError('No company highlight data found');
       }
     } catch (err: any) {
-      console.error('❌ API Fetch Error:', err);
       setError('Failed to load company highlight');
     } finally {
       setLoading(false);

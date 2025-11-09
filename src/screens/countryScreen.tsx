@@ -181,7 +181,6 @@
 //   ];
 
 //   const handleComparePress = () => {
-//     console.log('Compare pressed');
 //   };
 
 //   // Handle sub-header layout to get actual height
@@ -775,7 +774,6 @@ const CountryScreen: React.FC = () => {
   ];
 
   const handleComparePress = () => {
-    console.log('Compare pressed');
   };
 
   const futureDate = new Date();

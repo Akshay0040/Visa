@@ -63,7 +63,6 @@ const SearchDestinationModal: React.FC<Props> = ({
         if (visible) loadRecent();
     }, [visible, destinations, i18n.language]); // ✅ Re-load when language or destinations change
     
-    console.log("##isRequestDestination", isRequestDestination)
     
     const loadRecent = async () => {
         const storedRecents = await getRecentDestinations();
@@ -102,7 +101,6 @@ const SearchDestinationModal: React.FC<Props> = ({
 
     const handleNoDestinationClick = () => {
         setNoDestinationModalVisible(true);
-        console.log("###CLicked")
     };
     const handleToastHide = () => {
         setToastVisible(false);
@@ -290,7 +288,6 @@ const SearchDestinationModal: React.FC<Props> = ({
                 onClose={() => setNoDestinationModalVisible(false)}
                 destinations={destinations}
                 onSubmit={(payload) => {
-                    console.log("New destination request submitted:", payload);
                     setSearchQuery("")
                     setToastVisible(true);
                     setNoDestinationModalVisible(false)

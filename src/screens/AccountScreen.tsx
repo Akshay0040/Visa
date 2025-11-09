@@ -50,7 +50,6 @@ const AccountScreen: React.FC = () => {
       const localData = await import('../data/visaInfo.json');
       setFooterData(localData.default.footer);
     } catch (error) {
-      console.error('Error loading footer data:', error);
     }
   };
 
@@ -60,7 +59,6 @@ const AccountScreen: React.FC = () => {
       const data = await getAccountData(isAuthenticated);
       setAccountData(data);
     } catch (error) {
-      console.error('Error loading account data:', error);
     } finally {
       setLoading(false);
     }
@@ -69,31 +67,24 @@ const AccountScreen: React.FC = () => {
   const handleRegister = () => {
     // navigation.navigate('LoginMainScreen');
 
-    navigation.navigate('VerificationScreen', {
-        mode: "registration",
-        inputType: 'phoneOrEmail',
-      });
+    // navigation.navigate('VerificationScreen', {
+    //     mode: "registration",
+    //     inputType: 'phoneOrEmail',
+    //   });
+     navigation.navigate('LoginMainScreen');
 
   };
 
   const handleLogin = () => {
- 
-    //  navigation.navigate('VerificationScreen', {
-    //     mode: "registration",
-    //     inputType: 'phoneOrEmail',
-    //   });
-    navigation.navigate('LoginMainScreen');
-
-
+    // Navigate to LoginMainScreen with login mode
+    navigation.navigate('LoginMainScreen', { mode: 'login' });
   };
 
   const handleEditProfile = () => {
     // Navigate to Edit Profile screen (to be created)
-    console.log('Navigate to Edit Profile');
   };
 
   const handleMenuItemPress = (item: MenuItem) => {
-    console.log('Navigate to:', item.route);
     // Handle navigation for each menu item
   };
 
@@ -315,14 +306,12 @@ const AccountScreen: React.FC = () => {
         <View style={styles.footerLinks}>
           <TouchableOpacity
             style={styles.footerLink}
-            onPress={() => console.log('Terms & Conditions')}
           >
             <Text style={styles.footerLinkText}>{t("big_terms_conditions")}</Text>
             <Image source={require('../assets/right_chevron.png')} style={styles.rightChevron} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.footerLink}
-            onPress={() => console.log('Privacy Policy')}
           >
             <Text style={styles.footerLinkText}>{t("big_privacy_policy")}</Text>
             <Image source={require('../assets/right_chevron.png')} style={styles.rightChevron} />

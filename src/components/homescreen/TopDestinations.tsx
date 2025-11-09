@@ -165,7 +165,6 @@ const TopDestinations = () => {
                 setDestinations(apiMapped);
             }
         } catch (err) {
-            console.error(err);
         } finally {
             setLoading(false);
         }
@@ -520,7 +519,6 @@ export default TopDestinations;
 //                 setDestinations(apiMapped);
 //             }
 //         } catch (err) {
-//             console.error(err);
 //         } finally {
 //             setLoading(false);
 //         }

@@ -32,15 +32,15 @@ export type RootStackParamList = {
         selectedDate?: string;
         fromDatePicker?: boolean;
     };
-    LoginMainScreen: undefined;
-    OTPVerificationScreen: { email: string; inputType: 'email' | 'phone'; fromLoginDetails?: boolean; fromRegisterScreen?: boolean; fromApplicationScreen?: boolean };
+    LoginMainScreen: { mode?: 'login' | 'registration' } | undefined;
+    OTPVerificationScreen: { email: string; inputType: 'email' | 'phone'; fromLoginDetails?: boolean; fromRegisterScreen?: boolean; fromApplicationScreen?: boolean; fromLogin?: boolean };
     VerificationScreen: { 
         mode?: 'registration' | 'login';
         inputType?: 'phone' | 'email' | 'phoneOrEmail';
         defaultValue?: string;
         fromApplicationScreen?: boolean;
     } | undefined;
-    LoginDetails: { inputType: 'email' | 'phone'; fromRegisterScreen?: boolean };
+    LoginDetails: { inputType: 'email' | 'phone'; fromRegisterScreen?: boolean; fromApplicationScreen?: boolean };
     ApplicationScreen: undefined;
     AccountScreen: undefined;
     CompareVisaScreen: undefined;
@@ -66,7 +66,6 @@ const AppNavigator = () => {
                     setInitialRoute("OnBoarding");
                 }
             } catch (error) {
-                console.error("Error checking onboarding:", error);
                 setInitialRoute("OnBoarding"); // fallback
             }
         };

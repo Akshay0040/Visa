@@ -11,8 +11,9 @@ import {
     Platform,
     ScrollView,
     Image,
+    Keyboard,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { ScaleFont } from '../common/ScaleFonts';
@@ -20,17 +21,24 @@ import { Fonts } from '../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../navigations/AppNavigator';
 import { isEmailOrPhoneVerified, getVerifiedRegistration } from '../utils/registrationStorage';
+import LinearGradient from 'react-native-linear-gradient';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'LoginMainScreen'>;
+type LoginMainScreenRouteProp = RouteProp<RootStackParamList, 'LoginMainScreen'>;
 
 const LoginScreen = () => {
     const [phoneOrEmail, setPhoneOrEmail] = useState('');
-    const [isChecked, setIsChecked] = useState(true);
+    const [isChecked, setIsChecked] = useState(false);
     const [isValid, setIsValid] = useState(false);
     const [isInputFocused, setIsInputFocused] = useState(false);
     const inputRef = useRef<TextInput>(null);
     const { t, i18n } = useTranslation();
     const navigation = useNavigation<NavigationProp>();
+    const route = useRoute<LoginMainScreenRouteProp>();
+
+    // Get mode from route params (defaults to 'registration' for backward compatibility)
+    const mode = route.params?.mode || 'registration';
+    const isLoginMode = mode === 'login';
 
     // Check if current language is Arabic (RTL)
     const isRTL = i18n.language === 'ar';
@@ -71,24 +79,35 @@ const LoginScreen = () => {
         if (inputRef.current) {
             inputRef.current.blur();
         }
+        Keyboard.dismiss();
         setIsInputFocused(false);
     };
 
     const handleSendCode = async () => {
-        if (isValid && phoneOrEmail.trim()) {
+        if (isValid && isChecked && phoneOrEmail.trim()) {
             const inputType = getInputType(phoneOrEmail.trim());
-            console.log('Sending code to:', phoneOrEmail, 'Type:', inputType);
-            
-            // ✅ Check if this email/phone was previously verified during registration
+            console.log('Sending code to:', phoneOrEmail, 'Type:', inputType, 'Mode:', mode);
+
+            // ✅ For login mode, always navigate directly to OTP verification
+            if (isLoginMode) {
+                navigation.navigate('OTPVerificationScreen', {
+                    email: phoneOrEmail.trim(),
+                    inputType: inputType,
+                    fromLogin: true, // Mark this as a login flow
+                });
+                return;
+            }
+
+            // ✅ Registration mode: Check if this email/phone was previously verified during registration
             const wasVerified = await isEmailOrPhoneVerified(phoneOrEmail.trim());
-            
+
             if (wasVerified) {
                 // ✅ User previously verified this email/phone - navigate to VerificationScreen with registration mode
                 // This allows them to continue registration from step 2
                 const verifiedData = await getVerifiedRegistration();
-                
+
                 console.log('✅ Previously verified email/phone detected, navigating to VerificationScreen');
-                
+
                 // If they verified email first, they need phone next (VerificationScreen in registration mode shows phone)
                 // If they verified phone first, they need email next, but VerificationScreen in registration mode forces phone
                 // So we navigate to LoginDetails if they verified phone first
@@ -104,10 +123,11 @@ const LoginScreen = () => {
                     });
                 }
             } else {
-                // Normal flow - navigate to OTP verification
+                // Normal registration flow - navigate to OTP verification
                 navigation.navigate('OTPVerificationScreen', {
                     email: phoneOrEmail.trim(),
                     inputType: inputType,
+                    fromLogin: false, // Registration flow
                 });
             }
         }
@@ -129,11 +149,16 @@ const LoginScreen = () => {
                 style={styles.keyboardView}
             >
                 {!isInputFocused && (
-                    <Image
-                        source={require("../assets/loginBackground.png")}
-                        style={[styles.logoBackground, { opacity: 0.8 }]}
-                        resizeMode="cover"
-                    />
+                    <View style={styles.backgroundImageContainer}>
+                        <Image
+                            source={require("../assets/loginBackground.png")}
+                            style={[styles.logoBackground, {
+                                opacity: 0.3,
+                                transform: [{ scale: 1 }], // 🔍 zoom in (1.0 = normal, 1.2 = 20% zoom)
+                            },]}
+                            resizeMode="stretch"
+                        />
+                    </View>
                 )}
                 <ScrollView
                     contentContainerStyle={[
@@ -141,8 +166,8 @@ const LoginScreen = () => {
                         isInputFocused && styles.scrollContentFocused
                     ]}
                     showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled"
-                    keyboardDismissMode="on-drag"
+                    keyboardShouldPersistTaps="always"
+                    keyboardDismissMode="none"
                 >
                     {/* Back Button - Only show when input is focused */}
                     {isInputFocused && (
@@ -257,11 +282,11 @@ const LoginScreen = () => {
                                 style={[
                                     styles.button,
                                     {
-                                        backgroundColor: isValid ? "#0080FF" : "#BDBFC1",
-                                        borderColor: isValid ? "#0868cf" : "#7e7e7e",
+                                        backgroundColor: (isValid && isChecked) ? "#0080FF" : "#BDBFC1",
+                                        borderColor: (isValid && isChecked) ? "#0868cf" : "#7e7e7e",
                                     },
                                 ]}
-                                disabled={!isValid}
+                                disabled={!isValid || !isChecked}
                                 onPress={handleSendCode}
                             >
                                 <Text style={styles.sendButtonText}>{t('send_code')}</Text>
@@ -336,11 +361,11 @@ const LoginScreen = () => {
                                 styles.button,
                                 styles.buttonFixed,
                                 {
-                                    backgroundColor: isValid ? "#0080FF" : "#BDBFC1",
-                                    borderColor: isValid ? "#0868cf" : "#7e7e7e",
+                                    backgroundColor: (isValid && isChecked) ? "#0080FF" : "#BDBFC1",
+                                    borderColor: (isValid && isChecked) ? "#0868cf" : "#7e7e7e",
                                 },
                             ]}
-                            disabled={!isValid}
+                            disabled={!isValid || !isChecked}
                             onPress={handleSendCode}
                         >
                             <Text style={styles.sendButtonText}>{t('send_code')}</Text>
@@ -360,28 +385,40 @@ const styles = StyleSheet.create({
     keyboardView: {
         flex: 1,
     },
+    gradientOverlay: {
+        position: 'absolute',
+        // bottom: 0,
+        // left: 0,
+        // right: 0,
+        height: 90,
+        backgroundColor: 'red'
+    },
     logoSection: { alignItems: "center" },
     logoImage: { width: ScaleFont(160), height: ScaleFont(60), marginBottom: ScaleFont(15) },
-    logoSmallImage: { width: ScaleFont(100), height: ScaleFont(30), marginTop:ScaleFont(5),marginBottom: ScaleFont(15) },
+    logoSmallImage: { width: ScaleFont(100), height: ScaleFont(30), marginTop: ScaleFont(5), marginBottom: ScaleFont(15) },
 
-    logoBackground: {
+    backgroundImageContainer: {
         position: 'absolute',
         top: 0,
         left: 0,
         right: 0,
-        bottom: 0,
-        width: '100%',
         height: '25%',
+        overflow: 'hidden',
+    },
+    logoBackground: {
+        width: '100%',
+        height: '100%',
     },
     header: {
         flexDirection: 'row',
-
+        marginStart: -10
     },
     backButton: {
         width: ScaleFont(40),
         height: ScaleFont(40),
         justifyContent: 'center',
         alignItems: 'center',
+
     },
     backarrowImage: {
         width: ScaleFont(20),
@@ -422,11 +459,14 @@ const styles = StyleSheet.create({
         paddingTop: 40,
         paddingBottom: 20,
     },
+    scrollContentFocused: {
+        paddingTop: 20,
+    },
     bottomButtonContainer: {
         paddingHorizontal: 24,
         paddingBottom: Platform.OS === 'ios' ? 20 : 10,
         paddingTop: 10,
-        marginBottom:ScaleFont(30),
+        marginBottom: ScaleFont(30),
         backgroundColor: '#fff',
     },
     buttonFixed: {

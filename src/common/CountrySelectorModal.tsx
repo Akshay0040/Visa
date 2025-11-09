@@ -51,7 +51,6 @@ const CountrySelectorModal: React.FC<Props> = ({
     setSearchQuery('');
     onClose();
   };
-  console.log("####Values",title)
 
   // Determine if we’re in nationality or residency mode based on title
   const isNationalityMode = title.toLowerCase().includes('nationality');

@@ -51,7 +51,6 @@ const VisaModeScreen = () => {
                     setVisaModes(result.Response);
                 }
             } catch (error) {
-                console.log('Error fetching VisaModes:', error);
             } finally {
                 setLoading(false);
             }

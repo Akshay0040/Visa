@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import * as DocumentPicker from '@react-native-documents/picker';
 import { launchCamera, MediaType } from 'react-native-image-picker';
-import { request, PERMISSIONS, RESULTS } from 'react-native-permissions';
+import { check, request, openSettings, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { FieldConfig } from '../../../data/dmockApplicationData';
@@ -96,11 +96,54 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
         );
         return granted === PermissionsAndroid.RESULTS.GRANTED;
       } else {
+        // iOS: Check current permission status first
+        console.log("Permis","checkResult")
+        const checkResult = await check(PERMISSIONS.IOS.CAMERA);
+        
+        
+        if (checkResult === RESULTS.GRANTED || checkResult === RESULTS.LIMITED) {
+          return true;
+        }
+        
+        // If blocked, user needs to go to settings
+        if (checkResult === RESULTS.BLOCKED) {
+          return false;
+        }
+        
+        // Request permission if not granted/blocked
         const result = await request(PERMISSIONS.IOS.CAMERA);
-        return result === RESULTS.GRANTED;
+        return result === RESULTS.GRANTED || result === RESULTS.LIMITED;
       }
     } catch (error) {
       console.error('Error requesting camera permission:', error);
+      return false;
+    }
+  };
+
+  const requestPhotoLibraryPermission = async (): Promise<boolean> => {
+    try {
+      if (Platform.OS === 'android') {
+        // Android handles this through document picker
+        return true;
+      } else {
+        // iOS: Check current permission status first
+        const checkResult = await check(PERMISSIONS.IOS.PHOTO_LIBRARY);
+        
+        if (checkResult === RESULTS.GRANTED || checkResult === RESULTS.LIMITED) {
+          return true;
+        }
+        
+        // If blocked, user needs to go to settings
+        if (checkResult === RESULTS.BLOCKED) {
+          return false;
+        }
+        
+        // Request permission if not granted/blocked
+        const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
+        return result === RESULTS.GRANTED || result === RESULTS.LIMITED;
+      }
+    } catch (error) {
+      console.error('Error requesting photo library permission:', error);
       return false;
     }
   };
@@ -109,10 +152,21 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
     try {
       console.log('Starting file upload process for field:', fieldId);
       
-      const result = await DocumentPicker.pick({
+      // Note: Document picker on iOS doesn't require photo library permission
+      // as it uses UIDocumentPickerViewController which handles permissions internally
+      // However, we can optionally request it for better user experience
+      
+      const pickerOptions: any = {
         type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
         allowMultiSelection: false,
-      });
+      };
+      
+      // iOS-specific options
+      if (Platform.OS === 'ios') {
+        pickerOptions.copyTo = 'cachesDirectory'; // Copy file to cache directory for better access
+      }
+      
+      const result = await DocumentPicker.pick(pickerOptions);
 
       console.log('Document picker result:', result);
 
@@ -124,43 +178,51 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
           fieldId,
           type: file.type?.includes('pdf') ? 'pdf' : 'image',
           name: file.name || 'document',
-          uri: file.uri,
+          uri: file.fileCopyUri || file.uri, // Use fileCopyUri on iOS if available
           size: file.size || undefined,
         };
 
-        setUploadedFiles(prev => new Map(prev).set(fieldId, uploadedFile));
+        const newFiles = new Map(uploadedFiles);
+        newFiles.set(fieldId, uploadedFile);
+        setUploadedFiles(newFiles);
         onFileUploaded(uploadedFile);
 
         // ✅ store into draft
         onFieldChange?.("documents", {
+          ...(initialValues?.documents || {}),
           [fieldId]: uploadedFile.uri
         });
 
-
-        // update progress
-        onProgressUpdate(uploadedFiles.size + 1);
-
+        // update progress - use newFiles.size instead of uploadedFiles.size + 1
+        onProgressUpdate(newFiles.size);
+        
+        onShowToast?.('Document uploaded successfully', 'success');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error picking document:', error);
       
-      if (error && typeof error === 'object' && 'code' in error && (error as any).code === 'DOCUMENT_PICKER_CANCELED') {
+      // Handle cancellation
+      if (error?.code === 'DOCUMENT_PICKER_CANCELED' || error?.message === 'User canceled document picker') {
         console.log('User cancelled document picker');
         return;
       }
       
-      if (error && typeof error === 'object' && 'message' in error) {
-        const errorMessage = (error as any).message;
-        if (errorMessage && errorMessage.includes('permission')) {
-          Alert.alert(
-            'Permission Required', 
-            'Please grant storage permission in your device settings to select files.'
-          );
-          return;
-        }
+      // Handle permission errors
+      if (error?.message?.toLowerCase().includes('permission') || 
+          error?.code === 'E_PERMISSION_MISSING' ||
+          error?.code === 'E_DOCUMENT_PICKER_PERMISSION') {
+        Alert.alert(
+          'Permission Required',
+          Platform.OS === 'ios' 
+            ? 'Photo library permission is required. Please grant permission in Settings > MusafirVisa > Photos.'
+            : 'Please grant storage permission in your device settings to select files.'
+        );
+        return;
       }
       
-      Alert.alert('Error', `Failed to select file: ${error}`);
+      // Generic error handling
+      const errorMessage = error?.message || error?.toString() || 'Unknown error occurred';
+      Alert.alert('Error', `Failed to select file: ${errorMessage}`);
     }
   };
 
@@ -173,8 +235,24 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
       
       if (!hasPermission) {
         Alert.alert(
-          'Permission Required', 
-          'Camera permission is required to scan documents. Please grant camera permission in your device settings.'
+          'Permission Required',
+          'Camera permission is required to scan documents. Please grant camera permission in your device settings.',
+          [
+            {
+              text: 'Cancel',
+              style: 'cancel',
+            },
+            {
+              text: 'Open Settings',
+              onPress: async () => {
+                try {
+                  await openSettings();
+                } catch (error) {
+                  console.error('Error opening settings:', error);
+                }
+              },
+            },
+          ]
         );
         return;
       }
@@ -183,6 +261,8 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
         mediaType: 'photo' as MediaType,
         quality: 0.8 as const,
         includeBase64: false,
+        saveToPhotos: false, // Don't save to photos library
+        presentationStyle: 'fullScreen' as const, // iOS: Use full screen presentation
       };
 
       console.log('Launching camera with options:', options);
@@ -192,6 +272,23 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
         
         if (response.didCancel) {
           console.log('User cancelled camera');
+          return;
+        }
+        
+        if (response.errorCode) {
+          console.error('Camera error code:', response.errorCode);
+          console.error('Camera error message:', response.errorMessage);
+          
+          let errorMsg = 'Failed to open camera';
+          if (response.errorCode === 'camera_unavailable') {
+            errorMsg = 'Camera is not available on this device';
+          } else if (response.errorCode === 'permission') {
+            errorMsg = 'Camera permission was denied. Please grant permission in Settings.';
+          } else if (response.errorMessage) {
+            errorMsg = response.errorMessage;
+          }
+          
+          Alert.alert('Camera Error', errorMsg);
           return;
         }
         
@@ -205,29 +302,44 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
           const asset = response.assets[0];
           console.log('Camera asset:', asset);
           
+          if (!asset.uri) {
+            console.error('No URI returned from camera');
+            Alert.alert('Error', 'Failed to capture image. Please try again.');
+            return;
+          }
+          
           const uploadedFile: UploadedFile = {
             fieldId,
             type: 'image',
-            name: asset.fileName || 'document_scan.jpg',
-            uri: asset.uri || '',
+            name: asset.fileName || asset.uri.split('/').pop() || 'document_scan.jpg',
+            uri: asset.uri,
             size: asset.fileSize,
           };
 
-          setUploadedFiles(prev => new Map(prev).set(fieldId, uploadedFile));
+          const newFiles = new Map(uploadedFiles);
+          newFiles.set(fieldId, uploadedFile);
+          setUploadedFiles(newFiles);
           onFileUploaded(uploadedFile);
           
-          // Update progress
-          const newCompletedCount = uploadedFiles.size + 1;
-          onProgressUpdate(newCompletedCount);
+          // ✅ store into draft
+          onFieldChange?.("documents", {
+            ...(initialValues?.documents || {}),
+            [fieldId]: uploadedFile.uri
+          });
+
+          // Update progress - use newFiles.size instead of uploadedFiles.size + 1
+          onProgressUpdate(newFiles.size);
           
           onShowToast?.('Document scanned successfully', 'success');
         } else {
           console.log('No assets returned from camera');
+          Alert.alert('Error', 'No image was captured. Please try again.');
         }
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error launching camera:', error);
-      Alert.alert('Error', `Failed to open camera: ${error}`);
+      const errorMessage = error?.message || error?.toString() || 'Unknown error occurred';
+      Alert.alert('Error', `Failed to open camera: ${errorMessage}`);
     }
   };
 

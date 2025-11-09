@@ -17,6 +17,7 @@ import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import { storeVerifiedRegistration, clearVerifiedRegistration } from '../../utils/registrationStorage';
+import { saveLoginStatus, saveTempEmail, getAndClearTempEmail } from '../../utils/loginStorage';
 
 type OTPVerificationScreenRouteProp = RouteProp<RootStackParamList, 'OTPVerificationScreen'>;
 type OTPVerificationScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'OTPVerificationScreen'>;
@@ -51,6 +52,7 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
   const inputType = (route?.params?.inputType) || (propEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(propEmail) ? 'email' : 'phone') || 'email';
   const fromLoginDetails = (route?.params?.fromLoginDetails) || false;
   const fromApplicationScreen = (route?.params?.fromApplicationScreen) || false;
+  const fromLogin = (route?.params?.fromLogin) || false; // ✅ Check if this is a login flow
   const routeIsOtpError = (route?.params as any)?.isOtpError || false;
   
   const [otp, setOtp] = useState<string[]>(Array(otpLength).fill(''));
@@ -184,18 +186,80 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
     } else {
       console.log('OTP verified:', otpCode);
       
-      // ✅ If we came from ApplicationScreen, reset stack and navigate to ApplicationScreen
+      // ✅ If we came from ApplicationScreen, check if we need mobile verification
       if (fromApplicationScreen) {
-        console.log('OTP verified from ApplicationScreen, resetting stack and navigating to ApplicationScreen');
-        // Reset navigation stack to remove login screens
-        // Keep Dashboard in stack for back navigation, but show ApplicationScreen
+        // If we just verified email OTP, save it temporarily and navigate to LoginDetails for mobile/phone
+        // Note: Don't save login status yet - wait until phone OTP is also verified
+        if (inputType === 'email') {
+          console.log('✅ Email OTP verified from ApplicationScreen, saving temporary email');
+          try {
+            // Save email temporarily so we can retrieve it when phone OTP is verified
+            await saveTempEmail(email);
+          } catch (error) {
+            console.error('❌ Error saving temporary email:', error);
+          }
+          
+          console.log('✅ Navigating to LoginDetails for mobile');
+          // Navigate to LoginDetails with phone input type and fromApplicationScreen flag
+          navigation.navigate('LoginDetails', {
+            inputType: 'phone',
+            fromApplicationScreen: true,
+          });
+        } else {
+          // Phone OTP verified, now save login status with both email and phone, then navigate back to ApplicationScreen
+          console.log('✅ Phone OTP verified from ApplicationScreen, saving login status');
+          try {
+            // Get the email that was verified earlier
+            const verifiedEmail = await getAndClearTempEmail();
+            
+            // Save login status with both email and phone
+            await saveLoginStatus({
+              email: verifiedEmail || undefined,
+              phone: email, // email variable contains phone number in this case
+              loginType: 'phone', // Phone is the final verification step
+              loggedInAt: Date.now(),
+            });
+            console.log('✅ Login status saved successfully with email and phone');
+          } catch (error) {
+            console.error('❌ Error saving login status:', error);
+          }
+          
+          console.log('✅ Resetting stack and navigating to ApplicationScreen');
+          // Reset navigation stack to remove login screens
+          // Keep Dashboard in stack for back navigation, but show ApplicationScreen
+          navigation.dispatch(
+            CommonActions.reset({
+              index: 1, // Show ApplicationScreen (index 1)
+              routes: [
+                { name: 'DashBoard' }, // Keep Dashboard in stack for back navigation
+                { name: 'ApplicationScreen' },
+              ],
+            })
+          );
+        }
+      }
+      // ✅ If this is a login flow (from LoginMainScreen via AccountScreen), navigate to Dashboard
+      else if (fromLogin) {
+        console.log('✅ Login flow: OTP verified, saving login status');
+        try {
+          // Save login status
+          await saveLoginStatus({
+            email: inputType === 'email' ? email : undefined,
+            phone: inputType === 'phone' ? email : undefined,
+            loginType: inputType,
+            loggedInAt: Date.now(),
+          });
+          console.log('✅ Login status saved successfully');
+        } catch (error) {
+          console.error('❌ Error saving login status:', error);
+        }
+        
+        console.log('✅ Navigating to DashBoard');
+        // Reset navigation stack to remove login screens and navigate to Dashboard
         navigation.dispatch(
           CommonActions.reset({
-            index: 1, // Show ApplicationScreen (index 1)
-            routes: [
-              { name: 'DashBoard' }, // Keep Dashboard in stack for back navigation
-              { name: 'ApplicationScreen' },
-            ],
+            index: 0,
+            routes: [{ name: 'DashBoard' }],
           })
         );
       }
@@ -213,7 +277,7 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
           })
         );
       } else {
-        // ✅ Coming from LoginMainScreen - store verified email/phone for later use
+        // ✅ Coming from LoginMainScreen (registration flow) - store verified email/phone for later use
         // This allows user to resume registration if they close the app
         await storeVerifiedRegistration(email, inputType);
         console.log('✅ Stored verified registration data:', email);
@@ -448,7 +512,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emailContainer: {
-    marginBottom: 32,
+    marginBottom: ScaleFont(32),
+    paddingBottom:ScaleFont(10),
   },
   emailText: {
     fontSize: ScaleFont(14),

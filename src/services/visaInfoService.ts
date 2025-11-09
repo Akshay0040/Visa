@@ -81,7 +81,6 @@ export const fetchVisaInfo = async (language: string = 'en-US'): Promise<VisaInf
       footer: footerData, // Use footer from local JSON
     };
   } catch (error) {
-    console.error('Error fetching static content from API:', error);
     // Fallback to local JSON data
     const fallbackResponse = await import('../data/visaInfo.json');
     return fallbackResponse.default as VisaInfo;

@@ -182,7 +182,6 @@ const VisaSelectionModal: React.FC<Props> = ({
         throw new Error('Invalid API response');
       }
     } catch (err: any) {
-      console.error('Error fetching visa options:', err);
       setError(err?.message || 'Failed to load visa options. Please try again.');
     } finally {
       setApiLoading(false);

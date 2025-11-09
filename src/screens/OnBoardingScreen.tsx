@@ -55,10 +55,8 @@ const OnBoardingScreen: React.FC = () => {
 
                     setCountries(mapped);
                 } else {
-                    console.warn("⚠️ Invalid countries response:", result);
                 }
             } catch (err) {
-                console.error("❌ Error fetching countries:", err);
             }
         };
         fetchCountries();
@@ -75,17 +73,13 @@ const OnBoardingScreen: React.FC = () => {
                 const ipData = await ipResponse.json();
                 const userIp = ipData?.ip;
 
-                console.log("🔹 Detected User IP:", userIp);
-
                 if (!userIp) {
-                    console.warn("⚠️ Could not get IP address.");
                     setLoadingResidency(false);
                     return;
                 }
 
                 // Step 2️⃣ — Fetch geo info from backend
                 const geoResult: any = await ApiService.request(`geoip?ip=${userIp}`, "", "GET");
-                console.log("🌍 GeoIP API Response:", geoResult);
 
                 const response = geoResult?.response;
 
@@ -94,20 +88,16 @@ const OnBoardingScreen: React.FC = () => {
                     const resName = response.residency || "Unknown";
                     const flag = response.flag  
                     if (resName && isoCode) {
-                        console.log("✅ Residency detected:", resName, isoCode);
                         setResidency({
                             name: resName,
                             code: isoCode,
                             flag: flag,
                         });
                     } else {
-                        console.warn("⚠️ Residency data missing");
                     }
                 } else {
-                    console.warn("⚠️ Invalid GeoIP API response");
                 }
             } catch (error) {
-                console.error("❌ Error detecting residency via GeoIP:", error);
             } finally {
                 setLoadingResidency(false);
             }

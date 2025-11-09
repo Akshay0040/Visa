@@ -65,7 +65,6 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
           setCountries(mappedCountries);
         }
       } catch (error) {
-        console.log("❌ Error fetching countries:", error);
       }
     };
 
@@ -76,7 +75,6 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
     const locale = lng === 'ar' ? 'ar-AE' : 'en-US';
 
     if (i18n.language !== lng) {
-      console.log("Changing language to:", lng);
 
       // Save language to AsyncStorage first
       await AsyncStorage.setItem('appLanguage', lng);

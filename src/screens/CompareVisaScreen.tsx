@@ -66,7 +66,6 @@
 // //         setVisaSkus(skus);
 // //         setFilteredSkus(skus);
 // //       } catch (error) {
-// //         console.error('Error loading visa SKUs:', error);
 // //       } finally {
 // //         setLoading(false);
 // //       }

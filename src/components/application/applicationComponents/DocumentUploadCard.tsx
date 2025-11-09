@@ -74,7 +74,6 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
         
         // ✅ Ensure we have a valid URI
         if (!selected.uri) {
-          console.error('DocumentUploadCard: No URI in selected file', selected);
           Alert.alert('Error', 'Unable to get file URI');
           return;
         }
@@ -90,7 +89,6 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
           type: isPdf ? 'pdf' : 'image'
         };
 
-        console.log('DocumentUploadCard: Setting file', uploadedFile);
         setFile(uploadedFile);
 
         // ✅ send exact file info
@@ -99,9 +97,7 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
       }
     } catch (err: any) {
       if (err?.message?.includes('cancelled')) {
-        console.log('User cancelled picker');
       } else {
-        console.error('Error picking file:', err);
         Alert.alert('Error', 'Something went wrong while picking file.');
       }
     }

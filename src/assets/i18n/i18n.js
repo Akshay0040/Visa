@@ -94,7 +94,6 @@
 //     // Restart app to apply layout changes
 //     setTimeout(() => {
 //       if (global?.__DEV__) {
-//         console.log("Restart app to apply RTL layout");
 //       }
 //       // Optionally you can reload the app programmatically
 //       // Example for Expo:
@@ -144,7 +143,6 @@ const getSavedLanguage = async () => {
   // await AsyncStorage.setItem('appLanguage', "en");
   // AsyncStorage.removeItem('appLanguage');
  
-  console.log("####Prfer", savedLng);
   return savedLng;
 };
 
@@ -159,14 +157,12 @@ const setRTLLayout = (lang) => {
   I18nManager.allowRTL(isRTL);
   I18nManager.forceRTL(isRTL);
   
-  console.log("RTL Layout set:", { lang, isRTL, currentRTL: I18nManager.isRTL });
 };
 
 const initI18n = async () => {
   const languageTag = await getSavedLanguage();
   const finalLang = languageTag || 'en'; // ✅ Default to English
 
-  console.log("Initializing i18n with language:", finalLang);
   
   // Set layout direction BEFORE initializing i18n
   setRTLLayout(finalLang);
@@ -184,7 +180,6 @@ const initI18n = async () => {
       interpolation: { escapeValue: false },
     });
     
-  console.log("i18n initialized with language:", i18n.language);
 };
 
 initI18n();

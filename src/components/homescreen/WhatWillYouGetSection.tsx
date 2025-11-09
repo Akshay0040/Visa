@@ -69,7 +69,6 @@ const WhatWillYouGetSection: React.FC<Props> = ({ code }) => {
           'GET'
         );
 
-        console.log('Sample Visa API Response:', JSON.stringify(response, null, 2));
 
         if (
           response?.context?.statusCode === 200 &&
@@ -91,7 +90,6 @@ const WhatWillYouGetSection: React.FC<Props> = ({ code }) => {
           throw new Error('Invalid API response structure.');
         }
       } catch (e: any) {
-        console.error('❌ Sample Visa API Error:', e);
         if (isMounted) {
           setError(e?.message || 'Failed to load sample visa image.');
           setSampleVisaImageUrl(null);
