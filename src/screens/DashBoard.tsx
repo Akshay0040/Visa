@@ -19,7 +19,6 @@ import Navbar from '../components/homescreen/Navbar';
 // Skeleton
 import BannerSkeleton from '../components/skeletons/BannerSkeleton';
 import TopDestinationsSkeleton from '../components/skeletons/TopDestinationsSkeleton';
-import OfferSkeleton from '../components/skeletons/OfferSkeleton';
 import NationalityWidgetSkeleton from '../components/skeletons/NationalityWidgetSkeleton';
 import HowToApplySkeleton from '../components/skeletons/HowToApplySkeleton';
 import WhyChooseSkeleton from '../components/skeletons/WhyChooseSkeleton';

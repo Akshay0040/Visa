@@ -101,10 +101,10 @@ const NationalityWidget: React.FC = () => {
 
   const getApiContinentName = (displayName: string): string => {
     const mapping: Record<string, string> = {
+      Asia: 'Asia',
       'North America': 'North America',
       'South America': 'South America',
       Europe: 'Europe',
-      Asia: 'Asia',
       Africa: 'Africa',
       Oceania: 'Oceania',
       Antarctica: 'Antarctica',
@@ -258,6 +258,7 @@ const NationalityWidget: React.FC = () => {
   // Manual continent list - no need for mock data
   useEffect(() => {
     const manualContinents: Continent[] = [
+       { id: 'asia', name: t('asia'), englishName: 'Asia', countries: [] },
       {
         id: 'north-america',
         name: t('north_america'),
@@ -271,7 +272,7 @@ const NationalityWidget: React.FC = () => {
         countries: [],
       },
       { id: 'europe', name: t('europe'), englishName: 'Europe', countries: [] },
-      { id: 'asia', name: t('asia'), englishName: 'Asia', countries: [] },
+     
       { id: 'africa', name: t('africa'), englishName: 'Africa', countries: [] },
       {
         id: 'oceania',
@@ -746,6 +747,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
     color: '#000',
+     textAlign:'left'
   },
   continentOuter: {
     alignItems: 'center',

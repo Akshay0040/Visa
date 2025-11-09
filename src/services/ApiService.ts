@@ -2,9 +2,9 @@ import axios, { AxiosRequestConfig } from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // dev
-const API_BASE_URL = "https://jettvisa.dev.api.musafirbiz.com/api/";
+// const API_BASE_URL = "https://jettvisa.dev.api.musafirbiz.com/api/";
 // QA
-// const API_BASE_URL = "https://jettvisa.qa.api.musafirbiz.com/api/";
+const API_BASE_URL = "https://jettvisa.qa.api.musafirbiz.com/api/";
 //UAT
 // const API_BASE_URL = "https://jettvisa.uat.api.musafirbiz.com/api/";
 

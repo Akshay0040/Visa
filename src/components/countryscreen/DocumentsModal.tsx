@@ -176,11 +176,13 @@ const styles = StyleSheet.create({
         fontSize: ScaleFont(12),
         color: "#00366B",
         fontFamily: Fonts.PoppinsMedium,
+         textAlign:'left'
     },
     docDesc: {
         fontSize: ScaleFont(12),
         color: "#54595E",
         fontFamily: Fonts.PoppinsRegular,
+         textAlign:'left'
     },
 
     // Got It Button

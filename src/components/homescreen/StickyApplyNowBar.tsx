@@ -19,7 +19,15 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import ChatbotLauncher from './ChatbotLauncher';
-
+import Svg, {
+  Text as SvgText,
+  Defs,
+  Rect,
+  LinearGradient as SvgLinearGradient,
+  Stop,
+  Circle,
+  RadialGradient,
+} from 'react-native-svg';
 const { width: screenWidth } = Dimensions.get('window');
 
 interface ProcessingOption {
@@ -118,7 +126,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
     );
   };
 
-  const renderTwoOptions = () => (
+  const renderTwoOptions1 = () => (
     <View style={styles.twoOptionsContainer}>
       <View style={styles.optionsRow}>
         {visibleOptions.map(option => (
@@ -221,6 +229,139 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
     </View>
   );
 
+  const renderTwoOptions = () => (
+    <View style={styles.twoOptionsContainer}>
+      <View style={styles.optionsRow}>
+        {visibleOptions.map(option => (
+          <TouchableOpacity
+            key={option.id}
+            activeOpacity={0.8}
+            onPress={() => handleOptionSelect(option)}
+          >
+            {selectedOption === option.id ? (
+              <View style={styles.optionCard}>
+                <Svg
+                  width="100%"
+                  height="100%"
+                  viewBox={`0 0 ${(screenWidth - ScaleFont(75)) / 2} 90`}
+                  //  viewBox={`0 0 ${(screenWidth - ScaleFont(75)) / 2} ${newHeight}`}
+                  style={StyleSheet.absoluteFillObject}
+                  preserveAspectRatio="none"
+                >
+                  <Defs>
+                    <SvgLinearGradient id={`borderGradient-${option.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                      <Stop offset="0%" stopColor="#B794F6" />
+                      <Stop offset="100%" stopColor="#7DD3FC" />
+                    </SvgLinearGradient>
+                    <SvgLinearGradient id={`bgGradient-${option.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                      <Stop offset="0%" stopColor="#F5F3FF" />
+                      <Stop offset="50%" stopColor="#F0F9FF" />
+                      <Stop offset="100%" stopColor="#F5F3FF" />
+                    </SvgLinearGradient>
+                  </Defs>
+                  {/* Outer border with gradient */}
+                  <Rect
+                    x="0"
+                    y="0"
+                    width={(screenWidth - ScaleFont(75)) / 2}
+                    height="80"
+                    rx={ScaleFont(8)}
+                    fill={`url(#borderGradient-${option.id})`}
+                  />
+                  {/* Inner background */}
+                  <Rect
+                    x={ScaleFont(1)}
+                    y={ScaleFont(1)}
+                    width={(screenWidth - ScaleFont(75)) / 2 - ScaleFont(2)}
+                    height={80 - ScaleFont(2)}
+                    rx={ScaleFont(7)}
+                    fill={`url(#bgGradient-${option.id})`}
+                  />
+                </Svg>
+                <View style={[styles.optionCardInner, styles.optionCardInnerPadding]}>
+                  <View style={{ flex: 1 }}>
+                    <View style={styles.optionHeader}>
+                      {/* Check icon with SVG gradient border */}
+                      <View style={styles.checkIconWrapper}>
+                        <Svg width={ScaleFont(16)} height={ScaleFont(16)}>
+                          <Defs>
+                            <SvgLinearGradient id={`checkBorderGradient-${option.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                              <Stop offset="0%" stopColor="#B794F6" />
+                              <Stop offset="100%" stopColor="#7DD3FC" />
+                            </SvgLinearGradient>
+                          </Defs>
+                          {/* Outer circle with gradient */}
+                          <Circle
+                            cx={ScaleFont(8)}
+                            cy={ScaleFont(8)}
+                            r={ScaleFont(7.5)}
+                            fill={`url(#checkBorderGradient-${option.id})`}
+                          />
+                          {/* Inner circle */}
+                          <Circle
+                            cx={ScaleFont(8)}
+                            cy={ScaleFont(8)}
+                            r={ScaleFont(6.5)}
+                            fill="#F5F3FF"
+                          />
+                        </Svg>
+                        <Text style={styles.checkIconText}>✓</Text>
+                      </View>
+                      <Text style={styles.optionType}>{option.type}</Text>
+                      {renderIcon(option.icon)}
+                    </View>
+                    <View style={styles.optionDetails}>
+                      <Text style={styles.optionPrice}>{option.price}</Text>
+                      <Text style={styles.optionDeliveryTime}>
+                        {option.deliveryTime}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              </View>
+            ) : (
+              <View style={[styles.optionCard, styles.optionCardUnselected]}>
+                <View style={[styles.optionCardInner, styles.optionCardInnerPadding]}>
+                  <View style={styles.optionHeader}>
+                    {renderRadioButton(false)}
+                    <Text style={styles.optionType}>{option.type}</Text>
+                    {renderIcon(option.icon)}
+                  </View>
+                  <View style={styles.optionDetails}>
+                    <Text style={styles.optionPrice}>{option.price}</Text>
+                    <Text style={styles.optionDeliveryTime}>
+                      {option.deliveryTime}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            )}
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {options.length > 2 && (
+        <TouchableOpacity style={styles.seeMoreButton} onPress={openModal}>
+          <Text style={styles.seeMoreButtonText}>{t('see_more_options')}</Text>
+        </TouchableOpacity>
+      )}
+
+      {selectedOption && (
+        <TouchableOpacity
+          style={styles.proceedButton}
+          onPress={() => {
+            handleApplyNow();
+            navigation.navigate('ApplicationScreen');
+          }}
+        >
+          <Text style={styles.proceedButtonText}>
+            {t('apply_now_with')}{' '}
+            {options.find(opt => opt.id === selectedOption)?.price}
+          </Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
   const renderMultipleOptions = () => (
     <View style={styles.multipleOptionsContainer}>
       <TouchableOpacity style={styles.seeAllButton} onPress={openModal}>
@@ -229,7 +370,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
     </View>
   );
 
-  const renderModal = () => (
+  const renderModal1 = () => (
     <Modal
       visible={isModalVisible}
       transparent
@@ -361,6 +502,182 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
       </View>
     </Modal>
   );
+  const renderModal = () => (
+    <Modal
+      visible={isModalVisible}
+      transparent
+      animationType="slide"
+      onRequestClose={closeModal}
+    >
+      <View style={styles.modalOverlay}>
+        <TouchableOpacity style={styles.closeButton} onPress={closeModal}>
+          <Text style={styles.closeButtonText}>✕</Text>
+        </TouchableOpacity>
+        <View style={styles.modalContainer}>
+          <ScrollView style={styles.modalContent}>
+            <View style={styles.modalOptionsGrid}>
+              {options.map(option => (
+                <TouchableOpacity
+                  key={option.id}
+                  activeOpacity={0.8}
+                  onPress={() => {
+                    handleOptionSelect(option);
+
+                    setOptions(prev => {
+                      const expressVisa = prev.find(o =>
+                        o.type.toLowerCase().includes('express'),
+                      );
+
+                      const filtered = prev.filter(
+                        o => o.id !== option.id && o.id !== expressVisa?.id,
+                      );
+
+                      let ordered: ProcessingOption[] = [];
+
+                      if (option.type.toLowerCase().includes('express')) {
+                        const firstOption = filtered[0] || option;
+                        ordered = [
+                          firstOption,
+                          option,
+                          ...filtered.filter(o => o.id !== firstOption.id),
+                        ];
+                      } else {
+                        ordered = [option];
+                        if (expressVisa) ordered.push(expressVisa);
+                        ordered = [...ordered, ...filtered];
+                      }
+
+                      return ordered;
+                    });
+
+                    closeModal();
+                  }}
+                >
+                  {selectedOption === option.id ? (
+                    <View style={styles.optionCardModal}>
+                      <Svg
+                        width="100%"
+                        height="100%"
+                        viewBox={`0 0 ${(screenWidth - ScaleFont(75)) / 2} 80`}
+                        style={StyleSheet.absoluteFillObject}
+                        preserveAspectRatio="none"
+                      >
+                        <Defs>
+                          <SvgLinearGradient
+                            id={`modalBorderGradient-${option.id}`}
+                            x1="0%"
+                            y1="0%"
+                            x2="100%"
+                            y2="0%"
+                          >
+                            <Stop offset="0%" stopColor="#B794F6" />
+                            <Stop offset="100%" stopColor="#7DD3FC" />
+                          </SvgLinearGradient>
+                          <SvgLinearGradient
+                            id={`modalBgGradient-${option.id}`}
+                            x1="0%"
+                            y1="0%"
+                            x2="100%"
+                            y2="100%"
+                          >
+                            <Stop offset="0%" stopColor="#F5F3FF" />
+                            <Stop offset="50%" stopColor="#F0F9FF" />
+                            <Stop offset="100%" stopColor="#F5F3FF" />
+                          </SvgLinearGradient>
+                        </Defs>
+                        {/* Outer border with gradient */}
+                        <Rect
+                          x="0"
+                          y="0"
+                          width={(screenWidth - ScaleFont(75)) / 2}
+                          height="80"
+                          rx={ScaleFont(8)}
+                          fill={`url(#modalBorderGradient-${option.id})`}
+                        />
+                        {/* Inner background */}
+                        <Rect
+                          x={ScaleFont(1)}
+                          y={ScaleFont(1)}
+                          width={(screenWidth - ScaleFont(75)) / 2 - ScaleFont(2)}
+                          height={80 - ScaleFont(2)}
+                          rx={ScaleFont(7)}
+                          fill={`url(#modalBgGradient-${option.id})`}
+                        />
+                      </Svg>
+                      <View style={[styles.optionCardInner, styles.optionCardInnerPadding]}>
+                        <View style={{ flex: 1 }}>
+                          <View style={styles.optionHeader}>
+                            {/* Check icon with SVG gradient border */}
+                            <View style={styles.checkIconWrapper}>
+                              <Svg width={ScaleFont(16)} height={ScaleFont(16)}>
+                                <Defs>
+                                  <SvgLinearGradient
+                                    id={`modalCheckBorderGradient-${option.id}`}
+                                    x1="0%"
+                                    y1="0%"
+                                    x2="100%"
+                                    y2="0%"
+                                  >
+                                    <Stop offset="0%" stopColor="#B794F6" />
+                                    <Stop offset="100%" stopColor="#7DD3FC" />
+                                  </SvgLinearGradient>
+                                </Defs>
+                                {/* Outer circle with gradient */}
+                                <Circle
+                                  cx={ScaleFont(8)}
+                                  cy={ScaleFont(8)}
+                                  r={ScaleFont(7.5)}
+                                  fill={`url(#modalCheckBorderGradient-${option.id})`}
+                                />
+                                {/* Inner circle */}
+                                <Circle
+                                  cx={ScaleFont(8)}
+                                  cy={ScaleFont(8)}
+                                  r={ScaleFont(6.5)}
+                                  fill="#F5F3FF"
+                                />
+                              </Svg>
+                              <Text style={styles.checkIconText}>✓</Text>
+                            </View>
+                            <Text style={styles.optionType}>{option.type}</Text>
+                            {renderIcon(option.icon)}
+                          </View>
+                          <View style={styles.optionDetails}>
+                            <Text style={styles.optionPrice}>
+                              {option.price}
+                            </Text>
+                            <Text style={styles.optionDeliveryTime}>
+                              {option.deliveryTime}
+                            </Text>
+                          </View>
+                        </View>
+                      </View>
+                    </View>
+                  ) : (
+                    <View style={[styles.optionCardModal, styles.optionCardUnselected]}>
+                      <View style={[styles.optionCardInner, styles.optionCardInnerPadding]}>
+                        <View style={styles.optionHeader}>
+                          {renderRadioButton(false)}
+                          <Text style={styles.optionType}>{option.type}</Text>
+                          {renderIcon(option.icon)}
+                        </View>
+                        <View style={styles.optionDetails}>
+                          <Text style={styles.optionPrice}>{option.price}</Text>
+                          <Text style={styles.optionDeliveryTime}>
+                            {option.deliveryTime}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              ))}
+            </View>
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
 
   const renderContent = () => {
     if (visibleOptions.length === 1) return renderSingleOption();
@@ -370,7 +687,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
 
   return (
     <View style={styles.container}>
-      <View 
+      <View
         style={[
           styles.chatbotWrapper,
           { bottom: applyContainerHeight + ScaleFont(45) }
@@ -378,7 +695,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
       >
         <ChatbotLauncher />
       </View>
-      <View 
+      <View
         style={styles.applyContainer}
         onLayout={(event) => {
           const { height } = event.nativeEvent.layout;
@@ -405,14 +722,64 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(16),
     paddingBottom: ScaleFont(20),
   },
-  chatbotWrapper: {
-    position: 'absolute',
-    right: ScaleFont(15),
-    zIndex: 1000,
+  twoOptionsContainer: {
+    alignItems: 'center'
   },
-  applyContainer: {
+  optionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  optionCard: {
+    borderRadius: ScaleFont(8),
+    // width: (screenWidth - ScaleFont(75)) / 2,
+    height: 70,
+    // maxHeight:75,
     position: 'relative',
+  },
+  optionCardUnselected: {
+    backgroundColor: '#F8F9FA',
+  },
+  optionCardInner: {
+    flex: 1,
     backgroundColor: 'transparent',
+  },
+  optionCardInnerPadding: {
+    paddingHorizontal: ScaleFont(8),
+    paddingVertical: ScaleFont(8),
+  },
+  checkIconWrapper: {
+    width: ScaleFont(16),
+    height: ScaleFont(16),
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkIconText: {
+    position: 'absolute',
+    color: '#B794F6',
+    fontSize: ScaleFont(9),
+    fontWeight: 'bold',
+    top: Platform.OS === 'ios' ? ScaleFont(1) : ScaleFont(0),
+    textAlign: 'center',
+  },
+  optionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  optionType: {
+    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(12),
+    color: '#00366B',
+    marginLeft: ScaleFont(8),
+    flex: 1,
+  },
+  optionDetails: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginLeft: ScaleFont(22),
+    marginTop: ScaleFont(4),
   },
   optionPrice: {
     fontFamily: Fonts.PoppinsMedium,
@@ -426,74 +793,13 @@ const styles = StyleSheet.create({
     color: '#07A654',
     textAlign: 'center',
   },
-  applyNowButton: {
-    backgroundColor: '#0080FF',
-    paddingHorizontal: ScaleFont(32),
-    paddingVertical: ScaleFont(12),
-    borderRadius: ScaleFont(10),
-    marginTop: ScaleFont(8),
-    borderStartEndRadius: ScaleFont(10),
-    borderEndEndRadius: ScaleFont(10),
-    borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0868cfff',
+  seeMoreButton: {
+    paddingTop: ScaleFont(10)
   },
-  applyNowButtonText: {
+  seeMoreButtonText: {
     fontFamily: Fonts.PoppinsMedium,
-    fontSize: ScaleFont(14),
-    color: '#FFFFFF',
-    textAlign: 'center',
-  },
-  twoOptionsContainer: { alignItems: 'center' },
-  optionsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  optionCard: {
-    borderRadius: ScaleFont(8),
-    width: (screenWidth - ScaleFont(75)) / 2,
-  },
-  optionCardModal: {
-    borderRadius: ScaleFont(8),
-    width: (screenWidth - ScaleFont(75)) / 2,
-  },
-  optionCardInner: {
-    borderRadius: ScaleFont(7),
-    paddingHorizontal: Platform.OS === 'ios' ? ScaleFont(1) : ScaleFont(8),
-    paddingVertical: Platform.OS === 'ios' ? ScaleFont(1) : ScaleFont(8),
-    backgroundColor: '#F8F9FA',
-  },
-  checkIconGradientBorder: {
-    width: ScaleFont(16),
-    height: ScaleFont(16),
-    borderRadius: ScaleFont(8),
-    padding: ScaleFont(0.5),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkIconInner: {
-    width: ScaleFont(13),
-    height: ScaleFont(13),
-    borderRadius: ScaleFont(6.5),
-    backgroundColor: '#F5F3FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  optionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  optionType: {
-    fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#00366B',
-    marginLeft: ScaleFont(8),
-  },
-  optionDetails: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginLeft: ScaleFont(22),
+    color: '#0080FF',
   },
   proceedButton: {
     width: '100%',
@@ -514,12 +820,121 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     textAlign: 'center',
   },
-  seeMoreButton: { paddingTop: ScaleFont(10) },
-  seeMoreButtonText: {
-    fontFamily: Fonts.PoppinsMedium,
-    fontSize: ScaleFont(12),
-    color: '#0080FF',
+  chatbotWrapper: {
+    position: 'absolute',
+    right: ScaleFont(15),
+    zIndex: 1000,
   },
+  applyContainer: {
+    position: 'relative',
+    backgroundColor: 'transparent',
+  },
+  // optionPrice: {
+  //   fontFamily: Fonts.PoppinsMedium,
+  //   fontSize: ScaleFont(12),
+  //   color: '#00366B',
+  //   marginRight: ScaleFont(12),
+  // },
+  // optionDeliveryTime: {
+  //   fontFamily: Fonts.PoppinsRegular,
+  //   fontSize: ScaleFont(10),
+  //   color: '#07A654',
+  //   textAlign: 'center',
+  // },
+  applyNowButton: {
+    backgroundColor: '#0080FF',
+    paddingHorizontal: ScaleFont(32),
+    paddingVertical: ScaleFont(12),
+    borderRadius: ScaleFont(10),
+    marginTop: ScaleFont(8),
+    borderStartEndRadius: ScaleFont(10),
+    borderEndEndRadius: ScaleFont(10),
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: '#0868cfff',
+  },
+  applyNowButtonText: {
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(14),
+    color: '#FFFFFF',
+    textAlign: 'center',
+  },
+  // twoOptionsContainer: { alignItems: 'center' },
+  // optionsRow: {
+  //   flexDirection: 'row',
+  //   justifyContent: 'space-between',
+  //   width: '100%',
+  // },
+  // optionCard: {
+  //   borderRadius: ScaleFont(8),
+  //   width: (screenWidth - ScaleFont(75)) / 2,
+  // },
+  optionCardModal: {
+    borderRadius: ScaleFont(8),
+    width: (screenWidth - ScaleFont(75)) / 2,
+  },
+  // optionCardInner: {
+  //   borderRadius: ScaleFont(7),
+  //   paddingHorizontal: Platform.OS === 'ios' ? ScaleFont(1) : ScaleFont(8),
+  //   paddingVertical: Platform.OS === 'ios' ? ScaleFont(1) : ScaleFont(8),
+  //   backgroundColor: '#F8F9FA',
+  // },
+  checkIconGradientBorder: {
+    width: ScaleFont(16),
+    height: ScaleFont(16),
+    borderRadius: ScaleFont(8),
+    padding: ScaleFont(0.5),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkIconInner: {
+    width: ScaleFont(13),
+    height: ScaleFont(13),
+    borderRadius: ScaleFont(6.5),
+    backgroundColor: '#F5F3FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // optionHeader: {
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  // },
+  // optionType: {
+  //   fontFamily: Fonts.PoppinsRegular,
+  //   fontSize: ScaleFont(12),
+  //   color: '#00366B',
+  //   marginLeft: ScaleFont(8),
+  // },
+  // optionDetails: {
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  //   justifyContent: 'space-between',
+  //   marginLeft: ScaleFont(22),
+  // },
+  // proceedButton: {
+  //   width: '100%',
+  //   backgroundColor: '#0080FF',
+  //   paddingHorizontal: ScaleFont(32),
+  //   paddingVertical: ScaleFont(12),
+  //   borderRadius: ScaleFont(10),
+  //   marginBottom: ScaleFont(10),
+  //   marginTop: ScaleFont(8),
+  //   borderStartEndRadius: ScaleFont(10),
+  //   borderEndEndRadius: ScaleFont(10),
+  //   borderBottomWidth: ScaleFont(6),
+  //   borderBottomColor: '#0868cfff',
+  // },
+  // proceedButtonText: {
+  //   fontFamily: Fonts.PoppinsMedium,
+  //   fontSize: ScaleFont(14),
+  //   color: '#FFFFFF',
+  //   textAlign: 'center',
+  // },
+  // seeMoreButton: { paddingTop: ScaleFont(10) },
+  // seeMoreButtonText: {
+  //   fontFamily: Fonts.PoppinsMedium,
+  //   fontSize: ScaleFont(12),
+  //   color: '#0080FF',
+  // },
   multipleOptionsContainer: { alignItems: 'center' },
   seeAllButton: {
     backgroundColor: '#0080FF',

@@ -352,12 +352,14 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
           {/* Email Info */}
           <View style={styles.emailContainer}>
             <Text style={styles.emailText}>
-              {t('enter_6_digit_code')}{'\n'}
-              <Text style={styles.email}>{email}</Text>{' '}
-              <TouchableOpacity onPress={handleEditEmail} style={{marginTop:ScaleFont(25)}}>
-                <Text style={styles.editText}>{t('edit')}</Text>
-              </TouchableOpacity>
+              {t('enter_6_digit_code')}
             </Text>
+            <View style={styles.emailRow}>
+              <Text style={styles.email}>{email}</Text>
+              <TouchableOpacity onPress={handleEditEmail}>
+                <Text style={styles.editText}> {t('edit')}</Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
           {/* OTP Input */}
@@ -513,17 +515,25 @@ const styles = StyleSheet.create({
   },
   emailContainer: {
     marginBottom: ScaleFont(32),
-    paddingBottom:ScaleFont(10),
+    paddingBottom: ScaleFont(10),
   },
   emailText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
     color: '#292F36',
     lineHeight: 20,
+    marginBottom: ScaleFont(8),
+  },
+  emailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
   },
   email: {
     color: '#000',
     fontWeight: '500',
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsRegular,
   },
   editText: {
     color: '#0080FF',

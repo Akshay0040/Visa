@@ -61,15 +61,40 @@
 // App.tsx
 import './src/assets/i18n/i18n'; // ✅ Import i18n first
 import React, { useEffect, useState } from 'react';
-import { I18nManager, View, useColorScheme, ActivityIndicator } from 'react-native';
+import { I18nManager, View, useColorScheme, ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AppNavigator from "./src/navigations/AppNavigator";
 import OfflineScreen from './src/screens/OfflineScreen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import BannerSkeleton from './src/components/skeletons/BannerSkeleton';
+import TopDestinationsSkeleton from './src/components/skeletons/TopDestinationsSkeleton';
+import NationalityWidgetSkeleton from './src/components/skeletons/NationalityWidgetSkeleton';
+import HowToApplySkeleton from './src/components/skeletons/HowToApplySkeleton';
+import WhyChooseSkeleton from './src/components/skeletons/WhyChooseSkeleton';
+import TestimonialsSkeleton from './src/components/skeletons/TestimonialsSkeleton';
+import FaqSkeleton from './src/components/skeletons/FaqSkeleton';
+import FooterSkeleton from './src/components/skeletons/FooterSkeleton';
 
 function App() {
   const [isRTLReady, setIsRTLReady] = useState(false);
+  const [isRestarting, setIsRestarting] = useState(true); // Start as true to check immediately
+  
+  // Check for restart flag immediately on mount
+  useEffect(() => {
+    const checkRestartFlag = async () => {
+      try {
+        const restartingFlag = await AsyncStorage.getItem('isRestarting');
+        if (restartingFlag !== 'true') {
+          setIsRestarting(false);
+        }
+      } catch (error) {
+        console.error('Error checking restart flag:', error);
+        setIsRestarting(false);
+      }
+    };
+    checkRestartFlag();
+  }, []);
   
   // Set RTL immediately on mount (before rendering)
   useEffect(() => {
@@ -89,9 +114,26 @@ function App() {
         console.log('RTL after setting:', { isRTL, I18nManagerIsRTL: I18nManager.isRTL });
         
         setIsRTLReady(true);
+        
+        // If restarting, wait a bit then clear the flag and hide skeleton
+        const restartingFlag = await AsyncStorage.getItem('isRestarting');
+        if (restartingFlag === 'true') {
+          // Wait for app to fully initialize (give it time to load)
+          setTimeout(async () => {
+            await AsyncStorage.removeItem('isRestarting');
+            setIsRestarting(false);
+          }, 1500);
+        }
       } catch (error) {
         console.error('Error setting RTL:', error);
         setIsRTLReady(true); // Continue anyway
+        // Clear restarting flag on error
+        try {
+          await AsyncStorage.removeItem('isRestarting');
+          setIsRestarting(false);
+        } catch (e) {
+          // Ignore error
+        }
       }
     };
     
@@ -115,6 +157,29 @@ function App() {
     const state = await NetInfo.fetch();
     setIsConnected(state.isConnected);
   };
+
+  // Show skeleton screen during restart (even while RTL is setting up)
+  if (isRestarting) {
+    return (
+      <SafeAreaProvider>
+        <View style={styles.skeletonContainer}>
+          <ScrollView
+            contentContainerStyle={styles.skeletonContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <BannerSkeleton />
+            <TopDestinationsSkeleton />
+            <NationalityWidgetSkeleton />
+            <HowToApplySkeleton />
+            <WhyChooseSkeleton />
+            <TestimonialsSkeleton />
+            <FaqSkeleton />
+            <FooterSkeleton />
+          </ScrollView>
+        </View>
+      </SafeAreaProvider>
+    );
+  }
 
   // Wait for RTL to be set before rendering
   if (!isRTLReady) {
@@ -143,6 +208,16 @@ function App() {
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  skeletonContainer: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  skeletonContent: {
+    paddingBottom: 20,
+  },
+});
 
 export default App;
 

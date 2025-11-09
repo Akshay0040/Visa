@@ -250,7 +250,7 @@ const SearchDestinationModal: React.FC<Props> = ({
 
                                     {/* ✅ Only show "All destinations" if there are matches */}
                                     {filteredDestinations.length > 0 && (
-                                        <Text style={[styles.sectionTitle, { marginTop: ScaleFont(15), textAlign: I18nManager.isRTL ? 'right' : 'left' }]}>
+                                        <Text style={[styles.sectionTitle, { marginTop: ScaleFont(15), textAlign:'left' }]}>
                                             {t("all_destinations")}
                                         </Text>
                                     )}
@@ -374,6 +374,7 @@ const styles = StyleSheet.create({
         fontFamily: Fonts.PoppinsRegular,
         marginTop: ScaleFont(10),
         marginBottom: ScaleFont(4),
+        textAlign:'left'
         
     },
     optionRow: {
@@ -398,6 +399,7 @@ const styles = StyleSheet.create({
         color: "#003669",
         fontFamily: Fonts.PoppinsRegular,
         width: "87%",
+         textAlign:'left'
     },
     arrowTopRightIcon: {
         width: ScaleFont(11.67),

@@ -302,12 +302,15 @@ const styles = StyleSheet.create({
         fontFamily: Fonts.PoppinsRegular,
         color: "#003669",
         marginBottom: ScaleFont(20),
+        textAlign:'left'
     },
     label: {
         fontSize: ScaleFont(14),
         fontFamily: Fonts.PoppinsRegular,
         color: "#003669",
         marginBottom: ScaleFont(6),
+        textAlign:'left'
+
         
     },
     inputBox: {
@@ -337,6 +340,8 @@ const styles = StyleSheet.create({
         color: "#00366B",
         marginTop: ScaleFont(4),
         width: "87%",
+        textAlign:'left'
+
     },
     searchImage: {
         width: ScaleFont(14),

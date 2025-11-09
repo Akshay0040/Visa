@@ -94,6 +94,7 @@ const styles = StyleSheet.create({
     color: '#00366B',
     fontFamily: Fonts.PoppinsMedium,
     paddingHorizontal: ScaleFont(16),
+    textAlign:'left'
   },
   docItem: {
     flexDirection: 'row',
@@ -111,11 +112,13 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     color: '#00366B',
     fontFamily: Fonts.PoppinsMedium,
+     textAlign:'left'
   },
   docDesc: {
     fontSize: ScaleFont(12),
     color: '#54595E',
     fontFamily: Fonts.PoppinsRegular,
+     textAlign:'left'
   },
   viewAllContainer: {
     backgroundColor: '#E6F2FF4D',

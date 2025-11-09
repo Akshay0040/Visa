@@ -7,7 +7,6 @@ import {
   Image,
   Alert,
   Platform,
-  PermissionsAndroid,
   ScrollView,
 } from 'react-native';
 import * as DocumentPicker from '@react-native-documents/picker';
@@ -15,7 +14,8 @@ import { launchCamera, MediaType } from 'react-native-image-picker';
 import { check, request, openSettings, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
-import { FieldConfig } from '../../../data/dmockApplicationData';
+import { FieldConfig } from '../../../data/mockApplicationData';
+import { requestStoragePermission, requestCameraPermission } from '../../../utils/permissions';
 
 interface DocumentsUploadStepProps {
   fields: FieldConfig[];
@@ -73,58 +73,11 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
 
 
 
-  const requestCameraPermission = async (): Promise<boolean> => {
-    try {
-      if (Platform.OS === 'android') {
-        const hasPermission = await PermissionsAndroid.check(
-          PermissionsAndroid.PERMISSIONS.CAMERA
-        );
-        
-        if (hasPermission) {
-          return true;
-        }
-
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.CAMERA,
-          {
-            title: 'Camera Permission',
-            message: 'This app needs access to camera to scan documents',
-            buttonNeutral: 'Ask Me Later',
-            buttonNegative: 'Cancel',
-            buttonPositive: 'OK',
-          }
-        );
-        return granted === PermissionsAndroid.RESULTS.GRANTED;
-      } else {
-        // iOS: Check current permission status first
-        console.log("Permis","checkResult")
-        const checkResult = await check(PERMISSIONS.IOS.CAMERA);
-        
-        
-        if (checkResult === RESULTS.GRANTED || checkResult === RESULTS.LIMITED) {
-          return true;
-        }
-        
-        // If blocked, user needs to go to settings
-        if (checkResult === RESULTS.BLOCKED) {
-          return false;
-        }
-        
-        // Request permission if not granted/blocked
-        const result = await request(PERMISSIONS.IOS.CAMERA);
-        return result === RESULTS.GRANTED || result === RESULTS.LIMITED;
-      }
-    } catch (error) {
-      console.error('Error requesting camera permission:', error);
-      return false;
-    }
-  };
-
   const requestPhotoLibraryPermission = async (): Promise<boolean> => {
     try {
       if (Platform.OS === 'android') {
-        // Android handles this through document picker
-        return true;
+        // Request storage/media permission for Android
+        return await requestStoragePermission();
       } else {
         // iOS: Check current permission status first
         const checkResult = await check(PERMISSIONS.IOS.PHOTO_LIBRARY);
@@ -135,6 +88,17 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
         
         // If blocked, user needs to go to settings
         if (checkResult === RESULTS.BLOCKED) {
+          Alert.alert(
+            'Permission Required',
+            'Photo library permission is required. Please grant permission in Settings.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              {
+                text: 'Open Settings',
+                onPress: () => openSettings(),
+              },
+            ]
+          );
           return false;
         }
         
@@ -152,21 +116,32 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
     try {
       console.log('Starting file upload process for field:', fieldId);
       
-      // Note: Document picker on iOS doesn't require photo library permission
-      // as it uses UIDocumentPickerViewController which handles permissions internally
-      // However, we can optionally request it for better user experience
-      
-      const pickerOptions: any = {
-        type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
-        allowMultiSelection: false,
-      };
-      
-      // iOS-specific options
-      if (Platform.OS === 'ios') {
-        pickerOptions.copyTo = 'cachesDirectory'; // Copy file to cache directory for better access
+      // Request storage/media permission before accessing files (Android only)
+      // Note: On iOS, document picker handles permissions internally via UIDocumentPickerViewController
+      // Requesting photo library permission before opening picker can interfere with file selection
+      if (Platform.OS === 'android') {
+        const hasPermission = await requestStoragePermission();
+        if (!hasPermission) {
+          Alert.alert(
+            'Permission Required',
+            'Storage permission is required to select files. Please grant permission in Settings.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              {
+                text: 'Open Settings',
+                onPress: () => openSettings(),
+              },
+            ]
+          );
+          return;
+        }
       }
       
-      const result = await DocumentPicker.pick(pickerOptions);
+      // Use the same approach as AddPassportStep which works on iOS
+      const result = await DocumentPicker.pick({
+        type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
+        allowMultiSelection: false,
+      });
 
       console.log('Document picker result:', result);
 
@@ -178,7 +153,7 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
           fieldId,
           type: file.type?.includes('pdf') ? 'pdf' : 'image',
           name: file.name || 'document',
-          uri: file.fileCopyUri || file.uri, // Use fileCopyUri on iOS if available
+          uri: file.uri,
           size: file.size || undefined,
         };
 
@@ -214,8 +189,15 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
         Alert.alert(
           'Permission Required',
           Platform.OS === 'ios' 
-            ? 'Photo library permission is required. Please grant permission in Settings > MusafirVisa > Photos.'
-            : 'Please grant storage permission in your device settings to select files.'
+            ? 'Photo library permission is required. Please grant permission in Settings.'
+            : 'Storage permission is required to select files. Please grant permission in Settings.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            {
+              text: 'Open Settings',
+              onPress: () => openSettings(),
+            },
+          ]
         );
         return;
       }
@@ -236,7 +218,7 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
       if (!hasPermission) {
         Alert.alert(
           'Permission Required',
-          'Camera permission is required to scan documents. Please grant camera permission in your device settings.',
+          'Camera permission is required to scan documents. Please grant camera permission in Settings.',
           [
             {
               text: 'Cancel',

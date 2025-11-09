@@ -82,6 +82,7 @@ const ApplicationScreen: React.FC = () => {
     })();
   }, []);
 
+
   // ✅ Track if we came from login flow
   // useFocusEffect(
   //   useCallback(() => {
@@ -131,30 +132,129 @@ const ApplicationScreen: React.FC = () => {
   const loadApplicationConfig = useCallback(async () => {
     try {
       setIsLoading(true);
+      
+      // ✅ FIRST: Check if step1Completed exists in AsyncStorage (before any clearing logic)
+      let step1CompletedExists = false;
+      try {
+        step1CompletedExists = (await AsyncStorage.getItem('step1Completed')) === 'true';
+      } catch (error) {
+        // Ignore errors
+      }
+      
+      // ✅ Check if we're coming from login screen (to preserve step1Completed)
+      // Use both navigation state AND the goingToLogin flag for reliability
+      const state = navigation.getState();
+      let isComingFromLogin = false;
+      let goingToLoginFlag = false;
+      
+      // Check the goingToLogin flag first (most reliable)
+      try {
+        goingToLoginFlag = (await AsyncStorage.getItem('goingToLogin')) === 'true';
+      } catch (error) {
+        // Ignore errors
+      }
+      
+      if (state?.routes) {
+        // Check ALL routes in the stack, not just the previous one
+        // This is more reliable as navigation might go through multiple screens
+        const loginScreenNames = ['VerificationScreen', 'OTPVerificationScreen', 'LoginDetails', 'LoginMainScreen'];
+        
+        // Check if any route before current index is a login screen
+        for (let i = 0; i < state.index && i < state.routes.length; i++) {
+          const route = state.routes[i];
+          if (loginScreenNames.includes(route.name)) {
+            isComingFromLogin = true;
+            break;
+          }
+        }
+        
+        // Also check the previous route directly (most common case)
+        if (!isComingFromLogin && state.index > 0) {
+          const previousRoute = state.routes[state.index - 1];
+          if (loginScreenNames.includes(previousRoute.name)) {
+            isComingFromLogin = true;
+          }
+        }
+      }
+      
+      // ✅ Combine both checks: if goingToLogin flag exists OR navigation state shows login, we're coming from login
+      const isReturningFromLogin = goingToLoginFlag || isComingFromLogin;
+
+      // ✅ Check if user previously reached review screen
+      let reachedReviewScreen = false;
+      try {
+        reachedReviewScreen = (await AsyncStorage.getItem('reachedReviewScreen')) === 'true';
+      } catch (error) {
+        // Ignore errors
+      }
+
       const config = await ApplicationService.getApplicationConfig();
       // ✅ Always sort by stepNumber before using
       config.steps = [...config.steps].sort(
         (a, b) => a.stepNumber - b.stepNumber,
       );
 
-      // ✅ Check if step 1 is completed from AsyncStorage
-      try {
-        const step1Completed = await AsyncStorage.getItem('step1Completed');
-        if (step1Completed === 'true') {
+      // ✅ Logic for step1Completed:
+      // 1. If returning from login AND step1Completed exists → preserve it (continue from step 2)
+      // 2. If user reached review screen and NOT returning from login → clear step1Completed (start fresh from step 1)
+      // 3. If NOT returning from login → clear step1Completed (start fresh from step 1)
+      // 4. If editing/adding mode → preserve step1Completed
+      
+      if (flowMode === 'normal') {
+        if (isReturningFromLogin && step1CompletedExists) {
+          // ✅ Returning from login AND step1Completed exists: preserve it to continue from step 2
+          // Clear the goingToLogin flag since we've detected the return
+          try {
+            await AsyncStorage.removeItem('goingToLogin');
+            await AsyncStorage.removeItem('reachedReviewScreen');
+          } catch (error) {
+            // Ignore errors
+          }
+          // ✅ Mark step 1 as completed in config so we continue from step 2
+          const step1 = config.steps.find(s => s.id === 1);
+          if (step1) {
+            step1.isCompleted = true;
+            step1.progressPercentage = 100;
+          }
+        } else {
+          // ✅ NOT returning from login OR step1Completed doesn't exist: clear step1Completed to start fresh from step 1
+          // This handles:
+          // - New application start
+          // - Returning after reaching review screen
+          // - Any other navigation that's not from login
+          try {
+            await AsyncStorage.removeItem('step1Completed');
+            await AsyncStorage.removeItem('step1FormData');
+            await AsyncStorage.removeItem('goingToLogin'); // Clear flag if it exists
+            // Clear review screen flag if it exists
+            if (reachedReviewScreen) {
+              await AsyncStorage.removeItem('reachedReviewScreen');
+            }
+          } catch (error) {
+            // Ignore errors
+          }
+          // ✅ Ensure step 1 is not marked as completed
+          const step1 = config.steps.find(s => s.id === 1);
+          if (step1) {
+            step1.isCompleted = false;
+            step1.progressPercentage = 0;
+          }
+        }
+      } else {
+        // ✅ Editing/adding mode: preserve step1Completed if it exists
+        if (step1CompletedExists) {
           const step1 = config.steps.find(s => s.id === 1);
           if (step1) {
             step1.isCompleted = true;
             step1.progressPercentage = 100;
           }
         }
-      } catch (error) {
       }
 
       // ✅ Pick the first available step based on stepNumber
       const currentStep =
         config.steps.find(step => step.isAvailable && !step.isCompleted) ||
         config.steps[0];
-
 
         setApplicationConfig(config);
         setCurrentStepData(currentStep);
@@ -351,7 +451,8 @@ const ApplicationScreen: React.FC = () => {
       } finally {
         setIsLoading(false);
       }
-    }, [handleShowToast]);
+    }, [handleShowToast, flowMode, navigation]);
+
 
   // Load on mount
   useEffect(() => {
@@ -379,6 +480,19 @@ const ApplicationScreen: React.FC = () => {
       setIsTermsModalVisible(false);
     }
   }, [currentStepData, currentScreen, isTermsAccepted]);
+
+  // ✅ Set flag when user reaches review screen (application-review)
+  useEffect(() => {
+    (async () => {
+      if (currentScreen && currentScreen.id === 'application-review' && flowMode === 'normal') {
+        try {
+          await AsyncStorage.setItem('reachedReviewScreen', 'true');
+        } catch (error) {
+          // Ignore errors
+        }
+      }
+    })();
+  }, [currentScreen, flowMode]);
 
 
   // Calculate progress based on required fields only whenever form data or screen changes
@@ -806,6 +920,8 @@ const ApplicationScreen: React.FC = () => {
               try {
                 await AsyncStorage.setItem('step1Completed', 'true');
                 await AsyncStorage.setItem('step1FormData', JSON.stringify(formData));
+                // ✅ Set flag to indicate we're going to login (so we know to continue from step 2 when returning)
+                await AsyncStorage.setItem('goingToLogin', 'true');
               } catch (error) {
               }
             }
@@ -832,6 +948,8 @@ const ApplicationScreen: React.FC = () => {
             try {
               await AsyncStorage.setItem('step1Completed', 'true');
               await AsyncStorage.setItem('step1FormData', JSON.stringify(formData));
+              // ✅ Set flag to indicate we're going to login (so we know to continue from step 2 when returning)
+              await AsyncStorage.setItem('goingToLogin', 'true');
             } catch (error) {
             }
           }
@@ -1090,7 +1208,15 @@ const ApplicationScreen: React.FC = () => {
           }
         }
 
-       
+        // ✅ If user reaches review step (step 4), set flag so we know they completed the application
+        // This flag will be used to reset step1Completed when they come back for a new application
+        if (nextStep.id === 4 && flowMode === 'normal') {
+          try {
+            await AsyncStorage.setItem('reachedReviewScreen', 'true');
+          } catch (error) {
+            // Ignore errors
+          }
+        }
 
         setCurrentStepData(nextStep);
         const firstScreen = nextStep.screens[nextStep.currentScreenIndex || 0];

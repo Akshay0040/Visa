@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Image, StyleSheet, View, Text, TouchableOpacity, I18nManager } from "react-native";
+import { Image, StyleSheet, View, Text, TouchableOpacity, I18nManager, Modal, ActivityIndicator } from "react-native";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import NationalityResidencyModal from "./NationalityResidencyModal";
@@ -28,6 +28,7 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
   const [langVisible, setLangVisible] = useState(false);
   const [showDestinationModal, setShowDestinationModal] = useState(false);
   const [countries, setCountries] = useState<Destination[]>([]);
+  const [isRestarting, setIsRestarting] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   
   useEffect(() => {
@@ -41,6 +42,7 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
 
     loadResidencyFlag();
   }, []);
+
 
   useEffect(() => {
     // Only fetch countries when scrolled (for search functionality)
@@ -75,26 +77,39 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
     const locale = lng === 'ar' ? 'ar-AE' : 'en-US';
 
     if (i18n.language !== lng) {
+      try {
+        // Show loading overlay immediately
+        setIsRestarting(true);
+        setLangVisible(false);
 
-      // Save language to AsyncStorage first
-      await AsyncStorage.setItem('appLanguage', lng);
-      await AsyncStorage.setItem('apiLanguage', locale);
+        // Set flag in AsyncStorage to indicate restart is in progress
+        await AsyncStorage.setItem('isRestarting', 'true');
 
-      // Update RTL settings - MUST be set before restart
-      const isRTL = lng === "ar";
-      I18nManager.allowRTL(isRTL);
-      I18nManager.forceRTL(isRTL);
+        // Save language to AsyncStorage first
+        await AsyncStorage.setItem('appLanguage', lng);
+        await AsyncStorage.setItem('apiLanguage', locale);
 
-      // Change i18n language
-      await i18n.changeLanguage(lng);
+        // Update RTL settings - MUST be set before restart
+        const isRTL = lng === "ar";
+        I18nManager.allowRTL(isRTL);
+        I18nManager.forceRTL(isRTL);
 
-      // Reload app to apply RTL changes
-      // Note: For full app restart, consider installing: npm install react-native-restart
-      // and use: import RNRestart from 'react-native-restart'; 
-      RNRestart.restart();
-      // DevSettings.reload();
+        // Change i18n language
+        await i18n.changeLanguage(lng);
+
+        // Small delay to ensure loading screen is visible
+        await new Promise<void>(resolve => setTimeout(() => resolve(), 300));
+
+        // Reload app to apply RTL changes
+        RNRestart.restart();
+      } catch (error) {
+        console.error('Error changing language:', error);
+        setIsRestarting(false);
+        await AsyncStorage.removeItem('isRestarting');
+      }
+    } else {
+      setLangVisible(false);
     }
-    setLangVisible(false);
   };
 
   return (
@@ -219,6 +234,20 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
           isRequestDestination={false}
         />
       )}
+
+      {/* Restart Loading Overlay */}
+      <Modal
+        visible={isRestarting}
+        transparent={true}
+        animationType="fade"
+      >
+        <View style={styles.restartOverlay}>
+          <View style={styles.restartContent}>
+            <ActivityIndicator size="large" color="#0087FA" />
+            <Text style={styles.restartText}>Changing language...</Text>
+          </View>
+        </View>
+      </Modal>
     </>
   );
 }
@@ -322,5 +351,21 @@ const styles = StyleSheet.create({
   searchIcon: {
     width: ScaleFont(16),
     height: ScaleFont(16),
+  },
+  restartOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  restartContent: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  restartText: {
+    marginTop: ScaleFont(16),
+    fontSize: ScaleFont(16),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#00366B',
   },
 });

@@ -7,12 +7,12 @@ import {
   Image,
   Alert,
   Platform,
-  PermissionsAndroid,
   ActivityIndicator,
 } from 'react-native';
 import * as DocumentPicker from '@react-native-documents/picker';
-import { request, PERMISSIONS, RESULTS } from 'react-native-permissions';
+import { openSettings } from 'react-native-permissions';
 import DocumentScanner from 'react-native-document-scanner-plugin';
+import { requestStoragePermission, requestCameraPermission } from '../../../utils/permissions';
 // Try to import TextRecognition, but handle if it's not linked
 let TextRecognition: any = null;
 try {
@@ -78,36 +78,6 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
   }, [initialValues]);
   const [isVerifying, setIsVerifying] = useState(false);
 
-  const requestCameraPermission = async (): Promise<boolean> => {
-    try {
-      if (Platform.OS === 'android') {
-        const hasPermission = await PermissionsAndroid.check(
-          PermissionsAndroid.PERMISSIONS.CAMERA,
-        );
-
-        if (hasPermission) {
-          return true;
-        }
-
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.CAMERA,
-          {
-            title: 'Camera Permission',
-            message: 'This app needs access to camera to scan passport',
-            buttonNeutral: 'Ask Me Later',
-            buttonNegative: 'Cancel',
-            buttonPositive: 'OK',
-          },
-        );
-        return granted === PermissionsAndroid.RESULTS.GRANTED;
-      } else {
-        const result = await request(PERMISSIONS.IOS.CAMERA);
-        return result === RESULTS.GRANTED;
-      }
-    } catch (error) {
-      return false;
-    }
-  };
 
   // Verify if the scanned document is a passport
   // Returns: true if passport, false if not passport, null if OCR unavailable
@@ -469,6 +439,24 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
 
   const handleUploadFromDevice = async () => {
     try {
+      // Request storage/media permission before accessing files (Android)
+      if (Platform.OS === 'android') {
+        const hasPermission = await requestStoragePermission();
+        if (!hasPermission) {
+          Alert.alert(
+            'Permission Required',
+            'Storage permission is required to select files. Please grant permission in Settings.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              {
+                text: 'Open Settings',
+                onPress: () => openSettings(),
+              },
+            ]
+          );
+          return;
+        }
+      }
 
       const result = await DocumentPicker.pick({
         type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
@@ -621,7 +609,16 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         if (errorMessage && errorMessage.includes('permission')) {
           Alert.alert(
             'Permission Required',
-            'Please grant storage permission in your device settings to select files.',
+            Platform.OS === 'ios'
+              ? 'Photo library permission is required. Please grant permission in Settings.'
+              : 'Storage permission is required to select files. Please grant permission in Settings.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              {
+                text: 'Open Settings',
+                onPress: () => openSettings(),
+              },
+            ]
           );
           return;
         }
@@ -639,7 +636,14 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
       if (!hasPermission) {
         Alert.alert(
           'Permission Required',
-          'Camera permission is required to scan passport. Please grant camera permission in your device settings.',
+          'Camera permission is required to scan passport. Please grant camera permission in Settings.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            {
+              text: 'Open Settings',
+              onPress: () => openSettings(),
+            },
+          ]
         );
         return;
       }
