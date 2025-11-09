@@ -14,6 +14,7 @@ const FooterSection: React.FC<Props> = ({ data }) => {
 const { t } = useTranslation();
   const handleMusafirPress = () => {
     Linking.openURL('https://in.musafir.com/').catch(err =>
+      console.error("Couldn't open Musafir link", err),
     );
   };
 
