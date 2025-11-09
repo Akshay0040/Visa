@@ -6,6 +6,7 @@ import {
   Image,
   TextInput,
   TouchableOpacity,
+  I18nManager,
 } from 'react-native';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
@@ -360,7 +361,7 @@ const ReviewPassportStep: React.FC<Props> = ({
             ]}
           >
             <TextInput
-              style={styles.textInput}
+              style={[styles.textInput, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}
               value={details.fullName}
               onChangeText={v => setField('fullName', v)}
               onBlur={() => handleBlur('fullName')}
@@ -423,7 +424,7 @@ const ReviewPassportStep: React.FC<Props> = ({
             ]}
           >
             <TextInput
-              style={styles.textInput}
+              style={[styles.textInput, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}
               value={details.passportNumber}
               onChangeText={v => setField('passportNumber', v)}
               onBlur={() => handleBlur('passportNumber')}
@@ -452,7 +453,7 @@ const ReviewPassportStep: React.FC<Props> = ({
               {details.passportExpiry || t('review_passport_select_expiry')}
             </Text> */}
             <TextInput
-              style={styles.textInput}
+              style={[styles.textInput, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}
               value={details.passportExpiry}
               editable={false}
               placeholder="Select expiry date"
@@ -482,7 +483,7 @@ const ReviewPassportStep: React.FC<Props> = ({
               {details.dateOfBirth || t('review_passport_select_dob')}
             </Text> */}
             <TextInput
-              style={styles.textInput}
+              style={[styles.textInput, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}
               value={details.dateOfBirth}
               editable={false}
               placeholder="Select date of birth"

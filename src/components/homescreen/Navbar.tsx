@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Image, StyleSheet, View, Text, TouchableOpacity, I18nManager, Modal, ActivityIndicator } from "react-native";
+import { Image, StyleSheet, View, Text, TouchableOpacity, I18nManager, Modal, ActivityIndicator, Pressable, Dimensions } from "react-native";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import NationalityResidencyModal from "./NationalityResidencyModal";
@@ -136,14 +136,28 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
                 </TouchableOpacity>
 
                 {langVisible && (
-                  <View style={styles.langDropdown}>
-                    <TouchableOpacity onPress={() => changeLanguages("en")} style={styles.langOption}>
-                      <Text>English</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => changeLanguages("ar")} style={styles.langOption}>
-                      <Text>العربية</Text>
-                    </TouchableOpacity>
-                  </View>
+                  <>
+                    <Pressable 
+                      style={[
+                        styles.dropdownBackdrop,
+                        {
+                          top: -Dimensions.get('window').height,
+                          left: -Dimensions.get('window').width,
+                          width: Dimensions.get('window').width * 3,
+                          height: Dimensions.get('window').height * 3,
+                        }
+                      ]}
+                      onPress={() => setLangVisible(false)}
+                    />
+                    <View style={styles.langDropdown}>
+                      <TouchableOpacity onPress={() => changeLanguages("en")} style={styles.langOption}>
+                        <Text>English</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={() => changeLanguages("ar")} style={styles.langOption}>
+                        <Text>العربية</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </>
                 )}
               </View>
               <TouchableOpacity
@@ -168,14 +182,28 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
               </TouchableOpacity>
 
               {langVisible && (
-                <View style={styles.langDropdown}>
-                  <TouchableOpacity onPress={() => changeLanguages("en")} style={styles.langOption}>
-                    <Text>English</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => changeLanguages("ar")} style={styles.langOption}>
-                    <Text>العربية</Text>
-                  </TouchableOpacity>
-                </View>
+                <>
+                  <Pressable 
+                    style={[
+                      styles.dropdownBackdrop,
+                      {
+                        top: -Dimensions.get('window').height,
+                        left: -Dimensions.get('window').width,
+                        width: Dimensions.get('window').width * 3,
+                        height: Dimensions.get('window').height * 3,
+                      }
+                    ]}
+                    onPress={() => setLangVisible(false)}
+                  />
+                  <View style={styles.langDropdown}>
+                    <TouchableOpacity onPress={() => changeLanguages("en")} style={styles.langOption}>
+                      <Text>English</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => changeLanguages("ar")} style={styles.langOption}>
+                      <Text>العربية</Text>
+                    </TouchableOpacity>
+                  </View>
+                </>
               )}
             </View>
           )}
@@ -268,6 +296,10 @@ const styles = StyleSheet.create({
   langText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
+  },
+  dropdownBackdrop: {
+    position: "absolute",
+    zIndex: 9,
   },
   langDropdown: {
     position: "absolute",

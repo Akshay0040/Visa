@@ -8,6 +8,28 @@ const API_BASE_URL = "https://jettvisa.qa.api.musafirbiz.com/api/";
 //UAT
 // const API_BASE_URL = "https://jettvisa.uat.api.musafirbiz.com/api/";
 
+/**
+ * SECURITY NOTE: TLS Pinning for Production
+ * 
+ * All API endpoints are using HTTPS (verified).
+ * Consider implementing TLS/SSL certificate pinning for production builds to prevent
+ * man-in-the-middle attacks. This can be done using libraries like:
+ * - react-native-ssl-pinning
+ * - Or native implementations in iOS (TrustKit) and Android (Certificate Pinning)
+ * 
+ * TLS pinning ensures that the app only communicates with servers that present
+ * a known, trusted certificate, providing an additional layer of security.
+ */
+
+// Runtime validation: Ensure API_BASE_URL always uses HTTPS
+// This prevents accidental HTTP usage which would be blocked by iOS with NSAllowsArbitraryLoads = false
+if (!API_BASE_URL.startsWith('https://')) {
+    throw new Error(
+        `SECURITY ERROR: API_BASE_URL must use HTTPS. Current value: ${API_BASE_URL}. ` +
+        `iOS requires HTTPS when NSAllowsArbitraryLoads is set to false.`
+    );
+}
+
 const MAX_RETRIES = 3;
 
 class ApiService {
@@ -60,8 +82,19 @@ class ApiService {
 
         for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
             try {
+                const fullUrl = `${API_BASE_URL}${finalEndpoint}`;
+                
+                // Security check: Ensure all API URLs use HTTPS
+                // This is critical when NSAllowsArbitraryLoads = false on iOS
+                if (!fullUrl.startsWith('https://')) {
+                    throw new Error(
+                        `SECURITY ERROR: API request URL must use HTTPS. URL: ${fullUrl}. ` +
+                        `This will be blocked by iOS with NSAllowsArbitraryLoads = false.`
+                    );
+                }
+                
                 const config: AxiosRequestConfig = {
-                    url: `${API_BASE_URL}${finalEndpoint}`,
+                    url: fullUrl,
                     method,
                     data: method !== "GET" && method !== "DELETE" ? payload : undefined,
                     params: method === "GET" ? payload : undefined,

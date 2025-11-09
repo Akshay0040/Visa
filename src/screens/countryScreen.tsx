@@ -23,13 +23,16 @@ import StickyApplyNowBar from '../components/homescreen/StickyApplyNowBar';
 import HowToGetVisaSection from '../components/homescreen/HowToGetVisaSection';
 import WhatWillYouGetSection from '../components/homescreen/WhatWillYouGetSection';
 import CompanyHighlight from '../components/homescreen/CompanyHighlight';
-import { useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigations/AppNavigator';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const CountryScreen: React.FC = () => {
   const { t } = useTranslation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const [data, setData] = useState<VisaInfo | null>(null);
   const [loading, setLoading] = useState(true);
@@ -284,6 +287,8 @@ const CountryScreen: React.FC = () => {
   ];
 
   const handleComparePress = () => {
+    navigation.navigate("CompareVisaScreen")
+
   };
 
   const futureDate = new Date();

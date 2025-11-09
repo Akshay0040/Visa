@@ -1175,8 +1175,6 @@ const ApplicationScreen: React.FC = () => {
         );
         setCurrentProgress(nextScreenProgress);
         
-        // ✅ Progress will also be recalculated automatically by useEffect when formData/currentScreen changes
-        handleShowToast('Moving to next section', 'info');
         return;
       }
 
@@ -2204,7 +2202,7 @@ const ApplicationScreen: React.FC = () => {
                 onPress={handleNextPress}
                 disabled={!isNextEnabled}
               >
-                <Text style={styles.nextButtonEditText}>{t("Next")}</Text>
+                <Text style={styles.nextButtonEditText}>{t("next")}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.skipToPaymentButton}
@@ -2231,7 +2229,7 @@ const ApplicationScreen: React.FC = () => {
             <ApplicationFooter
               onNextPress={handleNextPress}
               isNextEnabled={isNextEnabled}
-              nextButtonText="Next"
+              nextButtonText={t('next')}
             />
           )}
         </View>

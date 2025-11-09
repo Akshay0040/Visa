@@ -6,10 +6,12 @@ import {
   TouchableOpacity,
   Platform,
   Image,
+  I18nManager,
 } from 'react-native';
 import { CircularProgress } from 'react-native-circular-progress';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
+import { t } from 'i18next';
 
 interface ApplicationHeaderProps {
   countryName: string;
@@ -42,13 +44,13 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
         <TouchableOpacity onPress={onBackPress} activeOpacity={0.7}>
           <Image
             source={require('../../assets/back_arrow_black.png')}
-            style={styles.backArrow}
+            style={[styles.backArrow, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
           />
         </TouchableOpacity>
 
         {/* Application Title */}
         <Text style={styles.applicationTitle}>
-          Application for {countryName} visa
+          {t('application_for')} {countryName} {t('visa')}
         </Text>
       </View>
 
@@ -65,9 +67,10 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
             lineCap="round"
           >
             {() => (
-              <View style={styles.stepTextContainer}>
-                <Text style={styles.stepNumber}>{currentStep}</Text>
-                <Text style={styles.stepCount}>/{totalSteps}</Text>
+              <View style={[styles.stepTextContainer, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}>
+                <Text style={[styles.stepNumber, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}>{currentStep}</Text>
+                <Text style={[styles.stepCount, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}>/</Text>
+                <Text style={[styles.stepCount, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}>{totalSteps}</Text>
               </View>
             )}
           </CircularProgress>

@@ -41,6 +41,7 @@ const OnBoardingScreen: React.FC = () => {
             try {
                 const result: any = await ApiService.request("countries/all", "", "GET");
                 if (result?.response && Array.isArray(result.response)) {
+                    console.log("API12",result?.response )
                     const mapped = result.response.map((item: any) => ({
                         id: item.id || item.isoCode || Math.random().toString(),
                         nationality: item.nationality || "",
@@ -82,6 +83,7 @@ const OnBoardingScreen: React.FC = () => {
                 const geoResult: any = await ApiService.request(`geoip?ip=${userIp}`, "", "GET");
 
                 const response = geoResult?.response;
+                console.log("API",response)
 
                 if (response) {
                     const isoCode = response.countryIsoCode || "";

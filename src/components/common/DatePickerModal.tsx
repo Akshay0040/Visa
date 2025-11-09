@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
+  I18nManager,
 } from 'react-native';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -171,7 +172,7 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
                     }
                     style={[
                       styles.arrowImage,
-                      isDisabled && styles.arrowImageDisabled
+                      isDisabled && styles.arrowImageDisabled, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
                     ]}
                   />
                 );
