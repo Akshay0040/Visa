@@ -347,29 +347,27 @@ export default function TabSelector() {
             onClose={() => setShowDestinationModal(false)}
             onSelect={(country) => {
               setShowDestinationModal(false);
-
-              // ✅ Determine visaAvailable based on country
-              // Afghanistan: visaAvailable = true
-              // China: visaAvailable = false
-              // For other countries, default to true
+              
+              // ✅ Check if country is China or Afghanistan
               const countryName = (country.name || '').toLowerCase().trim();
               const countryCode = (country.code || '').toLowerCase().trim();
-
-              let visaAvailable = true; // default to true
-
-              // Check for Afghanistan (by name or code)
-              if (countryName.includes('afghanistan') || countryCode === 'af' || countryCode === 'afg') {
-                visaAvailable = true;
+              
+              const isAfghanistan = countryName.includes('afghanistan') || countryCode === 'af' || countryCode === 'afg';
+              const isChina = countryName.includes('china') || countryCode === 'cn' || countryCode === 'chn';
+              
+              // ✅ Only navigate to RequestCallbackScreen for China and Afghanistan
+              if (isAfghanistan || isChina) {
+                // Determine visaAvailable based on country
+                // Afghanistan: visaAvailable = true
+                // China: visaAvailable = false
+                const visaAvailable = isAfghanistan ? true : false;
+                
+                // Navigate to RequestCallbackScreen with visaAvailable prop
+                navigation.navigate("RequestCallbackScreen", { visaAvailable });
+              } else {
+                // ✅ For all other countries, navigate to CountryScreen as usual
+                navigation.navigate("CountryScreen", { selectedCountry: country });
               }
-              // Check for China (by name or code)
-              else if (countryName.includes('china') || countryCode === 'cn' || countryCode === 'chn') {
-                visaAvailable = false;
-              }
-              // For other countries, you can add more conditions here
-              // For now, default is true
-
-              // Navigate to RequestCallbackScreen with visaAvailable prop
-              navigation.navigate("RequestCallbackScreen", { visaAvailable });
             }}
             isRequestDestination={false}
           />

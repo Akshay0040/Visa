@@ -8,6 +8,7 @@ import {
   SafeAreaView,
   StatusBar,
   Image,
+  I18nManager,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -114,7 +115,7 @@ const AccountScreen: React.FC = () => {
                 resizeMode="cover"
               />
               <Text style={styles.nationalityResidencyText}>
-                {nationality.nationality || nationality.name} passport
+                {nationality.nationality || nationality.name} {t("passport")}
               </Text>
             </View>
           )}
@@ -129,7 +130,7 @@ const AccountScreen: React.FC = () => {
                 resizeMode="cover"
               />
               <Text style={styles.nationalityResidencyText}>
-                {residency.residency || residency.name} resident
+                {residency.residency || residency.name} {t("resident")}
               </Text>
             </View>
           )}
@@ -137,7 +138,7 @@ const AccountScreen: React.FC = () => {
       );
     }
     return item.subtitle ? (
-      <Text style={styles.menuItemSubtitle}>{item.subtitle}</Text>
+      <Text style={styles.menuItemSubtitle}>{t(item.subtitle)}</Text>
     ) : null;
   };
 
@@ -165,7 +166,9 @@ const AccountScreen: React.FC = () => {
         >
           <Image
             source={require('../assets/back_arrow.png')}
-            style={styles.backIcon}
+            // style={styles.backIcon}
+            style={[styles.backIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
+
           />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t("account_title")}</Text>
@@ -233,11 +236,15 @@ const AccountScreen: React.FC = () => {
                       />
                     </View>
                     <View style={styles.menuItemTextContainer}>
-                      <Text style={styles.menuItemTitle}>{item.title}</Text>
+                      <Text style={styles.menuItemTitle}>{t(item.title)}</Text>
                       {renderMenuItemSubtitle(item)}
                     </View>
                   </View>
-                  <Image source={require('../assets/right_chevron.png')} style={styles.rightChevron} />
+                  <Image source={require('../assets/right_chevron.png')}
+                  //  style={styles.rightChevron}
+                    style={[styles.rightChevron, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
+                    />
+
                 </TouchableOpacity>
               ))}
             </View>
@@ -291,11 +298,13 @@ const AccountScreen: React.FC = () => {
                       />
                     </View>
                     <View style={styles.menuItemTextContainer}>
-                      <Text style={styles.menuItemTitle}>{item.title}</Text>
+                      <Text style={styles.menuItemTitle}>{t(item.title)}</Text>
                       {renderMenuItemSubtitle(item)}
                     </View>
                   </View>
-                  <Image source={require('../assets/right_chevron.png')} style={styles.rightChevron} />
+                  <Image source={require('../assets/right_chevron.png')} 
+                  // style={styles.rightChevron} 
+                   style={[styles.rightChevron, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}/>
                 </TouchableOpacity>
               ))}
             </View>
@@ -308,13 +317,19 @@ const AccountScreen: React.FC = () => {
             style={styles.footerLink}
           >
             <Text style={styles.footerLinkText}>{t("big_terms_conditions")}</Text>
-            <Image source={require('../assets/right_chevron.png')} style={styles.rightChevron} />
+            <Image source={require('../assets/right_chevron.png')} 
+            // style={styles.rightChevron} 
+            style={[styles.rightChevron, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
+            />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.footerLink}
           >
             <Text style={styles.footerLinkText}>{t("big_privacy_policy")}</Text>
-            <Image source={require('../assets/right_chevron.png')} style={styles.rightChevron} />
+            <Image source={require('../assets/right_chevron.png')}
+            //  style={styles.rightChevron} 
+              style={[styles.rightChevron, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
+             />
           </TouchableOpacity>
           <Text style={styles.appVersion}>{t("app_version")} {appVersion}</Text>
         </View>
@@ -360,6 +375,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
+    textAlign:'left'
   },
   scrollView: {
     flex: 1,
@@ -558,11 +574,13 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
     marginBottom: ScaleFont(2),
+    textAlign:'left'
   },
   menuItemSubtitle: {
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
     color: '#9D9FA3',
+    textAlign:'left'
   },
   // Footer Links
   footerLinks: {

@@ -12,6 +12,7 @@ import {
     ScrollView,
     Image,
     Keyboard,
+    I18nManager,
 } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -298,7 +299,8 @@ const LoginScreen = () => {
                                 {/* <Text style={vStyles.backArrow}>←</Text> */}
                                 <Image
                                     source={require("../assets/back_arrow_black.png")}
-                                    style={styles.backarrowImage}
+                                    // style={styles.backarrowImage}
+                                    style={[styles.backarrowImage, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
                                     resizeMode="contain"
                                 />
                             </TouchableOpacity>

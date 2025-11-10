@@ -365,6 +365,7 @@ const styles = StyleSheet.create({
         fontSize: 14,
         color: '#ffffff',
         marginBottom: 4,
+        textAlign:'left'
     },
     price: {
         color: '#fff',

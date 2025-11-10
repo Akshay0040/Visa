@@ -397,7 +397,7 @@ const ReviewPassportStep: React.FC<Props> = ({
                 resizeMode="stretch"
               />
             )}
-            <Text style={[styles.textInput, { paddingVertical: 0 }]}>
+            <Text style={[styles.hg, { paddingVertical: 0 }]}>
               {details.nationality || t('review_passport_select_nationality')}
             </Text>
             <Image
@@ -581,6 +581,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
     color: '#07A654',
+   
   },
   formContainer: { width: '100%', marginBottom: ScaleFont(10) },
   fieldContainer: { marginBottom: ScaleFont(16) },
@@ -589,6 +590,8 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
     color: '#707478',
     marginBottom: ScaleFont(8),
+    textAlign:'left'
+    
   },
   inputContainer: {
     flexDirection: 'row',
@@ -611,6 +614,7 @@ const styles = StyleSheet.create({
     color: '#00366B',
     paddingVertical: 0,
     textAlignVertical: 'center',
+    
   },
   flagIcon: {
     width: ScaleFont(20),

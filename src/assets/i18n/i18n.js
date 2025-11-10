@@ -156,7 +156,6 @@ const setRTLLayout = (lang) => {
   // Always set RTL to ensure it's correct (don't check if it changed)
   I18nManager.allowRTL(isRTL);
   I18nManager.forceRTL(isRTL);
-  
 };
 
 const initI18n = async () => {

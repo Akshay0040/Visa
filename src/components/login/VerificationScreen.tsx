@@ -13,6 +13,7 @@ import {
   Dimensions,
   Image,
   FlatList,
+  I18nManager,
 } from 'react-native';
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -46,7 +47,8 @@ const VerificationHeader: React.FC<VerificationHeaderProps> = ({ onBack }) => {
         {/* <Text style={vStyles.backArrow}>←</Text> */}
         <Image
           source={require("../../assets/back_arrow_black.png")}
-          style={vStyles.backarrowImage}
+          // style={vStyles.backarrowImage}
+          style={[vStyles.backarrowImage, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
           resizeMode="contain"
         />
       </TouchableOpacity>

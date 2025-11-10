@@ -7,7 +7,7 @@ import {
   Image,
   Alert,
 } from 'react-native';
-import { pick } from '@react-native-documents/picker';
+import * as DocumentPicker from '@react-native-documents/picker';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { useTranslation } from 'react-i18next';
@@ -63,10 +63,11 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
   }, [existingFile]);
 
   const handleUpload = async () => {
+    // console.log("##Docuemt","akhsdghasd")
     try {
-      const result = await pick({
+      const result = await DocumentPicker.pick({
         allowMultiSelection: false,
-        type: ['image/*', 'application/pdf'],
+        type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
       });
 
       if (result && result[0]) {
