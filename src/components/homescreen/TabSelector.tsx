@@ -23,6 +23,9 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../navigations/AppNavigator";
 import { useTranslation } from 'react-i18next';
 
+
+
+
 type TabKey = 'destination' | 'visa' | 'date';
 
 export type Destination = {
@@ -42,6 +45,7 @@ interface VisaMode {
   Name: string;
   Description?: string;
   Url?: string;
+
 }
 
 type Props = {
@@ -51,6 +55,7 @@ type Props = {
   onClose: () => void;
   onSelect: (destination: Destination) => void;
 };
+
 
 
 export default function TabSelector() {
@@ -337,13 +342,34 @@ export default function TabSelector() {
           {/* ✅ Integrated with countries.response */}
           <SearchDestinationModal
             visible={showDestinationModal}
-            title={t('search_destination')}
+            title='Search destination'
             destinations={countries}
             onClose={() => setShowDestinationModal(false)}
             onSelect={(country) => {
-              // setSelectedCountry(country.name);
               setShowDestinationModal(false);
-              navigation.navigate("CountryScreen", { selectedCountry: country });
+
+              // ✅ Determine visaAvailable based on country
+              // Afghanistan: visaAvailable = true
+              // China: visaAvailable = false
+              // For other countries, default to true
+              const countryName = (country.name || '').toLowerCase().trim();
+              const countryCode = (country.code || '').toLowerCase().trim();
+
+              let visaAvailable = true; // default to true
+
+              // Check for Afghanistan (by name or code)
+              if (countryName.includes('afghanistan') || countryCode === 'af' || countryCode === 'afg') {
+                visaAvailable = true;
+              }
+              // Check for China (by name or code)
+              else if (countryName.includes('china') || countryCode === 'cn' || countryCode === 'chn') {
+                visaAvailable = false;
+              }
+              // For other countries, you can add more conditions here
+              // For now, default is true
+
+              // Navigate to RequestCallbackScreen with visaAvailable prop
+              navigation.navigate("RequestCallbackScreen", { visaAvailable });
             }}
             isRequestDestination={false}
           />
@@ -361,13 +387,13 @@ export default function TabSelector() {
           <View style={styles.visaChipsWrap}>
             {(() => {
               if (loading) {
-                return <Text>{t('loading')}</Text>;
+                return <Text>Loading...</Text>;
               }
 
               if (firstVisas.length === 0 && remainingVisas.length === 0) {
                 return (
                   <Text style={styles.noVisaText}>
-                    {t('unable_to_load_results')}
+                    Unable to load results. Please try again.
                   </Text>
                 );
               }

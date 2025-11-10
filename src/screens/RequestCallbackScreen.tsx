@@ -1,13 +1,20 @@
 import React, { useState } from "react";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Image, I18nManager } from "react-native";
+import { ScaleFont } from '../common/ScaleFonts';
+import { Fonts } from '../common/Fonts';
 import { useTranslation } from "react-i18next";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Image } from "react-native";
-import Icon from "react-native-vector-icons/Feather"; // ✅ install if not added
+import { useRoute, useNavigation, RouteProp } from "@react-navigation/native";
+import type { RootStackParamList } from "../navigations/AppNavigator";
 
 interface Props {
     visaAvailable: boolean;
 }
+type RequestCallbackScreenRouteProp = RouteProp<RootStackParamList, "RequestCallbackScreen">;
 
-const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
+const RequestCallbackScreen: React.FC = () => {
+    const route = useRoute<RequestCallbackScreenRouteProp>();
+    const navigation = useNavigation();
+    const visaAvailable = route.params?.visaAvailable ?? true; // Default to true if not provided
     const { t } = useTranslation();
     const [fullName, setFullName] = useState("");
     const [phone, setPhone] = useState("");
@@ -21,15 +28,15 @@ const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
 
             {/* ✅ FIXED HEADER */}
             <View style={styles.header}>
-                <TouchableOpacity 
-                style={styles.backBtn}>
+                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
                     <Image
                         source={require('../assets/arrow_left.png')}
-                        style={[styles.icon]} // apply color here
+                        // style={[styles.icon]} // apply color here
+                        style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
                     />
                 </TouchableOpacity>
 
-                <Text style={styles.screenTitle}>{t('request_a_call_back')}</Text>
+                <Text style={styles.screenTitle}>{t("Request a call back")}</Text>
             </View>
 
             {/* ✅ SCROLL CONTENT BELOW HEADER */}
@@ -37,77 +44,115 @@ const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
 
                 <Text style={styles.heading}>
                     {visaAvailable
-                        ? t('need_help_with_your_visa')
-                        : t('sorry_visa_not_available')}
+                        ? t("Need help with your visa?")
+                        : t("We're sorry, this visa isn’t available online yet")}
                 </Text>
 
                 <Text style={styles.subText}>
                     {visaAvailable
-                        ? t('share_details_team_will_guide')
-                        : t('share_details_experts_will_contact')}
+                        ? t("Share your details & our team will guide you with the next steps")
+                        : t("Share your details & our visa experts will contact you with alternate options or assist you with a manual experience")}
                 </Text>
 
                 {/* Full Name */}
-                <Text style={styles.inputLabel}>{t('full_name')}</Text>
+                <Text style={styles.inputLabel}>{t("Full name")}</Text>
                 <TextInput
                     style={styles.input}
-                    placeholder="Harsh Chaudhari"
-                    placeholderTextColor="#A8B3C6"
+                    placeholder={t("Full name")}
+                    placeholderTextColor="#B5B5B5"
                     value={fullName}
                     onChangeText={setFullName}
                 />
 
                 {/* Phone */}
-                <Text style={styles.inputLabel}>{t('phone_number')}</Text>
+                <Text style={styles.inputLabel}>{t("Phone number")}</Text>
                 <TextInput
                     style={styles.input}
-                    placeholder="+91"
-                    placeholderTextColor="#A8B3C6"
+                    placeholder={t("Phone number")}
+                    placeholderTextColor="#B5B5B5"
                     keyboardType="phone-pad"
                     value={phone}
                     onChangeText={setPhone}
                 />
 
                 {/* Email */}
-                <Text style={styles.inputLabel}>{t('email_id')}</Text>
+                <Text style={styles.inputLabel}>{t("Email ID")}</Text>
                 <TextInput
                     style={styles.input}
-                    placeholder="harsh@gmail.com"
-                    placeholderTextColor="#A8B3C6"
+                    placeholder={t("Email ID")}
+                    placeholderTextColor="#B5B5B5"
                     value={email}
                     onChangeText={setEmail}
                 />
 
                 {/* Help Message */}
-                <Text style={styles.inputLabel}>{t('tell_us_how_we_can_help')}</Text>
+                <Text style={styles.inputLabel}>{t("Tell us how we can help")}</Text>
                 <TextInput
                     style={styles.messageBox}
-                    placeholder={t('eg_need_help_applying')}
-                    placeholderTextColor="#A8B3C6"
+                    placeholder={t("Eg: Need help applying for schengen visa")}
+                    placeholderTextColor="#B5B5B5"
                     value={message}
                     onChangeText={setMessage}
                     multiline
                 />
 
                 {/* Terms */}
-                <TouchableOpacity
+                {/* <TouchableOpacity
                     style={styles.checkboxContainer}
                     onPress={() => setAgreeTerms(!agreeTerms)}
                 >
-                    <View style={[styles.checkbox, agreeTerms && styles.checkboxChecked]} />
+                    <View style={[styles.checkbox, agreeTerms && styles.checkboxChecked]} /> */}
+                <TouchableOpacity
+                    style={styles.modalCheckboxContainer}
+                    onPress={() => setAgreeTerms(!agreeTerms)}
+                >
+                    <View
+                        style={[
+                            styles.modalCheckbox,
+                            agreeTerms
+                                ? styles.modalCheckboxChecked
+                                : styles.modalCheckboxUnchecked,
+                        ]}
+                    >
+                        {agreeTerms && (
+                            <Image
+                                source={require('../assets/white_check.png')}
+                                style={styles.modalCheckmark}
+                            />
+                        )}
+                    </View>
                     <Text style={styles.checkboxText}>
-                        {t('i_have_read_accept_privacy_terms')}
+                        {t("I have read & accept the Privacy policy & Terms & conditions")}
                     </Text>
                 </TouchableOpacity>
 
                 {/* Subscribe */}
-                <TouchableOpacity
+                {/* <TouchableOpacity
                     style={styles.checkboxContainer}
                     onPress={() => setSubscribe(!subscribe)}
                 >
-                    <View style={[styles.checkbox, subscribe && styles.checkboxChecked]} />
+                    <View style={[styles.checkbox, subscribe && styles.checkboxChecked]} /> */}
+                <TouchableOpacity
+                    style={styles.modalCheckboxContainer}
+                    onPress={() => setSubscribe(!subscribe)}
+                >
+                    <View
+                        style={[
+                            styles.modalCheckbox,
+                            subscribe
+                                ? styles.modalCheckboxChecked
+                                : styles.modalCheckboxUnchecked,
+                        ]}
+                    >
+                        {subscribe && (
+                            <Image
+                                source={require('../assets/white_check.png')}
+                                style={styles.modalCheckmark}
+                            />
+                        )}
+                    </View>
                     <Text style={styles.checkboxText}>
-                        {t('send_me_visa_updates')}
+                        {t("Send me visa updates & travel deals by email (optional)")}
                     </Text>
                 </TouchableOpacity>
 
@@ -116,7 +161,7 @@ const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
                     style={[styles.button, !agreeTerms && styles.buttonDisabled]}
                     disabled={!agreeTerms}
                 >
-                    <Text style={styles.buttonText}>{t('request_a_call_back')}</Text>
+                    <Text style={styles.buttonText}>{t("Request a call back")}</Text>
                 </TouchableOpacity>
 
             </ScrollView>
@@ -136,89 +181,94 @@ const styles = StyleSheet.create({
     header: {
         flexDirection: "row",
         alignItems: "center",
-        paddingHorizontal: 20,
-        paddingVertical: 15,
-        marginTop: 30,
+        paddingHorizontal: ScaleFont(20),
+        paddingVertical: ScaleFont(15),
+        marginTop: ScaleFont(30),
     },
     icon: {
-        width: 24,
-        height: 24,
+        width: ScaleFont(24),
+        height: ScaleFont(24),
         tintColor: '#000000', // default color
     },
 
     backBtn: {
-        marginRight: 12,
+        marginRight: ScaleFont(12),
     },
 
     screenTitle: {
-        fontSize: 16,
-        fontWeight: "600",
-        color: "#00224F",
+        fontSize: ScaleFont(16),
+        color: "#000000",
+        fontFamily: Fonts.PoppinsMedium
     },
 
     scrollContent: {
-        paddingHorizontal: 20,
-        paddingBottom: 30,
+        paddingHorizontal: ScaleFont(20),
+        paddingBottom: ScaleFont(30),
     },
 
     heading: {
-        fontSize: 20,
-        fontWeight: "700",
-        color: "#00224F",
-        marginBottom: 6,
-        marginTop: 10,
+        fontSize: ScaleFont(18),
+        color: "#00366B",
+        marginBottom: ScaleFont(6),
+        marginTop: ScaleFont(10),
+        fontFamily: Fonts.PoppinsMedium
     },
 
     subText: {
-        fontSize: 13,
-        color: "#7B8BA3",
-        marginBottom: 20,
-        lineHeight: 18,
+        fontSize: ScaleFont(12),
+        color: "#00366B",
+        marginBottom: ScaleFont(10),
+        lineHeight: ScaleFont(18),
+        fontFamily: Fonts.PoppinsRegular
     },
 
     inputLabel: {
-        fontSize: 13,
-        fontWeight: "500",
-        color: "#5F6C85",
-        marginBottom: 6,
-        marginTop: 12,
+        fontSize: ScaleFont(14),
+        color: "#707478",
+        marginBottom: ScaleFont(6),
+        marginTop: ScaleFont(10),
+        fontFamily: Fonts.PoppinsRegular
     },
 
     input: {
-        borderWidth: 1,
-        borderColor: "#E8ECF1",
-        backgroundColor: "#F9FBFF",
-        borderRadius: 12,
-        padding: 14,
-        fontSize: 15,
-        color: "#002C77",
+        borderWidth: ScaleFont(2),
+        borderColor: "#F2F2F8",
+        backgroundColor: "#FFFFFF",
+        borderRadius: ScaleFont(14),
+        padding: ScaleFont(12),
+        fontSize: ScaleFont(14),
+        color: "#3F6B96",
+        fontFamily: Fonts.PoppinsRegular
     },
 
     messageBox: {
-        height: 100,
-        borderWidth: 1,
-        borderColor: "#E8ECF1",
-        backgroundColor: "#F9FBFF",
-        borderRadius: 12,
-        padding: 14,
-        fontSize: 15,
-        color: "#002C77",
+        height: ScaleFont(100),
+        borderWidth: ScaleFont(2),
+        borderColor: "#F2F2F8",
+        backgroundColor: "#FFFFFF",
+        borderRadius: ScaleFont(14),
+        padding: ScaleFont(12),
+        fontSize: (14),
+        color: "#3F6B96",
         textAlignVertical: "top",
+        marginBottom: ScaleFont(10),
+        fontFamily: Fonts.PoppinsRegular
     },
 
     checkboxContainer: {
         flexDirection: "row",
-        alignItems: "center",
-        marginVertical: 10,
+        alignItems: "flex-start",
+        marginVertical: ScaleFont(10),
     },
 
     checkbox: {
-        width: 20,
-        height: 20,
-        borderWidth: 1,
-        borderColor: "#607089",
-        borderRadius: 4,
-        marginRight: 10,
+        width: ScaleFont(16),
+        height: (16),
+        borderWidth: ScaleFont(1),
+        borderColor: "#EAEAEB",
+        borderRadius: ScaleFont(4),
+        marginRight: ScaleFont(10),
+        marginTop: ScaleFont(2),
     },
 
     checkboxChecked: {
@@ -227,27 +277,65 @@ const styles = StyleSheet.create({
     },
 
     checkboxText: {
-        fontSize: 13,
+        fontSize: ScaleFont(12),
         color: "#4A5878",
         flex: 1,
-        lineHeight: 18,
+        lineHeight: ScaleFont(18),
+        fontFamily: Fonts.PoppinsRegular
     },
 
     button: {
-        backgroundColor: "#007BFF",
-        paddingVertical: 15,
-        borderRadius: 12,
+        backgroundColor: "#0087FA",
+        paddingVertical: ScaleFont(15),
+        borderRadius: ScaleFont(10),
         alignItems: "center",
-        marginTop: 20,
+        marginTop: ScaleFont(20),
+        marginBottom: ScaleFont(10),
+        borderWidth: ScaleFont(1),
+        borderColor: "#0087FA",
+        borderBottomWidth: ScaleFont(6),
+        borderBottomColor: "#033c78d3"
+
     },
 
     buttonText: {
         color: "#FFFFFF",
-        fontSize: 15,
-        fontWeight: "600",
+        fontSize: ScaleFont(14),
+        fontFamily: Fonts.PoppinsMedium
     },
 
     buttonDisabled: {
         backgroundColor: "#B7C3D1",
-    }
+        borderColor: "#B7C3D1",
+        borderBottomWidth: ScaleFont(6),
+        borderBottomColor: "#8f9396ff"
+    },
+    modalCheckboxContainer: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        marginVertical: ScaleFont(10),
+    },
+    modalCheckbox: {
+        width: ScaleFont(16),
+        height: ScaleFont(16),
+        borderRadius: ScaleFont(4),
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: ScaleFont(10),
+        marginTop: ScaleFont(2),
+        borderWidth: ScaleFont(1),
+    },
+    modalCheckboxChecked: {
+        backgroundColor: '#0080FF',
+        borderColor: '#0080FF',
+    },
+    modalCheckboxUnchecked: {
+        backgroundColor: '#FFFFFF',
+        borderColor: '#EAEAEB',
+    },
+    modalCheckmark: {
+        width: ScaleFont(8),
+        height: ScaleFont(8),
+        resizeMode: 'contain',
+    },
 });
