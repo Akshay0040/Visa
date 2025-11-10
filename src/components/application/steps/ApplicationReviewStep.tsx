@@ -20,13 +20,27 @@ interface ApplicationReviewStepProps {
 }
 
 const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
-    travelers = [],
-    itinerary = {},
-    whyChooseMusafir = [],
+    travelers,
+    itinerary,
+    whyChooseMusafir,
     onAddTraveler,
     onEditTraveler
 }) => {
     const { t } = useTranslation();
+    const safeTravelers: Traveler[] = Array.isArray(travelers) ? travelers : [];
+    const safeItinerary = {
+        country: itinerary?.country ?? "",
+        visaType: itinerary?.visaType ?? "",
+        dates: itinerary?.dates ?? "",
+    };
+    const safeWhyChoose: any[] = Array.isArray(whyChooseMusafir) ? whyChooseMusafir : [];
+
+    const handleEditTraveler = (index: number) => {
+        if (onEditTraveler) {
+            onEditTraveler(index);
+        }
+    };
+
     // 🗓 Generate today's date dynamically
     const today = new Date();
 
@@ -46,25 +60,27 @@ const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
             {/* ✅ Visa guaranteed box */}
             <View style={styles.successBox}>
                 <Image source={require("../../../assets/product_icon.png")} style={styles.successIcon} />
-                <Text style={styles.successText}> {t("Visa guaranteed on")} {formattedDate}</Text>
+                <Text style={styles.successText}>
+                    {t("visa_guaranteed_on", { date: formattedDate })}
+                </Text>
             </View>
 
             {/* ✅ Traveler Section */}
             {/* ✅ Traveler Details Component */}
             <TravelerDetailsList
-                travelers={travelers}
-                onEditPress={onEditTraveler}
+                travelers={safeTravelers}
+                onEditPress={handleEditTraveler}
                 onAddTraveler={onAddTraveler}
             />
 
             {/* ✅ Travel Itinerary */}
             <TravelItineraryBox
-                country={itinerary.country}
-                visaType={itinerary.visaType}
-                dates={itinerary.dates}
+                country={safeItinerary.country}
+                visaType={safeItinerary.visaType}
+                dates={safeItinerary.dates}
             />
 
-            <WhyChooseReview items={whyChooseMusafir} />
+            <WhyChooseReview items={safeWhyChoose as any} />
 
         </View>
     );

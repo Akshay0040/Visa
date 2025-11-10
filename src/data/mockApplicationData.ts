@@ -1,4 +1,7 @@
 // Enhanced data models for fully dynamic application flow
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { TFunction } from 'i18next';
 
 export interface FieldConfig {
   id: string;
@@ -66,7 +69,7 @@ export interface ApplicationConfig {
 }
 
 // Enhanced mock data with dynamic screens and fields
-export const mockApplicationConfig: ApplicationConfig = {
+const baseMockApplicationConfig: ApplicationConfig = {
   applicationId: 'APP-2025-001',
   countryName: 'France',
   visaType: 'Tourist Visa',
@@ -369,6 +372,192 @@ export const mockApplicationConfig: ApplicationConfig = {
   },
 };
 
+let mockApplicationConfig: ApplicationConfig = JSON.parse(JSON.stringify(baseMockApplicationConfig));
+
+const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
+  const config = JSON.parse(JSON.stringify(baseMockApplicationConfig)) as ApplicationConfig;
+
+  config.countryName = t('country_france');
+  config.visaType = t('visa_type_tourist');
+
+  const step1 = config.steps.find(s => s.id === 1);
+  if (step1) {
+    step1.title = t('step_1_title');
+    step1.description = t('step_1_description');
+
+    const passportUpload = step1.screens.find(s => s.id === 'passport-upload');
+    if (passportUpload) {
+      passportUpload.title = t('screen_passport_upload_title');
+      passportUpload.description = t('screen_passport_upload_description');
+      passportUpload.successMessage = t('screen_passport_upload_success');
+      passportUpload.fields?.forEach(field => {
+        if (field.id === 'passport-file') {
+          field.label = t('field_passport_document_label');
+          if (field.validation) {
+            field.validation.customMessage = t('field_passport_document_validation');
+          }
+        }
+      });
+    }
+
+    const passportReview = step1.screens.find(s => s.id === 'passport-review');
+    if (passportReview) {
+      passportReview.title = t('screen_passport_review_title');
+      passportReview.description = t('screen_passport_review_description');
+      passportReview.fields?.forEach(field => {
+        switch (field.id) {
+          case 'fullName':
+            field.label = t('field_full_name_label');
+            field.placeholder = t('field_full_name_placeholder');
+            if (field.validation) {
+              field.validation.customMessage = t('field_full_name_validation');
+            }
+            break;
+          case 'nationality':
+            field.label = t('field_nationality_label');
+            field.placeholder = t('field_nationality_placeholder');
+            break;
+          case 'passportNumber':
+            field.label = t('field_passport_number_label');
+            field.placeholder = t('field_passport_number_placeholder');
+            if (field.validation) {
+              field.validation.customMessage = t('field_passport_number_validation');
+            }
+            break;
+          case 'passportExpiry':
+            field.label = t('field_passport_expiry_label');
+            field.placeholder = t('field_passport_expiry_placeholder');
+            break;
+          case 'dateOfBirth':
+            field.label = t('field_date_of_birth_label');
+            field.placeholder = t('field_date_of_birth_placeholder');
+            break;
+          default:
+            break;
+        }
+      });
+    }
+  }
+
+  const step2 = config.steps.find(s => s.id === 2);
+  if (step2) {
+    step2.title = t('step_2_title');
+    step2.description = t('step_2_description');
+    const documentsUpload = step2.screens.find(s => s.id === 'documents-upload');
+    if (documentsUpload) {
+      documentsUpload.title = t('screen_documents_upload_title');
+      documentsUpload.description = t('screen_documents_upload_description');
+      documentsUpload.fields?.forEach(field => {
+        if (field.id === 'passport-photo') {
+          field.label = t('field_add_photo_label');
+          field.subtitle = t('field_add_photo_subtitle');
+        }
+        if (field.id === 'bank-statement') {
+          field.label = t('field_bank_statement_label');
+          field.subtitle = t('field_bank_statement_subtitle');
+        }
+      });
+    }
+  }
+
+  const step3 = config.steps.find(s => s.id === 3);
+  if (step3) {
+    step3.title = t('step_3_title');
+    step3.description = t('step_3_description');
+    const personalDetails = step3.screens.find(s => s.id === 'personal-details');
+    if (personalDetails) {
+      personalDetails.title = t('screen_personal_details_title');
+      personalDetails.description = t('screen_personal_details_description');
+      personalDetails.fields?.forEach(field => {
+        if (field.id === 'email') {
+          field.label = t('field_email_id_label');
+        }
+        if (field.id === 'id-photo') {
+          field.label = t('field_emirates_id_label');
+        }
+      });
+    }
+  }
+
+  const step4 = config.steps.find(s => s.id === 4);
+  if (step4) {
+    step4.title = t('step_4_title');
+    step4.description = t('step_4_description');
+    const applicationReview = step4.screens.find(s => s.id === 'application-review');
+    if (applicationReview) {
+      applicationReview.title = t('screen_application_review_title');
+      applicationReview.description = t('screen_application_review_description');
+      if (applicationReview.itinerary) {
+        applicationReview.itinerary.country = t('country_germany');
+        applicationReview.itinerary.visaType = t('visa_type_tourist_evisa_30_days');
+        applicationReview.itinerary.dates = t('visa_dates_example');
+      }
+      if (applicationReview.whyChooseMusafir) {
+        applicationReview.whyChooseMusafir = applicationReview.whyChooseMusafir.map(item => {
+          switch (item.icon) {
+            case 'icon-visa-discovery.png':
+              return { ...item, title: t('why_choose_one_click_discovery_title'), description: t('why_choose_one_click_discovery_description') };
+            case 'icon-quick-trusted.png':
+              return { ...item, title: t('why_choose_fast_processing_title'), description: t('why_choose_fast_processing_description') };
+            case 'icon-online-guided.png':
+              return { ...item, title: t('why_choose_digital_journey_title'), description: t('why_choose_digital_journey_description') };
+            case 'icon-transparent-pricing.png':
+              return { ...item, title: t('why_choose_clear_pricing_title'), description: t('why_choose_clear_pricing_description') };
+            default:
+              return item;
+          }
+        });
+      }
+      if (applicationReview.payment) {
+        applicationReview.payment.breakup = applicationReview.payment.breakup.map(entry => {
+          switch (entry.title) {
+            case 'Adult traveler':
+              return { ...entry, title: t('payment_adult_traveler') };
+            case 'Child traveler':
+              return { ...entry, title: t('payment_child_traveler') };
+            case 'Government fees':
+              return { ...entry, title: t('payment_government_fees') };
+            case 'Service/platform fees':
+              return { ...entry, title: t('payment_service_platform_fees') };
+            case 'Taxes':
+              return { ...entry, title: t('payment_taxes') };
+            default:
+              return entry;
+          }
+        });
+      }
+    }
+  }
+
+  if (config.metadata) {
+    if (config.metadata.estimatedCompletionTime) {
+      config.metadata.estimatedCompletionTime = t('metadata_estimated_completion_time');
+    }
+    if (config.metadata.processingTime) {
+      config.metadata.processingTime = t('metadata_processing_time');
+    }
+  }
+
+  return config;
+};
+
+export const initializeMockApplicationConfig = (t: TFunction): ApplicationConfig => {
+  mockApplicationConfig = translateApplicationConfig(t);
+  return mockApplicationConfig;
+};
+
+export const useMockApplicationConfig = (): ApplicationConfig => {
+  const { t } = useTranslation();
+  return useMemo(() => translateApplicationConfig(t), [t]);
+};
+
+const ensureConfig = (): ApplicationConfig => {
+  if (!mockApplicationConfig) {
+    throw new Error('Mock application config has not been initialized.');
+  }
+  return mockApplicationConfig;
+};
+
 // Enhanced Application Service
 export class ApplicationService {
   static getRequiredFieldCount(screen: ScreenConfig): number {
@@ -380,10 +569,11 @@ export class ApplicationService {
    * Fetch application configuration from backend
    */
   static async getApplicationConfig(
+    t: TFunction,
     applicationId?: string,
   ): Promise<ApplicationConfig> {
     await new Promise(resolve => setTimeout(resolve, 500));
-    return mockApplicationConfig;
+    return initializeMockApplicationConfig(t);
   }
 
   /**
@@ -479,7 +669,15 @@ export class ApplicationService {
           if (field.fieldType === 'date') {
             const stringValue = String(value).trim();
             // Check if it's not empty and not a placeholder text
-            const placeholderTexts = ['Select date of birth', 'Select expiry date', 'Select date', ''];
+            const placeholderTexts = [
+              'Select date of birth',
+              'Select expiry date',
+              'Select date',
+              'اختر تاريخ الميلاد',
+              'اختر تاريخ الانتهاء',
+              'اختر التاريخ',
+              '',
+            ];
             if (stringValue !== '' && !placeholderTexts.includes(stringValue)) {
               completedCount++;
             } else {
@@ -515,7 +713,8 @@ export class ApplicationService {
   ): Promise<number> {
     await new Promise(resolve => setTimeout(resolve, 200));
 
-    const step = mockApplicationConfig.steps.find(s => s.id === stepId);
+    const config = ensureConfig();
+    const step = config.steps.find(s => s.id === stepId);
     if (!step) throw new Error(`Step ${stepId} not found`);
 
     const screen = step.screens.find(sc => sc.id === screenId);
@@ -543,7 +742,8 @@ export class ApplicationService {
   static async moveToNextScreen(stepId: number): Promise<boolean> {
     await new Promise(resolve => setTimeout(resolve, 300));
 
-    const step = mockApplicationConfig.steps.find(s => s.id === stepId);
+    const config = ensureConfig();
+    const step = config.steps.find(s => s.id === stepId);
     if (!step) return false;
 
     if (step.currentScreenIndex < step.screens.length - 1) {
@@ -562,7 +762,8 @@ export class ApplicationService {
   static async moveToPreviousScreen(stepId: number): Promise<boolean> {
     await new Promise(resolve => setTimeout(resolve, 300));
 
-    const step = mockApplicationConfig.steps.find(s => s.id === stepId);
+    const config = ensureConfig();
+    const step = config.steps.find(s => s.id === stepId);
     if (!step) return false;
 
     if (step.currentScreenIndex > 0) {
@@ -580,7 +781,8 @@ export class ApplicationService {
   static async completeStepAndMoveNext(): Promise<ApplicationStep | null> {
     await new Promise(resolve => setTimeout(resolve, 500));
 
-    const currentStep = this.getCurrentStep(mockApplicationConfig);
+    const config = ensureConfig();
+    const currentStep = this.getCurrentStep(config);
     if (!currentStep) return null;
 
     // Mark current step as completed
@@ -588,12 +790,12 @@ export class ApplicationService {
     currentStep.progressPercentage = 100;
 
     // Find next available step
-    const nextStep = mockApplicationConfig.steps.find(
+    const nextStep = config.steps.find(
       s => s.stepNumber === currentStep.stepNumber + 1 && s.isAvailable,
     );
 
     if (nextStep) {
-      mockApplicationConfig.currentStepId = nextStep.id;
+      config.currentStepId = nextStep.id;
      
       return nextStep;
     }
