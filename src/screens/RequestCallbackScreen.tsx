@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Image } from "react-native";
 import Icon from "react-native-vector-icons/Feather"; // ✅ install if not added
 
@@ -7,6 +8,7 @@ interface Props {
 }
 
 const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
+    const { t } = useTranslation();
     const [fullName, setFullName] = useState("");
     const [phone, setPhone] = useState("");
     const [email, setEmail] = useState("");
@@ -27,7 +29,7 @@ const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
                     />
                 </TouchableOpacity>
 
-                <Text style={styles.screenTitle}>Request a call back</Text>
+                <Text style={styles.screenTitle}>{t('request_a_call_back')}</Text>
             </View>
 
             {/* ✅ SCROLL CONTENT BELOW HEADER */}
@@ -35,18 +37,18 @@ const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
 
                 <Text style={styles.heading}>
                     {visaAvailable
-                        ? "Need help with your visa?"
-                        : "We're sorry, this visa isn’t available online yet"}
+                        ? t('need_help_with_your_visa')
+                        : t('sorry_visa_not_available')}
                 </Text>
 
                 <Text style={styles.subText}>
                     {visaAvailable
-                        ? "Share your details & our team will guide you with the next steps"
-                        : "Share your details & our visa experts will contact you with alternate options or assist you with a manual experience"}
+                        ? t('share_details_team_will_guide')
+                        : t('share_details_experts_will_contact')}
                 </Text>
 
                 {/* Full Name */}
-                <Text style={styles.inputLabel}>Full name</Text>
+                <Text style={styles.inputLabel}>{t('full_name')}</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="Harsh Chaudhari"
@@ -56,7 +58,7 @@ const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
                 />
 
                 {/* Phone */}
-                <Text style={styles.inputLabel}>Phone number</Text>
+                <Text style={styles.inputLabel}>{t('phone_number')}</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="+91"
@@ -67,7 +69,7 @@ const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
                 />
 
                 {/* Email */}
-                <Text style={styles.inputLabel}>Email ID</Text>
+                <Text style={styles.inputLabel}>{t('email_id')}</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="harsh@gmail.com"
@@ -77,10 +79,10 @@ const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
                 />
 
                 {/* Help Message */}
-                <Text style={styles.inputLabel}>Tell us how we can help</Text>
+                <Text style={styles.inputLabel}>{t('tell_us_how_we_can_help')}</Text>
                 <TextInput
                     style={styles.messageBox}
-                    placeholder="Eg: Need help applying for schengen visa"
+                    placeholder={t('eg_need_help_applying')}
                     placeholderTextColor="#A8B3C6"
                     value={message}
                     onChangeText={setMessage}
@@ -94,7 +96,7 @@ const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
                 >
                     <View style={[styles.checkbox, agreeTerms && styles.checkboxChecked]} />
                     <Text style={styles.checkboxText}>
-                        I have read & accept the Privacy policy & Terms & conditions
+                        {t('i_have_read_accept_privacy_terms')}
                     </Text>
                 </TouchableOpacity>
 
@@ -105,7 +107,7 @@ const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
                 >
                     <View style={[styles.checkbox, subscribe && styles.checkboxChecked]} />
                     <Text style={styles.checkboxText}>
-                        Send me visa updates & travel deals by email (optional)
+                        {t('send_me_visa_updates')}
                     </Text>
                 </TouchableOpacity>
 
@@ -114,7 +116,7 @@ const RequestCallbackScreen: React.FC<Props> = ({ visaAvailable }) => {
                     style={[styles.button, !agreeTerms && styles.buttonDisabled]}
                     disabled={!agreeTerms}
                 >
-                    <Text style={styles.buttonText}>Request a call back</Text>
+                    <Text style={styles.buttonText}>{t('request_a_call_back')}</Text>
                 </TouchableOpacity>
 
             </ScrollView>

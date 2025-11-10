@@ -151,10 +151,10 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
                     />
                     <View style={styles.langDropdown}>
                       <TouchableOpacity onPress={() => changeLanguages("en")} style={styles.langOption}>
-                        <Text>English</Text>
+                        <Text>{t('language_english')}</Text>
                       </TouchableOpacity>
                       <TouchableOpacity onPress={() => changeLanguages("ar")} style={styles.langOption}>
-                        <Text>العربية</Text>
+                        <Text>{t('language_arabic')}</Text>
                       </TouchableOpacity>
                     </View>
                   </>
@@ -197,10 +197,10 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
                   />
                   <View style={styles.langDropdown}>
                     <TouchableOpacity onPress={() => changeLanguages("en")} style={styles.langOption}>
-                      <Text>English</Text>
+                      <Text>{t('language_english')}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => changeLanguages("ar")} style={styles.langOption}>
-                      <Text>العربية</Text>
+                      <Text>{t('language_arabic')}</Text>
                     </TouchableOpacity>
                   </View>
                 </>
@@ -252,7 +252,7 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
       {isScrolled && (
         <SearchDestinationModal
           visible={showDestinationModal}
-          title='Search destination'
+          title={t('search_destination')}
           destinations={countries}
           onClose={() => setShowDestinationModal(false)}
           onSelect={(country) => {
@@ -272,7 +272,7 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
         <View style={styles.restartOverlay}>
           <View style={styles.restartContent}>
             <ActivityIndicator size="large" color="#0087FA" />
-            <Text style={styles.restartText}>Changing language...</Text>
+            <Text style={styles.restartText}>{t('changing_language')}</Text>
           </View>
         </View>
       </Modal>

@@ -11,7 +11,7 @@ import {
 import { CircularProgress } from 'react-native-circular-progress';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
-import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 
 interface ApplicationHeaderProps {
   countryName: string;
@@ -37,6 +37,7 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
   isSaving = false,
   isSaved = false,
 }) => {
+  const { t } = useTranslation();
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -88,7 +89,7 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
                     source={require('../../assets/sync.png')}
                     style={styles.saveIcon}
                   />
-                  <Text style={styles.statusText}>Saving</Text>
+                  <Text style={styles.statusText}>{t('saving')}</Text>
                 </View>
               )}
               {isSaved && !isSaving && (
@@ -97,7 +98,7 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
                     source={require('../../assets/saved.png')}
                     style={styles.saveIcon}
                   />
-                  <Text style={styles.savedText}>Saved</Text>
+                  <Text style={styles.savedText}>{t('saved')}</Text>
                 </View>
               )}
             </View>

@@ -74,7 +74,7 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
         
         // ✅ Ensure we have a valid URI
         if (!selected.uri) {
-          Alert.alert('Error', 'Unable to get file URI');
+          Alert.alert(t('error'), t('unable_to_get_file_uri'));
           return;
         }
         
@@ -98,16 +98,16 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
     } catch (err: any) {
       if (err?.message?.includes('cancelled')) {
       } else {
-        Alert.alert('Error', 'Something went wrong while picking file.');
+        Alert.alert(t('error'), t('something_went_wrong'));
       }
     }
   };
 
   const handleRemove = () => {
-    Alert.alert('Remove file', 'Are you sure you want to remove this file?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('remove_file'), t('confirm_remove_file'), [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Remove',
+        text: t('remove_file'),
         style: 'destructive',
         onPress: () => {
           setFile(null);
@@ -131,7 +131,7 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
             // style={styles.uploadIcon}
           />
           <View style={{ flex: 1 }}>
-            <Text style={styles.successText}>{t("Photo added successfully")}</Text>
+            <Text style={styles.successText}>{t("photo_added_successfully")}</Text>
 
             <View style={styles.previewContainer}>
               {file.uri && file.type === 'pdf' ? (
@@ -159,7 +159,7 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
           style={{ alignSelf: 'flex-end' }}
           onPress={handleRemove}
         >
-          <Text style={styles.removeText}>{t("Remove")}</Text>
+          <Text style={styles.removeText}>{t("remove")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -182,7 +182,7 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
 
       {/* Upload Button */}
       <TouchableOpacity style={styles.uploadButton} onPress={handleUpload}>
-        <Text style={styles.uploadButtonText}>{("Upload")}</Text>
+        <Text style={styles.uploadButtonText}>{t("upload")}</Text>
       </TouchableOpacity>
     </View>
   );

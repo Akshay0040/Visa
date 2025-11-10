@@ -1,5 +1,4 @@
 import ApiService from './ApiService';
-import { useApiLanguage } from '../hooks/useApiLanguage';
 
 export interface VisaSku {
   skuId: string;

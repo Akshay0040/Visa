@@ -220,7 +220,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
           navigation.navigate('OTPVerificationScreen', {
             email: fullPhoneNumber,
             inputType: 'phone',
-            fromLoginDetails: !fromApplicationScreen, // Only true if not from ApplicationScreen
+            fromLoginDetails: true, // Always true when coming from LoginDetails
             fromApplicationScreen: fromApplicationScreen, // Pass through the flag if from ApplicationScreen
           });
         } else {
@@ -228,7 +228,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
           navigation.navigate('OTPVerificationScreen', {
             email: email.trim(),
             inputType: 'email',
-            fromLoginDetails: !fromApplicationScreen, // Only true if not from ApplicationScreen
+            fromLoginDetails: true, // Always true when coming from LoginDetails
             fromApplicationScreen: fromApplicationScreen, // Pass through the flag if from ApplicationScreen
           });
         }
@@ -315,7 +315,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
                     style={styles.phoneInput}
                     value={phoneNumber}
                     onChangeText={handlePhoneNumberChange}
-                    placeholder={selectedCountryCode === '+91' ? "9325451346" : "Enter mobile number"}
+                    placeholder={selectedCountryCode === '+91' ? "9325451346" : t('enter_mobile_number')}
                     placeholderTextColor="#B5B5B5"
                     keyboardType="phone-pad"
                     maxLength={getMaxPhoneLength(selectedCountryCode)}
@@ -331,7 +331,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
                         style={styles.searchInput}
                         value={searchQuery}
                         onChangeText={setSearchQuery}
-                        placeholder="Search country or code..."
+                      placeholder={t('search_country_or_code')}
                         placeholderTextColor="#A0AEC0"
                         autoFocus={true}
                         textAlign={isRTL ? 'right' : 'left'}

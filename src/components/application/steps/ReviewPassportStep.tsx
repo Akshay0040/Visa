@@ -456,7 +456,7 @@ const ReviewPassportStep: React.FC<Props> = ({
               style={[styles.textInput, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}
               value={details.passportExpiry}
               editable={false}
-              placeholder="Select expiry date"
+              placeholder={t('select_expiry_date')}
               placeholderTextColor="#9CA3AF"
             />
             <Image
@@ -486,7 +486,7 @@ const ReviewPassportStep: React.FC<Props> = ({
               style={[styles.textInput, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}
               value={details.dateOfBirth}
               editable={false}
-              placeholder="Select date of birth"
+              placeholder={t('select_date_of_birth')}
               placeholderTextColor="#707478"
             />
             <Image
@@ -503,7 +503,7 @@ const ReviewPassportStep: React.FC<Props> = ({
       {/* Nationality Selection Modal */}
       <CountrySelectorModal
         visible={isNationalityModalVisible}
-        title="Select Nationality"
+        title={t('select_nationality_title')}
         countries={modalCountries}
         onClose={() => setIsNationalityModalVisible(false)}
         onSelect={country => {
@@ -525,7 +525,7 @@ const ReviewPassportStep: React.FC<Props> = ({
         maxDate={new Date().toISOString().split('T')[0]}
         // ✅ Allow past years, disable future years for date of birth
         minDate={new Date(new Date().setFullYear(new Date().getFullYear() - 100)).toISOString().split('T')[0]}
-        title="Select Date of Birth"
+        title={t('select_date_of_birth_title')}
       />
 
       {/* Passport Expiry Picker */}

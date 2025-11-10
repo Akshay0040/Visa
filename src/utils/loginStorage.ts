@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const LOGIN_STATUS_KEY = 'userLoginStatus';
 const LOGIN_DATA_KEY = 'userLoginData';
 const TEMP_EMAIL_KEY = 'tempVerifiedEmail'; // Temporary storage for email during ApplicationScreen flow
+const TEMP_PHONE_KEY = 'tempVerifiedPhone'; // Temporary storage for phone during ApplicationScreen flow
 
 export interface LoginData {
   email?: string;
@@ -60,6 +61,7 @@ export const clearLoginStatus = async (): Promise<void> => {
     await AsyncStorage.removeItem(LOGIN_STATUS_KEY);
     await AsyncStorage.removeItem(LOGIN_DATA_KEY);
     await AsyncStorage.removeItem(TEMP_EMAIL_KEY);
+    await AsyncStorage.removeItem(TEMP_PHONE_KEY);
     console.log('✅ Login status cleared successfully');
   } catch (error) {
     console.error('❌ Error clearing login status:', error);
@@ -93,6 +95,36 @@ export const getAndClearTempEmail = async (): Promise<string | null> => {
     return email;
   } catch (error) {
     console.error('❌ Error getting temporary email:', error);
+    return null;
+  }
+};
+
+/**
+ * Save temporary phone (used during ApplicationScreen flow when phone is verified before email)
+ */
+export const saveTempPhone = async (phone: string): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(TEMP_PHONE_KEY, phone);
+    console.log('✅ Temporary phone saved:', phone);
+  } catch (error) {
+    console.error('❌ Error saving temporary phone:', error);
+    throw error;
+  }
+};
+
+/**
+ * Get temporary phone and clear it
+ */
+export const getAndClearTempPhone = async (): Promise<string | null> => {
+  try {
+    const phone = await AsyncStorage.getItem(TEMP_PHONE_KEY);
+    if (phone) {
+      await AsyncStorage.removeItem(TEMP_PHONE_KEY);
+      console.log('✅ Retrieved and cleared temporary phone:', phone);
+    }
+    return phone;
+  } catch (error) {
+    console.error('❌ Error getting temporary phone:', error);
     return null;
   }
 };

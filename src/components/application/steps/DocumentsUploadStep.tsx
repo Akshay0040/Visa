@@ -16,6 +16,7 @@ import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { FieldConfig } from '../../../data/mockApplicationData';
 import { requestStoragePermission, requestCameraPermission } from '../../../utils/permissions';
+import { useTranslation } from 'react-i18next';
 
 interface DocumentsUploadStepProps {
   fields: FieldConfig[];
@@ -43,7 +44,7 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
   onFieldChange,   // ✅ add this
   onShowToast,
 }) => {
-
+  const { t } = useTranslation();
   const [uploadedFiles, setUploadedFiles] = useState<Map<string, UploadedFile>>(new Map());
 
   // ✅ Load initialValues on edit mode
@@ -89,12 +90,12 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
         // If blocked, user needs to go to settings
         if (checkResult === RESULTS.BLOCKED) {
           Alert.alert(
-            'Permission Required',
-            'Photo library permission is required. Please grant permission in Settings.',
+            t('permission_required'),
+            t('photo_library_permission_required'),
             [
-              { text: 'Cancel', style: 'cancel' },
+              { text: t('cancel'), style: 'cancel' },
               {
-                text: 'Open Settings',
+                text: t('open_settings'),
                 onPress: () => openSettings(),
               },
             ]
@@ -123,12 +124,12 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
         const hasPermission = await requestStoragePermission();
         if (!hasPermission) {
           Alert.alert(
-            'Permission Required',
-            'Storage permission is required to select files. Please grant permission in Settings.',
+            t('permission_required'),
+            t('storage_permission_required'),
             [
-              { text: 'Cancel', style: 'cancel' },
+              { text: t('cancel'), style: 'cancel' },
               {
-                text: 'Open Settings',
+                text: t('open_settings'),
                 onPress: () => openSettings(),
               },
             ]
@@ -171,7 +172,7 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
         // update progress - use newFiles.size instead of uploadedFiles.size + 1
         onProgressUpdate(newFiles.size);
         
-        onShowToast?.('Document uploaded successfully', 'success');
+        onShowToast?.(t('document_uploaded_successfully'), 'success');
       }
     } catch (error: any) {
       console.error('Error picking document:', error);
@@ -187,14 +188,14 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
           error?.code === 'E_PERMISSION_MISSING' ||
           error?.code === 'E_DOCUMENT_PICKER_PERMISSION') {
         Alert.alert(
-          'Permission Required',
+          t('permission_required'),
           Platform.OS === 'ios' 
-            ? 'Photo library permission is required. Please grant permission in Settings.'
-            : 'Storage permission is required to select files. Please grant permission in Settings.',
+            ? t('photo_library_permission_required')
+            : t('storage_permission_required'),
           [
-            { text: 'Cancel', style: 'cancel' },
+            { text: t('cancel'), style: 'cancel' },
             {
-              text: 'Open Settings',
+              text: t('open_settings'),
               onPress: () => openSettings(),
             },
           ]
@@ -203,8 +204,8 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
       }
       
       // Generic error handling
-      const errorMessage = error?.message || error?.toString() || 'Unknown error occurred';
-      Alert.alert('Error', `Failed to select file: ${errorMessage}`);
+      const errorMessage = error?.message || error?.toString() || t('unknown_error_occurred');
+      Alert.alert(t('error'), t('failed_to_select_file', { errorMessage }));
     }
   };
 
@@ -217,15 +218,15 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
       
       if (!hasPermission) {
         Alert.alert(
-          'Permission Required',
-          'Camera permission is required to scan documents. Please grant camera permission in Settings.',
+          t('permission_required'),
+          t('camera_permission_required_scan'),
           [
             {
-              text: 'Cancel',
+              text: t('cancel'),
               style: 'cancel',
             },
             {
-              text: 'Open Settings',
+              text: t('open_settings'),
               onPress: async () => {
                 try {
                   await openSettings();
@@ -261,22 +262,22 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
           console.error('Camera error code:', response.errorCode);
           console.error('Camera error message:', response.errorMessage);
           
-          let errorMsg = 'Failed to open camera';
+          let errorMsg = t('failed_to_open_camera', { errorMessage: '' });
           if (response.errorCode === 'camera_unavailable') {
-            errorMsg = 'Camera is not available on this device';
+            errorMsg = t('camera_not_available');
           } else if (response.errorCode === 'permission') {
-            errorMsg = 'Camera permission was denied. Please grant permission in Settings.';
+            errorMsg = t('camera_permission_denied');
           } else if (response.errorMessage) {
             errorMsg = response.errorMessage;
           }
           
-          Alert.alert('Camera Error', errorMsg);
+          Alert.alert(t('camera_error'), errorMsg);
           return;
         }
         
         if (response.errorMessage) {
           console.error('Camera error:', response.errorMessage);
-          Alert.alert('Camera Error', response.errorMessage);
+          Alert.alert(t('camera_error'), response.errorMessage);
           return;
         }
 
@@ -286,7 +287,7 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
           
           if (!asset.uri) {
             console.error('No URI returned from camera');
-            Alert.alert('Error', 'Failed to capture image. Please try again.');
+            Alert.alert(t('error'), t('failed_to_capture_image'));
             return;
           }
           
@@ -312,30 +313,30 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
           // Update progress - use newFiles.size instead of uploadedFiles.size + 1
           onProgressUpdate(newFiles.size);
           
-          onShowToast?.('Document scanned successfully', 'success');
+          onShowToast?.(t('document_uploaded_successfully'), 'success');
         } else {
           console.log('No assets returned from camera');
-          Alert.alert('Error', 'No image was captured. Please try again.');
+          Alert.alert(t('error'), t('no_image_captured'));
         }
       });
     } catch (error: any) {
       console.error('Error launching camera:', error);
-      const errorMessage = error?.message || error?.toString() || 'Unknown error occurred';
-      Alert.alert('Error', `Failed to open camera: ${errorMessage}`);
+      const errorMessage = error?.message || error?.toString() || t('unknown_error_occurred');
+      Alert.alert(t('error'), t('failed_to_open_camera', { errorMessage }));
     }
   };
 
   const handleRemoveFile = (fieldId: string, fieldLabel: string) => {
     Alert.alert(
-      'Remove Document',
-      `Are you sure you want to remove ${fieldLabel}?`,
+      t('remove_file'),
+      t('confirm_remove_file'),
       [
         {
-          text: 'Cancel',
+          text: t('cancel'),
           style: 'cancel',
         },
         {
-          text: 'Remove',
+          text: t('remove_file'),
           style: 'destructive',
           onPress: () => {
             const newFiles = new Map(uploadedFiles);
@@ -379,10 +380,10 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
           {!isFileUploaded && (
             <>
               <Text style={styles.helperText}>
-                Upload {field.label.toLowerCase()} for your visa application
+                {t('upload_for_visa_application', { fieldLabel: field.label.toLowerCase() })}
               </Text>
               <Text style={styles.instructionText}>
-                Make sure all details are clear before uploading.
+                {t('make_sure_details_clear')}
               </Text>
             </>
           )}
@@ -410,7 +411,7 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
                 onPress={() => handleRemoveFile(field.id, field.label)}
                 style={styles.removeButton}
               >
-                <Text style={styles.removeText}>Remove</Text>
+                <Text style={styles.removeText}>{t('remove')}</Text>
               </TouchableOpacity>
             </>
           )}
@@ -430,7 +431,7 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
                       style={styles.uploadIcon}
                     />
                   </View>
-                  <Text style={styles.primaryButtonText}>Upload from device</Text>
+                  <Text style={styles.primaryButtonText}>{t('upload_from_device')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -444,7 +445,7 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
                       style={styles.cameraIcon}
                     />
                   </View>
-                  <Text style={styles.secondaryButtonText}>Scan with camera</Text>
+                  <Text style={styles.secondaryButtonText}>{t('scan_with_camera')}</Text>
                 </TouchableOpacity>
               </View>
             </>
@@ -452,7 +453,7 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
 
           {/* Supported File Types */}
           <Text style={styles.fileTypesText}>
-            File supported .png, .jpg & .pdf
+            {t('file_supported_png_jpg_pdf')}
           </Text>
         </View>
       </View>

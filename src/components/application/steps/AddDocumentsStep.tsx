@@ -58,7 +58,7 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
         await onFieldChange?.("documents", updated);
 
         // Progress will be calculated from formData automatically, so we don't need onProgressUpdate
-        onShowToast?.("Document uploaded", "success");
+        onShowToast?.(t("document_uploaded"), "success");
     };
 
 
@@ -108,7 +108,7 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
         await onFieldChange?.("documents", updated);
 
         // Progress will be calculated from formData automatically
-        onShowToast?.("Document removed", "info");
+        onShowToast?.(t("document_removed"), "info");
     };
 
 
@@ -138,7 +138,7 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
             ))}
 
 
-            <Text style={styles.footerText}>{t("File supported .png, .jpg & .pdf")}</Text>
+            <Text style={styles.footerText}>{t("file_supported_png_jpg_pdf")}</Text>
         </ScrollView>
     );
 };

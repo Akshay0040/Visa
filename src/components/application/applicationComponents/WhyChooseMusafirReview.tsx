@@ -18,7 +18,7 @@ const WhyChooseReviewGrid = ({ items = [] }) => {
 
     return (
         <View style={styles.container}>
-            <Text style={styles.heading}>{t("Why choose musafir")}?</Text>
+            <Text style={styles.heading}>{t("why_choose_musafir")}</Text>
 
             <View style={styles.grid}>
                 {items.map((item, idx) => (

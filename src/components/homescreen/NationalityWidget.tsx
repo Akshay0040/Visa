@@ -96,7 +96,7 @@ const NationalityWidget: React.FC = () => {
   };
 
   const formatVisaDays = (days: number) => {
-    return `In ${days} days`;
+    return `${t('in')} ${days} ${t('days')}`;
   };
 
   const getApiContinentName = (displayName: string): string => {

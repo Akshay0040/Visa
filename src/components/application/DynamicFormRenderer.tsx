@@ -12,6 +12,7 @@ import { Fonts } from '../../common/Fonts';
 import { FieldConfig } from '../../data/mockApplicationData';
 import CountrySelectorModal from '../../common/CountrySelectorModal';
 import AddPersonalDetailsStep from './steps/AddPersonalDetailsStep';
+import { useTranslation } from 'react-i18next';
 
 interface DynamicFormRendererProps {
   fields: FieldConfig[];
@@ -28,6 +29,7 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
   onFieldChange,
   onFieldBlur,
 }) => {
+  const { t } = useTranslation();
   const [modalVisible, setModalVisible] = useState<string | null>(null);
   const [countries, setCountries] = useState<any[]>([]);
 
@@ -121,7 +123,7 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
                 }}
                 onBlur={() => onFieldBlur?.(field.id)}
                 placeholder={
-                  field.placeholder || `Enter ${field.label.toLowerCase()}`
+                  field.placeholder || `${t('enter')} ${field.label.toLowerCase()}`
                 }
                 placeholderTextColor="#9CA3AF"
                 keyboardType={
@@ -155,7 +157,7 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
                   onFieldChange(field.id, v || '');
                 }}
                 onBlur={() => onFieldBlur?.(field.id)}
-                placeholder={field.placeholder || 'Select date'}
+                placeholder={field.placeholder || t('select_date')}
                 placeholderTextColor="#9CA3AF"
               />
               {/* <Image
@@ -209,7 +211,7 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
                     !value && styles.placeholderText,
                   ]}
                 >
-                  {value || field.placeholder || 'Select'}
+                  {value || field.placeholder || t('select')}
                 </Text>
                 {/* <Image
                   source={require('../../../assets/downArrow.png')}
@@ -220,7 +222,7 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
 
               <CountrySelectorModal
                 visible={modalVisible === field.id}
-                title={`Select ${field.label}`}
+                title={`${t('select')} ${field.label}`}
                 countries={countries.map(c => ({
                   name: c.name,
                   code: c.code,
@@ -265,7 +267,7 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
                 >
                   {field.options.find(opt => opt.value === value)?.label ||
                     field.placeholder ||
-                    'Select'}
+                    t('select')}
                 </Text>
                 {/* <Image
                   source={require('../../../assets/downArrow.png')}

@@ -444,12 +444,12 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         const hasPermission = await requestStoragePermission();
         if (!hasPermission) {
           Alert.alert(
-            'Permission Required',
-            'Storage permission is required to select files. Please grant permission in Settings.',
+            t('permission_required'),
+            t('storage_permission_required'),
             [
-              { text: 'Cancel', style: 'cancel' },
+              { text: t('cancel'), style: 'cancel' },
               {
-                text: 'Open Settings',
+                text: t('open_settings'),
                 onPress: () => openSettings(),
               },
             ]
@@ -477,15 +477,15 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
           // If verification returns null, OCR library isn't linked - show manual confirmation
           if (verificationResult === null) {
             Alert.alert(
-              'Manual Confirmation Required',
-              'OCR verification is not available. Please confirm that the uploaded image is a valid passport document.\n\nNote: To enable automatic verification, rebuild the app after linking the OCR library.',
+              t('manual_confirmation_required'),
+              t('ocr_not_available'),
               [
                 {
-                  text: 'Cancel',
+                  text: t('cancel'),
                   style: 'cancel',
                 },
                 {
-                  text: 'Confirm - It is a Passport',
+                  text: t('confirm_is_passport'),
                   onPress: () => {
                     const uploadedFile: UploadedFile = {
                       type: 'image',
@@ -504,7 +504,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
                       fileType: uploadedFile.type
                     });
                     onProgressUpdate(1);
-                    onShowToast?.('Passport uploaded successfully', 'success');
+                    onShowToast?.(t('passport_uploaded_successfully'), 'success');
                   },
                 },
               ],
@@ -514,9 +514,9 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
 
           if (!verificationResult) {
             Alert.alert(
-              'Invalid Document',
-              'The uploaded image does not appear to be a passport. Please upload a valid passport document.\n\nMake sure:\n• The passport is clearly visible\n• All text is readable\n• The document is not blurry or damaged\n• The passport photo page is fully visible\n\nCheck the console logs for detailed verification information.',
-              [{ text: 'OK' }],
+              t('invalid_document'),
+              t('invalid_passport_image'),
+              [{ text: t('ok') }],
             );
             return;
           }
@@ -532,24 +532,24 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
           // If file name doesn't suggest passport, show stricter warning
           if (!hasPassportKeyword) {
             Alert.alert(
-              'Invalid Document',
-              'The uploaded PDF does not appear to be a passport document. Only valid passport documents can be uploaded.\n\nPlease ensure:\n• The PDF contains a passport document\n• The passport photo/info page is clearly visible\n• All passport details are readable\n\nIf this is indeed a passport document, please rename the file to include "passport" in the filename.',
-              [{ text: 'OK' }],
+              t('invalid_document'),
+              t('invalid_pdf_document'),
+              [{ text: t('ok') }],
             );
             return;
           }
 
           // For PDFs with passport keywords, show confirmation
           Alert.alert(
-            'PDF Document Confirmation',
-            'Please confirm that the uploaded PDF contains a valid passport document. Only passport documents are accepted.\n\nMake sure:\n• The PDF contains the passport photo/info page\n• All passport details are clearly visible\n• The document is not expired or damaged',
+            t('pdf_document_confirmation'),
+            t('pdf_passport_confirmation'),
             [
               {
-                text: 'Cancel',
+                text: t('cancel'),
                 style: 'cancel',
               },
               {
-                text: 'Confirm - It is a Passport',
+                text: t('confirm_is_passport'),
                 onPress: () => {
                   const uploadedFile: UploadedFile = {
                     type: 'pdf',
@@ -563,7 +563,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
                   onFileUploaded(uploadedFile);
                   onFieldChange?.('passport-file', uploadedFile);
                   onProgressUpdate(1);
-                  onShowToast?.('Passport uploaded successfully', 'success');
+                  onShowToast?.(t('passport_uploaded_successfully'), 'success');
                 },
               },
             ],
@@ -590,7 +590,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
           fileType: uploadedFile.type
         });
         onProgressUpdate(1);
-        onShowToast?.('Passport uploaded successfully', 'success');
+        onShowToast?.(t('passport_uploaded_successfully'), 'success');
       }
     } catch (error) {
       setIsVerifying(false);
@@ -608,14 +608,14 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         const errorMessage = (error as any).message;
         if (errorMessage && errorMessage.includes('permission')) {
           Alert.alert(
-            'Permission Required',
+            t('permission_required'),
             Platform.OS === 'ios'
-              ? 'Photo library permission is required. Please grant permission in Settings.'
-              : 'Storage permission is required to select files. Please grant permission in Settings.',
+              ? t('photo_library_permission_required')
+              : t('storage_permission_required'),
             [
-              { text: 'Cancel', style: 'cancel' },
+              { text: t('cancel'), style: 'cancel' },
               {
-                text: 'Open Settings',
+                text: t('open_settings'),
                 onPress: () => openSettings(),
               },
             ]
@@ -624,7 +624,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         }
       }
 
-      Alert.alert('Error', `Failed to select file: ${error}`);
+      Alert.alert(t('error'), t('failed_to_select_file', { errorMessage: String(error) }));
     }
   };
 
@@ -635,12 +635,12 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
 
       if (!hasPermission) {
         Alert.alert(
-          'Permission Required',
-          'Camera permission is required to scan passport. Please grant camera permission in Settings.',
+          t('permission_required'),
+          t('camera_permission_required_scan'),
           [
-            { text: 'Cancel', style: 'cancel' },
+            { text: t('cancel'), style: 'cancel' },
             {
-              text: 'Open Settings',
+              text: t('open_settings'),
               onPress: () => openSettings(),
             },
           ]
@@ -666,19 +666,19 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         // If verification returns null, OCR library isn't linked - show manual confirmation
         if (verificationResult === null) {
           Alert.alert(
-            'Manual Confirmation Required',
-            'OCR verification is not available. Please confirm that the scanned document is a valid passport.\n\nNote: To enable automatic verification, rebuild the app after linking the OCR library.',
+            t('manual_confirmation_required'),
+            t('ocr_not_available'),
             [
               {
-                text: 'Cancel',
+                text: t('cancel'),
                 style: 'cancel',
               },
               {
-                text: 'Try Again',
+                text: t('try_again'),
                 onPress: () => handleScanWithCamera(),
               },
               {
-                text: 'Confirm - It is a Passport',
+                text: t('confirm_is_passport'),
                 onPress: () => {
                   const uploadedFile: UploadedFile = {
                     type: 'image',
@@ -691,7 +691,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
                   onFileUploaded(uploadedFile);
                   onFieldChange?.('passport-file', uploadedFile);
                   onProgressUpdate(1);
-                  onShowToast?.('Passport scanned successfully', 'success');
+                  onShowToast?.(t('passport_scanned_successfully'), 'success');
                 },
               },
             ],
@@ -701,15 +701,15 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
 
         if (!verificationResult) {
           Alert.alert(
-            'Invalid Document',
-            'The scanned document does not appear to be a passport. Only passport documents can be uploaded.\n\nPlease ensure:\n• You are scanning the passport photo/info page\n• The passport is clearly visible and flat\n• All text and details are readable\n• The document is well-lit without glare\n• The entire passport page is in frame\n\nCheck the console logs for detailed verification information.',
+            t('invalid_document'),
+            t('invalid_passport_image'),
             [
               {
-                text: 'Try Again',
+                text: t('try_again'),
                 onPress: () => handleScanWithCamera(),
               },
               {
-                text: 'Cancel',
+                text: t('cancel'),
                 style: 'cancel',
               },
             ],
@@ -728,9 +728,9 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         onFileUploaded(uploadedFile);
         onFieldChange?.('passport-file', uploadedFile);
         onProgressUpdate(1);
-        onShowToast?.('Passport scanned successfully', 'success');
+        onShowToast?.(t('passport_scanned_successfully'), 'success');
       } else {
-        onShowToast?.('No document detected. Please try again.', 'error');
+        onShowToast?.(t('no_document_detected'), 'error');
       }
     } catch (error) {
       setIsVerifying(false);
@@ -744,23 +744,23 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
       }
 
       Alert.alert(
-        'Error',
-        'Failed to scan passport. Please try again or upload from device.',
+        t('error'),
+        t('failed_to_scan_passport'),
       );
     }
   };
 
   const handleRemoveFile = () => {
     Alert.alert(
-      'Remove Passport',
-      'Are you sure you want to remove the uploaded passport?',
+      t('remove_passport'),
+      t('confirm_remove_passport'),
       [
         {
-          text: 'Cancel',
+          text: t('cancel'),
           style: 'cancel',
         },
         {
-          text: 'Remove',
+          text: t('remove_file'),
           style: 'destructive',
           onPress: () => {
             setIsFileUploaded(false);
@@ -778,7 +778,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
             
             // Progress will be calculated from formData automatically
             onProgressUpdate(0);
-            onShowToast?.('Passport removed', 'info');
+            onShowToast?.(t('passport_removed'), 'info');
           },
         },
       ],

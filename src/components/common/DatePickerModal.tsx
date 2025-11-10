@@ -13,6 +13,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import MonthYearPickerModal from '../homescreen/MonthYearPickerModal';
+import { useTranslation } from 'react-i18next';
 
 type DatePickerModalProps = {
   isVisible: boolean;
@@ -29,8 +30,10 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
   onSelect,
   maxDate,
   minDate,
-  title = 'Select Date',
+  title,
 }) => {
+  const { t } = useTranslation();
+  const defaultTitle = title || t('select_date');
   const today = new Date().toISOString().split('T')[0];
   const maxAllowedDate = maxDate || today; // Default to today (no future dates)
   const minAllowedDate = minDate; // Optional minimum date
@@ -50,21 +53,23 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
     }
   }, [isVisible]);
 
-  LocaleConfig.locales['custom'] = {
-    monthNames: [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ],
-    monthNamesShort: [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ],
-    dayNames: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
-    dayNamesShort: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
-    today: 'Today'
-  };
+  useEffect(() => {
+    LocaleConfig.locales['custom'] = {
+      monthNames: [
+        t('month_january'), t('month_february'), t('month_march'), t('month_april'), t('month_may'), t('month_june'),
+        t('month_july'), t('month_august'), t('month_september'), t('month_october'), t('month_november'), t('month_december')
+      ],
+      monthNamesShort: [
+        t('month_jan'), t('month_feb'), t('month_mar'), t('month_apr'), t('month_may'), t('month_jun'),
+        t('month_jul'), t('month_aug'), t('month_sep'), t('month_oct'), t('month_nov'), t('month_dec')
+      ],
+      dayNames: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+      dayNamesShort: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+      today: t('today')
+    };
 
-  LocaleConfig.defaultLocale = 'custom';
+    LocaleConfig.defaultLocale = 'custom';
+  }, [t]);
 
   const handleDayPress = (day: any) => {
     const selectedDateStr = day.dateString;
@@ -103,7 +108,7 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
     <Modal visible={isVisible} transparent animationType="slide">
       <View style={styles.overlay}>
         <View style={styles.modalContent}>
-          <Text style={styles.headerTitle}>{title}</Text>
+          <Text style={styles.headerTitle}>{defaultTitle}</Text>
           
           <View style={styles.closeWrapper}>
             <TouchableOpacity style={styles.closeCircle} onPress={onClose}>

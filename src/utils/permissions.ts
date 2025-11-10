@@ -1,5 +1,6 @@
 import { Platform, PermissionsAndroid, Alert } from 'react-native';
 import { check, request, openSettings, PERMISSIONS, RESULTS, Permission } from 'react-native-permissions';
+import i18n from '../assets/i18n/i18n';
 
 /**
  * Get Android SDK version
@@ -62,12 +63,12 @@ const requestMediaPermission = async (): Promise<boolean> => {
 
     if (checkResult === RESULTS.BLOCKED) {
       Alert.alert(
-        'Permission Required',
-        'Storage permission is required to select files. Please grant permission in Settings.',
+        i18n.t('permission_required'),
+        i18n.t('storage_permission_required'),
         [
-          { text: 'Cancel', style: 'cancel' },
+          { text: i18n.t('cancel'), style: 'cancel' },
           {
-            text: 'Open Settings',
+            text: i18n.t('open_settings'),
             onPress: () => openSettings(),
           },
         ]
@@ -100,12 +101,12 @@ const requestReadStoragePermission = async (): Promise<boolean> => {
 
     if (checkResult === RESULTS.BLOCKED) {
       Alert.alert(
-        'Permission Required',
-        'Storage permission is required to select files. Please grant permission in Settings.',
+        i18n.t('permission_required'),
+        i18n.t('storage_permission_required'),
         [
-          { text: 'Cancel', style: 'cancel' },
+          { text: i18n.t('cancel'), style: 'cancel' },
           {
-            text: 'Open Settings',
+            text: i18n.t('open_settings'),
             onPress: () => openSettings(),
           },
         ]
@@ -136,16 +137,16 @@ const requestReadStoragePermissionLegacy = async (): Promise<boolean> => {
       return true;
     }
 
-    const granted = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
-      {
-        title: 'Storage Permission',
-        message: 'This app needs access to your storage to select files',
-        buttonNeutral: 'Ask Me Later',
-        buttonNegative: 'Cancel',
-        buttonPositive: 'OK',
-      }
-    );
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+          {
+            title: i18n.t('storage_permission'),
+            message: i18n.t('storage_permission_message'),
+            buttonNeutral: i18n.t('ask_me_later'),
+            buttonNegative: i18n.t('cancel'),
+            buttonPositive: i18n.t('ok'),
+          }
+        );
 
     return granted === PermissionsAndroid.RESULTS.GRANTED;
   } catch (error) {
@@ -210,12 +211,12 @@ export const requestCameraPermission = async (): Promise<boolean> => {
 
         if (checkResult === RESULTS.BLOCKED) {
           Alert.alert(
-            'Permission Required',
-            'Camera permission is required. Please grant permission in Settings.',
+            i18n.t('permission_required'),
+            i18n.t('camera_permission_required'),
             [
-              { text: 'Cancel', style: 'cancel' },
+              { text: i18n.t('cancel'), style: 'cancel' },
               {
-                text: 'Open Settings',
+                text: i18n.t('open_settings'),
                 onPress: () => openSettings(),
               },
             ]
@@ -239,11 +240,11 @@ export const requestCameraPermission = async (): Promise<boolean> => {
         const granted = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.CAMERA,
           {
-            title: 'Camera Permission',
-            message: 'This app needs access to camera to scan documents',
-            buttonNeutral: 'Ask Me Later',
-            buttonNegative: 'Cancel',
-            buttonPositive: 'OK',
+            title: i18n.t('camera_permission'),
+            message: i18n.t('camera_permission_message'),
+            buttonNeutral: i18n.t('ask_me_later'),
+            buttonNegative: i18n.t('cancel'),
+            buttonPositive: i18n.t('ok'),
           }
         );
         return granted === PermissionsAndroid.RESULTS.GRANTED;
@@ -258,12 +259,12 @@ export const requestCameraPermission = async (): Promise<boolean> => {
 
       if (checkResult === RESULTS.BLOCKED) {
         Alert.alert(
-          'Permission Required',
-          'Camera permission is required. Please grant permission in Settings.',
+          i18n.t('permission_required'),
+          i18n.t('camera_permission_required'),
           [
-            { text: 'Cancel', style: 'cancel' },
+            { text: i18n.t('cancel'), style: 'cancel' },
             {
-              text: 'Open Settings',
+              text: i18n.t('open_settings'),
               onPress: () => openSettings(),
             },
           ]

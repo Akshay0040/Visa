@@ -111,11 +111,11 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
   // ✅ Override inputType based on mode:
   // - registration: force phone only
   // - login: allow phone or email (toggle between both)
-  // - When fromApplicationScreen is true, show EMAIL only (no toggle)
+  // - When fromApplicationScreen is true, allow BOTH phone and email (phoneOrEmail mode)
   const inputType = mode === 'registration' 
     ? 'phone' // Always phone for registration mode (including fromApplicationScreen)
     : mode === 'login' 
-      ? (fromApplicationScreen ? 'email' : 'phoneOrEmail') // Show email when fromApplicationScreen, otherwise toggle
+      ? (fromApplicationScreen ? 'phoneOrEmail' : 'phoneOrEmail') // Allow both phone and email when fromApplicationScreen
       : (routeInputType || propInputType || 'phoneOrEmail');
   const defaultValue = routeDefaultValue || propDefaultValue || '';
 
@@ -226,19 +226,13 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
       return phoneRegex.test(val.replace(/[\s-()]/g, ''));
     }
     
-    // For login mode: validate email when fromApplicationScreen, otherwise accept both
+    // For login mode: validate email OR phone (both are acceptable)
     if (mode === 'login') {
-      if (fromApplicationScreen) {
-        // When fromApplicationScreen, always validate email
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return emailRegex.test(val);
-      } else {
-        // Regular login mode: validate email OR phone (minimum 10 digits for phone)
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        const phoneRegex = /^\+?[0-9]{10,15}$/;
-        const cleanedPhone = val.replace(/[\s-()]/g, '');
-        return emailRegex.test(val) || phoneRegex.test(cleanedPhone);
-      }
+      // Accept both email and phone for login mode (including fromApplicationScreen)
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const phoneRegex = /^\+?[0-9]{10,15}$/;
+      const cleanedPhone = val.replace(/[\s-()]/g, '');
+      return emailRegex.test(val) || phoneRegex.test(cleanedPhone);
     }
     
     // For other modes: validate based on inputType
@@ -260,11 +254,11 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
 
   // ✅ Set initial selectedInputType based on mode
   // For registration mode (including fromApplicationScreen), always use phone
-  // For login mode with fromApplicationScreen, use email (no toggle)
+  // For login mode, default to email but allow toggle
   const initialInputType = mode === 'registration' 
     ? 'phone' 
     : mode === 'login' 
-      ? (fromApplicationScreen ? 'email' : 'email') // Default to email for login mode
+      ? 'email' // Default to email for login mode
       : (inputType === 'phone' ? 'phone' : 'email');
   const [selectedInputType, setSelectedInputType] = useState<'phone' | 'email'>(initialInputType);
 
@@ -274,66 +268,46 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
       // Always use phone for registration mode (including fromApplicationScreen)
       setSelectedInputType('phone');
     } else if (mode === 'login') {
-      // For login mode with fromApplicationScreen, always use email (no toggle)
-      if (fromApplicationScreen) {
-        setSelectedInputType('email');
-      } else {
-        // Auto-detect input type based on what user enters for regular login
-        const detectedType = detectInputType(value);
-        setSelectedInputType(detectedType);
-      }
+      // Auto-detect input type based on what user enters (works for both regular login and fromApplicationScreen)
+      const detectedType = detectInputType(value);
+      setSelectedInputType(detectedType);
     }
-  }, [mode, value, fromApplicationScreen]);
+  }, [mode, value]);
 
-  // ✅ For registration: only phone, for login: show toggle only when NOT fromApplicationScreen
-  // For login mode: if fromApplicationScreen, show email only (no toggle); otherwise show toggle or auto-detect
-  const isPhoneOrEmail = (inputType === 'phoneOrEmail' && mode !== 'login') || 
-                         (mode === 'login' && !fromApplicationScreen && inputType === 'phoneOrEmail');
-  const isEmail = mode === 'login' && fromApplicationScreen
-    ? true // Always email when fromApplicationScreen
-    : mode === 'login' && !fromApplicationScreen
-      ? detectInputType(value) === 'email' 
-      : (inputType === 'email' || (isPhoneOrEmail && selectedInputType === 'email'));
-  const isPhone = mode === 'login' && fromApplicationScreen
-    ? false // Never phone when fromApplicationScreen (always email)
-    : mode === 'login' && !fromApplicationScreen
-      ? detectInputType(value) === 'phone'
-      : (inputType === 'phone' || (isPhoneOrEmail && selectedInputType === 'phone'));
+  // ✅ For registration: only phone, for login: show toggle and auto-detect
+  const isPhoneOrEmail = inputType === 'phoneOrEmail';
+  const isEmail = mode === 'login'
+    ? detectInputType(value) === 'email' 
+    : (inputType === 'email' || (isPhoneOrEmail && selectedInputType === 'email'));
+  const isPhone = mode === 'login'
+    ? detectInputType(value) === 'phone'
+    : (inputType === 'phone' || (isPhoneOrEmail && selectedInputType === 'phone'));
 
-  const label = mode === 'login' && fromApplicationScreen
-    ? t('label_email') // Always email when fromApplicationScreen
-    : mode === 'login' 
+  const label = mode === 'login' 
+    ? t('label_phone_or_email')
+    : isPhoneOrEmail
       ? t('label_phone_or_email')
-      : isPhoneOrEmail
-        ? t('label_phone_or_email')
-        : isEmail
-          ? t('label_email')
-          : t('label_phone');
+      : isEmail
+        ? t('label_email')
+        : t('label_phone');
 
   // ✅ For login mode: flexible placeholder, for others: specific
-  const placeholder = mode === 'login' && fromApplicationScreen
-    ? 'Harsh@gmail.com' // Always email placeholder when fromApplicationScreen
-    : mode === 'login' 
-      ? 'Enter email or phone number'
-      : (isEmail ? 'Harsh@gmail.com' : '9325451346');
-  const keyboardType = mode === 'login' && fromApplicationScreen
-    ? 'email-address' // Always email keyboard when fromApplicationScreen
-    : mode === 'login' 
-      ? 'default' // Allow both types
-      : (isEmail ? 'email-address' : 'phone-pad');
+  const placeholder = mode === 'login' 
+    ? 'Enter email or phone number'
+    : (isEmail ? 'Harsh@gmail.com' : '9325451346');
+  const keyboardType = mode === 'login' 
+    ? 'default' // Allow both types
+    : (isEmail ? 'email-address' : 'phone-pad');
 
   const handleSendCode = () => {
     if (!isValidInput(value)) {
       return;
     }
 
-    // ✅ For login mode, detect the input type
-    // When fromApplicationScreen, always use email
-    const finalInputType = mode === 'login' && fromApplicationScreen
-      ? 'email' // Always email when fromApplicationScreen
-      : mode === 'login' 
-        ? detectInputType(value) // Auto-detect for regular login
-        : selectedInputType;
+    // ✅ For login mode, detect the input type (works for both regular login and fromApplicationScreen)
+    const finalInputType = mode === 'login' 
+      ? detectInputType(value) // Auto-detect for login mode
+      : selectedInputType;
 
     // For phone input, prepend country code
     let finalValue = value;
@@ -399,8 +373,8 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
           <View style={vStyles.formSection}>
             <Text style={vStyles.label}>{label}</Text>
 
-            {/* Phone or Email Toggle (for phoneOrEmail mode, but NOT when login mode with fromApplicationScreen) */}
-            {isPhoneOrEmail && (
+            {/* Phone or Email Toggle (for phoneOrEmail mode) */}
+            {isPhoneOrEmail && mode !== 'login' && (
               <View style={vStyles.toggleContainer}>
                 <TouchableOpacity
                   style={[
@@ -439,20 +413,8 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
               </View>
             )}
 
-            {/* ✅ For login mode: show email input when fromApplicationScreen, otherwise single input or phone/email based on selection */}
-            {mode === 'login' && fromApplicationScreen ? (
-              // Show email input only when fromApplicationScreen
-              <TextInput
-                style={vStyles.input}
-                value={value}
-                onChangeText={setValue}
-                placeholder={placeholder}
-                placeholderTextColor="#A0AEC0"
-                keyboardType={keyboardType}
-                autoCapitalize="none"
-                textAlign={isRTL ? 'right' : 'left'}
-              />
-            ) : mode === 'login' && !fromApplicationScreen ? (
+            {/* ✅ For login mode: show single input that accepts both phone and email */}
+            {mode === 'login' ? (
               <TextInput
                 style={vStyles.input}
                 value={value}
@@ -461,7 +423,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
                 placeholderTextColor="#A0AEC0"
                 keyboardType={keyboardType}
                 autoCapitalize="none"
-                 textAlign={isRTL ? 'right' : 'left'}
+                textAlign={isRTL ? 'right' : 'left'}
               />
             ) : isPhone ? (
               <>
@@ -504,7 +466,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
                         style={vStyles.searchInput}
                         value={searchQuery}
                         onChangeText={setSearchQuery}
-                        placeholder="Search country or code..."
+                      placeholder={t('search_country_or_code')}
                         placeholderTextColor="#A0AEC0"
                         autoFocus={true}
                         textAlign={isRTL ? 'right' : 'left'}

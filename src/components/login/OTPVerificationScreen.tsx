@@ -17,7 +17,7 @@ import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import { storeVerifiedRegistration, clearVerifiedRegistration } from '../../utils/registrationStorage';
-import { saveLoginStatus, saveTempEmail, getAndClearTempEmail } from '../../utils/loginStorage';
+import { saveLoginStatus, saveTempEmail, getAndClearTempEmail, saveTempPhone, getAndClearTempPhone } from '../../utils/loginStorage';
 
 type OTPVerificationScreenRouteProp = RouteProp<RootStackParamList, 'OTPVerificationScreen'>;
 type OTPVerificationScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'OTPVerificationScreen'>;
@@ -186,37 +186,67 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
     } else {
       console.log('OTP verified:', otpCode);
       
-      // ✅ If we came from ApplicationScreen, check if we need mobile verification
+      // ✅ If we came from ApplicationScreen, check if we need the second verification
       if (fromApplicationScreen) {
-        // If we just verified email OTP, save it temporarily and navigate to LoginDetails for mobile/phone
-        // Note: Don't save login status yet - wait until phone OTP is also verified
-        if (inputType === 'email') {
-          console.log('✅ Email OTP verified from ApplicationScreen, saving temporary email');
-          try {
-            // Save email temporarily so we can retrieve it when phone OTP is verified
-            await saveTempEmail(email);
-          } catch (error) {
-            console.error('❌ Error saving temporary email:', error);
+        // Check if this is the first verification (from VerificationScreen) or second (from LoginDetails)
+        const fromLoginDetails = (route?.params?.fromLoginDetails) || false;
+        
+        if (!fromLoginDetails) {
+          // First verification: save temporarily and navigate to LoginDetails for the opposite input type
+          if (inputType === 'email') {
+            console.log('✅ Email OTP verified from ApplicationScreen, saving temporary email');
+            try {
+              // Save email temporarily so we can retrieve it when phone OTP is verified
+              await saveTempEmail(email);
+            } catch (error) {
+              console.error('❌ Error saving temporary email:', error);
+            }
+            
+            console.log('✅ Navigating to LoginDetails for mobile');
+            // Navigate to LoginDetails with phone input type and fromApplicationScreen flag
+            navigation.navigate('LoginDetails', {
+              inputType: 'phone',
+              fromApplicationScreen: true,
+            });
+          } else {
+            // Phone OTP verified first, save it temporarily and navigate to LoginDetails for email
+            console.log('✅ Phone OTP verified from ApplicationScreen, saving temporary phone');
+            try {
+              // Save phone temporarily so we can retrieve it when email OTP is verified
+              await saveTempPhone(email); // email variable contains phone number in this case
+            } catch (error) {
+              console.error('❌ Error saving temporary phone:', error);
+            }
+            
+            console.log('✅ Navigating to LoginDetails for email');
+            // Navigate to LoginDetails with email input type and fromApplicationScreen flag
+            navigation.navigate('LoginDetails', {
+              inputType: 'email',
+              fromApplicationScreen: true,
+            });
           }
-          
-          console.log('✅ Navigating to LoginDetails for mobile');
-          // Navigate to LoginDetails with phone input type and fromApplicationScreen flag
-          navigation.navigate('LoginDetails', {
-            inputType: 'phone',
-            fromApplicationScreen: true,
-          });
         } else {
-          // Phone OTP verified, now save login status with both email and phone, then navigate back to ApplicationScreen
-          console.log('✅ Phone OTP verified from ApplicationScreen, saving login status');
+          // Second verification: get the first verified value, save both, and navigate back to ApplicationScreen
+          console.log('✅ Second OTP verified from ApplicationScreen, saving login status');
           try {
-            // Get the email that was verified earlier
-            const verifiedEmail = await getAndClearTempEmail();
+            let verifiedEmail: string | null = null;
+            let verifiedPhone: string | null = null;
+            
+            if (inputType === 'email') {
+              // Email is the second verification, get phone from temp storage
+              verifiedEmail = email;
+              verifiedPhone = await getAndClearTempPhone();
+            } else {
+              // Phone is the second verification, get email from temp storage
+              verifiedPhone = email; // email variable contains phone number in this case
+              verifiedEmail = await getAndClearTempEmail();
+            }
             
             // Save login status with both email and phone
             await saveLoginStatus({
               email: verifiedEmail || undefined,
-              phone: email, // email variable contains phone number in this case
-              loginType: 'phone', // Phone is the final verification step
+              phone: verifiedPhone || undefined,
+              loginType: inputType, // Use the second verification type
               loggedInAt: Date.now(),
             });
             console.log('✅ Login status saved successfully with email and phone');
@@ -473,7 +503,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 20,
-    marginBottom: 40,
+    marginBottom: ScaleFont(20),
   },
   backButton: {
     marginRight: 16,

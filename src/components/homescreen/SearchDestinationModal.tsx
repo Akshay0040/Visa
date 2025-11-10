@@ -46,7 +46,7 @@ type Props = {
 
 const SearchDestinationModal: React.FC<Props> = ({
     visible,
-    title = "Search destination",
+    title,
     destinations,
     onClose,
     onSelect,
@@ -57,6 +57,7 @@ const SearchDestinationModal: React.FC<Props> = ({
     const [noDestinationModalVisible, setNoDestinationModalVisible] = useState(false);
     const [toastVisible, setToastVisible] = useState(false);
     const { t, i18n } = useTranslation();
+    const displayTitle = title || t('search_destination');
     
     // ✅ Load recent searches and match with localized destinations
     useEffect(() => {
@@ -190,7 +191,7 @@ const SearchDestinationModal: React.FC<Props> = ({
                     <CustomToast
                         visible={toastVisible}
                         type="success"
-                        message="Thank you. We’ve recorded your request. We’ll notify you if this destination becomes available."
+                        message={t('request_recorded_thank_you')}
                         onHide={handleToastHide} // hide toast and close modal
                     />
                     <View style={styles.sheet}>
@@ -204,8 +205,8 @@ const SearchDestinationModal: React.FC<Props> = ({
                         {/* Header */}
                         <View style={styles.header}>
                             <Text style={[styles.title]}>
-                               {t("search_destination")}
-                                </Text>
+                               {displayTitle}
+                            </Text>
 
                         </View>
 

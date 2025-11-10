@@ -15,13 +15,11 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import Icon from 'react-native-vector-icons/MaterialIcons';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../navigations/AppNavigator';
 import { isEmailOrPhoneVerified, getVerifiedRegistration } from '../utils/registrationStorage';
-import LinearGradient from 'react-native-linear-gradient';
 import { parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'LoginMainScreen'>;
@@ -29,7 +27,7 @@ type LoginMainScreenRouteProp = RouteProp<RootStackParamList, 'LoginMainScreen'>
 
 const LoginScreen = () => {
     const [phoneOrEmail, setPhoneOrEmail] = useState('');
-    const [isChecked, setIsChecked] = useState(false);
+    const [isChecked, setIsChecked] = useState(true);
     const [isValid, setIsValid] = useState(false);
     const [isInputFocused, setIsInputFocused] = useState(false);
     const inputRef = useRef<TextInput>(null);

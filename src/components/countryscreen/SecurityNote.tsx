@@ -3,8 +3,11 @@ import { View, Text, StyleSheet, Image } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
+import { useTranslation } from 'react-i18next';
 
 const SecurityNote: React.FC = () => {
+  const { t } = useTranslation();
+  
   return (
     <View style={styles.securitySection}>
       <Image
@@ -13,7 +16,7 @@ const SecurityNote: React.FC = () => {
         resizeMode="contain"
       />
       <Text style={styles.securityText}>
-        Your documents are protected with bank-grade AES-256 encryption
+        {t('documents_protected_encryption')}
       </Text>
     </View>
   );

@@ -23,9 +23,6 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../navigations/AppNavigator";
 import { useTranslation } from 'react-i18next';
 
-
-
-
 type TabKey = 'destination' | 'visa' | 'date';
 
 export type Destination = {
@@ -45,7 +42,6 @@ interface VisaMode {
   Name: string;
   Description?: string;
   Url?: string;
-
 }
 
 type Props = {
@@ -55,7 +51,6 @@ type Props = {
   onClose: () => void;
   onSelect: (destination: Destination) => void;
 };
-
 
 
 export default function TabSelector() {
@@ -342,7 +337,7 @@ export default function TabSelector() {
           {/* ✅ Integrated with countries.response */}
           <SearchDestinationModal
             visible={showDestinationModal}
-            title='Search destination'
+            title={t('search_destination')}
             destinations={countries}
             onClose={() => setShowDestinationModal(false)}
             onSelect={(country) => {
@@ -366,13 +361,13 @@ export default function TabSelector() {
           <View style={styles.visaChipsWrap}>
             {(() => {
               if (loading) {
-                return <Text>Loading...</Text>;
+                return <Text>{t('loading')}</Text>;
               }
 
               if (firstVisas.length === 0 && remainingVisas.length === 0) {
                 return (
                   <Text style={styles.noVisaText}>
-                    Unable to load results. Please try again.
+                    {t('unable_to_load_results')}
                   </Text>
                 );
               }

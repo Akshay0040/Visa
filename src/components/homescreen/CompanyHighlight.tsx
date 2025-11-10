@@ -22,7 +22,7 @@ const CompanyHighlight = () => {
   const [brandingData, setBrandingData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const fetchCompanyHighlight = async () => {
     try {
@@ -85,13 +85,17 @@ const CompanyHighlight = () => {
     };
   }, [i18n.language]);
 
-  const handleContactPress = (iconName: string) => {
+  const handleContactPress = (iconName: string, value: string) => {
     if (iconName.includes('whatsapp')) {
-      Linking.openURL('https://wa.me/1234567890');
+      // Format phone number for WhatsApp (remove any non-digit characters except +)
+      const phoneNumber = value.replace(/[^\d+]/g, '');
+      Linking.openURL(`https://wa.me/${phoneNumber}`);
     } else if (iconName.includes('phone')) {
-      Linking.openURL('tel:+1234567890');
-    } else if (iconName.includes('email')) {
-      Linking.openURL('mailto:support@visaservice.com');
+      // Format phone number for tel: (remove any non-digit characters except +)
+      const phoneNumber = value.replace(/[^\d+]/g, '');
+      Linking.openURL(`tel:${phoneNumber}`);
+    } else if (iconName.includes('email') || iconName.includes('gmail')) {
+      Linking.openURL(`mailto:${value}`);
     }
   };
 
@@ -102,7 +106,7 @@ const CompanyHighlight = () => {
   if (error || !brandingData) {
     return (
       <View style={styles.loadingContainer}>
-        <Text style={styles.errorText}>{error || 'No data found'}</Text>
+        <Text style={styles.errorText}>{error || t('no_data_found')}</Text>
       </View>
     );
   }
@@ -162,19 +166,14 @@ const CompanyHighlight = () => {
           {brandingData.contactIcons.map((item: any, index: number) => (
             <TouchableOpacity
               key={index}
-              onPress={() => handleContactPress(item.icon)}
+              onPress={() => handleContactPress(item.icon, item.value)}
               style={styles.iconButton}
               activeOpacity={0.7}
             >
               <Image
-                source={
-                  item.icon.includes('whatsapp')
-                    ? require('../../assets/whatsapp.png')
-                    : item.icon.includes('phone')
-                    ? require('../../assets/phone.png')
-                    : require('../../assets/email.png')
-                }
+                source={{ uri: item.icon }}
                 style={styles.starIcon}
+                resizeMode="contain"
               />
             </TouchableOpacity>
           ))}

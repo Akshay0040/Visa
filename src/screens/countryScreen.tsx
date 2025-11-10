@@ -250,38 +250,38 @@ const CountryScreen: React.FC = () => {
   const documents = [
     {
       id: '1',
-      name: 'Passport',
-      desc: 'Auto scanned and auto filled',
+      name: t('document_passport'),
+      desc: t('document_auto_scanned_desc'),
       icon: require('../assets/passport_icon.png'),
     },
     {
       id: '2',
-      name: 'ID 2',
-      desc: 'Auto scanned and auto filled',
+      name: t('document_id_2'),
+      desc: t('document_auto_scanned_desc'),
       icon: require('../assets/passport_icon.png'),
     },
     {
       id: '3',
-      name: 'ID 3',
-      desc: 'Auto scanned and auto filled',
+      name: t('document_id_3'),
+      desc: t('document_auto_scanned_desc'),
       icon: require('../assets/passport_icon.png'),
     },
     {
       id: '4',
-      name: 'ID 4',
-      desc: 'Auto scanned and auto filled',
+      name: t('document_id_4'),
+      desc: t('document_auto_scanned_desc'),
       icon: require('../assets/passport_icon.png'),
     },
     {
       id: '5',
-      name: 'ID 5',
-      desc: 'Auto scanned and auto filled',
+      name: t('document_id_5'),
+      desc: t('document_auto_scanned_desc'),
       icon: require('../assets/passport_icon.png'),
     },
     {
       id: '6',
-      name: 'ID 6',
-      desc: 'Auto scanned and auto filled',
+      name: t('document_id_6'),
+      desc: t('document_auto_scanned_desc'),
       icon: require('../assets/passport_icon.png'),
     },
   ];
@@ -345,7 +345,7 @@ const CountryScreen: React.FC = () => {
           }}
         >
           <CountryHeader
-            countryName={selectedCountry?.name || 'Country'}
+            countryName={selectedCountry?.name || t('country')}
             backgroundImage="https://images.unsplash.com/photo-1505761671935-60b3a7427bad"
             subtitle={subtitleText}
             badgeText={t('visa_badge')}
@@ -428,7 +428,7 @@ const CountryScreen: React.FC = () => {
               </TouchableOpacity>
             </View>
             <VisaInfoCard
-              countryName={selectedCountry?.name || 'Country'}
+              countryName={selectedCountry?.name || t('country')}
               isoCode2={selectedCountry?.code || ''}
             />
 
@@ -445,7 +445,7 @@ const CountryScreen: React.FC = () => {
           {/* How to Get */}
           <View onLayout={handleSectionLayout('howToGet')}>
             <HowToGetVisaSection
-              countryName={selectedCountry?.name || 'Country'}
+             countryName={selectedCountry?.name || t('country')}
               code={selectedCountry?.code || ''} />
           </View>
 

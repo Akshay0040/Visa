@@ -90,13 +90,13 @@ const ApplicationScreen: React.FC = () => {
   //     if (state) {
   //       const routes = state.routes;
   //       const currentIndex = state.index;
-        
+
   //       // Check if any previous screen in the stack is a login screen
   //       const loginScreenNames = ['VerificationScreen', 'OTPVerificationScreen', 'LoginDetails'];
   //       const hasLoginScreen = routes.slice(0, currentIndex).some(route => 
   //         loginScreenNames.includes(route.name)
   //       );
-        
+
   //       setCameFromLogin(hasLoginScreen);
   //     }
   //   }, [navigation])
@@ -132,7 +132,7 @@ const ApplicationScreen: React.FC = () => {
   const loadApplicationConfig = useCallback(async () => {
     try {
       setIsLoading(true);
-      
+
       // ✅ FIRST: Check if step1Completed exists in AsyncStorage (before any clearing logic)
       let step1CompletedExists = false;
       try {
@@ -140,25 +140,25 @@ const ApplicationScreen: React.FC = () => {
       } catch (error) {
         // Ignore errors
       }
-      
+
       // ✅ Check if we're coming from login screen (to preserve step1Completed)
       // Use both navigation state AND the goingToLogin flag for reliability
       const state = navigation.getState();
       let isComingFromLogin = false;
       let goingToLoginFlag = false;
-      
+
       // Check the goingToLogin flag first (most reliable)
       try {
         goingToLoginFlag = (await AsyncStorage.getItem('goingToLogin')) === 'true';
       } catch (error) {
         // Ignore errors
       }
-      
+
       if (state?.routes) {
         // Check ALL routes in the stack, not just the previous one
         // This is more reliable as navigation might go through multiple screens
         const loginScreenNames = ['VerificationScreen', 'OTPVerificationScreen', 'LoginDetails', 'LoginMainScreen'];
-        
+
         // Check if any route before current index is a login screen
         for (let i = 0; i < state.index && i < state.routes.length; i++) {
           const route = state.routes[i];
@@ -167,7 +167,7 @@ const ApplicationScreen: React.FC = () => {
             break;
           }
         }
-        
+
         // Also check the previous route directly (most common case)
         if (!isComingFromLogin && state.index > 0) {
           const previousRoute = state.routes[state.index - 1];
@@ -176,7 +176,7 @@ const ApplicationScreen: React.FC = () => {
           }
         }
       }
-      
+
       // ✅ Combine both checks: if goingToLogin flag exists OR navigation state shows login, we're coming from login
       const isReturningFromLogin = goingToLoginFlag || isComingFromLogin;
 
@@ -189,72 +189,158 @@ const ApplicationScreen: React.FC = () => {
       }
 
       const config = await ApplicationService.getApplicationConfig();
-      // ✅ Always sort by stepNumber before using
-      config.steps = [...config.steps].sort(
-        (a, b) => a.stepNumber - b.stepNumber,
-      );
+      // ✅ Get country name from navigation state (previous route - CountryScreen)
+     
 
-      // ✅ Logic for step1Completed:
-      // 1. If returning from login AND step1Completed exists → preserve it (continue from step 2)
-      // 2. If user reached review screen and NOT returning from login → clear step1Completed (start fresh from step 1)
-      // 3. If NOT returning from login → clear step1Completed (start fresh from step 1)
-      // 4. If editing/adding mode → preserve step1Completed
-      
-      if (flowMode === 'normal') {
-        if (isReturningFromLogin && step1CompletedExists) {
-          // ✅ Returning from login AND step1Completed exists: preserve it to continue from step 2
-          // Clear the goingToLogin flag since we've detected the return
-          try {
-            await AsyncStorage.removeItem('goingToLogin');
-            await AsyncStorage.removeItem('reachedReviewScreen');
-          } catch (error) {
-            // Ignore errors
+ try {
+        const state = navigation.getState();
+        if (state?.routes) {
+          // Look for CountryScreen in the navigation stack
+          for (let i = state.routes.length - 1; i >= 0; i--) {
+            const route = state.routes[i];
+            if (route.name === 'CountryScreen' && (route.params as any)?.selectedCountry) {
+              const selectedCountry = (route.params as any).selectedCountry;
+              if (selectedCountry?.name) {
+                config.countryName = selectedCountry.name;
+                // Also store it in AsyncStorage for future use
+                await AsyncStorage.setItem('selectedCountryName', selectedCountry.name);
+                break;
+              }
+            }
           }
-          // ✅ Mark step 1 as completed in config so we continue from step 2
-          const step1 = config.steps.find(s => s.id === 1);
-          if (step1) {
-            step1.isCompleted = true;
-            step1.progressPercentage = 100;
+
+          // ✅ Fallback: Get country name from AsyncStorage if not found in navigation state
+          if (config.countryName === 'France') {
+            const storedCountryName = await AsyncStorage.getItem('selectedCountryName');
+            if (storedCountryName) {
+              config.countryName = storedCountryName;
+            }
+          }
+        }
+        } catch (error) {
+          // Ignore errors, use default from config
+        }
+
+
+
+        // ✅ Always sort by stepNumber before using
+        config.steps = [...config.steps].sort(
+          (a, b) => a.stepNumber - b.stepNumber,
+        );
+
+        // ✅ Logic for handling return from login:
+        // 1. If returning from login after passport-upload (first next) → go to passport-review (next screen in step 1)
+        // 2. If returning from login after passport-review → mark step 1 completed and continue to step 2
+        // 3. If user reached review screen and NOT returning from login → clear step1Completed (start fresh from step 1)
+        // 4. If NOT returning from login → clear step1Completed (start fresh from step 1)
+        // 5. If editing/adding mode → preserve step1Completed if it exists
+
+        // ✅ Check which screen we were on when navigating to login
+        let loginFromScreen = null;
+        try {
+          loginFromScreen = await AsyncStorage.getItem('loginFromScreen');
+        } catch (error) {
+          // Ignore errors
+        }
+
+        if (flowMode === 'normal') {
+          if (isReturningFromLogin) {
+            // ✅ Clear the goingToLogin flag since we've detected the return
+            try {
+              await AsyncStorage.removeItem('goingToLogin');
+            } catch (error) {
+              // Ignore errors
+            }
+
+            // ✅ If we were on passport-upload, continue to passport-review (don't mark step 1 as completed)
+            if (loginFromScreen === 'passport-upload') {
+              try {
+                await AsyncStorage.removeItem('loginFromScreen');
+              } catch (error) {
+                // Ignore errors
+              }
+              // ✅ Don't mark step 1 as completed - we're going to passport-review next
+              const step1 = config.steps.find(s => s.id === 1);
+              if (step1) {
+                step1.isCompleted = false;
+                step1.progressPercentage = 0;
+              }
+            }
+            // ✅ If we were on passport-review, mark step 1 as completed and continue to step 2
+            else if (loginFromScreen === 'passport-review' && step1CompletedExists) {
+              try {
+                await AsyncStorage.removeItem('loginFromScreen');
+                await AsyncStorage.removeItem('reachedReviewScreen');
+              } catch (error) {
+                // Ignore errors
+              }
+              // ✅ Mark step 1 as completed in config so we continue from step 2
+              const step1 = config.steps.find(s => s.id === 1);
+              if (step1) {
+                step1.isCompleted = true;
+                step1.progressPercentage = 100;
+              }
+            }
+            // ✅ Fallback: if step1Completed exists, continue from step 2
+            else if (step1CompletedExists) {
+              try {
+                await AsyncStorage.removeItem('loginFromScreen');
+                await AsyncStorage.removeItem('reachedReviewScreen');
+              } catch (error) {
+                // Ignore errors
+              }
+              const step1 = config.steps.find(s => s.id === 1);
+              if (step1) {
+                step1.isCompleted = true;
+                step1.progressPercentage = 100;
+              }
+            }
+          } else {
+            // ✅ NOT returning from login: clear step1Completed to start fresh from step 1
+            // This handles:
+            // - New application start
+            // - Returning after reaching review screen
+            // - Any other navigation that's not from login
+            try {
+              await AsyncStorage.removeItem('step1Completed');
+              await AsyncStorage.removeItem('step1FormData');
+              await AsyncStorage.removeItem('goingToLogin'); // Clear flag if it exists
+              await AsyncStorage.removeItem('loginFromScreen'); // Clear flag if it exists
+              // Clear review screen flag if it exists
+              if (reachedReviewScreen) {
+                await AsyncStorage.removeItem('reachedReviewScreen');
+              }
+            } catch (error) {
+              // Ignore errors
+            }
+            // ✅ Ensure step 1 is not marked as completed
+            const step1 = config.steps.find(s => s.id === 1);
+            if (step1) {
+              step1.isCompleted = false;
+              step1.progressPercentage = 0;
+            }
           }
         } else {
-          // ✅ NOT returning from login OR step1Completed doesn't exist: clear step1Completed to start fresh from step 1
-          // This handles:
-          // - New application start
-          // - Returning after reaching review screen
-          // - Any other navigation that's not from login
-          try {
-            await AsyncStorage.removeItem('step1Completed');
-            await AsyncStorage.removeItem('step1FormData');
-            await AsyncStorage.removeItem('goingToLogin'); // Clear flag if it exists
-            // Clear review screen flag if it exists
-            if (reachedReviewScreen) {
-              await AsyncStorage.removeItem('reachedReviewScreen');
+          // ✅ Editing/adding mode: preserve step1Completed if it exists
+          if (step1CompletedExists) {
+            const step1 = config.steps.find(s => s.id === 1);
+            if (step1) {
+              step1.isCompleted = true;
+              step1.progressPercentage = 100;
             }
-          } catch (error) {
-            // Ignore errors
-          }
-          // ✅ Ensure step 1 is not marked as completed
-          const step1 = config.steps.find(s => s.id === 1);
-          if (step1) {
-            step1.isCompleted = false;
-            step1.progressPercentage = 0;
           }
         }
-      } else {
-        // ✅ Editing/adding mode: preserve step1Completed if it exists
-        if (step1CompletedExists) {
-          const step1 = config.steps.find(s => s.id === 1);
-          if (step1) {
-            step1.isCompleted = true;
-            step1.progressPercentage = 100;
-          }
-        }
-      }
 
-      // ✅ Pick the first available step based on stepNumber
-      const currentStep =
-        config.steps.find(step => step.isAvailable && !step.isCompleted) ||
-        config.steps[0];
+        // ✅ Pick the first available step based on stepNumber
+        let currentStep =
+          config.steps.find(step => step.isAvailable && !step.isCompleted) ||
+          config.steps[0];
+
+        // ✅ Special handling: If returning from login after passport-upload, go to passport-review screen
+        if (isReturningFromLogin && loginFromScreen === 'passport-upload' && currentStep.id === 1) {
+          // Stay on step 1, but we'll set the screen to passport-review below
+          currentStep = config.steps.find(s => s.id === 1) || currentStep;
+        }
 
         setApplicationConfig(config);
         setCurrentStepData(currentStep);
@@ -276,12 +362,56 @@ const ApplicationScreen: React.FC = () => {
 
 
         if (currentStep) {
-          const screen = ApplicationService.getCurrentScreen(currentStep);
+          // ✅ Special handling: If returning from login after passport-upload, go to passport-review screen
+          // BUT: Only if user actually completed login. If they clicked back without completing, stay on passport-upload
+          let screen = ApplicationService.getCurrentScreen(currentStep);
+          if (isReturningFromLogin && loginFromScreen === 'passport-upload' && currentStep.id === 1) {
+            // Check if user actually completed login (is logged in)
+            // If not logged in, they clicked back, so stay on passport-upload
+            try {
+              const isLoggedIn = await getLoginStatus();
+              if (isLoggedIn) {
+                // User completed login - go to passport-review screen
+                const step1 = config.steps.find(s => s.id === 1);
+                if (step1) {
+                  const passportReviewScreen = step1.screens.find(s => s.id === 'passport-review');
+                  if (passportReviewScreen) {
+                    screen = passportReviewScreen;
+                  }
+                }
+              } else {
+                // User clicked back without completing login - stay on passport-upload
+                const step1 = config.steps.find(s => s.id === 1);
+                if (step1) {
+                  const passportUploadScreen = step1.screens.find(s => s.id === 'passport-upload');
+                  if (passportUploadScreen) {
+                    screen = passportUploadScreen;
+                  }
+                }
+                // Clear the login flags since user didn't complete login
+                try {
+                  await AsyncStorage.removeItem('goingToLogin');
+                  await AsyncStorage.removeItem('loginFromScreen');
+                } catch (error) {
+                  // Ignore errors
+                }
+              }
+            } catch (error) {
+              // If error checking login status, default to passport-upload (safer)
+              const step1 = config.steps.find(s => s.id === 1);
+              if (step1) {
+                const passportUploadScreen = step1.screens.find(s => s.id === 'passport-upload');
+                if (passportUploadScreen) {
+                  screen = passportUploadScreen;
+                }
+              }
+            }
+          }
           setCurrentScreen(screen);
-          
+
           // Initialize form data with default values AND draft data
           const initialData: Record<string, any> = {};
-          
+
           // First, get default values from screen fields
           if (screen?.fields) {
             screen.fields.forEach(field => {
@@ -290,7 +420,7 @@ const ApplicationScreen: React.FC = () => {
               }
             });
           }
-          
+
           // Then, merge with draft data if it exists
           const currentDraft = await getDraft();
           if (currentDraft && screen) {
@@ -306,13 +436,13 @@ const ApplicationScreen: React.FC = () => {
             // For personal-details screen, check draft.personal
             else if (screen.id === 'personal-details' && currentDraft.personal) {
               const personal = currentDraft.personal;
-              
+
               // ✅ Map draft fields to screen field IDs
               // Screen field 'email' → draft.personal.email
               if (personal.email) {
                 initialData['email'] = personal.email;
               }
-              
+
               // Screen field 'id-photo' → draft.personal.emiratesIdUri
               if (personal.emiratesIdUri) {
                 const uriValue = personal.emiratesIdUri;
@@ -328,12 +458,12 @@ const ApplicationScreen: React.FC = () => {
                   initialData['id-photo'] = uriValue;
                 }
               }
-              
+
               // ✅ Also check for any other fields that might be stored with screen field IDs
               Object.keys(personal).forEach(key => {
                 // Skip fields we've already handled
                 if (key === 'email' || key === 'emiratesIdUri') return;
-                
+
                 const value = (personal as any)[key];
                 if (value !== undefined && value !== null) {
                   if (typeof value === 'string' && value.trim() !== '') {
@@ -349,16 +479,16 @@ const ApplicationScreen: React.FC = () => {
             else if (screen.id === 'documents-upload') {
               if (currentDraft?.documents) {
                 const documents = currentDraft.documents;
-                
+
                 // ✅ FIRST: Check if documents are stored with screen field IDs directly (new format)
                 const fieldIds = screen.fields?.filter(f => f.fieldType === 'file').map(f => f.id) || [];
-                
+
                 fieldIds.forEach(fieldId => {
                   const docValue = (documents as any)[fieldId];
-                  
+
                   if (docValue) {
                     const value = docValue;
-                    
+
                     if (typeof value === 'string' && value.trim() !== '') {
                       initialData[fieldId] = {
                         uri: value,
@@ -372,7 +502,7 @@ const ApplicationScreen: React.FC = () => {
                     }
                   }
                 });
-                
+
                 // ✅ SECOND: Fallback to old format (URI properties)
                 if (!initialData['passport-photo'] && documents.passportPhotoUri) {
                   const uriValue = documents.passportPhotoUri;
@@ -386,7 +516,7 @@ const ApplicationScreen: React.FC = () => {
                     initialData['passport-photo'] = uriValue;
                   }
                 }
-                
+
                 if (!initialData['bank-statement'] && documents.bankStatementUri) {
                   const uriValue = documents.bankStatementUri;
                   if (typeof uriValue === 'string' && uriValue.trim() !== '') {
@@ -399,11 +529,11 @@ const ApplicationScreen: React.FC = () => {
                     initialData['bank-statement'] = uriValue;
                   }
                 }
-                
+
                 // ✅ THIRD: Check ALL keys in documents object
                 Object.keys(documents).forEach(key => {
                   if (initialData[key] || key === 'passportPhotoUri' || key === 'bankStatementUri') return;
-                  
+
                   const value = (documents as any)[key];
                   if (value !== undefined && value !== null && fieldIds.includes(key)) {
                     if (typeof value === 'string' && value.trim() !== '') {
@@ -423,18 +553,28 @@ const ApplicationScreen: React.FC = () => {
             else if (screen.id === 'passport-upload' && currentDraft.passport) {
               // Check for passport file in draft
               const passport = currentDraft.passport;
-              if (passport.passportFileUri) {
-                initialData['passport-file'] = {
-                  uri: passport.passportFileUri,
-                  name: (passport as any).passportFileName || 'passport',
-                  type: (passport as any).fileType || 'image'
-                };
+              const passportFileFieldId = screen.fields?.find(f => f.fieldType === 'file')?.id || 'passport-file';
+
+              // ✅ Check both field ID (new format) and passportFileUri (old format)
+              const fileValue = (passport as any)[passportFileFieldId] || passport.passportFileUri;
+
+              if (fileValue) {
+                if (typeof fileValue === 'string' && fileValue.trim() !== '') {
+                  initialData[passportFileFieldId] = {
+                    uri: fileValue,
+                    name: (passport as any).passportFileName || 'passport',
+                    type: (passport as any).fileType || 'image'
+                  };
+                } else if (typeof fileValue === 'object' && fileValue !== null) {
+                  // Already a file object
+                  initialData[passportFileFieldId] = fileValue;
+                }
               }
             }
           }
-          
+
           setFormData(initialData);
-          
+
           // Calculate initial progress based on required fields
           if (screen) {
             const initialProgress = ApplicationService.calculateStepProgress(
@@ -447,7 +587,7 @@ const ApplicationScreen: React.FC = () => {
           }
         }
       } catch (error) {
-        handleShowToast('Failed to load application', 'error');
+        handleShowToast(t('failed_to_load_application'), 'error');
       } finally {
         setIsLoading(false);
       }
@@ -470,11 +610,11 @@ const ApplicationScreen: React.FC = () => {
   useEffect(() => {
     if (currentStepData && currentScreen) {
       // Only show modal on step 1, first screen (passport-upload)
-      const shouldShowModal = 
-        currentStepData.stepNumber === 1 && 
+      const shouldShowModal =
+        currentStepData.stepNumber === 1 &&
         currentScreen.id === 'passport-upload' &&
         !isTermsAccepted;
-      
+
       setIsTermsModalVisible(shouldShowModal);
     } else {
       setIsTermsModalVisible(false);
@@ -499,14 +639,14 @@ const ApplicationScreen: React.FC = () => {
   useEffect(() => {
     if (currentScreen) {
       const requiredFields = currentScreen.fields?.filter(f => f.required) || [];
-      
+
       const progress = ApplicationService.calculateStepProgress(
         currentScreen,
         formData,
       );
-      
+
       setCurrentProgress(progress);
-      
+
       // Also calculate completed fields count for display/other purposes
       if (currentScreen.fields) {
         const requiredFields = currentScreen.fields.filter(f => f.required);
@@ -532,7 +672,7 @@ const ApplicationScreen: React.FC = () => {
   }, [formData, currentScreen]);
 
   const handleBackPress = async () => {
-    
+
     if (!applicationConfig || !currentStepData || !currentScreen) {
       // Fallback: navigate to Dashboard
       if (navigation.canGoBack()) {
@@ -543,26 +683,99 @@ const ApplicationScreen: React.FC = () => {
       return;
     }
 
+    // ✅ Check if we're coming back from VerificationScreen (user clicked back without completing login)
+    // If so, clear the login flags and ensure we stay on passport-upload screen
+    const state = navigation.getState();
+    if (state && state.index > 0) {
+      const previousRoute = state.routes[state.index - 1];
+      if (previousRoute.name === 'VerificationScreen') {
+        // User clicked back from VerificationScreen - clear login flags and go back to passport-upload
+        try {
+          await AsyncStorage.removeItem('goingToLogin');
+          await AsyncStorage.removeItem('loginFromScreen');
+        } catch (error) {
+          // Ignore errors
+        }
+
+        // If we're on step 1, ensure we're on passport-upload screen (not passport-review)
+        if (currentStepData.stepNumber === 1) {
+          const step1 = applicationConfig.steps.find(s => s.id === 1);
+          if (step1) {
+            const passportUploadScreen = step1.screens.find(s => s.id === 'passport-upload');
+            if (passportUploadScreen) {
+              // Initialize form data for passport-upload screen
+              const initialData: Record<string, any> = {};
+
+              // Get default values from screen fields
+              passportUploadScreen.fields?.forEach(field => {
+                if (field.defaultValue) {
+                  initialData[field.id] = field.defaultValue;
+                }
+              });
+
+              // Merge with draft data if it exists
+              const currentDraft = await getDraft();
+              if (currentDraft?.passport) {
+                const passport = currentDraft.passport;
+                const passportFileFieldId = passportUploadScreen.fields?.find(f => f.fieldType === 'file')?.id || 'passport-file';
+                if (passport.passportFileUri || (passport as any)[passportFileFieldId]) {
+                  const fileValue = (passport as any)[passportFileFieldId] || passport.passportFileUri;
+                  if (fileValue) {
+                    if (typeof fileValue === 'string' && fileValue.trim() !== '') {
+                      initialData[passportFileFieldId] = {
+                        uri: fileValue,
+                        name: (passport as any).passportFileName || 'passport',
+                        type: (passport as any).fileType || 'image'
+                      };
+                    } else if (typeof fileValue === 'object' && fileValue !== null) {
+                      initialData[passportFileFieldId] = fileValue;
+                    }
+                  }
+                }
+              }
+
+              setCurrentScreen(passportUploadScreen);
+              setFormData(initialData);
+              setFormErrors({});
+
+              // Calculate progress
+              const progress = ApplicationService.calculateStepProgress(
+                passportUploadScreen,
+                initialData,
+              );
+              setCurrentProgress(progress);
+
+              // Navigate back
+              if (navigation.canGoBack()) {
+                navigation.goBack();
+              }
+              return;
+            }
+          }
+        }
+      }
+    }
+
     // ✅ Check if there's a previous screen within the current step
     const currentScreens = currentStepData.screens || [];
     const currentScreenIndex = currentScreens.findIndex(
       s => s.id === currentScreen.id,
     );
-    
+
     if (currentScreenIndex > 0) {
       // ✅ Go to previous screen within the same step
       const previousScreen = currentScreens[currentScreenIndex - 1];
-      
+
       // Initialize form data for previous screen (with default values + draft data)
       const initialData: Record<string, any> = {};
-      
+
       // First, get default values from screen fields
       previousScreen.fields?.forEach(field => {
         if (field.defaultValue) {
           initialData[field.id] = field.defaultValue;
         }
       });
-      
+
       // Then, merge with draft data if it exists
       const currentDraft = await getDraft();
       if (currentDraft) {
@@ -589,13 +802,13 @@ const ApplicationScreen: React.FC = () => {
         // For personal-details screen, check draft.personal
         else if (previousScreen.id === 'personal-details' && currentDraft.personal) {
           const personal = currentDraft.personal;
-          
+
           // ✅ Map draft fields to screen field IDs
           // Screen field 'email' → draft.personal.email
           if (personal.email) {
             initialData['email'] = personal.email;
           }
-          
+
           // Screen field 'id-photo' → draft.personal.emiratesIdUri
           if (personal.emiratesIdUri) {
             const uriValue = personal.emiratesIdUri;
@@ -611,12 +824,12 @@ const ApplicationScreen: React.FC = () => {
               initialData['id-photo'] = uriValue;
             }
           }
-          
+
           // ✅ Also check for any other fields that might be stored with screen field IDs
           Object.keys(personal).forEach(key => {
             // Skip fields we've already handled
             if (key === 'email' || key === 'emiratesIdUri') return;
-            
+
             const value = (personal as any)[key];
             if (value !== undefined && value !== null) {
               if (typeof value === 'string' && value.trim() !== '') {
@@ -631,15 +844,15 @@ const ApplicationScreen: React.FC = () => {
         // For documents-upload screen, check draft.documents
         else if (previousScreen.id === 'documents-upload' && currentDraft.documents) {
           const documents = currentDraft.documents;
-          
+
           // ✅ FIRST: Check if documents are stored with screen field IDs directly (new format)
           const fieldIds = previousScreen.fields?.filter(f => f.fieldType === 'file').map(f => f.id) || [];
-          
+
           fieldIds.forEach(fieldId => {
             const docValue = (documents as any)[fieldId];
             if (docValue) {
               const value = docValue;
-              
+
               if (typeof value === 'string' && value.trim() !== '') {
                 // String URI - convert to file object
                 initialData[fieldId] = {
@@ -653,7 +866,7 @@ const ApplicationScreen: React.FC = () => {
               }
             }
           });
-          
+
           // ✅ SECOND: Fallback to old format (URI properties) for backward compatibility
           // Screen field 'passport-photo' → draft.documents.passportPhotoUri
           if (!initialData['passport-photo'] && documents.passportPhotoUri) {
@@ -668,7 +881,7 @@ const ApplicationScreen: React.FC = () => {
               initialData['passport-photo'] = uriValue;
             }
           }
-          
+
           // Screen field 'bank-statement' → draft.documents.bankStatementUri
           if (!initialData['bank-statement'] && documents.bankStatementUri) {
             const uriValue = documents.bankStatementUri;
@@ -684,34 +897,34 @@ const ApplicationScreen: React.FC = () => {
           }
         }
       }
-      
+
       // Update current screen and formData
       setCurrentScreen(previousScreen);
       setFormData(initialData);
       setFormErrors({});
-      
+
       // ✅ Calculate progress immediately based on initialized formData
       const previousScreenProgress = ApplicationService.calculateStepProgress(
         previousScreen,
         initialData,
       );
       setCurrentProgress(previousScreenProgress);
-      
+
       // ✅ Progress will also be recalculated automatically by useEffect when formData/currentScreen changes
       return;
     }
-    
+
     // ✅ If no previous screen in step, check navigation stack
-    const state = navigation.getState();
+    // const state = navigation.getState();
     if (state) {
       const routes = state.routes;
       const currentIndex = state.index;
-      
+
       // Check if previous screen in stack is a login screen
       if (currentIndex > 0) {
         const previousRoute = routes[currentIndex - 1];
         const loginScreenNames = ['VerificationScreen', 'OTPVerificationScreen', 'LoginDetails', 'LoginMainScreen'];
-        
+
         if (loginScreenNames.includes(previousRoute.name)) {
           // Reset stack and navigate to Dashboard to prevent going back to login screens
           navigation.dispatch(
@@ -724,7 +937,7 @@ const ApplicationScreen: React.FC = () => {
         }
       }
     }
-    
+
     // Navigate back to previous screen if it's not a login screen
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -740,7 +953,7 @@ const ApplicationScreen: React.FC = () => {
       // ✅ Get the field definition to understand its type
       const field = currentScreen?.fields?.find(f => f.id === fieldId);
       const updated = { ...prevData };
-      
+
       // ✅ Handle file fields separately
       if (field && field.fieldType === 'file') {
         // For file fields: if value is null/undefined, delete the field
@@ -752,7 +965,7 @@ const ApplicationScreen: React.FC = () => {
         }
         return updated;
       }
-      
+
       // ✅ For non-file fields: convert to string and handle empty values
       let fieldValue: string;
       if (value === null || value === undefined) {
@@ -760,7 +973,7 @@ const ApplicationScreen: React.FC = () => {
       } else {
         fieldValue = String(value).trim();
       }
-      
+
       // ✅ If field is cleared (empty string), delete it from formData for cleaner state
       // Progress calculation will treat missing fields as incomplete
       if (fieldValue === '') {
@@ -768,11 +981,11 @@ const ApplicationScreen: React.FC = () => {
       } else {
         updated[fieldId] = fieldValue;
       }
-      
+
       // Progress will be recalculated automatically in useEffect when formData changes
       return updated;
     });
-    
+
     // ✅ Trigger saving/saved status
     triggerSaveStatus();
   };
@@ -795,7 +1008,7 @@ const ApplicationScreen: React.FC = () => {
 
       // Simulate save operation
       await new Promise(resolve => setTimeout(resolve, 800));
-      
+
       setIsSaving(false);
       setIsSaved(true);
 
@@ -834,14 +1047,14 @@ const ApplicationScreen: React.FC = () => {
         currentScreen,
         updatedFormData,
       );
-      
+
       // Update step progress in backend
       await ApplicationService.updateStepFields(
         currentStepData.id,
         currentScreen.id,
         updatedFormData,
       );
-      
+
       setCurrentProgress(progress);
 
       await new Promise(resolve => setTimeout(resolve, 800));
@@ -875,61 +1088,57 @@ const ApplicationScreen: React.FC = () => {
       }
 
       handleShowToast(
-        flowMode === 'editing' ? 'Traveler updated successfully' : 'Traveler added successfully',
+        flowMode === 'editing' ? t('traveler_updated_successfully') : t('traveler_added_successfully'),
         'success'
       );
       return; // ✅ Stop here so it doesn't continue to normal flow
     }
 
 
-    // ✅ Special case: Navigate to VerificationScreen when on step 1's passport-review screen (2nd UI)
+    // ✅ Special case: Navigate to VerificationScreen when on step 1's passport-upload screen (1st UI - FIRST NEXT CLICK)
     // ✅ BUT: Skip VerificationScreen if we're in editing mode (user already verified before)
     // ✅ AND: Skip VerificationScreen if user is already logged in
-    if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-review' && !isLogin && flowMode !== 'editing') {
+    if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-upload' && !isLogin && flowMode !== 'editing') {
       // ✅ Check if user is already logged in
       try {
         const isLoggedIn = await getLoginStatus();
         if (isLoggedIn) {
-          // ✅ Mark step 1 as completed and save to AsyncStorage
-          if (applicationConfig) {
-            const step1 = applicationConfig.steps.find(s => s.id === 1);
-            if (step1) {
-              step1.isCompleted = true;
-              step1.progressPercentage = 100;
-
-              // Save step 1 completion status to AsyncStorage
-              try {
-                await AsyncStorage.setItem('step1Completed', 'true');
-                await AsyncStorage.setItem('step1FormData', JSON.stringify(formData));
-              } catch (error) {
-              }
+          // ✅ User is logged in, continue to next screen (passport-review) normally
+          // Don't return here, let the code continue to handle next screen navigation
+        } else {
+          // ✅ Save passport file data before navigating to verification
+          // Ensure draft exists and save passport file
+          let currentDraft = draft;
+          if (!currentDraft && flowMode === 'normal') {
+            const travelersList = await getTravelers();
+            const firstTraveler = travelersList[0];
+            if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
+              currentDraft = await startEditDraft(0);
+              setDraft(currentDraft);
             }
           }
-          
-          // ✅ Continue to next step instead of navigating to VerificationScreen
-          // Don't return here, let the code continue to handle next step navigation
-        } else {
-          // ✅ Mark step 1 as completed and save to AsyncStorage
-          if (applicationConfig) {
-            const step1 = applicationConfig.steps.find(s => s.id === 1);
-            if (step1) {
-              step1.isCompleted = true;
-              step1.progressPercentage = 100;
+          if (!currentDraft) {
+            currentDraft = await startNewDraft();
+            setDraft(currentDraft);
+          }
 
-              // Save step 1 completion status to AsyncStorage
-              try {
-                await AsyncStorage.setItem('step1Completed', 'true');
-                await AsyncStorage.setItem('step1FormData', JSON.stringify(formData));
-                // ✅ Set flag to indicate we're going to login (so we know to continue from step 2 when returning)
-                await AsyncStorage.setItem('goingToLogin', 'true');
-              } catch (error) {
-              }
-            }
+          // Save passport file if it exists in formData
+          const passportFileFieldId = currentScreen?.fields?.find(f => f.fieldType === 'file')?.id || 'passport-file';
+          if (formData[passportFileFieldId]) {
+            await updateDraft({ passport: { [passportFileFieldId]: formData[passportFileFieldId] } });
+          }
+
+          // ✅ Set flags to indicate we're going to login and which screen we're coming from
+          try {
+            await AsyncStorage.setItem('goingToLogin', 'true');
+            await AsyncStorage.setItem('loginFromScreen', 'passport-upload');
+          } catch (error) {
+            // Ignore errors
           }
 
           navigation.navigate('VerificationScreen', {
             mode: "login",
-            inputType: 'phoneOrEmail',
+            inputType: 'email',
             fromApplicationScreen: true,
           });
           return;
@@ -937,37 +1146,42 @@ const ApplicationScreen: React.FC = () => {
       } catch (error) {
         // If error checking login status, proceed with verification screen as fallback
 
-        // ✅ Mark step 1 as completed and save to AsyncStorage
-        if (applicationConfig) {
-          const step1 = applicationConfig.steps.find(s => s.id === 1);
-          if (step1) {
-            step1.isCompleted = true;
-            step1.progressPercentage = 100;
-
-            // Save step 1 completion status to AsyncStorage
-            try {
-              await AsyncStorage.setItem('step1Completed', 'true');
-              await AsyncStorage.setItem('step1FormData', JSON.stringify(formData));
-              // ✅ Set flag to indicate we're going to login (so we know to continue from step 2 when returning)
-              await AsyncStorage.setItem('goingToLogin', 'true');
-            } catch (error) {
-            }
+        // ✅ Save passport file data before navigating to verification
+        let currentDraft = draft;
+        if (!currentDraft && flowMode === 'normal') {
+          const travelersList = await getTravelers();
+          const firstTraveler = travelersList[0];
+          if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
+            currentDraft = await startEditDraft(0);
+            setDraft(currentDraft);
           }
+        }
+        if (!currentDraft) {
+          currentDraft = await startNewDraft();
+          setDraft(currentDraft);
+        }
+
+        // Save passport file if it exists in formData
+        const passportFileFieldId = currentScreen?.fields?.find(f => f.fieldType === 'file')?.id || 'passport-file';
+        if (formData[passportFileFieldId]) {
+          await updateDraft({ passport: { [passportFileFieldId]: formData[passportFileFieldId] } });
+        }
+
+        // ✅ Set flags to indicate we're going to login and which screen we're coming from
+        try {
+          await AsyncStorage.setItem('goingToLogin', 'true');
+          await AsyncStorage.setItem('loginFromScreen', 'passport-upload');
+        } catch (error) {
+          // Ignore errors
         }
 
         navigation.navigate('VerificationScreen', {
           mode: "login",
-          inputType: 'phoneOrEmail',
+          inputType: 'email',
           fromApplicationScreen: true,
         });
         return;
       }
-    }
-    
-    // ✅ If in editing mode and on passport-review screen, skip VerificationScreen and go to next step
-    if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-review' && flowMode === 'editing') {
-      // Continue to normal flow (next step or next screen within step)
-      // Don't navigate to VerificationScreen since user already verified
     }
 
     try {
@@ -993,14 +1207,14 @@ const ApplicationScreen: React.FC = () => {
 
         // Re-init form data first (with default values + draft data)
         const initialData: Record<string, any> = {};
-        
+
         // First, get default values from screen fields
         nextScreen.fields?.forEach(field => {
           if (field.defaultValue) {
             initialData[field.id] = field.defaultValue;
           }
         });
-        
+
         // Then, merge with draft data if it exists
         const currentDraft = await getDraft();
         if (currentDraft) {
@@ -1016,13 +1230,13 @@ const ApplicationScreen: React.FC = () => {
           // For personal-details screen, check draft.personal
           else if (nextScreen.id === 'personal-details' && currentDraft.personal) {
             const personal = currentDraft.personal;
-            
+
             // ✅ Map draft fields to screen field IDs
             // Screen field 'email' → draft.personal.email
             if (personal.email) {
               initialData['email'] = personal.email;
             }
-            
+
             // Screen field 'id-photo' → draft.personal.emiratesIdUri
             if (personal.emiratesIdUri) {
               const uriValue = personal.emiratesIdUri;
@@ -1038,12 +1252,12 @@ const ApplicationScreen: React.FC = () => {
                 initialData['id-photo'] = uriValue;
               }
             }
-            
+
             // ✅ Also check for any other fields that might be stored with screen field IDs
             Object.keys(personal).forEach(key => {
               // Skip fields we've already handled
               if (key === 'email' || key === 'emiratesIdUri') return;
-              
+
               const value = (personal as any)[key];
               if (value !== undefined && value !== null) {
                 if (typeof value === 'string' && value.trim() !== '') {
@@ -1059,17 +1273,17 @@ const ApplicationScreen: React.FC = () => {
           else if (nextScreen.id === 'documents-upload') {
             if (currentDraft?.documents) {
               const documents = currentDraft.documents;
-              
+
               // ✅ FIRST: Check if documents are stored with screen field IDs directly (new format)
               // This is the format used by AddDocumentsStep when saving
               const fieldIds = nextScreen.fields?.filter(f => f.fieldType === 'file').map(f => f.id) || [];
-              
+
               fieldIds.forEach(fieldId => {
                 const docValue = (documents as any)[fieldId];
-                
+
                 if (docValue) {
                   const value = docValue;
-                  
+
                   if (typeof value === 'string' && value.trim() !== '') {
                     // String URI - convert to file object
                     initialData[fieldId] = {
@@ -1085,7 +1299,7 @@ const ApplicationScreen: React.FC = () => {
                   }
                 }
               });
-              
+
               // ✅ SECOND: Fallback to old format (URI properties) for backward compatibility
               // Screen field 'passport-photo' → draft.documents.passportPhotoUri
               if (!initialData['passport-photo'] && documents.passportPhotoUri) {
@@ -1100,7 +1314,7 @@ const ApplicationScreen: React.FC = () => {
                   initialData['passport-photo'] = uriValue;
                 }
               }
-              
+
               // Screen field 'bank-statement' → draft.documents.bankStatementUri
               if (!initialData['bank-statement'] && documents.bankStatementUri) {
                 const uriValue = documents.bankStatementUri;
@@ -1114,19 +1328,19 @@ const ApplicationScreen: React.FC = () => {
                   initialData['bank-statement'] = uriValue;
                 }
               }
-              
+
               // ✅ THIRD: Also check ALL keys in documents object (in case they're stored with unexpected keys)
               Object.keys(documents).forEach(key => {
                 // Skip if we've already handled this field
                 if (initialData[key]) {
                   return;
                 }
-                
+
                 // Skip old format keys
                 if (key === 'passportPhotoUri' || key === 'bankStatementUri') {
                   return;
                 }
-                
+
                 const value = (documents as any)[key];
                 if (value !== undefined && value !== null) {
                   // If it matches a field ID, use it
@@ -1160,13 +1374,13 @@ const ApplicationScreen: React.FC = () => {
             }
           }
         }
-        
+
         // Set screen and formData
         setCurrentScreen(nextScreen);
         setFormData(initialData);
         setFormErrors({});
         setTotalCompletedFields(0);
-        
+
         // ✅ Calculate progress immediately based on initialized formData
         // This ensures progress is set correctly even before useEffect runs
         const nextScreenProgress = ApplicationService.calculateStepProgress(
@@ -1174,7 +1388,7 @@ const ApplicationScreen: React.FC = () => {
           initialData,
         );
         setCurrentProgress(nextScreenProgress);
-        
+
         return;
       }
 
@@ -1221,12 +1435,12 @@ const ApplicationScreen: React.FC = () => {
         setCurrentScreen(firstScreen);
 
         const initialData: Record<string, any> = {};
-        
+
         // First, get default values from screen fields
         firstScreen.fields?.forEach(field => {
           if (field.defaultValue) initialData[field.id] = field.defaultValue;
         });
-        
+
         // Then, merge with draft data if it exists (for edit mode)
         const currentDraft = await getDraft();
         if (currentDraft) {
@@ -1261,12 +1475,12 @@ const ApplicationScreen: React.FC = () => {
           // For documents-upload screen, check draft.documents
           else if (firstScreen.id === 'documents-upload' && currentDraft.documents) {
             const documents = currentDraft.documents;
-            
+
             const fieldIds = firstScreen.fields?.filter(f => f.fieldType === 'file').map(f => f.id) || [];
-            
+
             fieldIds.forEach(fieldId => {
               const docValue = (documents as any)[fieldId];
-              
+
               if (docValue) {
                 const value = docValue;
                 if (typeof value === 'string' && value.trim() !== '') {
@@ -1282,7 +1496,7 @@ const ApplicationScreen: React.FC = () => {
                 }
               }
             });
-            
+
             // Fallback to old format
             if (!initialData['passport-photo'] && documents.passportPhotoUri) {
               const uriValue = documents.passportPhotoUri;
@@ -1296,7 +1510,7 @@ const ApplicationScreen: React.FC = () => {
                 initialData['passport-photo'] = uriValue;
               }
             }
-            
+
             if (!initialData['bank-statement'] && documents.bankStatementUri) {
               const uriValue = documents.bankStatementUri;
               if (typeof uriValue === 'string' && uriValue.trim() !== '') {
@@ -1309,7 +1523,7 @@ const ApplicationScreen: React.FC = () => {
                 initialData['bank-statement'] = uriValue;
               }
             }
-            
+
           }
           // For passport-upload screen, check draft.passport for passport file
           else if (firstScreen.id === 'passport-upload' && currentDraft.passport) {
@@ -1324,19 +1538,18 @@ const ApplicationScreen: React.FC = () => {
             }
           }
         }
-        
+
         setFormData(initialData);
         setFormErrors({});
         setTotalCompletedFields(0);
-        
+
         // ✅ Calculate progress immediately based on initialized formData
         const firstScreenProgress = ApplicationService.calculateStepProgress(
           firstScreen,
           initialData,
         );
         setCurrentProgress(firstScreenProgress);
-
-        handleShowToast('Step completed successfully!', 'success');
+        handleShowToast(t('step_completed_successfully'), 'success');
       } else {
         // ✅ If we're completing the last step in normal flow, commit draft to first traveler
         if (flowMode === 'normal') {
@@ -1356,10 +1569,10 @@ const ApplicationScreen: React.FC = () => {
             }
           }
         }
-        handleShowToast('Application completed!', 'success');
+        handleShowToast(t('application_completed'), 'success');
       }
     } catch (error) {
-      handleShowToast('Failed to proceed', 'error');
+     handleShowToast(t('failed_to_proceed'), 'error');
     }
   };
 
@@ -1378,7 +1591,7 @@ const ApplicationScreen: React.FC = () => {
     // Update form data - progress will be recalculated automatically in useEffect
     setFormData(prev => {
       const updated = { ...prev };
-      
+
       // ✅ If file is null or undefined, delete the field from formData (for proper progress calculation)
       // Otherwise, store the file object
       if (file === null || file === undefined) {
@@ -1386,7 +1599,7 @@ const ApplicationScreen: React.FC = () => {
       } else {
         updated[id] = file; // ✅ store uploaded file as field value
       }
-      
+
       return updated;
     });
 
@@ -1478,7 +1691,7 @@ const ApplicationScreen: React.FC = () => {
     // Adult travelers (always show if there are any)
     if (adultCount > 0) {
       breakup.push({
-        title: t("Adult traveler"),
+        title: t("adult_traveler"),
         count: adultCount,
         basePrice: adultBasePrice,
         amount: adultTravelerAmount
@@ -1489,7 +1702,7 @@ const ApplicationScreen: React.FC = () => {
     // ✅ As per requirement: "if there is only 1 adult traveler donot add child traveler"
     if (childCount > 0 && adultCount > 1) {
       breakup.push({
-        title: t("Child traveler"),
+       title: t("child_traveler"),
         count: childCount,
         basePrice: childBasePrice,
         amount: childTravelerAmount
@@ -1498,19 +1711,19 @@ const ApplicationScreen: React.FC = () => {
 
     // Government fees (scales with number of travelers)
     breakup.push({
-      title: t("Government fees"),
+     title: t("government_fees"),
       amount: governmentFees
     });
 
     // Service/platform fees (fixed)
     breakup.push({
-      title: t("Service/platform fees"),
+     title: t("service_platform_fees"),
       amount: serviceFees
     });
 
     // Taxes (5% of subtotal)
     breakup.push({
-      title: t("Taxes(5%)"),
+     title: t("taxes_5_percent"),
       percentage: taxPercentage,
       amount: taxes
     });
@@ -1570,10 +1783,10 @@ const ApplicationScreen: React.FC = () => {
 
       setCurrentStepData(step1);
       setCurrentScreen(passportReview);
-      
+
       // ✅ Initialize formData with draft data for the passport-review screen
       const initialData: Record<string, any> = {};
-      
+
       // First, get default values from screen fields
       if (passportReview?.fields) {
         passportReview.fields.forEach(field => {
@@ -1582,7 +1795,7 @@ const ApplicationScreen: React.FC = () => {
           }
         });
       }
-      
+
       // Then, merge with draft data if it exists
       if (d && passportReview) {
         if (passportReview.id === 'passport-review' && d.passport) {
@@ -1594,9 +1807,9 @@ const ApplicationScreen: React.FC = () => {
           if (passport.dateOfBirth) initialData.dateOfBirth = passport.dateOfBirth;
         }
       }
-      
+
       setFormData(initialData);
-      
+
       // ✅ Calculate progress based on initialized formData
       if (passportReview) {
         const initialProgress = ApplicationService.calculateStepProgress(
@@ -1609,7 +1822,7 @@ const ApplicationScreen: React.FC = () => {
       }
 
     } catch (e) {
-      handleShowToast('Could not start edit', 'error');
+      handleShowToast(t('could_not_start_edit'), 'error');
     }
   };
 
@@ -1629,11 +1842,11 @@ const ApplicationScreen: React.FC = () => {
               onFileUploaded={async (file) => {
                 // ✅ Get the field ID from current screen (should be 'passport-file')
                 const fieldId = currentScreen?.fields?.find(f => f.fieldType === 'file')?.id || 'passport-file';
-                
+
                 // ✅ Update formData immediately so progress calculation can react
                 // If file is null, delete the field from formData (for proper progress calculation)
                 handleFileUploaded({ id: fieldId, file });
-                
+
                 // ✅ Ensure draft exists and is associated with first traveler in normal flow
                 let currentDraft = draft;
                 if (!currentDraft && flowMode === 'normal') {
@@ -1648,7 +1861,7 @@ const ApplicationScreen: React.FC = () => {
                   currentDraft = await startNewDraft();
                   setDraft(currentDraft);
                 }
-                
+
                 // ✅ Update draft: if file is null, remove it; otherwise save it
                 if (file === null || file === undefined) {
                   // Remove passport file from draft
@@ -1700,12 +1913,12 @@ const ApplicationScreen: React.FC = () => {
               onFileUploaded={async ({ id, file }) => {
                 // ✅ Get the field ID from current screen
                 const fieldId = id; // id should match the field id from screen config
-                
+
                 // ✅ Update formData immediately so progress calculation can react
                 // Use functional update to ensure we have the latest formData state
                 setFormData(prev => {
                   const updated = { ...prev };
-                  
+
                   // If file is null, delete the field from formData (for proper progress calculation)
                   // Otherwise, store the file object
                   if (file === null || file === undefined) {
@@ -1713,13 +1926,13 @@ const ApplicationScreen: React.FC = () => {
                   } else {
                     updated[fieldId] = file; // Store file object in formData
                   }
-                  
+
                   // Log all document fields to verify both files are present
                   const documentFieldIds = currentScreen?.fields
                     ?.filter(f => f.fieldType === 'file')
                     ?.map(f => f.id) || [];
-                   
-                  
+
+
                   return updated;
                 });
 
@@ -1755,12 +1968,12 @@ const ApplicationScreen: React.FC = () => {
                   // This ensures we don't lose files that were added via onFileUploaded
                   setFormData(prev => {
                     const updated = { ...prev };
-                    
+
                     // Identify which document fields exist in current screen
                     const documentFieldIds = currentScreen?.fields
                       ?.filter(f => f.fieldType === 'file')
                       ?.map(f => f.id) || [];
-                    
+
                     // ✅ Sync formData with the documents data, but preserve any files that exist in formData
                     // This handles the case where onFileUploaded already updated formData
                     Object.keys(data).forEach(docId => {
@@ -1771,7 +1984,7 @@ const ApplicationScreen: React.FC = () => {
                         updated[docId] = value;
                       }
                     });
-                    
+
                     return updated;
                   });
 
@@ -1822,7 +2035,7 @@ const ApplicationScreen: React.FC = () => {
                 // ✅ Update formData immediately so progress calculation can react
                 setFormData(prev => {
                   const updated = { ...prev };
-                  
+
                   // ✅ For file fields: if value is null, delete the field
                   // For text fields: if empty string, delete the field
                   if (value === null || value === undefined) {
@@ -1836,10 +2049,10 @@ const ApplicationScreen: React.FC = () => {
                     // Text value - store trimmed string
                     updated[id] = String(value).trim();
                   }
-                  
+
                   return updated;
                 });
-                
+
                 // ✅ Trigger saving/saved status
                 await triggerSaveStatus();
 
@@ -1867,9 +2080,8 @@ const ApplicationScreen: React.FC = () => {
             />
           );
         }
-
         // For any other generic file upload
-        return <Text>Generic Upload Screen</Text>;
+       return <Text>{t('generic_upload_screen')}</Text>;
 
       case 'review':
 
@@ -1950,10 +2162,10 @@ const ApplicationScreen: React.FC = () => {
                 // ✅ Update formData immediately so progress calculation can react
                 setFormData(prev => {
                   const updated = { ...prev };
-                  
+
                   // ✅ Normalize value: convert to string and trim
                   const fieldValue = v !== undefined && v !== null ? String(v).trim() : '';
-                  
+
                   // ✅ If field is cleared (empty string), delete it from formData
                   // Progress calculation will treat missing fields as incomplete
                   if (fieldValue === '') {
@@ -1961,7 +2173,7 @@ const ApplicationScreen: React.FC = () => {
                   } else {
                     updated[id] = fieldValue;
                   }
-                  
+
                   return updated;
                 });
 
@@ -2124,15 +2336,15 @@ const ApplicationScreen: React.FC = () => {
       case 'summary':
         return (
           <View style={styles.summaryContainer}>
-            <Text style={styles.summaryTitle}>Review your application</Text>
+           <Text style={styles.summaryTitle}>{t('review_your_application')}</Text>
             <Text style={styles.summaryText}>
-              Please review all details before submitting
+              {t('review_details_before_submitting')}
             </Text>
           </View>
         );
 
       default:
-        return <Text>Unknown screen type</Text>;
+        return <Text>{t('unknown_screen_type')}</Text>;
     }
   };
 
@@ -2140,7 +2352,7 @@ const ApplicationScreen: React.FC = () => {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
-          <Text style={styles.loadingText}>Loading application...</Text>
+          <Text style={styles.loadingText}>{t('loading_application')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -2219,10 +2431,10 @@ const ApplicationScreen: React.FC = () => {
                     setCurrentScreen(reviewStep.screens[0]); // application-review screen
                     setCurrentProgress(100);
                   }
-                  handleShowToast('Traveler updated successfully', 'success');
+                 handleShowToast(t('traveler_updated_successfully'), 'success');
                 }}
               >
-                <Text style={styles.skipToPaymentButtonText}>{t("Skip to payment")}</Text>
+                <Text style={styles.skipToPaymentButtonText}>{t("skip_to_payment")}</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -2241,7 +2453,8 @@ const ApplicationScreen: React.FC = () => {
             return (
               <>
                 <View style={styles.fareRow}>
-                  <Text style={styles.fareLabel}>{t("Total fare")}</Text>
+                  <Text style={styles.fareLabel}>{t("total_fare")}</Text>
+
                   <Text style={styles.fareValue}>
                     {dynamicPayment.currency}
                     {dynamicPayment.totalFare}
@@ -2249,11 +2462,11 @@ const ApplicationScreen: React.FC = () => {
                 </View>
 
                 <TouchableOpacity onPress={() => setIsFareModalVisible(true)}>
-                  <Text style={styles.breakupLink}>{t("view breakup")}</Text>
+                 <Text style={styles.breakupLink}>{t("view_breakup")}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.payButton}>
-                  <Text style={styles.payButtonText}>{t("Proceed to payment")}</Text>
+                 <Text style={styles.payButtonText}>{t("proceed_to_payment")}</Text>
                 </TouchableOpacity>
               </>
             );
