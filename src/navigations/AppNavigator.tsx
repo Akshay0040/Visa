@@ -19,6 +19,7 @@ import CompareVisaScreen from "../screens/CompareVisaScreen";
 import { VerificationScreen } from "../components/login/VerificationScreen";
 import ApplicationScreen from "../screens/ApplicationScreen";
 import AccountScreen from "../screens/AccountScreen";
+import RequestCallbackScreen from "../screens/RequestCallbackScreen";
 
 export type RootStackParamList = {
     OnBoarding: undefined;
@@ -34,7 +35,7 @@ export type RootStackParamList = {
     };
     LoginMainScreen: { mode?: 'login' | 'registration' } | undefined;
     OTPVerificationScreen: { email: string; inputType: 'email' | 'phone'; fromLoginDetails?: boolean; fromRegisterScreen?: boolean; fromApplicationScreen?: boolean; fromLogin?: boolean };
-    VerificationScreen: { 
+    VerificationScreen: {
         mode?: 'registration' | 'login';
         inputType?: 'phone' | 'email' | 'phoneOrEmail';
         defaultValue?: string;
@@ -44,6 +45,7 @@ export type RootStackParamList = {
     ApplicationScreen: undefined;
     AccountScreen: undefined;
     CompareVisaScreen: undefined;
+    RequestCallbackScreen: { visaAvailable: boolean };
 
 };
 
@@ -105,6 +107,7 @@ const AppNavigator = () => {
                 <Stack.Screen name="CompareVisaScreen" component={CompareVisaScreen} />
                 <Stack.Screen name="ApplicationScreen" component={ApplicationScreen} />
                 <Stack.Screen name="AccountScreen" component={AccountScreen} />
+                <Stack.Screen name="RequestCallbackScreen" component={RequestCallbackScreen} />
 
             </Stack.Navigator>
         </NavigationContainer>

@@ -37,6 +37,7 @@ const VisaModeScreen = () => {
     const [visaModes, setVisaModes] = useState<VisaMode[]>([]);
     const [loading, setLoading] = useState(false);
     const { t, i18n } = useTranslation();
+    const [destinationData, setDestinationData] = useState<any[]>([]);
 
     // ✅ Use localized user data hook (updates when language changes)
     const { nationality, residency } = useLocalizedUserData();
@@ -44,7 +45,7 @@ const VisaModeScreen = () => {
     // ✅ Fetch visa modes from API
     useEffect(() => {
         const fetchVisaModes = async () => {
-            setLoading(true);
+            // setLoading(true);
             try {
                 const result: any = await ApiService.request("v1/visa/modes", "", 'GET');
                 if (result?.Response && Array.isArray(result.Response)) {
@@ -57,6 +58,44 @@ const VisaModeScreen = () => {
         };
         fetchVisaModes();
     }, [i18n.language]); // ✅ Re-fetch when language changes
+
+    useEffect(() => {
+        const fetchDestinations = async () => {
+            if (!selectedTab) return;
+
+            // setLoading(true);
+
+            try {
+                const result: any = await ApiService.request(
+                    `v1/sku/visamodeselection`,
+                    { visaMode: selectedTab.toLowerCase() },
+                    "GET",
+                    true
+                );
+                console.log("✅ Visa Modes API Response:", result);
+                if (result?.response && Array.isArray(result.response)) {
+
+                    const mapped = result.response.map((item: any) => ({
+                        id: item.id,
+                        name: item.name,  // ✅ correct
+                        image: item.image, // ✅ correct
+                        price: `${item.currency} ${item.price}`, // ✅ correct
+                        time: `${item.time} ${item.days}`, // ✅ correct
+                    }));
+
+
+                    setDestinationData(mapped);
+                }
+            } catch (error) {
+                console.log("Error fetching destination data:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchDestinations();
+    }, [selectedTab, i18n.language]);
+
 
     // ✅ Map API visa modes to tab format
     // Use Code as tab ID to match mockVisaData.json code field
@@ -138,12 +177,19 @@ const VisaModeScreen = () => {
 
             {/* ==== Grid + Info ==== */}
             <ScrollView showsVerticalScrollIndicator={false}>
-                <DestinationGrid
-                    data={filteredData}
-                    nationality={nationality}
-                    residency={residency}
-                    module="VisaMode"
-                />
+                {loading ? (
+                    <View style={styles.loadingContainer}>
+                        <Text style={styles.loadingText}>{t('loading')}...</Text>
+                    </View>
+                ) : (
+                    <DestinationGrid
+                        data={destinationData}
+                        nationality={nationality}
+                        residency={residency}
+                        module="VisaMode"
+                    />
+                )}
+
             </ScrollView>
         </View>
     );
