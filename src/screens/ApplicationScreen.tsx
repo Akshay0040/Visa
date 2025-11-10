@@ -188,7 +188,7 @@ const ApplicationScreen: React.FC = () => {
         // Ignore errors
       }
 
-      const config = await ApplicationService.getApplicationConfig();
+      const config = await ApplicationService.getApplicationConfig(t);
       // ✅ Get country name from navigation state (previous route - CountryScreen)
      
 

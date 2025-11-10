@@ -4,6 +4,7 @@ import UploadCard from '../applicationComponents/DocumentUploadCard';
 import InfoNote from '../applicationComponents/DocumentInfoNote';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
+import { useTranslation } from 'react-i18next';
 
 interface AddPersonalStepProps {
   fields: any[];
@@ -23,6 +24,7 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
   description,
   screenIcon,
 }) => {
+  const { t } = useTranslation();
 
   // ✅ extract file fields
   const uploadItems = fields.filter(f => f.fieldType === 'file');
@@ -176,7 +178,7 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <InfoNote
-        text={description || "Your details are secure and will only be used for your visa application."}
+        text={description || t("personal_details_secure_message")}
         icon={screenIcon || require('../../../assets/trust_icon.png')}
         iconSize={20}
       />
@@ -188,7 +190,9 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
           <Text style={styles.label}>{inputField.label}</Text>
           <TextInput
             style={styles.input}
-            placeholder={`Enter your ${inputField.fieldType}`}
+            placeholder={inputField.fieldType === 'email'
+              ? t("enter_your_email_placeholder")
+              : t("enter_your_phone_placeholder")}
             value={inputValue}
             onChangeText={handleInputChange}
             keyboardType={
@@ -198,8 +202,8 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
           {!inputValid && inputValue.length > 0 && (
             <Text style={styles.errorText}>
               {inputField.fieldType === 'email'
-                ? 'Enter a valid email'
-                : 'Enter valid phone number'}
+                ? t("enter_valid_email_error")
+                : t("enter_valid_phone_error")}
             </Text>
           )}
         </View>
@@ -211,7 +215,7 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
           key={item.id}
           id={item.id}             // ✅ make sure this exists
           title={item.label}
-          subtitle={`Upload your ${item.label}`}
+          subtitle={t("upload_your_field", { fieldLabel: item.label })}
           icon={item.icon}
           required={item.required}
           existingFile={uploadedItems[item.id]} // ✅ Pass existing file for edit mode
