@@ -214,7 +214,7 @@
   "i_have_read_&_accept_the": "لقد قرأت ووافقت",
   "&": "و",
   "in": "بعد",
-  "visa_badge": "احصل على التأشيرة خلال 3 أيام",
+  "visa_badge": "احصل على التأشيرة خلال",
   "visa_banner": "تمت معالجة 75,000 تأشيرة بواسطة مسافر",
   "subtitle": "إذا تم التقديم قبل {{date}}، الساعة 09:00 مساءً بتوقيت الخليج",
   "application_for": "تطبيق ل",
@@ -487,5 +487,7 @@
   "visa_guaranteed_on": "تأشيرة مضمونة على",
   "upload_your_field": "قم بتحميل هويتك الإماراتية.",
   "enter_your_email_placeholder": "أدخل بريدك الإلكتروني",
-  "enter_your_phone_placeholder": "أدخل رقم هاتفك"
+  "enter_your_phone_placeholder": "أدخل رقم هاتفك",
+  "visa_applied_before": "إذا تم التقديم قبل {{date}}، {{time}} بتوقيت الخليج",
+  "get_date": "احصل على"
 }

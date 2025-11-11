@@ -86,6 +86,7 @@ const VisaModeScreen = () => {
 
                     setDestinationData(mapped);
                 }
+                
             } catch (error) {
                 console.log("Error fetching destination data:", error);
             } finally {

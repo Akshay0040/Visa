@@ -27,11 +27,15 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigations/AppNavigator';
+import ApiService from '../services/ApiService';
+import FaqSectionCountry from '../components/countryscreen/FaqSectionCountry';
+import VisaInfoCardSkeleton from '../components/skeletons/VisaInfoCardSkeleton';
+import CountryHeaderSkeleton from '../components/skeletons/CountryHeaderSkeleton';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const CountryScreen: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const [data, setData] = useState<VisaInfo | null>(null);
@@ -50,6 +54,15 @@ const CountryScreen: React.FC = () => {
   const tabsHeightRef = useRef<number>(ScaleFont(50));
   const lastScrollY = useRef<number>(0);
   const tabWidthsRef = useRef<number[]>([]); // 👈 Store actual tab widths
+  const [headerData, setHeaderData] = useState<any>(null);
+  const [headerLoading, setHeaderLoading] = useState(true);
+  const [visaSKUCode, setVisaSKUCode] = useState("");
+  const [visaInfo, setVisaInfo] = useState({
+    price: '',
+    visaType: '',
+    getDate: '',
+    validity: '',
+  });
 
   const SECTIONS = [
     { key: 'about', label: t('about_visa') },
@@ -87,6 +100,59 @@ const CountryScreen: React.FC = () => {
       });
     }
   };
+
+  useEffect(() => {
+    let mounted = true;
+
+    const fetchData = async () => {
+      try {
+        const url = `v1/destination/GetHeaderSection?isoCode2=${selectedCountry.code}&entityId=68df7149872198361965b962`;
+        const res: any = await ApiService.request(url, '', 'GET');
+
+        if (mounted && res?.Context?.StatusCode === 200) {
+          if (res?.Response?.VisaSkuDetail?.length > 0) {
+            const skuCode = res.Response.VisaSkuDetail[0].VisaSKU_Code;
+            const visaUrl = `v1/sku/visaselectionbycode?skucode=${skuCode}`;
+            const visaDetails: any = await ApiService.request(visaUrl, '', 'GET');
+
+            if (visaDetails?.context?.statusCode === 200 && visaDetails?.response?.length > 0) {
+              const detail = visaDetails.response[0];
+
+              // ✅ format API response into visaInfoCard props
+              const formattedVisa = {
+                price: `₹${detail.skuPricing}`,
+                visaType: `${detail.purposeCode} • ${detail.stayDuration} • ${detail.entryType}`,
+                getDate: `${t('get_date')} ${new Date(detail.deliveryDate).toLocaleDateString(i18n.language === 'ar' ? 'ar-EG' : 'en-GB', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })}`,
+                validity: `${detail.validity}`,
+                stayValidity: detail.stayWindow ?? '',
+              };
+
+              setVisaInfo(formattedVisa);
+            }
+          }
+
+          setHeaderData(res.Response.CountryDetails);
+        }
+      } catch (error) {
+        console.error('Error fetching visa info:', error);
+      } finally {
+        if (mounted) {
+          setLoading(false);
+          setHeaderLoading(false);
+        }
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      mounted = false;
+    };
+  }, [selectedCountry?.code, selectedCountry?.entityId]);
 
   const handleSectionLayout = (key: string) => (event: any) => {
     const { y, height } = event.nativeEvent.layout;
@@ -247,45 +313,6 @@ const CountryScreen: React.FC = () => {
     );
   }
 
-  const documents = [
-    {
-      id: '1',
-      name: t('document_passport'),
-      desc: t('document_auto_scanned_desc'),
-      icon: require('../assets/passport_icon.png'),
-    },
-    {
-      id: '2',
-      name: t('document_id_2'),
-      desc: t('document_auto_scanned_desc'),
-      icon: require('../assets/passport_icon.png'),
-    },
-    {
-      id: '3',
-      name: t('document_id_3'),
-      desc: t('document_auto_scanned_desc'),
-      icon: require('../assets/passport_icon.png'),
-    },
-    {
-      id: '4',
-      name: t('document_id_4'),
-      desc: t('document_auto_scanned_desc'),
-      icon: require('../assets/passport_icon.png'),
-    },
-    {
-      id: '5',
-      name: t('document_id_5'),
-      desc: t('document_auto_scanned_desc'),
-      icon: require('../assets/passport_icon.png'),
-    },
-    {
-      id: '6',
-      name: t('document_id_6'),
-      desc: t('document_auto_scanned_desc'),
-      icon: require('../assets/passport_icon.png'),
-    },
-  ];
-
   const handleComparePress = () => {
     navigation.navigate("CompareVisaScreen")
 
@@ -344,7 +371,7 @@ const CountryScreen: React.FC = () => {
             subHeaderHeightRef.current = event.nativeEvent.layout.height;
           }}
         >
-          <CountryHeader
+          {/* <CountryHeader
             countryName={selectedCountry?.name || t('country')}
             backgroundImage="https://images.unsplash.com/photo-1505761671935-60b3a7427bad"
             subtitle={subtitleText}
@@ -353,7 +380,38 @@ const CountryScreen: React.FC = () => {
             showHeaderTitle={false}
             showSubHeaderTitle={true}
             hideImageBackground={true}
-          />
+          /> */}
+          {!headerLoading ? (
+            <CountryHeader
+              countryName={headerData?.Name}
+              backgroundImage={headerData?.Images?.[0]?.Filename}
+              subtitle={subtitleText}
+              badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + t('days')}
+              bannerText={headerData?.Label}
+              showHeaderTitle={showHeaderTitle}
+              showSubHeaderTitle={true}
+              hideImageBackground={showTabs}
+              visaProcessed={headerData?.VisaProcessed}
+              getVisaDays={headerData?.GetVisaDays}
+              appliedBefore={headerData?.appliedBefore}
+            />
+          ) : (
+            <CountryHeaderSkeleton />
+          )}
+
+          {/* <CountryHeader
+            countryName={headerData?.Name}
+            backgroundImage={headerData?.Images?.[0]?.Filename}
+            subtitle={subtitleText}
+            badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + t('days')}
+            bannerText={headerData?.Label}
+            showHeaderTitle={showHeaderTitle}
+            showSubHeaderTitle={true}
+            hideImageBackground={showTabs}
+            visaProcessed={headerData?.VisaProcessed}
+            getVisaDays={headerData?.GetVisaDays}
+            appliedBefore={headerData?.appliedBefore}
+          /> */}
         </View>
       )}
 
@@ -386,7 +444,7 @@ const CountryScreen: React.FC = () => {
         stickyHeaderIndices={showTabs && !showSubHeaderTitle ? [1] : []}
       >
         {/* Scrollable Country Header */}
-        <CountryHeader
+        {/* <CountryHeader
           countryName={selectedCountry?.name || 'Country'}
           backgroundImage="https://images.unsplash.com/photo-1505761671935-60b3a7427bad"
           subtitle={subtitleText}
@@ -395,7 +453,27 @@ const CountryScreen: React.FC = () => {
           showHeaderTitle={showHeaderTitle}
           showSubHeaderTitle={false}
           hideImageBackground={showTabs}
-        />
+        /> */}
+
+
+        {!headerLoading ? (
+          <CountryHeader
+            countryName={headerData?.Name}
+            backgroundImage={headerData?.Images?.[0]?.Filename}
+            subtitle={subtitleText}
+            badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + t('days')}
+            bannerText={headerData?.Label}
+            showHeaderTitle={showHeaderTitle}
+            showSubHeaderTitle={false}
+            hideImageBackground={showTabs}
+            visaProcessed={headerData?.VisaProcessed}
+            getVisaDays={headerData?.GetVisaDays}
+            appliedBefore={headerData?.appliedBefore}
+          />
+        ) : (
+          <CountryHeaderSkeleton />
+        )}
+
 
         {/* Jump-to Tabs */}
         {showTabs && !showSubHeaderTitle && (
@@ -427,17 +505,36 @@ const CountryScreen: React.FC = () => {
                 <Text style={styles.compareText}>{t('Compare')}</Text>
               </TouchableOpacity>
             </View>
-            <VisaInfoCard
+            {/* <VisaInfoCard
+              price="₹2100"
+              visaType="Tourist e-Visa • 30 days stay • Single entry"
+              getDate="Get on 11 Oct 2025"
+              validity="Validity: 60 days"
               countryName={selectedCountry?.name || t('country')}
               isoCode2={selectedCountry?.code || ''}
-            />
+            /> */}
+            {visaInfo.price ? (
+              <VisaInfoCard
+                price={visaInfo.price}
+                visaType={visaInfo.visaType}
+                getDate={visaInfo.getDate}
+                validity={visaInfo.validity}
+                stayValidity={visaInfo.stayValidity}
+                countryName={selectedCountry?.name || t('country')}
+                onVisaUpdate={(updatedVisa) => setVisaInfo(updatedVisa)}
+              />
+            ) : (
+              <VisaInfoCardSkeleton />
+            )}
+
+
 
           </View>
 
 
           {/* Documents Required */}
           <View onLayout={handleSectionLayout('documents')}>
-            <DocumentsRequiredCard documents={documents} />
+            <DocumentsRequiredCard />
           </View>
 
           <SecurityNote />
@@ -445,7 +542,7 @@ const CountryScreen: React.FC = () => {
           {/* How to Get */}
           <View onLayout={handleSectionLayout('howToGet')}>
             <HowToGetVisaSection
-             countryName={selectedCountry?.name || t('country')}
+              countryName={selectedCountry?.name || t('country')}
               code={selectedCountry?.code || ''} />
           </View>
 
@@ -463,7 +560,7 @@ const CountryScreen: React.FC = () => {
 
           {/* FAQs */}
           <View onLayout={handleSectionLayout('faq')}>
-            <FaqSection items={data.faq} />
+            <FaqSectionCountry items={selectedCountry} />
           </View>
         </Animated.View>
       </Animated.ScrollView>
@@ -544,6 +641,7 @@ const styles = StyleSheet.create({
   tabsScrollContent: {
     paddingHorizontal: ScaleFont(14),
     flexGrow: 1,
+    marginTop: Platform.OS === "ios" ? ScaleFont(20) : 0,
   },
   tabItem: {
     paddingHorizontal: ScaleFont(16),

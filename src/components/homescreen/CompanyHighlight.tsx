@@ -252,6 +252,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: ScaleFont(10),
     borderBottomRightRadius: ScaleFont(10),
     width: ScaleFont(350),
+    
   },
   leftPolygon: {
     position: 'absolute',
@@ -344,6 +345,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(24),
     marginBottom: ScaleFont(5),
     paddingBottom: ScaleFont(20),
+    marginTop:I18nManager.isRTL?15:0
   },
   iconButton: {
     backgroundColor: '#F0FFF1',

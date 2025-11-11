@@ -69,7 +69,7 @@ const TopDestinationCard = ({ dest }: { dest: DestinationItem }) => {
             >
                 <View style={styles.overlay}>
                     <View style={styles.leftSide}>
-                        <Text style={styles.country}  numberOfLines={1} adjustsFontSizeToFit
+                        <Text style={styles.country}  numberOfLines={2} adjustsFontSizeToFit
                             minimumFontScale={0.9}>{dest.country}</Text>
                         <Text style={styles.price}>{t('starts')} ₹{dest.price}</Text>
                     </View>
@@ -151,8 +151,8 @@ const TopDestinations = () => {
                 const apiMapped: DestinationItem[] = topdestinations.Response.map((item: any, index: number) => ({
                     id: item.IsoCode2 || index.toString(),
                     country: item.Name,
-                    // image:item.Url,
-                        image: destinations1[index % destinations1.length]?.image, // ✅ fallback to static image
+                    image:item.Images[0].Filename,
+                        // image: destinations1[index % destinations1.length]?.image, // ✅ fallback to static image
                     visaType: item.VisaType || (item.Type === 'COUNTRY' ? 'E-Visa' : undefined),
                     price: item.StartingPrice,
                     // duration: `${item.GetVisaDays} ${item.Unit?.toLowerCase() || 'days'}`,

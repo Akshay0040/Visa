@@ -83,9 +83,9 @@ class ApiService {
         for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
             try {
                 const fullUrl = `${API_BASE_URL}${finalEndpoint}`;
-                
                 // Security check: Ensure all API URLs use HTTPS
                 // This is critical when NSAllowsArbitraryLoads = false on iOS
+                console.log("##APIURL",fullUrl)
                 if (!fullUrl.startsWith('https://')) {
                     throw new Error(
                         `SECURITY ERROR: API request URL must use HTTPS. URL: ${fullUrl}. ` +

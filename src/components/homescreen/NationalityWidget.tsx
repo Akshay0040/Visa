@@ -15,6 +15,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { Animated, Dimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import LinearGradient from 'react-native-linear-gradient';
 
 // Types for Nationality Widget
 type Country = {
@@ -567,6 +568,20 @@ const NationalityWidget: React.FC = () => {
               extrapolate: 'clamp',
             });
 
+            // Determine if card is centered (scale === 1)
+            const isCentered = scale.interpolate({
+              inputRange: [0.8, 1, 1.2],
+              outputRange: [0, 1, 0],
+              extrapolate: 'clamp',
+            });
+
+            // ✅ Store image source once to avoid repetition
+            const imageSource = (item as ApiCountry).images &&
+              (item as ApiCountry).images!.length > 0 &&
+              (item as ApiCountry).images![0]?.filename
+                ? { uri: (item as ApiCountry).images![0]!.filename }
+                : require('../../assets/sample_country_img.jpg');
+
             return (
               <View style={{ width: ITEM_SIZE }}>
                 <Animated.View
@@ -579,55 +594,85 @@ const NationalityWidget: React.FC = () => {
                 >
                   <TouchableOpacity onPress={() => handleCountrySelect(item)}>
                     <View style={styles.countryImageWrapper}>
-                      {/* ✅ FIXED: Use API images with correct path */}
+                      {/* ✅ Single image source used */}
                       <Image
-                        source={
-                          (item as ApiCountry).images &&
-                          (item as ApiCountry).images!.length > 0 &&
-                          (item as ApiCountry).images![0]?.filename
-                            ? { uri: (item as ApiCountry).images![0]!.filename }
-                            : require('../../assets/sample_country_img.jpg')
-                        }
+                        source={imageSource}
                         style={styles.countryImage}
-                        blurRadius={3}
                       />
-                      {/* ✅ FIXED: Use lowercase field names */}
-                      {(item as ApiCountry).visaModeName && (
-                        <View style={styles.visaBadgeContainer}>
+                      {/* Light grey overlay on top of image, behind text - Only show when centered */}
+                      <Animated.View
+                        style={[
+                          styles.lightGreyOverlay,
+                          { opacity: isCentered },
+                        ]}
+                      />
+                      {/* ✅ FIXED: Use lowercase field names - Only show visa badge when centered */}
+                      <Animated.View
+                        style={[
+                          styles.visaBadgeContainer,
+                          { opacity: isCentered },
+                        ]}
+                      >
+                        {(item as ApiCountry).visaModeName && (
                           <View style={styles.visaBadge}>
                             <Text style={styles.visaText}>
                               {(item as ApiCountry).visaModeName}
                             </Text>
                           </View>
-                        </View>
-                      )}
-                      <View style={styles.overlay}>
-                        <View style={styles.leftSide}>
-                          <Text style={styles.country} numberOfLines={1}>
-                            {item.name}
-                          </Text>
-                          {/* ✅ FIXED: Use lowercase field names */}
-                          {(item as ApiCountry).startingPrice &&
-                            (item as ApiCountry).symbol &&
-                            (item as ApiCountry).startsPrefix && (
-                              <Text style={styles.price}>
-                                {formatPrice(
-                                  (item as ApiCountry).startingPrice!,
-                                  (item as ApiCountry).symbol!,
-                                  (item as ApiCountry).startsPrefix!,
-                                )}
+                        )}
+                      </Animated.View>
+                      {/* Gradient overlay at the bottom */}
+                      <LinearGradient
+                        colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.5)', 'rgba(0,0,0,0.7)']}
+                        locations={[0, 0.4878, 1]}
+                        style={styles.gradientOverlay}
+                      >
+                        <View style={styles.overlay}>
+                          <View style={styles.leftSide}>
+                            <Animated.View
+                              style={{
+                                transform: [
+                                  {
+                                    translateY: scale.interpolate({
+                                      inputRange: [0.8, 1, 1.2],
+                                      outputRange: [40, 0, 40],
+                                      extrapolate: 'clamp',
+                                    }),
+                                  },
+                                ],
+                              }}
+                            >
+                              <Text style={styles.country} numberOfLines={1}>
+                                {item.name}
                               </Text>
-                            )}
-                          {/* ✅ FIXED: Use lowercase field names */}
-                          {(item as ApiCountry).getVisaDays && (
-                            <Text style={styles.duration}>
-                              {formatVisaDays(
-                                (item as ApiCountry).getVisaDays!,
+                            </Animated.View>
+                            {/* ✅ FIXED: Use lowercase field names - Only show price when centered */}
+                            <Animated.View style={{ opacity: isCentered }}>
+                              {(item as ApiCountry).startingPrice &&
+                                (item as ApiCountry).symbol &&
+                                (item as ApiCountry).startsPrefix && (
+                                  <Text style={styles.price}>
+                                    {formatPrice(
+                                      (item as ApiCountry).startingPrice!,
+                                      (item as ApiCountry).symbol!,
+                                      (item as ApiCountry).startsPrefix!,
+                                    )}
+                                  </Text>
+                                )}
+                            </Animated.View>
+                            {/* ✅ FIXED: Use lowercase field names - Only show duration when centered */}
+                            <Animated.View style={{ opacity: isCentered }}>
+                              {(item as ApiCountry).getVisaDays && (
+                                <Text style={styles.duration}>
+                                  {formatVisaDays(
+                                    (item as ApiCountry).getVisaDays!,
+                                  )}
+                                </Text>
                               )}
-                            </Text>
-                          )}
+                            </Animated.View>
+                          </View>
                         </View>
-                      </View>
+                      </LinearGradient>
                     </View>
                   </TouchableOpacity>
                 </Animated.View>
@@ -839,6 +884,15 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  lightGreyOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.25)',
+    zIndex: 0,
+  },
   countryName: {
     color: '#fff',
     fontSize: ScaleFont(12),
@@ -850,7 +904,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     alignItems: 'center',
-    zIndex: 1,
+    zIndex: 2,
   },
   visaBadge: {
     paddingHorizontal: ScaleFont(10),
@@ -865,6 +919,13 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
   },
+  gradientOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 90,
+  },
   overlay: {
     position: 'absolute',
     bottom: 0,
@@ -875,6 +936,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderBottomLeftRadius: ScaleFont(12),
     borderBottomRightRadius: ScaleFont(12),
+    zIndex: 1,
+    backgroundColor: 'transparent',
   },
   leftSide: {
     alignItems: 'center',

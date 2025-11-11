@@ -219,7 +219,7 @@
   "i_have_read_&_accept_the": "I have read & accept the",
   "&": "&",
    "in": "In",
-    "visa_badge": "Get visa in 3 days",
+    "visa_badge": "Get visa in",
   "visa_banner": "75,000 of Visas processed by Musafir",
    "subtitle": "If applied before {{date}}, 09:00 pm GST",
    "application_for": "Application for",
@@ -449,5 +449,8 @@
   "upload_your_field": "Upload your Emirates ID.",
   "enter_your_email_placeholder": "Enter your email",
   "enter_your_phone_placeholder": "Enter your phone number",
-  "add_a_traveler": "Add a traveler"
+  "add_a_traveler": "Add a traveler",
+  "visa_applied_before": "If applied before {{date}}, {{time}} GST",
+  "get_date": "Get on"
+
 }

@@ -17,8 +17,9 @@ import { Fonts } from '../../common/Fonts';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigations/AppNavigator';
-import { BlurView } from '@react-native-community/blur';
-import ImageViewer from 'react-native-image-zoom-viewer';
+import { useTranslation } from 'react-i18next'; // 👈 Add this if not already
+
+// Inside component:
 
 interface SubProps {
   countryName: string;
@@ -35,6 +36,9 @@ interface Props {
   showHeaderTitle?: boolean;
   showSubHeaderTitle?: boolean;
   hideImageBackground?: boolean;
+  visaProcessed?: number;
+  getVisaDays?: number;
+  appliedBefore?: string;
 }
 
 const CountryHeader: React.FC<Props> = ({
@@ -45,7 +49,10 @@ const CountryHeader: React.FC<Props> = ({
   bannerText,
   showHeaderTitle,
   showSubHeaderTitle,
-  hideImageBackground = false
+  hideImageBackground = false,
+  visaProcessed,
+  getVisaDays,
+  appliedBefore,
 }) => {
   const [isFavorite, setIsFavorite] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -54,7 +61,7 @@ const CountryHeader: React.FC<Props> = ({
   const handleFavoritePress = () => {
     setIsFavorite(prev => !prev);
   };
-
+  const { t ,i18n} = useTranslation();
   const handleSharePress = async () => {
     try {
       const shareUrl = `https://example.com/${countryName.replace(/\s+/g, '-').toLowerCase()}`;
@@ -202,7 +209,33 @@ const CountryHeader: React.FC<Props> = ({
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{badgeText}</Text>
             </View>
-            <Text style={styles.subText}>{subtitle}</Text>
+            {appliedBefore && (() => {
+              // const { t, i18n } = useTranslation();
+              const date = new Date(appliedBefore);
+
+              const formattedDate = date.toLocaleDateString(
+                i18n.language === 'ar' ? 'ar-EG' : 'en-GB',
+                { day: 'numeric', month: 'short', year: '2-digit' }
+              );
+
+              const formattedTime = date.toLocaleTimeString(
+                i18n.language === 'ar' ? 'ar-EG' : 'en-GB',
+                {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  hour12: true,
+                  timeZone: 'Asia/Dubai' // GST
+                }
+              );
+
+              const appliedBeforeText = t('visa_applied_before', {
+                date: formattedDate,
+                time: formattedTime,
+              });
+
+              return <Text style={styles.subText}>{appliedBeforeText}</Text>;
+            })()}
+
 
             <View style={styles.bannerWrapper}>
               {/* Left Tail Image */}
@@ -225,7 +258,7 @@ const CountryHeader: React.FC<Props> = ({
               {/* Right Tail Image */}
               <Image
                 source={require('../../assets/banner_right_tail.png')}
-               style={[styles.bannerRightTail, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
+                style={[styles.bannerRightTail, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
               // resizeMode="contain"
               />
             </View>

@@ -24,7 +24,7 @@ import RequestCallbackScreen from "../screens/RequestCallbackScreen";
 export type RootStackParamList = {
     OnBoarding: undefined;
     DashBoard: undefined;
-    InspireScreen: undefined;
+    InspireScreen: { fromLauncher?: boolean };
     TopDestinations: undefined;
     CountryScreen: { selectedCountry: Destination };
     VisaModeScreen: { initialTab?: string } | undefined;

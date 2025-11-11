@@ -1,6 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View, Platform, Dimensions } from 'react-native';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  Platform,
+  Dimensions,
+  TouchableOpacity,
+} from 'react-native';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { fetchVisaInfo, type VisaInfo } from '../services/visaInfoService';
 import Svg, { Defs, LinearGradient, Stop, Path } from 'react-native-svg';
 import { ScaleFont } from '../common/ScaleFonts';
@@ -25,6 +35,10 @@ import WhyChooseSkeleton from '../components/skeletons/WhyChooseSkeleton';
 import TestimonialsSkeleton from '../components/skeletons/TestimonialsSkeleton';
 import FaqSkeleton from '../components/skeletons/FaqSkeleton';
 import FooterSkeleton from '../components/skeletons/FooterSkeleton';
+import ChatbotLauncher from '../components/homescreen/ChatbotLauncher';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigations/AppNavigator';
 
 const { width } = Dimensions.get('window');
 const CORNER_RADIUS = 30;
@@ -36,6 +50,8 @@ const VisaInfoSection: React.FC = () => {
   const insets = useSafeAreaInsets();
   const [navbarHeight, setNavbarHeight] = useState(0);
   const [bannerHeight, setBannerHeight] = useState(0);
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   useEffect(() => {
     let mounted = true;
@@ -69,15 +85,14 @@ const VisaInfoSection: React.FC = () => {
     `;
   };
 
-
   return (
     <SafeAreaProvider>
       <View style={styles.wrapper}>
         {/* Sticky Navbar - Only visible when scrolled */}
         {isScrolled && (
-          <View 
+          <View
             style={[styles.stickyNavbar, { paddingTop: insets.top }]}
-            onLayout={(event) => {
+            onLayout={event => {
               const { height } = event.nativeEvent.layout;
               // Only count the actual content height, not including extra padding
               const contentHeight = height - insets.top;
@@ -85,39 +100,72 @@ const VisaInfoSection: React.FC = () => {
             }}
           >
             {/* Gradient background with rounded bottom corners */}
-            <View style={[styles.gradientContainer, { height: navbarHeight || 100 }]}>
+            <View
+              style={[
+                styles.gradientContainer,
+                { height: navbarHeight || 100 },
+              ]}
+            >
               <Svg height={navbarHeight || 100} width={width}>
                 <Defs>
-                  <LinearGradient id="stickyGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <LinearGradient
+                    id="stickyGrad"
+                    x1="0%"
+                    y1="100%"
+                    x2="100%"
+                    y2="0%"
+                  >
                     <Stop offset="0%" stopColor="#eec1f8ff" stopOpacity="0.2" />
                     <Stop offset="35%" stopColor="#75ECF3" stopOpacity="0.4" />
                     <Stop offset="150%" stopColor="#D536F6" stopOpacity="0.2" />
                   </LinearGradient>
-                  <LinearGradient id="inspireBorderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <LinearGradient
+                    id="inspireBorderGrad"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
                     <Stop offset="0%" stopColor="#D536F6" />
                     <Stop offset="100%" stopColor="#0AB1BA" />
                   </LinearGradient>
                 </Defs>
                 {/* White background first */}
                 <Path
-                  d={getBottomRoundedPath(width, navbarHeight || 100, CORNER_RADIUS)}
+                  d={getBottomRoundedPath(
+                    width,
+                    navbarHeight || 100,
+                    CORNER_RADIUS,
+                  )}
                   fill="#fff"
                 />
                 {/* Gradient overlay */}
                 <Path
-                  d={getBottomRoundedPath(width, navbarHeight || 100, CORNER_RADIUS)}
+                  d={getBottomRoundedPath(
+                    width,
+                    navbarHeight || 100,
+                    CORNER_RADIUS,
+                  )}
                   fill="url(#stickyGrad)"
                 />
                 {/* Bottom border as filled 1.5px strip - creates consistent visual width */}
                 <Path
                   d={`M0,${(navbarHeight || 100) - CORNER_RADIUS}
-                      Q0,${navbarHeight || 100} ${CORNER_RADIUS},${navbarHeight || 100}
+                      Q0,${navbarHeight || 100} ${CORNER_RADIUS},${
+                    navbarHeight || 100
+                  }
                       L${width - CORNER_RADIUS},${navbarHeight || 100}
-                      Q${width},${navbarHeight || 100} ${width},${(navbarHeight || 100) - CORNER_RADIUS}
+                      Q${width},${navbarHeight || 100} ${width},${
+                    (navbarHeight || 100) - CORNER_RADIUS
+                  }
                       L${width},${(navbarHeight || 100) - CORNER_RADIUS - 1.5}
-                      Q${width},${(navbarHeight || 100) - 1.5} ${width - (CORNER_RADIUS - 0.75)},${(navbarHeight || 100) - 1.5}
+                      Q${width},${(navbarHeight || 100) - 1.5} ${
+                    width - (CORNER_RADIUS - 0.75)
+                  },${(navbarHeight || 100) - 1.5}
                       L${CORNER_RADIUS - 0.75},${(navbarHeight || 100) - 1.5}
-                      Q0,${(navbarHeight || 100) - 1.5} 0,${(navbarHeight || 100) - CORNER_RADIUS - 1.5}
+                      Q0,${(navbarHeight || 100) - 1.5} 0,${
+                    (navbarHeight || 100) - CORNER_RADIUS - 1.5
+                  }
                       Z`}
                   fill="url(#inspireBorderGrad)"
                 />
@@ -129,7 +177,7 @@ const VisaInfoSection: React.FC = () => {
             </View>
           </View>
         )}
-        
+
         <ScrollView
           contentContainerStyle={styles.container}
           keyboardShouldPersistTaps="handled"
@@ -144,7 +192,7 @@ const VisaInfoSection: React.FC = () => {
               <BannerSkeleton />
             ) : (
               <View
-                onLayout={(event) => {
+                onLayout={event => {
                   const { height } = event.nativeEvent.layout;
                   setBannerHeight(height);
                 }}
@@ -178,6 +226,10 @@ const VisaInfoSection: React.FC = () => {
             )}
           </View>
         </ScrollView>
+        {/* ✅ Sticky Chatbot Launcher */}
+        <View style={styles.chatbotLauncherFixed}>
+          <ChatbotLauncher fromLauncher={false} />
+        </View>
       </View>
     </SafeAreaProvider>
   );
@@ -188,8 +240,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
-  container: { 
-    backgroundColor: '#fff' 
+  container: {
+    backgroundColor: '#fff',
   },
   stickyNavbar: {
     position: 'absolute',
@@ -215,6 +267,12 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
     marginTop: 0,
     marginBottom: 0,
+  },
+  chatbotLauncherFixed: {
+    position: 'absolute',
+    bottom: 80,
+    right: 10,
+    zIndex: 2000,
   },
 });
 

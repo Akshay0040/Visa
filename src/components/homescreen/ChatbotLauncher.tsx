@@ -12,21 +12,16 @@ import FastImage from 'react-native-fast-image';
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '../../navigations/AppNavigator';
-import Svg, {
-  Defs,
-  LinearGradient as SvgLinearGradient,
-  Stop,
-  Path, // ✅ Use Path instead of Rect
-  Text as SvgText,
-  Image as SvgImage,
-  Rect,
-  Circle,
-  RadialGradient,
-} from 'react-native-svg';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, "InspireScreen">;
 
-const ChatbotLauncher = () => {
+interface ChatbotLauncherProps {
+  fromLauncher?: boolean;
+}
+
+const ChatbotLauncher: React.FC<ChatbotLauncherProps> = ({
+  fromLauncher = true,
+}) => {
   const navigation = useNavigation<NavigationProp>();
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
@@ -47,7 +42,7 @@ const ChatbotLauncher = () => {
   };
 
   const handlePress = () => {
-    navigation.navigate("InspireScreen", { fromLauncher: true } as never);
+    navigation.navigate('InspireScreen', { fromLauncher });
   };
 
   return (

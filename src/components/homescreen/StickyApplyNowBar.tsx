@@ -693,7 +693,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
           { bottom: applyContainerHeight + ScaleFont(45) }
         ]}
       >
-        <ChatbotLauncher />
+        <ChatbotLauncher fromLauncher={true} />
       </View>
       <View
         style={styles.applyContainer}

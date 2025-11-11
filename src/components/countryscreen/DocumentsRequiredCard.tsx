@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,8 @@ import { Fonts } from '../../common/Fonts';
 import DocumentsModal from './DocumentsModal';
 import { useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import ApiService from '../../services/ApiService';
+import DocumentsRequiredCardSkeleton from '../skeletons/DocumentsRequiredCardSkeleton';
 
 interface DocumentItem {
   id: string;
@@ -20,25 +22,59 @@ interface DocumentItem {
   icon: ImageSourcePropType;
 }
 
-interface Props {
-  documents: DocumentItem[];
-}
-
-const DocumentsRequiredCard: React.FC<Props> = ({ documents }) => {
+const DocumentsRequiredCard: React.FC = () => {
   const route = useRoute();
   const { selectedCountry }: any = route.params || {};
   const [modalVisible, setModalVisible] = useState(false);
+  const [documents, setDocuments] = useState<DocumentItem[]>([]);
+  const [loading, setLoading] = useState(true); // 👈 added loading state
+  const { t } = useTranslation();
+
+  useEffect(() => {
+    async function fetchDocuments() {
+      try {
+        setLoading(true); // start loading
+        const res: any = await ApiService.request(
+          `v1/destination/GetDocuments?isoCode2=${selectedCountry?.isoCode2 || 'DE'}`,
+          '',
+          'GET'
+        );
+
+        console.log('## API Response:', res);
+
+        const apiDocs =
+          res?.Response?.Documents?.map((doc: any) => ({
+            id: doc.Id,
+            name: doc.Name,
+            desc: doc.Desc,
+            icon: { uri: doc.Icon } as ImageSourcePropType,
+          })) || [];
+
+        setDocuments(apiDocs);
+      } catch (e) {
+        console.error('Failed to fetch documents:', e);
+      } finally {
+        setLoading(false); // stop loading
+      }
+    }
+
+    fetchDocuments();
+  }, [selectedCountry]);
 
   const displayedDocs = documents.slice(0, 3);
   const totalDocs = documents.length;
-  const { t } = useTranslation();
+
+  // 👇 Show skeleton when loading
+  if (loading) {
+    return <DocumentsRequiredCardSkeleton />;
+  }
 
   return (
     <View style={styles.container}>
       <View style={styles.docsCard}>
-        <Text style={styles.docsTitle}>{t("documents_required")}</Text>
+        <Text style={styles.docsTitle}>{t('documents_required')}</Text>
 
-        {displayedDocs.map(item => (
+        {displayedDocs.map((item) => (
           <View key={item.id} style={styles.docItem}>
             <Image source={item.icon} style={styles.docIcon} />
             <View>
@@ -50,7 +86,7 @@ const DocumentsRequiredCard: React.FC<Props> = ({ documents }) => {
 
         {totalDocs > 3 && (
           <TouchableOpacity
-            onPress={() => setModalVisible(true)} // 👈 open modal instead of expanding
+            onPress={() => setModalVisible(true)}
             activeOpacity={0.8}
           >
             <View style={styles.viewAllContainer}>
@@ -62,7 +98,7 @@ const DocumentsRequiredCard: React.FC<Props> = ({ documents }) => {
         )}
       </View>
 
-      {/* 👇 Modal component */}
+      {/* Modal */}
       <DocumentsModal
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
@@ -94,7 +130,7 @@ const styles = StyleSheet.create({
     color: '#00366B',
     fontFamily: Fonts.PoppinsMedium,
     paddingHorizontal: ScaleFont(16),
-    textAlign:'left'
+    textAlign: 'left',
   },
   docItem: {
     flexDirection: 'row',
@@ -112,13 +148,13 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     color: '#00366B',
     fontFamily: Fonts.PoppinsMedium,
-     textAlign:'left'
+    textAlign: 'left',
   },
   docDesc: {
     fontSize: ScaleFont(12),
     color: '#54595E',
     fontFamily: Fonts.PoppinsRegular,
-     textAlign:'left'
+    textAlign: 'left',
   },
   viewAllContainer: {
     backgroundColor: '#E6F2FF4D',

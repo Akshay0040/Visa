@@ -38,7 +38,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
             setLoading(true);
             try {
                 const result: any = await ApiService.request("countries/all", "", "GET");
-
+console.log("##APIURLresult",result)
                 if (result?.response && Array.isArray(result.response)) {
                     const mapped = result.response.map((item: any) => ({
                         id: item.id || item.isoCode || Math.random().toString(),
