@@ -24,4 +24,4 @@ jobs:
           sips --help | head -n 1 || true
 
       - name: Run App Store validation script
-        run: python3 JETT.VISA.App/scripts/app_store_validation.py --verbose
+        run: python3 scripts/app_store_validation.py --verbose
