@@ -446,5 +446,8 @@
   "metadata_estimated_completion_time": "15-20 minutes",
   "metadata_processing_time": "5-7 business days",
   "visa_guaranteed_on": "Visa guaranteed on",
-  "upload_your_field": "Upload your Emirates ID."
+  "upload_your_field": "Upload your Emirates ID.",
+  "enter_your_email_placeholder": "Enter your email",
+  "enter_your_phone_placeholder": "Enter your phone number",
+  "add_a_traveler": "Add a traveler"
 }

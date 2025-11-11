@@ -397,7 +397,7 @@ const ReviewPassportStep: React.FC<Props> = ({
                 resizeMode="stretch"
               />
             )}
-            <Text style={[styles.hg, { paddingVertical: 0 }]}>
+            <Text style={[styles.textInput, { paddingVertical: 0 }]}>
               {details.nationality || t('review_passport_select_nationality')}
             </Text>
             <Image

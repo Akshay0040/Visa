@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ScrollView, Text, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, Text, StyleSheet, TextInput, View, I18nManager } from 'react-native';
 import UploadCard from '../applicationComponents/DocumentUploadCard';
 import InfoNote from '../applicationComponents/DocumentInfoNote';
 import { ScaleFont } from '../../../common/ScaleFonts';
@@ -189,7 +189,7 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
         <View style={styles.fieldContainer}>
           <Text style={styles.label}>{inputField.label}</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}
             placeholder={inputField.fieldType === 'email'
               ? t("enter_your_email_placeholder")
               : t("enter_your_phone_placeholder")}
