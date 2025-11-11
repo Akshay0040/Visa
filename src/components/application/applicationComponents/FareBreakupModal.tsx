@@ -108,9 +108,9 @@ const styles = StyleSheet.create({
         backgroundColor: "#fff",
         borderTopLeftRadius: ScaleFont(30),
         borderTopRightRadius: ScaleFont(30),
-        paddingHorizontal: ScaleFont(25),
-        paddingTop: ScaleFont(45),
-        paddingBottom: ScaleFont(30)
+        paddingHorizontal: ScaleFont(30),
+        paddingTop: ScaleFont(30),
+        paddingBottom: ScaleFont(20)
     },
     closeWrapper: {
         position: "absolute",
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     row: {
         flexDirection: "row",
         justifyContent: "space-between",
-        marginBottom: ScaleFont(10)
+        marginBottom: ScaleFont(15)
     },
     label: {
         fontSize: ScaleFont(14),
@@ -153,13 +153,12 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderBottomColor: "#9D9FA3",
         borderStyle: "dashed",
-        marginVertical: ScaleFont(6)
+        marginBottom: ScaleFont(20)
     },
     separator: {
         height: 1,
         backgroundColor: "#00366B",
-        marginVertical: ScaleFont(10),
-        marginBottom: ScaleFont(10),
+        marginVertical: ScaleFont(15),
     },
     totalLabel: {
         fontFamily: Fonts.PoppinsMedium,

@@ -2700,11 +2700,10 @@ const styles = StyleSheet.create({
     right: 0,
     backgroundColor: "#fff",
     paddingHorizontal: ScaleFont(30),
-    paddingVertical: ScaleFont(20),
+    paddingTop: ScaleFont(20),
     borderTopWidth: 1,
     borderTopColor: "#E6F2FF",
   },
-
   fareRow: {
     flexDirection: "row",
     justifyContent: "space-between",

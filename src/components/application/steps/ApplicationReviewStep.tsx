@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { View, Text, StyleSheet, Image } from "react-native";
 import { ScaleFont } from "../../../common/ScaleFonts";
 import { Fonts } from "../../../common/Fonts";
 import TravelerDetailsList from "../applicationComponents/TravelerDetailsList";
@@ -118,8 +118,6 @@ const styles = StyleSheet.create({
         marginBottom: ScaleFont(10)
     },
     travelerName: { fontFamily: Fonts.PoppinsMedium, fontSize: ScaleFont(13), color: "#00366B" },
-    editText: { color: "#0080FF", fontSize: ScaleFont(13), fontFamily: Fonts.PoppinsMedium },
-
     addTraveler: {
         color: "#0080FF",
         fontFamily: Fonts.PoppinsMedium,
