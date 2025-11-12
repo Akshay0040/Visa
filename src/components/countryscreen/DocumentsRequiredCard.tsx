@@ -103,7 +103,7 @@ const DocumentsRequiredCard: React.FC = () => {
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
         documents={documents}
-        countryName={selectedCountry?.name || t('country')}
+        nationality={selectedCountry?.nationality || t('country')}
       />
     </View>
   );

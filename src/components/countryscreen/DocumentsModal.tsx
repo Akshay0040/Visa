@@ -26,14 +26,14 @@ interface Props {
     visible: boolean;
     onClose: () => void;
     documents: DocumentItem[];
-    countryName?: string; // Optional dynamic country name for title
+    nationality?: string; // Optional dynamic country name for title
 }
 
 const DocumentsModal: React.FC<Props> = ({
     visible,
     onClose,
     documents,
-    countryName,
+    nationality,
 }) => {
     const handleClose = () => {
         onClose();
@@ -63,8 +63,8 @@ const DocumentsModal: React.FC<Props> = ({
 
                         {/* Header */}
                         <View style={styles.header}>
-                            {/* <Text style={styles.title}>{`${t('documents_required_for')} ${countryName} ${t('visa')}`}</Text> */}
-                           <Text style={styles.title}>{`${t('select_visa_for')} ${countryName}`}</Text>
+                            {/* <Text style={styles.title}>{`${t('documents_required_for')} ${nationality} ${t('visa')}`}</Text> */}
+                           <Text style={styles.title}>{`${t('documents_required_for')} ${nationality} ${t('visa')}`}</Text>
                             {/* <TouchableOpacity>
                                 <Text style={styles.resetText}>Reset</Text>
                             </TouchableOpacity> */}

@@ -283,7 +283,7 @@
    "ocr_not_available": "OCR verification is not available. Please confirm that the uploaded image is a valid passport document.\n\nNote: To enable automatic verification, rebuild the app after linking the OCR library.",
    "confirm_is_passport": "Confirm - It is a Passport",
    "invalid_document": "Invalid Document",
-   "invalid_passport_image": "The uploaded image does not appear to be a passport. Please upload a valid passport document.\n\nMake sure:\n• The passport is clearly visible\n• All text is readable\n• The document is not blurry or damaged\n• The passport photo page is fully visible\n\nCheck the console logs for detailed verification information.",
+   "invalid_passport_image": "The uploaded image does not appear to be a passport. Please upload a valid passport document.\n\nMake sure:\n• The passport is clearly visible\n• All text is readable\n• The document is not blurry or damaged\n• The passport photo page is fully visible",
    "ok": "OK",
    "pdf_document_confirmation": "PDF Document Confirmation",
    "pdf_passport_confirmation": "Please confirm that the uploaded PDF contains a valid passport document. Only passport documents are accepted.\n\nMake sure:\n• The PDF contains the passport photo/info page\n• All passport details are clearly visible\n• The document is not expired or damaged",
@@ -455,7 +455,7 @@
   "payment_taxes": "Taxes",
   "metadata_estimated_completion_time": "15-20 minutes",
   "metadata_processing_time": "5-7 business days",
-  "visa_guaranteed_on": "Visa guaranteed on",
+  "visa_guaranteed_on": "Visa guaranteed on 15 Nov 2025",
   "upload_your_field": "Upload your Emirates ID.",
   "enter_your_email_placeholder": "Enter your email",
   "enter_your_phone_placeholder": "Enter your phone number",
@@ -507,5 +507,6 @@
   "validity": "Period during which the visa is valid",
   "entry": "Number of times you can enter the country",
   "window": "Time period within which you must enter",
-  "requirements_updated_toast": "Requirements updated. Please review before proceeding."
+  "requirements_updated_toast": "Requirements updated. Please review before proceeding.",
+  "field_default_nationality": "Emirati"
 }
