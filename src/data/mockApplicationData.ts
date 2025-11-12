@@ -416,6 +416,7 @@ const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
           case 'nationality':
             field.label = t('field_nationality_label');
             field.placeholder = t('field_nationality_placeholder');
+            field.defaultValue = t('field_default_nationality');
             break;
           case 'passportNumber':
             field.label = t('field_passport_number_label');
