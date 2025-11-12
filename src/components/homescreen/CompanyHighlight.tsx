@@ -29,7 +29,7 @@ const CompanyHighlight = () => {
     try {
       setLoading(true);
       setError(null);
-      
+
       // Get current API language from AsyncStorage
       const apiLanguage = await AsyncStorage.getItem('apiLanguage') || 'en-US';
       const response = await ApiService.request<any>(
@@ -253,7 +253,8 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: ScaleFont(10),
     borderBottomRightRadius: ScaleFont(10),
     width: ScaleFont(350),
-    
+
+
   },
   leftPolygon: {
     position: 'absolute',
@@ -319,6 +320,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: ScaleFont(10),
+    marginTop: Platform.OS === "ios" && !I18nManager.isRTL ? 25 : 0,
   },
   cardImage: {
     width: ScaleFont(30),
@@ -346,7 +348,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(24),
     marginBottom: ScaleFont(5),
     paddingBottom: ScaleFont(20),
-    marginTop:I18nManager.isRTL?Platform.OS==="ios"?ScaleFont(25):ScaleFont(15):0
+    marginTop: I18nManager.isRTL ? Platform.OS === "ios" ? ScaleFont(25) : ScaleFont(15) : 0
   },
   iconButton: {
     backgroundColor: '#F0FFF1',

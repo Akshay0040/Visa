@@ -78,7 +78,7 @@ const VisaModeScreen = () => {
                         id: item.id,
                         name: item.name,  // ✅ correct
                         image: item.image, // ✅ correct
-                        price: `${item.currency} ${item.price}`, // ✅ correct
+                        price: `₹${item.price}`, // ✅ correct
                         // time: `${item.time} ${item.days}`, // ✅ correct
                         time: `${item.time}`, // ✅ correct
 

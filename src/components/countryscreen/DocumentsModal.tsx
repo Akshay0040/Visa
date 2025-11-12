@@ -63,7 +63,8 @@ const DocumentsModal: React.FC<Props> = ({
 
                         {/* Header */}
                         <View style={styles.header}>
-                            <Text style={styles.title}>{`${t('documents_required_for')} ${countryName} ${t('visa')}`}</Text>
+                            {/* <Text style={styles.title}>{`${t('documents_required_for')} ${countryName} ${t('visa')}`}</Text> */}
+                           <Text style={styles.title}>{`${t('select_visa_for')} ${countryName}`}</Text>
                             {/* <TouchableOpacity>
                                 <Text style={styles.resetText}>Reset</Text>
                             </TouchableOpacity> */}

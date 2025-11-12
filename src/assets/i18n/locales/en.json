@@ -462,7 +462,7 @@
   "add_a_traveler": "Add a traveler",
   "visa_applied_before": "If applied before {{date}}, {{time}} GST",
   "get_date": "Get on",
-  "no_record_found": "No destination available for this visa type",
+  "no_record_found": "No destination available for this visa mode",
   
   "apply_now_with": "Apply now with",
   "see_more_options": "See more options",

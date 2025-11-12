@@ -395,7 +395,8 @@ const CountryScreen: React.FC = () => {
               countryName={headerData?.Name}
               backgroundImage={headerData?.Images?.[0]?.Filename}
               subtitle={subtitleText}
-              badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + t('days')}
+              // badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + t('days')}
+              badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + " " + t('days')}
               bannerText={headerData?.Label}
               showHeaderTitle={showHeaderTitle}
               showSubHeaderTitle={true}
@@ -470,7 +471,9 @@ const CountryScreen: React.FC = () => {
             countryName={headerData?.Name}
             backgroundImage={headerData?.Images?.[0]?.Filename}
             subtitle={subtitleText}
-            badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + t('days')}
+            // badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + t('days')}
+              badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + " " + t('days')}
+            
             bannerText={headerData?.Label}
             showHeaderTitle={showHeaderTitle}
             showSubHeaderTitle={false}
