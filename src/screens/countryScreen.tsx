@@ -31,6 +31,7 @@ import ApiService from '../services/ApiService';
 import FaqSectionCountry from '../components/countryscreen/FaqSectionCountry';
 import VisaInfoCardSkeleton from '../components/skeletons/VisaInfoCardSkeleton';
 import CountryHeaderSkeleton from '../components/skeletons/CountryHeaderSkeleton';
+import CommonToast from '../common/CommonToast'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -63,6 +64,12 @@ const CountryScreen: React.FC = () => {
     getDate: '',
     validity: '',
   });
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+
+  const handleToastHide = () => {
+    setToastVisible(false);
+  };
 
   const SECTIONS = [
     { key: 'about', label: t('about_visa') },
@@ -525,15 +532,13 @@ const CountryScreen: React.FC = () => {
                 countryName={selectedCountry?.name || t('country')}
                 onVisaUpdate={(updatedVisa) => setVisaInfo(updatedVisa)}
                 code={selectedCountry?.code || ''}
+                setToastVisible={setToastVisible}
+                setToastMessage={setToastMessage}
               />
             ) : (
               <VisaInfoCardSkeleton />
             )}
-
-
-
           </View>
-
 
           {/* Documents Required */}
           <View onLayout={handleSectionLayout('documents')}>
@@ -572,6 +577,13 @@ const CountryScreen: React.FC = () => {
       <View style={styles.stickyBarContainer}>
         <StickyApplyNowBar />
       </View>
+
+      {/* Toast Notification */}
+      <CommonToast
+        visible={toastVisible}
+        message={toastMessage}
+        onHide={handleToastHide}
+      />
     </View>
   );
 };

@@ -24,6 +24,8 @@ interface Props {
   onShowToast?: () => void;
   countryName: string;
   code: string;
+  setToastVisible: (visible: boolean) => void;
+  setToastMessage: (message: string) => void;
 }
 
 const VisaInfoCard: React.FC<Props> = ({
@@ -35,7 +37,9 @@ const VisaInfoCard: React.FC<Props> = ({
   onVisaUpdate,
   onShowToast,
   countryName,
-  code
+  code,
+  setToastVisible,
+  setToastMessage
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [currentVisa, setCurrentVisa] = useState<VisaDetails>({
@@ -182,6 +186,8 @@ console.log("@#@#",price)
         onShowToast={onShowToast}
         countryName={countryName}
         isoCode2={code}
+        setToastVisible={setToastVisible}
+        setToastMessage={setToastMessage}
       />
     </View>
   );

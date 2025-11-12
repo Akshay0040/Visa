@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -35,23 +35,31 @@ import { useTranslation } from 'react-i18next';
 const { width } = Dimensions.get('window');
 
 const InspireScreen = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [input, setInput] = useState(t('inspire_me'));
-  const options = [
-    'visa based on my interest',
-    'family visa packages',
-    'most popular instagram destinations',
-    'cheapest visa options',
-    'Based on my mood',
-    'which visas are easiest',
-    'help me choose',
-  ];
-  const launcherChips = [
-    'family visa packages',
-    'cheapest visa options',
-    'which visas are easiest',
-    'help me choose',
-  ];
+  
+  const options = useMemo(
+    () => [
+      t('visa_based_on_my_interest'),
+      t('family_visa_packages'),
+      t('most_popular_instagram_destinations'),
+      t('cheapest_visa_options'),
+      t('based_on_my_mood'),
+      t('which_visas_are_easiest'),
+      t('help_me_choose'),
+    ],
+    [t, i18n.language],
+  );
+  
+  const launcherChips = useMemo(
+    () => [
+      t('family_visa_packages'),
+      t('cheapest_visa_options'),
+      t('which_visas_are_easiest'),
+      t('help_me_choose'),
+    ],
+    [t, i18n.language],
+  );
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -69,39 +77,42 @@ const InspireScreen = () => {
   const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Stored older chat history
-  const olderChatHistory = [
-    {
-      text: 'What are the best family visa packages?',
-      sender: 'user' as const,
-    },
-    {
-      text: 'Great question! For families, I recommend looking into the Germany Family Reunion Visa. It allows family members to join their relatives who are already residing in Germany. The process typically takes 2-3 months and requires proof of relationship and financial stability.',
-      sender: 'bot' as const,
-    },
-    { text: 'How much does it cost?', sender: 'user' as const },
-    {
-      text: "The visa application fee is approximately €75 per adult and €37.50 per child. Additionally, you'll need to show proof of health insurance and accommodation, which varies based on your situation.",
-      sender: 'bot' as const,
-    },
-    { text: 'Tell me about work visas', sender: 'user' as const },
-    {
-      text: 'Germany offers several work visa options including the EU Blue Card for highly skilled workers, the Job Seeker Visa for finding employment, and the Work Visa for those with a job offer. Each has specific requirements regarding qualifications and salary thresholds.',
-      sender: 'bot' as const,
-    },
-  ];
+  const olderChatHistory = useMemo(
+    () => [
+      {
+        text: t('what_are_best_family_visa_packages'),
+        sender: 'user' as const,
+      },
+      {
+        text: t('family_visa_packages_response'),
+        sender: 'bot' as const,
+      },
+      { text: t('how_much_does_it_cost'), sender: 'user' as const },
+      {
+        text: t('visa_cost_response'),
+        sender: 'bot' as const,
+      },
+      { text: t('tell_me_about_work_visas'), sender: 'user' as const },
+      {
+        text: t('work_visas_response'),
+        sender: 'bot' as const,
+      },
+    ],
+    [t, i18n.language],
+  );
 
   // Add initial bot message if launched from launcher
   useEffect(() => {
     if (fromLauncher && chatMessages.length === 0) {
       setChatMessages([
         {
-          text: 'What would you like to know about German visa?',
+          text: t('what_would_you_like_to_know_about_german_visa'),
           sender: 'bot',
         },
       ]);
       setShowOptions(false);
     }
-  }, [fromLauncher]);
+  }, [fromLauncher, i18n.language, chatMessages.length, t]);
 
   // Auto-scroll to latest message
   useEffect(() => {
@@ -126,7 +137,7 @@ const InspireScreen = () => {
         setChatMessages(prev => [
           ...prev,
           {
-            text: 'Here’s a suggestion for you! Based on your request',
+            text: t('heres_suggestion_for_you_based_on_request'),
             sender: 'bot',
           },
         ]);
@@ -147,7 +158,7 @@ const InspireScreen = () => {
       setChatMessages(prev => [
         ...prev,
         {
-          text: "Here's a suggestion for you! Based on your request",
+          text: t('heres_suggestion_for_you_based_on_request'),
           sender: 'bot',
         },
       ]);
@@ -514,8 +525,8 @@ const InspireScreen = () => {
                       >
                         <Text style={styles.viewText}>
                           {showOlderChats
-                            ? 'Hide older chats'
-                            : 'View older chats'}
+                            ? t('hide_older_chats')
+                            : t('view_older_chats')}
                         </Text>
                         <View style={styles.horizontalLine} />
                       </TouchableOpacity>

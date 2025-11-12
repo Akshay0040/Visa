@@ -60,7 +60,7 @@
   "select_your_residency": "Select your residency",
   "save": "Save",
   "unable_to_load_visa_data": "Unable to load visa data",
-  "updating_visa_data_message": "We're updating visa data. Please try again later.",
+  "updating_visa_data_message": "No results found",
   "add_nationality_to_continue": "Add nationality to continue.",
   "you_are_in": "You're in",
   "detecting_location": "Detecting location...",
@@ -462,7 +462,7 @@
   "add_a_traveler": "Add a traveler",
   "visa_applied_before": "If applied before {{date}}, {{time}} GST",
   "get_date": "Get on",
-  "no_record_found": "No record found",
+  "no_record_found": "No destination available for this visa type",
   
   "apply_now_with": "Apply now with",
   "see_more_options": "See more options",
@@ -491,6 +491,21 @@
   "fast_processing_desc": "Instantly see which visas you qualify for by destination and nationality.",
   "digital_journey_desc": "From search to payment to visa delivery, everything happens online",
   "clear_pricing_desc": "Upfront fees with full transparency, no hidden costs",
-  
-
+  "which_visas_are_easiest": "which visas are easiest",
+  "what_would_you_like_to_know_about_german_visa": "What would you like to know about German visa?",
+  "heres_suggestion_for_you_based_on_request": "Here's a suggestion for you! Based on your request",
+  "view_older_chats": "View older chats",
+  "hide_older_chats": "Hide older chats",
+  "what_are_best_family_visa_packages": "What are the best family visa packages?",
+  "family_visa_packages_response": "Great question! For families, I recommend looking into the Germany Family Reunion Visa. It allows family members to join their relatives who are already residing in Germany. The process typically takes 2-3 months and requires proof of relationship and financial stability.",
+  "how_much_does_it_cost": "How much does it cost?",
+  "visa_cost_response": "The visa application fee is approximately €75 per adult and €37.50 per child. Additionally, you'll need to show proof of health insurance and accommodation, which varies based on your situation.",
+  "tell_me_about_work_visas": "Tell me about work visas",
+  "work_visas_response": "Germany offers several work visa options including the EU Blue Card for highly skilled workers, the Job Seeker Visa for finding employment, and the Work Visa for those with a job offer. Each has specific requirements regarding qualifications and salary thresholds.",
+"purpose": "Select the purpose of your visa application",
+  "duration": "Choose how long you plan to stay",
+  "validity": "Period during which the visa is valid",
+  "entry": "Number of times you can enter the country",
+  "window": "Time period within which you must enter",
+  "requirements_updated_toast": "Requirements updated. Please review before proceeding."
 }

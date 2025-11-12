@@ -156,7 +156,7 @@ const CountryHeader: React.FC<Props> = ({
               source={{ uri: backgroundImage }}
               style={styles.headerImage}
               resizeMode="cover"
-              blurRadius={10}
+              blurRadius={3}
             >
               <LinearGradient
                 colors={['rgba(0,0,0,0.4)', 'rgba(0,0,0,0.1)', 'transparent']}

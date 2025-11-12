@@ -2844,9 +2844,9 @@ const CompareVisaScreen = () => {
                     onClose();
                   }}
                 >
-                  {option.icon && (
+                  {/* {option.icon && (
                     <Image source={{ uri: option.icon }} style={styles.optionIcon} />
-                  )}
+                  )} */}
                   <Text style={[
                     styles.modalOptionText,
                     isSelected && styles.modalOptionTextSelected
@@ -3268,6 +3268,7 @@ const styles = StyleSheet.create({
     color: '#000',
     flex: 1,
     marginLeft: 12,
+    textAlign:'left'
   },
   viewToggleContainer: {
     flexDirection: 'row',
@@ -3374,6 +3375,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
     marginBottom: 6,
+    textAlign:'left'
   },
   cardTag: {
     backgroundColor: '#B0D8FF',
@@ -3386,7 +3388,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
     color: '#007AFF',
-    fontWeight: '500',
+     textAlign:'left'
   },
   priceContainer: {
   },
@@ -3544,6 +3546,8 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
     marginBottom: 4,
+    textAlign:'left'
+
   },
   tagContainer: {
     backgroundColor: '#B0D8FF',
@@ -3566,12 +3570,16 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
+    textAlign:'left'
+
   },
   priceText: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
     color: '#0087FA',
     marginBottom: 4,
+    textAlign:'left'
+
   },
   feeLabelContainer: {
     flexDirection: 'row',
@@ -3659,6 +3667,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#000',
     fontFamily: Fonts.PoppinsRegular,
+    
   },
   modalOptionTextSelected: {
     color: '#0080FF',

@@ -505,7 +505,7 @@ const NationalityWidget: React.FC = () => {
         <View style={styles.errorBannerContainer}>
           <View style={styles.errorBanner}>
             <Text style={styles.errorBannerText}>
-              {t('visa_update_message')}
+              {t('no_results_found')}
             </Text>
           </View>
         </View>
@@ -1005,7 +1005,7 @@ const styles = StyleSheet.create({
   errorBannerText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#E65100',
+    color: '#000',
     textAlign: 'center',
   },
   emptyStateContainer: {

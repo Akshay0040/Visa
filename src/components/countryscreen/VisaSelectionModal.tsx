@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -59,6 +59,8 @@ interface SkuResponse {
   deliveryDate: string;
   stayWindow: string;
   isPrimary: boolean;
+  setToastVisible: (visible: boolean) => void;
+  setToastMessage: (message: string) => void;
 }
 
 interface Props {
@@ -71,6 +73,8 @@ interface Props {
   countryName: string;
   isoCode2: string;
   entityId: string;
+  setToastVisible: (visible: boolean) => void;
+  setToastMessage: (message: string) => void;
 }
 
 const skuFieldMap: Record<string, keyof SkuResponse> = {
@@ -133,6 +137,8 @@ const VisaSelectionModal: React.FC<Props> = ({
   countryName,
   isoCode2,
   entityId,
+  setToastVisible,
+  setToastMessage,
 }) => {
   const [selectedOptions, setSelectedOptions] = useState<
     Record<string, string>
@@ -152,14 +158,15 @@ const VisaSelectionModal: React.FC<Props> = ({
   const [availableOptions, setAvailableOptions] = useState<Set<string>>(
     new Set(),
   );
+  const initialSelectionsRef = useRef<Record<string, string> | null>(null);
 
   // Category descriptions
   const categoryDescriptions: Record<string, string> = {
-    purpose: 'Select the purpose of your visa application',
-    duration: 'Choose how long you plan to stay',
-    validity: 'Period during which the visa is valid',
-    entry: 'Number of times you can enter the country',
-    window: 'Time period within which you must enter',
+    purpose: t('purpose'),
+    duration: t('duration'),
+    validity: t('validity'),
+    entry: t('entry'),
+    window: t('window'),
   };
 
   // Format delivery date
@@ -168,7 +175,7 @@ const VisaSelectionModal: React.FC<Props> = ({
     const day = date.getDate();
     const month = date.toLocaleDateString('en-US', { month: 'short' });
     const year = date.getFullYear();
-    return `Get on ${day} ${month} ${year}`;
+    return `${t('get_date')} ${day} ${month} ${year}`;
   };
 
   // Build SKU code from selections - find exact match or construct
@@ -229,6 +236,23 @@ const VisaSelectionModal: React.FC<Props> = ({
     return `${isoCode2}_${purpose}_${duration}_${entry}_003`;
   };
 
+  const hasSelectionChanged = (): boolean => {
+    const initial = initialSelectionsRef.current;
+    const current = selectedOptions;
+
+    if (!initial) return true; // treat as changed if no initial
+
+    // Compare all 5 keys
+    const keys: (keyof typeof current)[] = [
+      'purpose',
+      'duration',
+      'validity',
+      'entry',
+      'window',
+    ];
+    return keys.some(key => current[key] !== initial[key]);
+  };
+
   // Fetch initial visa selection data - UPDATED
   const fetchVisaSelection = async () => {
     setLoading(true);
@@ -243,7 +267,6 @@ const VisaSelectionModal: React.FC<Props> = ({
         `v1/sku/visaselection?entityId=68df7149872198361965b962&isoCode2=${isoCode2}`,
         {},
         'GET',
-        true, // Skip auto language append since we're adding it manually
       );
 
       if (response.error) {
@@ -269,6 +292,7 @@ const VisaSelectionModal: React.FC<Props> = ({
         };
 
         setSelectedOptions(initialSelections);
+        initialSelectionsRef.current = initialSelections;
         setSelectedSkuCode(primarySku.code);
 
         // Update preview visa
@@ -284,6 +308,24 @@ const VisaSelectionModal: React.FC<Props> = ({
         };
 
         setPreviewVisa(visaDetails);
+      } else if (activeSkus.length > 0) {
+        // Fallback to first SKU
+        const fallbackSku = activeSkus[0];
+        const fallbackSelections = {
+          purpose: fallbackSku.purposeCode,
+          duration: fallbackSku.stayDuration,
+          validity: fallbackSku.validity,
+          entry: fallbackSku.entryType,
+          window: fallbackSku.stayWindow,
+        };
+        setSelectedOptions(fallbackSelections);
+        initialSelectionsRef.current = fallbackSelections;
+        setSelectedSkuCode(fallbackSku.code);
+        // ... update preview as needed
+      } else {
+        // No SKUs at all
+        setSelectedOptions({});
+        initialSelectionsRef.current = {};
       }
 
       // Build categories from active SKUs
@@ -342,7 +384,7 @@ const VisaSelectionModal: React.FC<Props> = ({
     const categories: VisaCategory[] = [
       {
         id: 'purpose',
-        label: 'Visa purpose',
+        label: t('visa_purpose'),
         description: categoryDescriptions.purpose,
         options: Array.from(purposeSet).map((purpose, idx) => ({
           id: `purpose-${idx}`,
@@ -353,7 +395,7 @@ const VisaSelectionModal: React.FC<Props> = ({
       },
       {
         id: 'duration',
-        label: 'Stay duration',
+        label: t('stay_duration'),
         description: categoryDescriptions.duration,
         options: Array.from(durationSet).map((duration, idx) => ({
           id: `duration-${idx}`,
@@ -364,7 +406,7 @@ const VisaSelectionModal: React.FC<Props> = ({
       },
       {
         id: 'validity',
-        label: 'Validity period',
+        label: t('validity_period'),
         description: categoryDescriptions.validity,
         options: Array.from(validitySet).map((validity, idx) => ({
           id: `validity-${idx}`,
@@ -375,7 +417,7 @@ const VisaSelectionModal: React.FC<Props> = ({
       },
       {
         id: 'entry',
-        label: 'Entry type',
+        label: t('entry_type'),
         description: categoryDescriptions.entry,
         options: Array.from(entrySet).map((entry, idx) => ({
           id: `entry-${idx}`,
@@ -386,7 +428,7 @@ const VisaSelectionModal: React.FC<Props> = ({
       },
       {
         id: 'window',
-        label: 'Stay window',
+        label: t('stay_window'),
         description: categoryDescriptions.window,
         options: Array.from(windowSet).map((window, idx) => ({
           id: `window-${idx}`,
@@ -550,7 +592,7 @@ const VisaSelectionModal: React.FC<Props> = ({
         return;
       }
     }
-    
+
     // Get latest selections but update the current one
     const currentPurpose = selectedOptions.purpose;
     if (!currentPurpose) return; // No purpose yet; can't proceed
@@ -628,7 +670,11 @@ const VisaSelectionModal: React.FC<Props> = ({
     onVisaUpdate(previewVisa);
     onClose();
     onShowToast?.();
+    setToastVisible(true);
+    setToastMessage(t('requirements_updated_toast'));
   };
+
+  const isContinueEnabled = !loading && hasSelectionChanged();
 
   const handleRetry = () => {
     setError(null);
@@ -827,9 +873,9 @@ const VisaSelectionModal: React.FC<Props> = ({
           {/* Footer */}
           <View style={styles.footer}>
             <TouchableOpacity
-              style={[styles.continueButton, loading && styles.disabledButton]}
+              style={styles.continueButton}
               onPress={handleContinue}
-              disabled={loading}
+              disabled={false}
             >
               {loading ? (
                 <ActivityIndicator color="#FFFFFF" size="small" />
@@ -856,7 +902,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderTopLeftRadius: ScaleFont(30),
     borderTopRightRadius: ScaleFont(30),
-    height: '80%',
+    height: '90%',
     paddingTop: ScaleFont(30),
     paddingHorizontal: ScaleFont(10),
   },
@@ -1118,8 +1164,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   disabledButton: {
-    backgroundColor: '#86bdfc',
-    borderBottomColor: '#6aa8f7',
+    backgroundColor: '#BDBFC1',
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: '#0000001c',
   },
   continueButtonText: {
     fontSize: ScaleFont(14),

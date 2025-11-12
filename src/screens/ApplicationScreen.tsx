@@ -190,7 +190,7 @@
 
 //       const config = await ApplicationService.getApplicationConfig(t);
 //       // ✅ Get country name from navigation state (previous route - CountryScreen)
-     
+
 
 //  try {
 //         const state = navigation.getState();
@@ -2906,6 +2906,7 @@ const ApplicationScreen: React.FC = () => {
   const [toastType, setToastType] = useState<'success' | 'error' | 'info'>(
     'success',
   );
+  const [isAccepted, setIsAccepted] = useState(false);
 
   // Animation values for collapsible header
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -2921,6 +2922,18 @@ const ApplicationScreen: React.FC = () => {
     setToastVisible(true);
   }, []);
 
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const value = await AsyncStorage.getItem('termsAccepted');
+        setIsAccepted(value === 'true');
+      } catch (e) {
+        console.warn("Failed to load terms acceptance", e);
+      } finally {
+      }
+    };
+    load();
+  }, []);
   // Load application configuration
   const loadApplicationConfig = useCallback(async () => {
     try {
@@ -3041,11 +3054,10 @@ const ApplicationScreen: React.FC = () => {
       } catch { }
 
       // ✅ Logic for handling return from login:
-      // 1. If returning from login after passport-upload (first next) → go to passport-review (next screen in step 1)
-      // 2. If returning from login after passport-review → mark step 1 completed and continue to step 2
-      // 3. If user reached review screen and NOT returning from login → clear step1Completed (start fresh from step 1)
-      // 4. If NOT returning from login → clear step1Completed (start fresh from step 1)
-      // 5. If editing/adding mode → preserve step1Completed if it exists
+      // 1. If returning from login after passport-review → return to passport-review screen (don't mark step 1 as completed)
+      // 2. If user reached review screen and NOT returning from login → clear step1Completed (start fresh from step 1)
+      // 3. If NOT returning from login → clear step1Completed (start fresh from step 1)
+      // 4. If editing/adding mode → preserve step1Completed if it exists
 
       // ✅ Check which screen we were on when navigating to login
       let loginFromScreen = null;
@@ -3064,33 +3076,18 @@ const ApplicationScreen: React.FC = () => {
             // Ignore errors
           }
 
-          // ✅ If we were on passport-upload, continue to passport-review (don't mark step 1 as completed)
-          if (loginFromScreen === 'passport-upload') {
+          // ✅ If we were on passport-review, return to passport-review screen (don't mark step 1 as completed)
+          if (loginFromScreen === 'passport-review') {
             try {
               await AsyncStorage.removeItem('loginFromScreen');
             } catch (error) {
               // Ignore errors
             }
-            // ✅ Don't mark step 1 as completed - we're going to passport-review next
+            // ✅ Don't mark step 1 as completed - we're returning to passport-review screen
             const step1 = config.steps.find(s => s.id === 1);
             if (step1) {
               step1.isCompleted = false;
               step1.progressPercentage = 0;
-            }
-          }
-          // ✅ If we were on passport-review, mark step 1 as completed and continue to step 2
-          else if (loginFromScreen === 'passport-review' && step1CompletedExists) {
-            try {
-              await AsyncStorage.removeItem('loginFromScreen');
-              await AsyncStorage.removeItem('reachedReviewScreen');
-            } catch (error) {
-              // Ignore errors
-            }
-            // ✅ Mark step 1 as completed in config so we continue from step 2
-            const step1 = config.steps.find(s => s.id === 1);
-            if (step1) {
-              step1.isCompleted = true;
-              step1.progressPercentage = 100;
             }
           }
           // ✅ Fallback: if step1Completed exists, continue from step 2
@@ -3148,8 +3145,8 @@ const ApplicationScreen: React.FC = () => {
         config.steps.find(step => step.isAvailable && !step.isCompleted) ||
         config.steps[0];
 
-      // ✅ Special handling: If returning from login after passport-upload, go to passport-review screen
-      if (isReturningFromLogin && loginFromScreen === 'passport-upload' && currentStep.id === 1) {
+      // ✅ Special handling: If returning from login after passport-review, go to passport-review screen
+      if (isReturningFromLogin && loginFromScreen === 'passport-review' && currentStep.id === 1) {
         // Stay on step 1, but we'll set the screen to passport-review below
         currentStep = config.steps.find(s => s.id === 1) || currentStep;
       }
@@ -3174,12 +3171,26 @@ const ApplicationScreen: React.FC = () => {
 
 
       if (currentStep) {
-        // ✅ Special handling: If returning from login after passport-upload, go to passport-review screen
-        // BUT: Only if user actually completed login. If they clicked back without completing, stay on passport-upload
+        // ✅ Special handling: If returning from login after passport-review, go to passport-review screen
+        // BUT: Only if user actually completed login. If they clicked back without completing, stay on passport-review
         let screen = ApplicationService.getCurrentScreen(currentStep);
-        if (isReturningFromLogin && loginFromScreen === 'passport-upload' && currentStep.id === 1) {
+
+        // ✅ Special handling: If in editing mode and on step 1, go to passport-review screen
+        if (flowMode === 'editing' && currentStep.id === 1) {
+          const step1 = config.steps.find(s => s.id === 1);
+          if (step1) {
+            const passportReviewScreen = step1.screens.find(s => s.id === 'passport-review');
+            if (passportReviewScreen) {
+              screen = passportReviewScreen;
+              // Also update the currentScreenIndex to ensure consistency
+              step1.currentScreenIndex = step1.screens.findIndex(s => s.id === 'passport-review');
+            }
+          }
+        }
+
+        if (isReturningFromLogin && loginFromScreen === 'passport-review' && currentStep.id === 1) {
           // Check if user actually completed login (is logged in)
-          // If not logged in, they clicked back, so stay on passport-upload
+          // If not logged in, they clicked back, so stay on passport-review
           try {
             const isLoggedIn = await getLoginStatus();
             if (isLoggedIn) {
@@ -3192,12 +3203,12 @@ const ApplicationScreen: React.FC = () => {
                 }
               }
             } else {
-              // User clicked back without completing login - stay on passport-upload
+              // User clicked back without completing login - stay on passport-review
               const step1 = config.steps.find(s => s.id === 1);
               if (step1) {
-                const passportUploadScreen = step1.screens.find(s => s.id === 'passport-upload');
-                if (passportUploadScreen) {
-                  screen = passportUploadScreen;
+                const passportReviewScreen = step1.screens.find(s => s.id === 'passport-review');
+                if (passportReviewScreen) {
+                  screen = passportReviewScreen;
                 }
               }
               // Clear the login flags since user didn't complete login
@@ -3209,12 +3220,12 @@ const ApplicationScreen: React.FC = () => {
               }
             }
           } catch (error) {
-            // If error checking login status, default to passport-upload (safer)
+            // If error checking login status, default to passport-review (safer)
             const step1 = config.steps.find(s => s.id === 1);
             if (step1) {
-              const passportUploadScreen = step1.screens.find(s => s.id === 'passport-upload');
-              if (passportUploadScreen) {
-                screen = passportUploadScreen;
+              const passportReviewScreen = step1.screens.find(s => s.id === 'passport-review');
+              if (passportReviewScreen) {
+                screen = passportReviewScreen;
               }
             }
           }
@@ -3496,30 +3507,32 @@ const ApplicationScreen: React.FC = () => {
     }
 
     // ✅ Check if we're coming back from VerificationScreen (user clicked back without completing login)
-    // If so, clear the login flags and ensure we stay on passport-upload screen
+    // If so, clear the login flags and ensure we stay on the correct screen (passport-review)
     const state = navigation.getState();
     if (state && state.index > 0) {
       const previousRoute = state.routes[state.index - 1];
       if (previousRoute.name === 'VerificationScreen') {
-        // User clicked back from VerificationScreen - clear login flags and go back to passport-upload
+        // User clicked back from VerificationScreen - clear login flags and go back to the screen we came from
+        let loginFromScreen = null;
         try {
+          loginFromScreen = await AsyncStorage.getItem('loginFromScreen');
           await AsyncStorage.removeItem('goingToLogin');
           await AsyncStorage.removeItem('loginFromScreen');
         } catch (error) {
           // Ignore errors
         }
 
-        // If we're on step 1, ensure we're on passport-upload screen (not passport-review)
-        if (currentStepData.stepNumber === 1) {
+        // If we're on step 1, go back to passport-review (since that's where we navigate to verification from)
+        if (currentStepData.stepNumber === 1 && loginFromScreen === 'passport-review') {
           const step1 = applicationConfig.steps.find(s => s.id === 1);
           if (step1) {
-            const passportUploadScreen = step1.screens.find(s => s.id === 'passport-upload');
-            if (passportUploadScreen) {
-              // Initialize form data for passport-upload screen
+            const passportReviewScreen = step1.screens.find(s => s.id === 'passport-review');
+            if (passportReviewScreen) {
+              // Initialize form data for passport-review screen
               const initialData: Record<string, any> = {};
 
               // Get default values from screen fields
-              passportUploadScreen.fields?.forEach(field => {
+              passportReviewScreen.fields?.forEach(field => {
                 if (field.defaultValue) {
                   initialData[field.id] = field.defaultValue;
                 }
@@ -3529,30 +3542,20 @@ const ApplicationScreen: React.FC = () => {
               const currentDraft = await getDraft();
               if (currentDraft?.passport) {
                 const passport = currentDraft.passport;
-                const passportFileFieldId = passportUploadScreen.fields?.find(f => f.fieldType === 'file')?.id || 'passport-file';
-                if (passport.passportFileUri || (passport as any)[passportFileFieldId]) {
-                  const fileValue = (passport as any)[passportFileFieldId] || passport.passportFileUri;
-                  if (fileValue) {
-                    if (typeof fileValue === 'string' && fileValue.trim() !== '') {
-                      initialData[passportFileFieldId] = {
-                        uri: fileValue,
-                        name: (passport as any).passportFileName || 'passport',
-                        type: (passport as any).fileType || 'image'
-                      };
-                    } else if (typeof fileValue === 'object' && fileValue !== null) {
-                      initialData[passportFileFieldId] = fileValue;
-                    }
-                  }
-                }
+                if (passport.fullName) initialData.fullName = passport.fullName;
+                if (passport.nationality) initialData.nationality = passport.nationality;
+                if (passport.passportNumber) initialData.passportNumber = passport.passportNumber;
+                if (passport.passportExpiry) initialData.passportExpiry = passport.passportExpiry;
+                if (passport.dateOfBirth) initialData.dateOfBirth = passport.dateOfBirth;
               }
 
-              setCurrentScreen(passportUploadScreen);
+              setCurrentScreen(passportReviewScreen);
               setFormData(initialData);
               setFormErrors({});
 
               // Calculate progress
               const progress = ApplicationService.calculateStepProgress(
-                passportUploadScreen,
+                passportReviewScreen,
                 initialData,
               );
               setCurrentProgress(progress);
@@ -3927,94 +3930,6 @@ const ApplicationScreen: React.FC = () => {
     }
 
 
-    // ✅ Special case: Navigate to VerificationScreen when on step 1's passport-upload screen (1st UI - FIRST NEXT CLICK)
-    // ✅ BUT: Skip VerificationScreen if we're in editing mode (user already verified before)
-    // ✅ AND: Skip VerificationScreen if user is already logged in
-    if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-upload' && !isLogin && flowMode !== 'editing') {
-      // ✅ Check if user is already logged in
-      try {
-        const isLoggedIn = await getLoginStatus();
-        if (isLoggedIn) {
-          // ✅ User is logged in, continue to next screen (passport-review) normally
-          // Don't return here, let the code continue to handle next screen navigation
-        } else {
-          // ✅ Save passport file data before navigating to verification
-          // Ensure draft exists and save passport file
-          let currentDraft = draft;
-          if (!currentDraft && flowMode === 'normal') {
-            const travelersList = await getTravelers();
-            const firstTraveler = travelersList[0];
-            if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
-              currentDraft = await startEditDraft(0);
-              setDraft(currentDraft);
-            }
-          }
-          if (!currentDraft) {
-            currentDraft = await startNewDraft();
-            setDraft(currentDraft);
-          }
-
-          // Save passport file if it exists in formData
-          const passportFileFieldId = currentScreen?.fields?.find(f => f.fieldType === 'file')?.id || 'passport-file';
-          if (formData[passportFileFieldId]) {
-            await updateDraft({ passport: { [passportFileFieldId]: formData[passportFileFieldId] } });
-          }
-
-          // ✅ Set flags to indicate we're going to login and which screen we're coming from
-          try {
-            await AsyncStorage.setItem('goingToLogin', 'true');
-            await AsyncStorage.setItem('loginFromScreen', 'passport-upload');
-          } catch (error) {
-            // Ignore errors
-          }
-
-          navigation.navigate('VerificationScreen', {
-            mode: "login",
-            inputType: 'email',
-            fromApplicationScreen: true,
-          });
-          return;
-        }
-      } catch (error) {
-        // If error checking login status, proceed with verification screen as fallback
-
-        // ✅ Save passport file data before navigating to verification
-        let currentDraft = draft;
-        if (!currentDraft && flowMode === 'normal') {
-          const travelersList = await getTravelers();
-          const firstTraveler = travelersList[0];
-          if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
-            currentDraft = await startEditDraft(0);
-            setDraft(currentDraft);
-          }
-        }
-        if (!currentDraft) {
-          currentDraft = await startNewDraft();
-          setDraft(currentDraft);
-        }
-
-        // Save passport file if it exists in formData
-        const passportFileFieldId = currentScreen?.fields?.find(f => f.fieldType === 'file')?.id || 'passport-file';
-        if (formData[passportFileFieldId]) {
-          await updateDraft({ passport: { [passportFileFieldId]: formData[passportFileFieldId] } });
-        }
-
-        // ✅ Set flags to indicate we're going to login and which screen we're coming from
-        try {
-          await AsyncStorage.setItem('goingToLogin', 'true');
-          await AsyncStorage.setItem('loginFromScreen', 'passport-upload');
-        } catch (error) {
-          // Ignore errors
-        }
-
-        navigation.navigate('VerificationScreen', {
-          mode: "login",
-          inputType: 'email',
-          fromApplicationScreen: true,
-        });
-        return;
-      }
-    }
 
     try {
       // ✅ Step 1: Get all steps sorted by stepNumber
@@ -4222,6 +4137,113 @@ const ApplicationScreen: React.FC = () => {
         setCurrentProgress(nextScreenProgress);
 
         return;
+      }
+
+      // ✅ Special case: Navigate to VerificationScreen when on step 1's passport-review screen (last screen in step 1)
+      // ✅ BUT: Skip VerificationScreen if we're in editing mode (user already verified before)
+      // ✅ AND: Skip VerificationScreen if user is already logged in
+      if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-review' && !hasNextScreen && !isLogin && flowMode !== 'editing') {
+        // ✅ Check if user is already logged in
+        try {
+          const isLoggedIn = await getLoginStatus();
+          if (isLoggedIn) {
+            // ✅ User is logged in, continue to next step normally
+            // Don't return here, let the code continue to handle next step navigation
+          } else {
+            // ✅ Save passport review data before navigating to verification
+            // Ensure draft exists and save passport data
+            let currentDraft = draft;
+            if (!currentDraft && flowMode === 'normal') {
+              const travelersList = await getTravelers();
+              const firstTraveler = travelersList[0];
+              if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
+                currentDraft = await startEditDraft(0);
+                setDraft(currentDraft);
+              }
+            }
+            if (!currentDraft) {
+              currentDraft = await startNewDraft();
+              setDraft(currentDraft);
+            }
+
+            // Save passport review data if it exists in formData
+            const currentDraftData = await getDraft();
+            if (currentDraftData) {
+              const passportData: any = {};
+              if (formData.fullName) passportData.fullName = formData.fullName;
+              if (formData.nationality) passportData.nationality = formData.nationality;
+              if (formData.passportNumber) passportData.passportNumber = formData.passportNumber;
+              if (formData.passportExpiry) passportData.passportExpiry = formData.passportExpiry;
+              if (formData.dateOfBirth) passportData.dateOfBirth = formData.dateOfBirth;
+
+              if (Object.keys(passportData).length > 0) {
+                await updateDraft({ passport: { ...currentDraftData.passport, ...passportData } });
+              }
+            }
+
+            // ✅ Set flags to indicate we're going to login and which screen we're coming from
+            try {
+              await AsyncStorage.setItem('goingToLogin', 'true');
+              await AsyncStorage.setItem('loginFromScreen', 'passport-review');
+            } catch (error) {
+              // Ignore errors
+            }
+
+            navigation.navigate('VerificationScreen', {
+              mode: "login",
+              inputType: 'email',
+              fromApplicationScreen: true,
+            });
+            return;
+          }
+        } catch (error) {
+          // If error checking login status, proceed with verification screen as fallback
+
+          // ✅ Save passport review data before navigating to verification
+          let currentDraft = draft;
+          if (!currentDraft && flowMode === 'normal') {
+            const travelersList = await getTravelers();
+            const firstTraveler = travelersList[0];
+            if (firstTraveler && firstTraveler.name === 'Harsh Chaudhari') {
+              currentDraft = await startEditDraft(0);
+              setDraft(currentDraft);
+            }
+          }
+          if (!currentDraft) {
+            currentDraft = await startNewDraft();
+            setDraft(currentDraft);
+          }
+
+          // Save passport review data if it exists in formData
+          const currentDraftData = await getDraft();
+          if (currentDraftData) {
+            const passportData: any = {};
+            if (formData.fullName) passportData.fullName = formData.fullName;
+            if (formData.nationality) passportData.nationality = formData.nationality;
+            if (formData.passportNumber) passportData.passportNumber = formData.passportNumber;
+            if (formData.passportExpiry) passportData.passportExpiry = formData.passportExpiry;
+            if (formData.dateOfBirth) passportData.dateOfBirth = formData.dateOfBirth;
+
+            if (Object.keys(passportData).length > 0) {
+              await updateDraft({ passport: { ...currentDraftData.passport, ...passportData } });
+            }
+          }
+
+          // ✅ Set flags to indicate we're going to login and which screen we're coming from
+          try {
+            await AsyncStorage.setItem('goingToLogin', 'true');
+            await AsyncStorage.setItem('loginFromScreen', 'passport-review');
+          } catch (error) {
+            // Ignore errors
+          }
+
+          navigation.navigate('VerificationScreen', {
+            mode: "login",
+            inputType: 'email',
+            fromApplicationScreen: true,
+          });
+          return;
+        }
       }
 
       // ✅ Step 4: If no more screens, go to next step
@@ -4473,14 +4495,15 @@ const ApplicationScreen: React.FC = () => {
     }
   };
 
-  const handleTermsToggle = () => {
-    const newValue = !isTermsAccepted;
-    setIsTermsAccepted(newValue);
-
-    if (newValue) {
-      setTimeout(() => {
+  const handleTermsToggle = async () => {
+    if (!isTermsAccepted) {
+      setIsTermsAccepted(true);
+      try {
+        await AsyncStorage.setItem('termsAccepted', 'true');
         setIsTermsModalVisible(false);
-      }, 300);
+      } catch (error) {
+        console.error('Failed to save acceptance:', error);
+      }
     }
   };
 
@@ -5352,6 +5375,7 @@ const ApplicationScreen: React.FC = () => {
 
 
       {/* Terms and Conditions Modal */}
+      {/* {isAccepted && */}
       <Modal
         visible={isTermsModalVisible}
         transparent
@@ -5388,6 +5412,7 @@ const ApplicationScreen: React.FC = () => {
           </View>
         </View>
       </Modal>
+{/* } */}
 
       {/* Toast Notification */}
       <CommonToast
