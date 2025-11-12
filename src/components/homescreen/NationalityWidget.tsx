@@ -42,7 +42,6 @@ type ApiCountry = Country & {
   visaModeName?: string;
   getVisaDays?: number;
   startsPrefix?: string;
-  symbol?: string;
   currencyCode?: string;
   images?: Array<{ filename: string }>;
 };
@@ -92,8 +91,8 @@ const NationalityWidget: React.FC = () => {
   const getFlagUrl = (countryId: string) =>
     `https://flagcdn.com/w80/${countryId.toLowerCase()}.png`;
 
-  const formatPrice = (price: number, symbol: string, prefix: string) => {
-    return `${prefix} ${symbol}${price}`;
+  const formatPrice = (price: number, prefix: string) => {
+    return `${prefix} ₹${price}`;
   };
 
   const formatVisaDays = (days: number) => {
@@ -147,7 +146,6 @@ const NationalityWidget: React.FC = () => {
               visaModeName: item.visaModeName,
               getVisaDays: item.getVisaDays,
               startsPrefix: item.startsPrefix,
-              symbol: item.symbol,
               currencyCode: item.currencyCode,
               images: item.images, // ✅ This is lowercase in API
             };
@@ -649,12 +647,10 @@ const NationalityWidget: React.FC = () => {
                             {/* ✅ FIXED: Use lowercase field names - Only show price when centered */}
                             <Animated.View style={{ opacity: isCentered }}>
                               {(item as ApiCountry).startingPrice &&
-                                (item as ApiCountry).symbol &&
                                 (item as ApiCountry).startsPrefix && (
                                   <Text style={styles.price}>
                                     {formatPrice(
                                       (item as ApiCountry).startingPrice!,
-                                      (item as ApiCountry).symbol!,
                                       (item as ApiCountry).startsPrefix!,
                                     )}
                                   </Text>

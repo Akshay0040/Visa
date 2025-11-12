@@ -9,6 +9,7 @@ import {
   FlatList,
   I18nManager,
   AppState,
+  Platform,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -345,7 +346,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(24),
     marginBottom: ScaleFont(5),
     paddingBottom: ScaleFont(20),
-    marginTop:I18nManager.isRTL?15:0
+    marginTop:I18nManager.isRTL?Platform.OS==="ios"?ScaleFont(25):ScaleFont(15):0
   },
   iconButton: {
     backgroundColor: '#F0FFF1',

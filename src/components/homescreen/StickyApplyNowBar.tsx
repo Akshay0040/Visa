@@ -9,6 +9,7 @@ import {
   ScrollView,
   Image,
   Platform,
+  I18nManager,
 } from 'react-native';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -55,8 +56,14 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
   onApplyNow,
 }) => {
   const navigation = useNavigation<StickyApplyNowBarNavigationProp>();
+
+  const { i18n } = useTranslation();
+  const currentLanguage = i18n.language; // e.g., 'en', 'ar'
+
   const initialOptions: ProcessingOption[] =
-    (visaInfo.processingOptions as ProcessingOption[]) || [];
+    currentLanguage === 'ar'
+      ? (visaInfo.processingOptionsAR as ProcessingOption[]) || []
+      : (visaInfo.processingOptions as ProcessingOption[]) || [];
 
   const [options, setOptions] = useState<ProcessingOption[]>(initialOptions);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -506,7 +513,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
     <Modal
       visible={isModalVisible}
       transparent
-      animationType="slide"
+      animationType="none"
       onRequestClose={closeModal}
     >
       <View style={styles.modalOverlay}>
@@ -975,6 +982,7 @@ const styles = StyleSheet.create({
     maxHeight: '80%',
     paddingTop: ScaleFont(30),
     paddingBottom: ScaleFont(25),
+   
   },
   closeButton: {
     alignSelf: 'center',
@@ -997,6 +1005,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     rowGap: ScaleFont(20),
+    marginStart:Platform.OS==="ios" && I18nManager.isRTL ? 10:0
   },
   optionIconImage: {
     width: ScaleFont(18),

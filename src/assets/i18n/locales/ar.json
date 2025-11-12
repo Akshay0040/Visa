@@ -236,6 +236,16 @@
   "select_date_of_birth_title": "اختر تاريخ الميلاد",
   "country": "البلد",
   "select": "اختر",
+  "visa_purpose": "غرض التأشيرة",
+  "processing_speed": "سرعة المعالجة",
+  "compare_german_visa": "مقارنة تأشيرة ألمانيا",
+  "stay_duration": "مدة الإقامة",
+  "entry_type": "نوع الدخول",
+  "validity_period": "مدة الصلاحية",
+  "stay_window": "نافذة الإقامة",
+  "get_in": "وقت الحصول",
+  "total": "الإجمالي",
+  "subject_to_immigration_approval": "خاضع لموافقة الهجرة",
   "changing_language": "جارٍ تغيير اللغة...",
   "failed_to_load_application": "فشل تحميل الطلب",
   "traveler_details_saved_successfully": "تم حفظ تفاصيل المسافر بنجاح!",
@@ -489,5 +499,7 @@
   "enter_your_email_placeholder": "أدخل بريدك الإلكتروني",
   "enter_your_phone_placeholder": "أدخل رقم هاتفك",
   "visa_applied_before": "إذا تم التقديم قبل {{date}}، {{time}} بتوقيت الخليج",
-  "get_date": "احصل على"
+  "get_date": "احصل على",
+  "no_record_found": "لا توجد سجلات"
+
 }

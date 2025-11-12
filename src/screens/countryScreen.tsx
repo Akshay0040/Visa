@@ -116,9 +116,9 @@ const CountryScreen: React.FC = () => {
             const visaDetails: any = await ApiService.request(visaUrl, '', 'GET');
 
             if (visaDetails?.context?.statusCode === 200 && visaDetails?.response?.length > 0) {
-              const detail = visaDetails.response[0];
+              // Find the first item where isPrimary is true, fallback to first item if none
+              const detail = visaDetails.response.find(item => item.isPrimary) || visaDetails.response[0];
 
-              // ✅ format API response into visaInfoCard props
               const formattedVisa = {
                 price: `₹${detail.skuPricing}`,
                 visaType: `${detail.purposeCode} • ${detail.stayDuration} • ${detail.entryType}`,
@@ -129,10 +129,12 @@ const CountryScreen: React.FC = () => {
                 })}`,
                 validity: `${detail.validity}`,
                 stayValidity: detail.stayWindow ?? '',
+                isPrimary: detail.isPrimary
               };
 
               setVisaInfo(formattedVisa);
             }
+
           }
 
           setHeaderData(res.Response.CountryDetails);
@@ -522,6 +524,7 @@ const CountryScreen: React.FC = () => {
                 stayValidity={visaInfo.stayValidity}
                 countryName={selectedCountry?.name || t('country')}
                 onVisaUpdate={(updatedVisa) => setVisaInfo(updatedVisa)}
+                code={selectedCountry?.code || ''}
               />
             ) : (
               <VisaInfoCardSkeleton />

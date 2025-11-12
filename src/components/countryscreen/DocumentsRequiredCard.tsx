@@ -155,6 +155,7 @@ const styles = StyleSheet.create({
     color: '#54595E',
     fontFamily: Fonts.PoppinsRegular,
     textAlign: 'left',
+     width:ScaleFont(200),
   },
   viewAllContainer: {
     backgroundColor: '#E6F2FF4D',

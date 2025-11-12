@@ -37,7 +37,7 @@ const VisaModeScreen = () => {
     const [visaModes, setVisaModes] = useState<VisaMode[]>([]);
     const [loading, setLoading] = useState(false);
     const { t, i18n } = useTranslation();
-    const [destinationData, setDestinationData] = useState<any[]>([]);
+    const [visaModeValue, setVisaModeValue] = useState<any[]>([]);
 
     // ✅ Use localized user data hook (updates when language changes)
     const { nationality, residency } = useLocalizedUserData();
@@ -64,13 +64,12 @@ const VisaModeScreen = () => {
             if (!selectedTab) return;
 
             // setLoading(true);
-
+            console.log("✅ Visa Modes Tab", selectedTab.toLowerCase());
             try {
                 const result: any = await ApiService.request(
                     `v1/sku/visamodeselection`,
                     { visaMode: selectedTab.toLowerCase() },
                     "GET",
-                    true
                 );
                 console.log("✅ Visa Modes API Response:", result);
                 if (result?.response && Array.isArray(result.response)) {
@@ -80,13 +79,14 @@ const VisaModeScreen = () => {
                         name: item.name,  // ✅ correct
                         image: item.image, // ✅ correct
                         price: `${item.currency} ${item.price}`, // ✅ correct
-                        time: `${item.time} ${item.days}`, // ✅ correct
+                        // time: `${item.time} ${item.days}`, // ✅ correct
+                        time: `${item.time}`, // ✅ correct
+
                     }));
 
 
-                    setDestinationData(mapped);
+                    setVisaModeValue(mapped);
                 }
-                
             } catch (error) {
                 console.log("Error fetching destination data:", error);
             } finally {
@@ -182,16 +182,20 @@ const VisaModeScreen = () => {
                     <View style={styles.loadingContainer}>
                         <Text style={styles.loadingText}>{t('loading')}...</Text>
                     </View>
-                ) : (
+                ) : visaModeValue && visaModeValue.length > 0 ? (
                     <DestinationGrid
-                        data={destinationData}
+                        data={visaModeValue}
                         nationality={nationality}
                         residency={residency}
                         module="VisaMode"
                     />
+                ) : (
+                    <View style={styles.noDataContainer}>
+                        <Text style={styles.noDataText}>{t('no_record_found')}</Text>
+                    </View>
                 )}
-
             </ScrollView>
+
         </View>
     );
 };
@@ -210,6 +214,18 @@ const styles = StyleSheet.create({
         paddingHorizontal: ScaleFont(16),
         paddingTop: ScaleFont(20),
     },
+    noDataContainer: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: ScaleFont(100),
+    },
+    noDataText: {
+        fontSize: ScaleFont(14),
+        color: '#707478',
+        fontFamily: Fonts.PoppinsMedium,
+    },
+
     backIcon: {
         width: ScaleFont(24),
         height: ScaleFont(24),

@@ -1,31 +1,87 @@
 {
   "howToApply": [
-    { "icon": "../assets/favorite_location.png", "title": "Check eligibility", "description": "Enter your destination or search by nationality to see available visas" },
-    { "icon": "../assets/bookmark.png", "title": "Choose your visa type", "description": "Pick the duration and entry type that matches your trip." },
-    { "icon": "../assets/pencil.png", "title": "Complete application", "description": "Fill in details, upload documents and make payment." },
-    { "icon": "../assets/option_done.png", "title": "Receive updates", "description": "Track status in real time and get your visa by email." }
+    {
+      "icon": "../assets/favorite_location.png",
+      "title": "Check eligibility",
+      "description": "Enter your destination or search by nationality to see available visas"
+    },
+    {
+      "icon": "../assets/bookmark.png",
+      "title": "Choose your visa type",
+      "description": "Pick the duration and entry type that matches your trip."
+    },
+    {
+      "icon": "../assets/pencil.png",
+      "title": "Complete application",
+      "description": "Fill in details, upload documents and make payment."
+    },
+    {
+      "icon": "../assets/option_done.png",
+      "title": "Receive updates",
+      "description": "Track status in real time and get your visa by email."
+    }
   ],
   "whyChooseMusafir": [
-    { "icon": "../assets/tap.png", "title": "One-Click Discovery", "description": "Instantly see which visas you qualify for by destination and nationality." },
-    { "icon": "../assets/hour_clock.png", "title": "Fast Reliable Processing", "description": "Instantly see which visas you qualify for by destination and nationality." },
-    { "icon": "../assets/mobile_app.png", "title": "Digital Journey", "description": "From search to payment to visa delivery, everything happens online" },
-    { "icon": "../assets/clear_pricing.png", "title": "Clear Pricing, No Surprises", "description": "Upfront fees with full transparency, no hidden costs" }
+    {
+      "icon": "../assets/tap.png",
+      "title": "One-Click Discovery",
+      "description": "Instantly see which visas you qualify for by destination and nationality."
+    },
+    {
+      "icon": "../assets/hour_clock.png",
+      "title": "Fast Reliable Processing",
+      "description": "Instantly see which visas you qualify for by destination and nationality."
+    },
+    {
+      "icon": "../assets/mobile_app.png",
+      "title": "Digital Journey",
+      "description": "From search to payment to visa delivery, everything happens online"
+    },
+    {
+      "icon": "../assets/clear_pricing.png",
+      "title": "Clear Pricing, No Surprises",
+      "description": "Upfront fees with full transparency, no hidden costs"
+    }
   ],
   "faq": [
-    { "question": "How do I know which visa I need?", "answer": "To determine which visa you need, consider the purpose of your visit such as tourism, work, study, or immigration. Check the official website of the country you plan to visit, as visa types and requirements vary. Your nationality, length of stay, and planned activities will also influence the visa category. Consulting with the embassy or a licensed immigration advisor can provide clarity and ensure you apply for the correct visa." },
-    { "question": "How long does the visa application process usually take?", "answer": "Processing times depend on the destination country and visa type. Many e-visas or visas on arrival can be processed within hours to a few days. For consular (embassy) visas, it might take several days to a few weeks due to third-party embassy policies. We’ll display expected turnaround times for each visa type on our platform." },
-    { "question": "What documents do I need to submit?", "answer": "Typical documents include:\n- Passport (valid for minimum required duration, with blank pages)\n- Recent color photographs (passport-style)\n- Completed visa application form\n- Supporting documents (e.g., travel itinerary, hotel booking, proof of funds, invitation letter, employment or admission letter)\n- Depending on destination: health certificate, police clearance, vaccination, biometric data" },
-    { "question": "How do you ensure the security and privacy of my documents and data?", "answer": "Security and privacy are our top priority. Your documents are protected with a bank-grade AES-256 encryption" },
-    { "question": "Can I apply for multiple visas at once?", "answer": "Yes, you can create multiple visa applications (for different destinations or family members) within a single account. Each application will have its own tracking and document checklist." },
-    { "question": "Are there any countries offering visa-free or visa-on-arrival access for Indians?", "answer": "Yes, more than 50 countries and territories offer visa-free or visa-on-arrival access to Indian passport holders. Our “Explore Destinations” feature lists them and shows which ones you can apply for instantly through our platform." }
+    {
+      "question": "How do I know which visa I need?",
+      "answer": "To determine which visa you need, consider the purpose of your visit such as tourism, work, study, or immigration. Check the official website of the country you plan to visit, as visa types and requirements vary. Your nationality, length of stay, and planned activities will also influence the visa category. Consulting with the embassy or a licensed immigration advisor can provide clarity and ensure you apply for the correct visa."
+    },
+    {
+      "question": "How long does the visa application process usually take?",
+      "answer": "Processing times depend on the destination country and visa type. Many e-visas or visas on arrival can be processed within hours to a few days. For consular (embassy) visas, it might take several days to a few weeks due to third-party embassy policies. We’ll display expected turnaround times for each visa type on our platform."
+    },
+    {
+      "question": "What documents do I need to submit?",
+      "answer": "Typical documents include:\n- Passport (valid for minimum required duration, with blank pages)\n- Recent color photographs (passport-style)\n- Completed visa application form\n- Supporting documents (e.g., travel itinerary, hotel booking, proof of funds, invitation letter, employment or admission letter)\n- Depending on destination: health certificate, police clearance, vaccination, biometric data"
+    },
+    {
+      "question": "How do you ensure the security and privacy of my documents and data?",
+      "answer": "Security and privacy are our top priority. Your documents are protected with a bank-grade AES-256 encryption"
+    },
+    {
+      "question": "Can I apply for multiple visas at once?",
+      "answer": "Yes, you can create multiple visa applications (for different destinations or family members) within a single account. Each application will have its own tracking and document checklist."
+    },
+    {
+      "question": "Are there any countries offering visa-free or visa-on-arrival access for Indians?",
+      "answer": "Yes, more than 50 countries and territories offer visa-free or visa-on-arrival access to Indian passport holders. Our “Explore Destinations” feature lists them and shows which ones you can apply for instantly through our platform."
+    }
   ],
   "footer": {
     "musafirLogo": "../assets/logo.png",
     "jettLogo": "../assets/jettLogo.png",
     "text": "musafir.com",
     "links": [
-      { "label": "Privacy Policy", "url": "#" },
-      { "label": "Terms of Service", "url": "#" }
+      {
+        "label": "Privacy Policy",
+        "url": "#"
+      },
+      {
+        "label": "Terms of Service",
+        "url": "#"
+      }
     ]
   },
   "sampleVisa": {
@@ -88,6 +144,50 @@
       "type": "Business visa",
       "price": "₹3000",
       "deliveryTime": "get in 5 days",
+      "icon": "https://yourserver.com/icons/lightning.png"
+    }
+  ],
+  "processingOptionsAR": [
+    {
+      "id": "standard",
+      "type": "تأشيرة قياسية",
+      "price": "₹2100",
+      "deliveryTime": "الاستلام  6 أيام",
+      "icon": null
+    },
+    {
+      "id": "express",
+      "type": "تأشيرة سريعة",
+      "price": "₹2600",
+      "deliveryTime": "الاستلام 1 يومين",
+      "icon": "https://i.pinimg.com/200x/7f/ff/91/7fff918f17ccc3679fd0f403e1d4b787.jpg"
+    },
+    {
+      "id": "premium",
+      "type": "تأشيرة مميزة",
+      "price": "₹3500",
+      "deliveryTime": "الاستلام  5 أيام",
+      "icon": "https://yourserver.com/icons/lightning.png"
+    },
+    {
+      "id": "urgent",
+      "type": "تأشيرة عاجلة",
+      "price": "₹4500",
+      "deliveryTime": "الاستل  3 أيام",
+      "icon": "https://yourserver.com/icons/lightning.png"
+    },
+    {
+      "id": "economy",
+      "type": "تأشيرة اقتصادية",
+      "price": "₹1500",
+      "deliveryTime": "الاستلا 3 واحد",
+      "icon": null
+    },
+    {
+      "id": "business",
+      "type": "تأشيرة عمل",
+      "price": "₹3000",
+      "deliveryTime": "الاستلام 5 أيام",
       "icon": "https://yourserver.com/icons/lightning.png"
     }
   ]

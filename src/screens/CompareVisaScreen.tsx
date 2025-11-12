@@ -2569,6 +2569,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 // import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 // import { RootStackParamList } from '../navigations/AppNavigator';
 import { useNavigation } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 
 // Mock functions - replace with your actual imports
 const ScaleFont = (size) => size;
@@ -2580,7 +2581,7 @@ const Fonts = {
 
 const expressVisaIcon = "https://cdn-icons-png.flaticon.com/512/3388/3388651.png";
 
-const visaListMock = [
+const visaListMockEn = [
   {
     title: "Tourist",
     tag: "Best value",
@@ -2591,8 +2592,8 @@ const visaListMock = [
     getInDays: "5 days on 11 Oct 2025",
     totalFees: "₹2100",
     feeLabel: "Standard",
-    visaType: 'Standard visa',
-    icon: null
+    visaType: "Standard visa",
+    icon: null,
   },
   {
     title: "Tourist",
@@ -2604,8 +2605,8 @@ const visaListMock = [
     getInDays: "3 days on 09 Oct 2025",
     totalFees: "₹2600",
     feeLabel: "Express visa",
-    visaType: 'Express visa',
-    icon: expressVisaIcon
+    visaType: "Express visa",
+    icon: expressVisaIcon,
   },
   {
     title: "Business",
@@ -2617,7 +2618,7 @@ const visaListMock = [
     getInDays: "5 days on 11 Oct 2025",
     totalFees: "₹2100",
     feeLabel: "Standard",
-    visaType: 'Standard visa',
+    visaType: "Standard visa",
     icon: null,
   },
   {
@@ -2630,8 +2631,8 @@ const visaListMock = [
     getInDays: "3 days on 09 Oct 2025",
     totalFees: "₹2600",
     feeLabel: "Express visa",
-    visaType: 'Express visa',
-    icon: expressVisaIcon
+    visaType: "Express visa",
+    icon: expressVisaIcon,
   },
   {
     title: "Transit",
@@ -2643,42 +2644,134 @@ const visaListMock = [
     getInDays: "5 days on 11 Oct 2025",
     totalFees: "₹2100",
     feeLabel: "Standard",
-    visaType: 'Standard visa',
-    icon: null
+    visaType: "Standard visa",
+    icon: null,
   },
 ];
 
-const visaProcessingSpeedMock = [
-  { label: 'All', value: 'All', icon: null },
-  { label: 'Standard Visa', value: 'Standard visa', icon: null },
-  { label: 'Express Visa', value: 'Express visa', icon: expressVisaIcon },
+const visaListMockAr = [
+  {
+    title: "سياحة",
+    tag: "أفضل قيمة",
+    stayDuration: "حتى 14 يومًا",
+    entryType: "دخول واحد",
+    validity: "30 يومًا",
+    stayWindow: "",
+    getInDays: "5 أيام بتاريخ 11 أكتوبر 2025",
+    totalFees: "₹2100",
+    feeLabel: "قياسي",
+    visaType: "تأشيرة قياسية",
+    icon: null,
+  },
+  {
+    title: "سياحة",
+    tag: "أفضل سعر",
+    stayDuration: "حتى 30 يومًا",
+    entryType: "دخول متعدد",
+    validity: "60 يومًا",
+    stayWindow: "90 يومًا خلال 180 يومًا (متتابعة)",
+    getInDays: "3 أيام بتاريخ 09 أكتوبر 2025",
+    totalFees: "₹2600",
+    feeLabel: "تأشيرة سريعة",
+    visaType: "تأشيرة سريعة",
+    icon: expressVisaIcon,
+  },
+  {
+    title: "عمل",
+    tag: "الأسرع",
+    stayDuration: "حتى 14 يومًا",
+    entryType: "دخول واحد",
+    validity: "30 يومًا",
+    stayWindow: "90 يومًا خلال 180 يومًا (متتابعة)",
+    getInDays: "5 أيام بتاريخ 11 أكتوبر 2025",
+    totalFees: "₹2100",
+    feeLabel: "قياسي",
+    visaType: "تأشيرة قياسية",
+    icon: null,
+  },
+  {
+    title: "عمل",
+    tag: "الأكثر شيوعًا",
+    stayDuration: "حتى 30 يومًا",
+    entryType: "دخول متعدد",
+    validity: "60 يومًا",
+    stayWindow: "90 يومًا خلال 180 يومًا (متتابعة)",
+    getInDays: "3 أيام بتاريخ 09 أكتوبر 2025",
+    totalFees: "₹2600",
+    feeLabel: "تأشيرة سريعة",
+    visaType: "تأشيرة سريعة",
+    icon: expressVisaIcon,
+  },
+  {
+    title: "ترانزيت",
+    tag: "أفضل قيمة",
+    stayDuration: "حتى 90 يومًا",
+    entryType: "دخول متعدد",
+    validity: "60 يومًا",
+    stayWindow: "90 يومًا خلال 180 يومًا (متتابعة)",
+    getInDays: "5 أيام بتاريخ 11 أكتوبر 2025",
+    totalFees: "₹2100",
+    feeLabel: "قياسي",
+    visaType: "تأشيرة قياسية",
+    icon: null,
+  },
+];
+
+const visaProcessingSpeedMockEn = [
+  { label: "All", value: "All", icon: null },
+  { label: "Standard Visa", value: "Standard visa", icon: null },
+  { label: "Express Visa", value: "Express visa", icon: expressVisaIcon },
   { label: "Premium visa", value: "Premium visa", icon: null },
   { label: "VIP visa", value: "VIP visa", icon: null },
 ];
 
-const visaPurposeMock = [
-  { label: 'All', value: 'All' },
-  { label: 'Tourist', value: 'Tourist' },
-  { label: 'Business', value: 'Business' },
-  { label: 'Transit', value: 'Transit' },
+const visaProcessingSpeedMockAr = [
+  { label: "الكل", value: "الكل", icon: null },
+  { label: "تأشيرة قياسية", value: "تأشيرة قياسية", icon: null },
+  { label: "تأشيرة سريعة", value: "تأشيرة سريعة", icon: expressVisaIcon },
+  { label: "تأشيرة فاخرة", value: "تأشيرة فاخرة", icon: null },
+  { label: "تأشيرة كبار الشخصيات", value: "تأشيرة كبار الشخصيات", icon: null },
+];
+
+const visaPurposeMockEn = [
+  { label: "All", value: "All" },
+  { label: "Tourist", value: "Tourist" },
+  { label: "Business", value: "Business" },
+  { label: "Transit", value: "Transit" },
+];
+
+const visaPurposeMockAr = [
+  { label: "الكل", value: "الكل" },
+  { label: "سياحة", value: "سياحة" },
+  { label: "عمل", value: "عمل" },
+  { label: "ترانزيت", value: "ترانزيت" },
 ];
 
 const CompareVisaScreen = () => {
-  const [selectedPurpose, setSelectedPurpose] = useState('All');
-  const [selectedSpeed, setSelectedSpeed] = useState('All');
+  const isRTL = I18nManager.isRTL;
+  const [selectedPurpose, setSelectedPurpose] = useState(isRTL ? 'الكل' : 'All');
+  const [selectedSpeed, setSelectedSpeed] = useState(isRTL ? 'الكل' : 'All');
   const [showPurposeModal, setShowPurposeModal] = useState(false);
   const [showSpeedModal, setShowSpeedModal] = useState(false);
   const [viewMode, setViewMode] = useState('table');
   const navigation = useNavigation();
+  const { t } = useTranslation();
+
+  const purposeOptions = isRTL ? visaPurposeMockAr : visaPurposeMockEn;
+  const speedOptions = isRTL ? visaProcessingSpeedMockAr : visaProcessingSpeedMockEn;
+  const visaList = isRTL ? visaListMockAr : visaListMockEn;
 
   const scrollViewRef = useRef(null);
   const fixedColumnRef = useRef(null);
   const scrollingMainRef = useRef(false);
   const scrollingFixedRef = useRef(false);
 
-  const filteredVisas = visaListMock.filter(visa => {
-    const purposeMatch = selectedPurpose === 'All' || visa.title === selectedPurpose;
-    const speedMatch = selectedSpeed === 'All' || visa.visaType === selectedSpeed;
+  const isAllPurpose = isRTL ? selectedPurpose === 'الكل' : selectedPurpose === 'All';
+  const isAllSpeed = isRTL ? selectedSpeed === 'الكل' : selectedSpeed === 'All';
+
+  const filteredVisas = visaList.filter(visa => {
+    const purposeMatch = isAllPurpose || visa.title === selectedPurpose;
+    const speedMatch = isAllSpeed || visa.visaType === selectedSpeed;
     return purposeMatch && speedMatch;
   });
 
@@ -2738,9 +2831,7 @@ const CompareVisaScreen = () => {
           </View>
           <View style={styles.modalOptionsContainer}>
             {options.map((option, index) => {
-              const isSelected = selectedValue === 'All' 
-                ? true 
-                : selectedValue === option.value;
+              const isSelected = selectedValue === option.value;
               return (
                 <TouchableOpacity
                   key={index}
@@ -2797,36 +2888,36 @@ const CompareVisaScreen = () => {
           <View style={styles.detailsGrid}>
             <View style={styles.detailRow}>
               <View style={styles.detailItem}>
-                <Text style={styles.detailLabel}>Stay duration</Text>
+                <Text style={styles.detailLabel}>{t('stay_duration')}</Text>
                 <Text style={styles.detailValue}>{visa.stayDuration}</Text>
               </View>
               <View style={styles.detailItem}>
-                <Text style={styles.detailLabel}>Entry type</Text>
+                <Text style={styles.detailLabel}>{t('entry_type')}</Text>
                 <Text style={styles.detailValue}>{visa.entryType}</Text>
               </View>
             </View>
 
             <View style={styles.detailRow}>
               <View style={styles.detailItem}>
-                <Text style={styles.detailLabel}>Validity period</Text>
+                <Text style={styles.detailLabel}>{t('validity_period')}</Text>
                 <Text style={styles.detailValue}>{visa.validity}</Text>
               </View>
               <View style={styles.detailItem}>
-                <Text style={styles.detailLabel}>Stay window</Text>
+                <Text style={styles.detailLabel}>{t('stay_window')}</Text>
                 <Text style={styles.detailValue}>
-                  {visa.stayWindow || 'Subject to immigration approval'}
+                  {visa.stayWindow || t('subject_to_immigration_approval')}
                 </Text>
               </View>
             </View>
 
             <View style={styles.detailRowFull}>
-              <Text style={styles.detailLabel}>Get in</Text>
+              <Text style={styles.detailLabel}>{t('get_in')}</Text>
               <Text style={styles.detailValue}>{visa.getInDays}</Text>
             </View>
           </View>
 
           <TouchableOpacity style={styles.cardSelectButton}>
-            <Text style={styles.cardSelectButtonText}>Select</Text>
+            <Text style={styles.cardSelectButtonText}>{t('select')}</Text>
           </TouchableOpacity>
         </View>
       ))}
@@ -2837,13 +2928,13 @@ const CompareVisaScreen = () => {
     const ROW_HEIGHT = 90;
     const rowLabels = [
       '',
-      'Stay duration',
-      'Entry type',
-      'Validity period',
-      'Stay window',
-      'Get in',
-      'Total',
-      ''
+      t('stay_duration'),
+      t('entry_type'),
+      t('validity_period'),
+      t('stay_window'),
+      t('get_in'),
+      t('total'),
+      '',
     ];
 
     return (
@@ -2971,9 +3062,9 @@ const CompareVisaScreen = () => {
                       index === filteredVisas.length - 1 && styles.lastCell
                     ]}
                   >
-                    <Text style={styles.cellText}>
-                      {visa.stayWindow || 'Subject to immigration approval'}
-                    </Text>
+                  <Text style={styles.cellText}>
+                    {visa.stayWindow || t('subject_to_immigration_approval')}
+                  </Text>
                   </View>
                 ))}
               </View>
@@ -3031,7 +3122,7 @@ const CompareVisaScreen = () => {
                     ]}
                   >
                     <TouchableOpacity style={styles.tableSelectButton}>
-                      <Text style={styles.tableSelectButtonText}>Select</Text>
+                      <Text style={styles.tableSelectButtonText}>{t('select')}</Text>
                     </TouchableOpacity>
                   </View>
                 ))}
@@ -3056,7 +3147,7 @@ const CompareVisaScreen = () => {
             style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
           />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Compare German visa</Text>
+        <Text style={styles.headerTitle}>{t('compare_german_visa')}</Text>
         <View style={styles.viewToggleContainer}>
           <TouchableOpacity
             style={[
@@ -3094,8 +3185,8 @@ const CompareVisaScreen = () => {
       {/* Filters */}
       <View style={styles.filtersContainer}>
         <View style={styles.filterRow}>
-          {renderDropdown('Visa purpose', selectedPurpose, () => setShowPurposeModal(true))}
-          {renderDropdown('Processing speed', selectedSpeed, () => setShowSpeedModal(true))}
+          {renderDropdown(t('visa_purpose'), selectedPurpose, () => setShowPurposeModal(true))}
+          {renderDropdown(t('processing_speed'), selectedSpeed, () => setShowSpeedModal(true))}
         </View>
       </View>
 
@@ -3106,16 +3197,16 @@ const CompareVisaScreen = () => {
       {renderModal(
         showPurposeModal,
         () => setShowPurposeModal(false),
-        'Visa purpose',
-        visaPurposeMock,
+        t('visa_purpose'),
+        purposeOptions,
         setSelectedPurpose,
         selectedPurpose
       )}
       {renderModal(
         showSpeedModal,
         () => setShowSpeedModal(false),
-        'Processing speed',
-        visaProcessingSpeedMock,
+        t('processing_speed'),
+        speedOptions,
         setSelectedSpeed,
         selectedSpeed
       )}

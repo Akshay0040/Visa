@@ -166,6 +166,8 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         marginBottom: ScaleFont(16),
+        // backgroundColor:'red',
+       
     },
     docIcon: {
         width: ScaleFont(40),
@@ -182,7 +184,9 @@ const styles = StyleSheet.create({
         fontSize: ScaleFont(12),
         color: "#54595E",
         fontFamily: Fonts.PoppinsRegular,
-         textAlign:'left'
+        // width:"50%",
+        width:ScaleFont(250),
+         textAlign:'left',
     },
 
     // Got It Button

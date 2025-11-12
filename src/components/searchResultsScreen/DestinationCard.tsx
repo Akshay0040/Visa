@@ -19,16 +19,24 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, mod
     const { t } = useTranslation();
 
     const [loaded, setLoaded] = useState(false);
-    const fadeAnim = useRef(new Animated.Value(0)).current; // <-- stable
+    const [imgSource, setImgSource] = useState<{ uri?: string } | number>(
+        image ? { uri: image } : require("../../assets/dummy.png") // <-- local fallback
+    );
+    const fadeAnim = useRef(new Animated.Value(0)).current;
 
     const reveal = () => {
         if (!loaded) setLoaded(true);
         Animated.timing(fadeAnim, { toValue: 1, duration: 250, useNativeDriver: true }).start();
     };
 
+    const handleError = () => {
+        console.warn("⚠️ Invalid image, loading dummy");
+        setImgSource(require("../../assets/dummy.png"));
+        reveal(); // still show image and hide skeleton
+    };
+
     return (
-        <View style={styles.card /* parent container to layer skeleton */}>
-            {/* Skeleton absolutely on top until image is ready */}
+        <View style={styles.card}>
             {!loaded && (
                 <View style={StyleSheet.absoluteFill}>
                     <SkeletonPlaceholder borderRadius={16}>
@@ -37,32 +45,30 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, mod
                 </View>
             )}
 
-            {/* Fade-in ImageBackground */}
             <Animated.View style={[StyleSheet.absoluteFill, { opacity: fadeAnim }]}>
                 <ImageBackground
-                    source={{ uri: image }}
+                    source={imgSource}
                     style={StyleSheet.absoluteFill}
                     imageStyle={styles.image}
                     blurRadius={5}
-                    // fire reveal on either event to be safe across platforms
                     onLoad={reveal}
                     onLoadEnd={reveal}
-                    // defaultSource={require("../../assets/placehrolder.png")} // optional local placeholder if you have one
+                    onError={handleError} // <-- fallback trigger
                 >
                     <View style={styles.overlay}>
-                        {isEarliest ? (
+                        {isEarliest && (
                             <View style={styles.topTagContainer}>
                                 <View style={styles.earliesttag}>
                                     <Text style={styles.earliestText}>{t("earliest")}</Text>
                                 </View>
                             </View>
-                        ) : null}
+                        )}
 
                         <View style={styles.centerContent}>
                             <Text style={styles.name}>{name}</Text>
                             <Text style={styles.price}>{t("starts")} {price}</Text>
                             <View style={styles.tag}>
-                                <Text style={styles.tagText}>{time}</Text>
+                                <Text style={styles.tagText}>{time+" "+t('days')}</Text>
                             </View>
                         </View>
                     </View>

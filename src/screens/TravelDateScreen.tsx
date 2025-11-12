@@ -1,259 +1,3 @@
-// import React, { useState, useEffect } from "react";
-// import {
-//     View,
-//     Text,
-//     TouchableOpacity,
-//     Image,
-//     ScrollView,
-//     StyleSheet,
-// } from "react-native";
-// import { useNavigation, useRoute, RouteProp, useFocusEffect } from "@react-navigation/native";
-// import { getUserData } from "../utils/onBoardStorage";
-// import visaDestinations from "../visaData/mockVisaData.json";
-// import { useFilteredDestinations } from "../hooks/useFilteredDestinations";
-// import SelectableTabs from "../components/searchResultsScreen/SelectableTabs";
-// import DestinationGrid from "../components/searchResultsScreen/DestinationGrid";
-// import TravelDateSelector from "../components/homescreen/TravelDateSelector";
-// import { Fonts } from '../common/Fonts';
-// import { ScaleFont } from '../common/ScaleFonts';
-// import type { RootStackParamList } from "../navigations/AppNavigator";
-// import { useTranslation } from "react-i18next";
-
-// const TravelDateScreen = () => {
-//     const navigation = useNavigation();
-//     const route = useRoute<RouteProp<RootStackParamList, "TravelDateScreen">>();
-//     const initialTabFromHome = route.params?.initialTab?.toLowerCase() || "instantwith2week";
-//     const selectedDateFromHome = route.params?.selectedDate;
-//     const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
-//     const { t } = useTranslation();
-
-//     // Tabs for travel date filter
-//     const travelTabs = [
-//         { id: "instantwith2week", label: t("instant_(within_2_weeks)"), icon: require("../assets/instant.png") },
-//         { id: "withinmonth", label: t("within_a_month"), icon: require("../assets/month.png") },
-//         { id: "morethanmonth", label: t("more_than_a_month"), icon: require("../assets/beyond_month.png") },
-//         // { id: "beyondmonth", label: "Beyond a month", icon: require("../assets/beyond_month.png") },
-//     ];
-
-//     const [isCalendarVisible, setIsCalendarVisible] = useState(false);
-//     const [headerDateRange, setHeaderDateRange] = useState<string>("");
-//     const [selectedCalendarDate, setSelectedCalendarDate] = useState<Date | null>(null);
-
-//     const [nationality, setNationality] = useState<any>(null);
-//     const [residency, setResidency] = useState<any>(null);
-
-//     const filteredData = useFilteredDestinations(
-//         visaDestinations,
-//         "date",
-//         selectedTab
-//     );
-
-//     // Helper: format date nicely
-//     const formatDate = (date: Date, includeDay = false) => {
-//         const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-//         const months = [
-//             "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-//             "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-//         ];
-//         const day = date.getDate();
-//         const month = months[date.getMonth()];
-//         const year = date.getFullYear().toString().slice(-2);
-
-//         return includeDay
-//             ? `${weekdays[date.getDay()]}, ${day} ${month} ${year}` // 👈 include weekday
-//             : `${day} ${month} ${year}`; // 👈 without weekday
-//     };
-
-//     // 🧮 Get range text for current tab
-//     const getDateRangeForTab = (tabId: string, selectedDate?: Date): string => {
-//         const today = new Date();
-
-//         const addDays = (days: number) => {
-//             const newDate = new Date(today);
-//             newDate.setDate(today.getDate() + days);
-//             return newDate;
-//         };
-//         // ✅ Case 1: Specific date selected
-//         if (selectedDate) {
-//             return `${formatDate(selectedDate)}`;
-//         }
-
-//         // ✅ Case 2: Based on tab selection
-
-//         switch (tabId) {
-
-//             case "instantwith2week": {
-//                 const endDate = addDays(14);
-//                 return `${formatDate(endDate)}`;
-//             }
-//             case "withinmonth": {
-//                 const endDate = addDays(30);
-//                 return `${formatDate(endDate)}`;
-//             }
-//             case "morethanmonth": {
-//                 const startDate = addDays(30);
-//                 return `${formatDate(startDate)}`;
-//             }
-//             default:
-//                 return `${formatDate(today)}`;
-//         }
-//     };
-
-
-
-//     // 🧮 Helper: get tab name based on selected date difference
-//     const getTabFromDateDifference = (selectedDate: Date): string => {
-//         const today = new Date();
-//         const diffTime = selectedDate.getTime() - today.getTime();
-//         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-//         if (diffDays <= 1) return "instantwith2week";
-//         if (diffDays <= 7) return "withinmonth";
-//         if (diffDays <= 30) return "morethanmonth";
-//         return "beyondmonth";
-//     };
-
-//     // ✅ Always update tab + header after navigation param arrives
-//     useEffect(() => {
-//         // Wait until params are defined
-//         if (!route.params?.initialTab) return;
-
-//         const normalized = route.params.initialTab.toLowerCase();
-
-//         // ✅ Update selected tab (for UI)
-//         setSelectedTab(normalized);
-
-//         // ✅ Update header after a short delay (ensures UI mount first)
-//         setTimeout(() => {
-//             const range = getDateRangeForTab(normalized, selectedDateFromHome);
-//             setHeaderDateRange(range);
-//         }, 0);
-//     }, [route.params?.initialTab]);
-
-//     // Update header when tab changes
-//     useEffect(() => {
-//         if (!selectedCalendarDate) {
-//             setHeaderDateRange(getDateRangeForTab(selectedTab));
-//         }
-//     }, [selectedTab, selectedCalendarDate]);
-
-//     // Load user nationality/residency
-//     useEffect(() => {
-//         const fetchUserData = async () => {
-//             const { nationality, residency } = await getUserData();
-//             setNationality(nationality);
-//             setResidency(residency);
-//         };
-//         fetchUserData();
-//     }, []);
-
-//     // Set today's date by default
-//     useEffect(() => {
-//         setHeaderDateRange(getDateRangeForTab("instantwith2week"));
-//     }, []);
-
-//     useEffect(() => {
-//         const fromDatePicker = route.params?.fromDatePicker || false;
-
-//         if (selectedDateFromHome) {
-//             const selected = new Date(selectedDateFromHome);
-//             const formatted = formatDate(selected, true);
-
-//             if (fromDatePicker) {
-//                 // 🟢 Case 1: Manual date selection → tabs inactive
-//                 setSelectedTab("");
-//             } else {
-//                 // 🟢 Case 2: TabSelector tab → activate correct tab
-//                 const tabToActivate = getTabFromDateDifference(selected);
-//                 setSelectedTab(tabToActivate);
-//             }
-
-//             // ✅ Always update header + store selected date
-//             setHeaderDateRange(formatted);
-//             setSelectedCalendarDate(selected);
-//         }
-//     }, [selectedDateFromHome, route.params?.fromDatePicker]);
-
-//     return (
-//         <View style={styles.container}>
-//             {/* ==== Header ==== */}
-//             <View style={styles.headerContainer}>
-//                 <View style={styles.headerLeft}>
-//                     <TouchableOpacity onPress={() => navigation.goBack()}>
-//                         <Image
-//                             source={require("../assets/back_arrow_black.png")}
-//                             style={styles.backIcon}
-//                         />
-//                     </TouchableOpacity>
-//                     <Text style={styles.headerTitle}>
-//                         {selectedDateFromHome ? t("travel_on") :
-//                             selectedTab === "morethanmonth" ? t("travel_after") :
-//                                 t("travel_before")}
-//                     </Text>
-
-//                 </View>
-
-//                 <TouchableOpacity
-//                     style={styles.dateContainer}
-//                     onPress={() => setIsCalendarVisible(true)}
-//                 >
-//                     <Image
-//                         source={require("../assets/calendar.png")}
-//                         style={styles.calendarIcon}
-//                     />
-//                     <Text style={styles.dateText}>{headerDateRange}</Text>
-//                     <Image
-//                         source={require("../assets/pencil_icon.png")}
-//                         style={styles.editIcon}
-//                     />
-//                 </TouchableOpacity>
-//             </View>
-
-//             {/* ==== Tabs ==== */}
-//             <SelectableTabs
-//                 tabs={travelTabs}
-//                 selectedTab={selectedTab}
-//                 onSelect={(tabId) => {
-//                     setSelectedTab(tabId);
-//                     setSelectedCalendarDate(null); // ✅ reset manual date mode
-//                 }}
-//             />
-
-//             {/* ==== Grid ==== */}
-//             <ScrollView showsVerticalScrollIndicator={false}>
-//                 <DestinationGrid
-//                     data={filteredData}
-//                     nationality={nationality}
-//                     residency={residency}
-//                     module="TravelDate"
-//                 />
-//             </ScrollView>
-
-//             {/* ==== Travel Date Selector Modal ==== */}
-//             <TravelDateSelector
-//                 isVisible={isCalendarVisible}
-//                 onClose={() => setIsCalendarVisible(false)}
-//                 onConfirm={(dateString) => {
-//                     // Convert selected date
-//                     const selected = new Date(dateString);
-
-//                     // 🟢 Clear the active tab
-//                     setSelectedTab("");
-
-//                     // 🟢 Show exact selected date in header
-//                     const formattedDate = formatDate(selected, true);
-//                     setHeaderDateRange(formattedDate);
-
-//                     // 🟢 Optionally store it for persistence
-//                     setSelectedCalendarDate(selected);
-//                     setIsCalendarVisible(false);
-//                 }}
-//             />
-//         </View>
-//     );
-// };
-
-// export default TravelDateScreen;
 import React, { useState, useEffect } from "react";
 import {
     View,
@@ -275,6 +19,7 @@ import { Fonts } from '../common/Fonts';
 import { ScaleFont } from '../common/ScaleFonts';
 import type { RootStackParamList } from "../navigations/AppNavigator";
 import { useTranslation } from "react-i18next";
+import ApiService from "../services/ApiService";
 
 const TravelDateScreen = () => {
     const navigation = useNavigation();
@@ -283,6 +28,7 @@ const TravelDateScreen = () => {
     const selectedDateFromHome = route.params?.selectedDate;
     const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
     const { t, i18n } = useTranslation();
+    const [travelDateValue, setTravelDateValue] = useState<any[]>([]);
 
     // Tabs for travel date filter
     const travelTabs = [
@@ -294,6 +40,8 @@ const TravelDateScreen = () => {
     const [isCalendarVisible, setIsCalendarVisible] = useState(false);
     const [headerDateRange, setHeaderDateRange] = useState<string>("");
     const [selectedCalendarDate, setSelectedCalendarDate] = useState<Date | null>(null);
+    const [formattedApiDate, setFormattedApiDate] = useState<string>("");
+
 
     // ✅ Use localized user data hook (updates when language changes)
     const { nationality, residency } = useLocalizedUserData();
@@ -304,10 +52,17 @@ const TravelDateScreen = () => {
         selectedTab
     );
 
+    const formatDateForAPI = (date: Date): string => {
+        const day = String(date.getDate()).padStart(2, "0");
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const year = date.getFullYear();
+        return `${day}/${month}/${year}`;
+    };
+
     // Helper: format date nicely with localization
     const formatDate = (date: Date, includeDay = false) => {
         const locale = i18n.language === 'ar' ? 'ar-AE' : 'en-US';
-        
+
         if (includeDay) {
             // Format: "Thu, 16 Oct 2025" or Arabic equivalent
             return date.toLocaleDateString(locale, {
@@ -325,6 +80,42 @@ const TravelDateScreen = () => {
             });
         }
     };
+
+    useEffect(() => {
+        const fetchDestinations = async () => {
+            console.log("✅ Visa Modes Tab", selectedTab.toLowerCase());
+            try {
+                const result: any = await ApiService.request(
+                    `v1/sku/skubytraveldate?travelDate=${formattedApiDate}`,
+                    "",
+                    "GET",
+                );
+                console.log("✅ Visa Date API Response:", result);
+                if (result?.response && Array.isArray(result.response)) {
+
+                    const mapped = result.response.map((item: any) => ({
+                        id: item.id,
+                        name: item.name,  // ✅ correct
+                        image: item.image, // ✅ correct
+                        price: `${item.currency} ${item.price}`, // ✅ correct
+                        // time: `${item.time} ${item.days}`, // ✅ correct
+                        time: `${item.time}`, // ✅ correct
+
+                    }));
+                    setTravelDateValue(mapped);
+                }
+            } catch (error) {
+                console.log("Error fetching destination data:", error);
+            } finally {
+                // setLoading(false);
+            }
+        };
+
+        fetchDestinations();
+    }, [selectedTab, formattedApiDate]);
+
+
+
 
     // 🆕 Helper: Determine tab based on date difference from today
     const getTabFromDate = (selectedDate: Date): string => {
@@ -421,6 +212,64 @@ const TravelDateScreen = () => {
         setHeaderDateRange(getDateRangeForTab("instantwith2week"));
     }, []);
 
+    const getApiDateForTab = (tabId: string, calendarDate?: Date): string => {
+        const date = getDateForTab(tabId, calendarDate);
+        return formatDateForAPI(date);
+    };
+
+    const getDateForTab = (tabId: string, calendarDate?: Date): Date => {
+        // ✅ Priority 1: Use date from route params (home screen)
+        if (selectedDateFromHome) {
+            return new Date(selectedDateFromHome);
+        }
+
+        // ✅ Priority 2: Use manually selected calendar date
+        if (calendarDate) {
+            return calendarDate;
+        }
+
+        // ✅ Priority 3: Calculate based on tab selection
+        const today = new Date();
+        const addDays = (days: number) => {
+            const newDate = new Date(today);
+            newDate.setDate(today.getDate() + days);
+            return newDate;
+        };
+
+        switch (tabId) {
+            case "instantwith2week":
+                return addDays(14);
+            case "withinmonth":
+                return addDays(30);
+            case "morethanmonth":
+                return addDays(30);
+            default:
+                return today;
+        }
+    };
+    useEffect(() => {
+        const initialHeaderDate = getDateRangeForTab("instantwith2week");
+        const initialApiDate = getApiDateForTab("instantwith2week");
+
+        setHeaderDateRange(initialHeaderDate);
+        console.log("###DATE")
+        setFormattedApiDate(initialApiDate);
+    }, []);
+
+    const handleTabSelect = (tabId: string) => {
+        setSelectedTab(tabId);
+        setSelectedCalendarDate(null); // reset manual date mode
+
+        // Calculate the API date for the new tab
+        const apiDate = getApiDateForTab(tabId);
+        setFormattedApiDate(apiDate);
+
+        // Update header date range
+        const headerDate = getDateRangeForTab(tabId);
+        setHeaderDateRange(headerDate);
+    };
+
+
     // 🆕 Handle selected date from home screen
     useEffect(() => {
         const fromDatePicker = route.params?.fromDatePicker || false;
@@ -482,16 +331,17 @@ const TravelDateScreen = () => {
             <SelectableTabs
                 tabs={travelTabs}
                 selectedTab={selectedTab}
-                onSelect={(tabId) => {
-                    setSelectedTab(tabId);
-                    setSelectedCalendarDate(null); // ✅ reset manual date mode
-                }}
+                // onSelect={(tabId) => {
+                //     setSelectedTab(tabId);
+                //     setSelectedCalendarDate(null); // ✅ reset manual date mode
+                // }}
+                onSelect={handleTabSelect}
             />
 
             {/* ==== Grid ==== */}
             <ScrollView showsVerticalScrollIndicator={false}>
                 <DestinationGrid
-                    data={filteredData}
+                    data={travelDateValue}
                     nationality={nationality}
                     residency={residency}
                     module="TravelDate"
