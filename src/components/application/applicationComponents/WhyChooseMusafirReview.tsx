@@ -52,6 +52,7 @@ export default WhyChooseReviewGrid;
 const styles = StyleSheet.create({
     container: {
         marginTop: ScaleFont(25),
+        marginBottom:ScaleFont(25),
     },
     heading: {
         fontFamily: Fonts.PoppinsSemiBold,

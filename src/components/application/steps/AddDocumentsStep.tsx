@@ -19,6 +19,7 @@ interface AddDocumentsStepProps {
 
     // ✅ required to store in draft
     onFieldChange?: (key: string, value: any) => Promise<void>;
+    onUploadComplete?: () => void;
 }
 
 const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
@@ -30,7 +31,8 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
     description,
     onShowToast,
     onFieldChange,
-    existingFile
+    existingFile,
+    onUploadComplete
 }) => {
     const { t } = useTranslation();
     const [uploaded, setUploaded] = useState<Record<string, any>>({});
@@ -54,11 +56,12 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
         // ✅ Then save in draft - use the updated state (which includes all files)
         // Wait a bit to ensure formData state has been updated before syncing
         // This ensures all uploaded files are included in the data passed to onFieldChange
-        await new Promise(resolve => setTimeout(resolve, 0)); // Allow React to process state update
+        await new Promise<void>(resolve => setTimeout(() => resolve(), 0)); // Allow React to process state update
         await onFieldChange?.("documents", updated);
 
         // Progress will be calculated from formData automatically, so we don't need onProgressUpdate
         onShowToast?.(t("document_uploaded"), "success");
+        onUploadComplete?.();
     };
 
 

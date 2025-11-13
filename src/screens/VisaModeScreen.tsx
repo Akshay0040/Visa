@@ -66,10 +66,15 @@ const VisaModeScreen = () => {
             // setLoading(true);
             console.log("✅ Visa Modes Tab", selectedTab.toLowerCase());
             try {
+                // const result: any = await ApiService.request(
+                //     `v1/sku/visamodeselection`,
+                //     { visaMode: selectedTab.toLowerCase() },
+                //     "GET",
+                // );
                 const result: any = await ApiService.request(
-                    `v1/sku/visamodeselection`,
-                    { visaMode: selectedTab.toLowerCase() },
-                    "GET",
+                    `v1/sku/visamodeselection?visaMode=${selectedTab.toUpperCase()}&entityId=68df7149872198361965b962`,
+                    {},
+                    "GET"
                 );
                 console.log("✅ Visa Modes API Response:", result);
                 if (result?.response && Array.isArray(result.response)) {

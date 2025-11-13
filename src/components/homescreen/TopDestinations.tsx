@@ -174,45 +174,6 @@ const TopDestinations = () => {
     const chunks = chunkArray(destinations, 2); // 2 cards per column
 
 
-    const renderColumn2 = ({ item }: { item: DestinationItem[] }) => (
-        <View style={styles.column}>
-            {item.map((dest) => (
-                <TouchableOpacity key={dest.id} style={styles.card}>
-                    <Image source={{ uri: dest.image }} style={styles.image} />
-
-
-                    {dest.visaType && (
-                        <View style={styles.visaBadgeContainer}>
-                            <View style={styles.visaBadge}>
-                                <Text style={styles.visaText}>{dest.visaType}</Text>
-                            </View>
-                        </View>
-                    )}
-                    <View style={styles.overlay}>
-                        <View style={styles.leftSide}>
-                            <Text style={styles.country}>{dest.country}</Text>
-                            <Text style={styles.price}>Starts ₹{dest.price}</Text>
-                        </View>
-
-                        <View>
-                            <Text style={styles.duration}>In {dest.duration}</Text>
-                        </View>
-                    </View>
-                </TouchableOpacity>
-            ))}
-        </View>
-    );
-    const renderColumn1 = ({ item }: { item: DestinationItem[] }) => (
-        <View style={styles.column}>
-            {item.map((dest) => (
-
-                <TopDestinationCard key={dest.id} dest={dest} />
-
-
-
-            ))}
-        </View>
-    );
     const renderColumn = ({ item }: { item: DestinationItem[] }) => (
         <View style={styles.column}>
             {item.map((dest) => (
@@ -317,7 +278,7 @@ const styles = StyleSheet.create({
     visaBadge: {
         paddingHorizontal: 10,
         paddingVertical: 4,
-        backgroundColor: 'rgba(255, 255, 255, 0.39)',
+        backgroundColor: 'rgba(255, 255, 255, 0.97)',
         borderTopLeftRadius: 0,
         borderBottomLeftRadius: 0,
         borderBottomRightRadius: 10,

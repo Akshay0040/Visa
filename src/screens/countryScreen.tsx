@@ -213,48 +213,72 @@ const CountryScreen: React.FC = () => {
           let bestMatch = { index: 0, distance: Infinity };
 
           const viewportThreshold = 150;
+          const { contentSize, layoutMeasurement } = event.nativeEvent;
+          const isNearBottom = contentSize.height - layoutMeasurement.height - scrollYValue < 100;
 
-          for (let i = 0; i < SECTIONS.length; i++) {
-            const key = SECTIONS[i].key;
-            const y = sectionYPositions.current[key];
-            const h = sectionHeights.current[key] || 0;
-
-            if (y !== undefined && y !== null && y > 0) {
-              const sectionTop = y;
-              const sectionBottom = y + h;
-
-              if (scrollYValue >= sectionTop - viewportThreshold && scrollYValue < sectionBottom + viewportThreshold) {
-                const distance = Math.abs(scrollYValue - sectionTop);
-
-                if (distance < bestMatch.distance) {
-                  bestMatch = { index: i, distance };
-                }
-
-                if (scrollYValue >= sectionTop - 50) {
-                  activeIndex = i;
-                }
-              }
+          // Check if we're at or near the bottom - automatically select FAQ (last section)
+          if (isNearBottom) {
+            const lastSectionIndex = SECTIONS.length - 1;
+            const lastSectionKey = SECTIONS[lastSectionIndex].key;
+            const lastSectionY = sectionYPositions.current[lastSectionKey];
+            
+            if (lastSectionY !== undefined && lastSectionY !== null && lastSectionY > 0) {
+              activeIndex = lastSectionIndex;
             }
-          }
-
-          if (bestMatch.distance < Infinity) {
-            if (isScrollingUp) {
-              const bestY = sectionYPositions.current[SECTIONS[bestMatch.index].key];
-              if (bestY !== undefined && scrollYValue >= bestY - viewportThreshold) {
-                activeIndex = bestMatch.index;
-              }
-            } else {
-              activeIndex = bestMatch.index;
-            }
-          }
-
-          if (bestMatch.distance === Infinity) {
-            for (let i = SECTIONS.length - 1; i >= 0; i--) {
+          } else {
+            // Normal section detection logic
+            for (let i = 0; i < SECTIONS.length; i++) {
               const key = SECTIONS[i].key;
               const y = sectionYPositions.current[key];
-              if (y !== undefined && y !== null && y > 0 && scrollYValue >= y - viewportThreshold) {
-                activeIndex = i;
-                break;
+              const h = sectionHeights.current[key] || 0;
+
+              if (y !== undefined && y !== null && y > 0) {
+                const sectionTop = y;
+                const sectionBottom = y + h;
+
+                // For the last section (FAQ), use a more lenient check when near bottom
+                const isLastSection = i === SECTIONS.length - 1;
+                const threshold = isLastSection ? viewportThreshold + 200 : viewportThreshold;
+
+                if (scrollYValue >= sectionTop - threshold && scrollYValue < sectionBottom + threshold) {
+                  const distance = Math.abs(scrollYValue - sectionTop);
+
+                  if (distance < bestMatch.distance) {
+                    bestMatch = { index: i, distance };
+                  }
+
+                  if (scrollYValue >= sectionTop - 50) {
+                    activeIndex = i;
+                  }
+                }
+              }
+            }
+
+            if (bestMatch.distance < Infinity) {
+              if (isScrollingUp) {
+                const bestY = sectionYPositions.current[SECTIONS[bestMatch.index].key];
+                if (bestY !== undefined && scrollYValue >= bestY - viewportThreshold) {
+                  activeIndex = bestMatch.index;
+                }
+              } else {
+                activeIndex = bestMatch.index;
+              }
+            }
+
+            if (bestMatch.distance === Infinity) {
+              for (let i = SECTIONS.length - 1; i >= 0; i--) {
+                const key = SECTIONS[i].key;
+                const y = sectionYPositions.current[key];
+                if (y !== undefined && y !== null && y > 0) {
+                  // For last section, check if scroll is past its top
+                  const isLastSection = i === SECTIONS.length - 1;
+                  const threshold = isLastSection ? viewportThreshold + 200 : viewportThreshold;
+                  
+                  if (scrollYValue >= y - threshold) {
+                    activeIndex = i;
+                    break;
+                  }
+                }
               }
             }
           }

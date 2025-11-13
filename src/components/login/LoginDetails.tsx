@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -20,6 +20,7 @@ import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import { countryCodes } from 'react-native-country-codes-picker';
+import { getUserData } from '../../utils/onBoardStorage';
 
 type LoginDetailsRouteProp = RouteProp<RootStackParamList, 'LoginDetails'>;
 type LoginDetailsNavigationProp = NativeStackNavigationProp<RootStackParamList, 'LoginDetails'>;
@@ -70,6 +71,10 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
         country.dial_code.includes(query)
     );
   }, [searchQuery]);
+  useEffect(() => {
+    fetchLocalizedData()
+  }, []);
+
 
   const handleCountrySelect = (item: any) => {
     setSelectedCountryCode(item.dial_code);
@@ -79,6 +84,33 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
     setSearchQuery('');
     // Clear phone number when country changes to avoid validation issues
     setPhoneNumber('');
+  };
+  const fetchLocalizedData1 = async () => {
+    const storedData = await getUserData();
+    console.log("###LoginDest", storedData)
+  }
+
+  const fetchLocalizedData = async () => {
+    const storedData = await getUserData();
+
+    if (storedData?.residency?.code) {
+      const residencyCode = storedData.residency.code.toUpperCase(); // e.g., "FK"
+
+      // Find matching country in countryCodes
+      const matchedCountry = countryCodes.find(
+        (country) => country.code === residencyCode
+      );
+
+      if (matchedCountry) {
+        setSelectedCountryCode(matchedCountry.dial_code); // e.g., "+500"
+        setSelectedCountryFlag(matchedCountry.flag);      // e.g., "🇬🇧" or emoji
+        setSelectedCountryCodeISO(matchedCountry.code);   // e.g., "FK"
+      } else {
+        // Optional: fallback to a default (e.g., US or keep current)
+        console.warn(`No country found for residency code: ${residencyCode}`);
+        // You could optionally fallback to +1 / US
+      }
+    }
   };
 
   const renderCountryItem = ({ item }: any) => (
@@ -107,32 +139,32 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
     if (countryCode === '+91') {
       return 10;
     }
-    
+
     // US/Canada (+1) - 10 digits
     if (countryCode === '+1') {
       return 10;
     }
-    
+
     // UK (+44) - 10 digits
     if (countryCode === '+44') {
       return 10;
     }
-    
+
     // Australia (+61) - 9 digits
     if (countryCode === '+61') {
       return 9;
     }
-    
+
     // Germany (+49) - 11 digits max
     if (countryCode === '+49') {
       return 11;
     }
-    
+
     // France (+33) - 9 digits
     if (countryCode === '+33') {
       return 9;
     }
-    
+
     // Default: 15 digits (most countries fall in this range)
     return 15;
   };
@@ -141,37 +173,37 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
   const validatePhoneNumber = (phone: string, countryCode: string): boolean => {
     // Remove all non-digit characters for validation
     const digitsOnly = phone.replace(/\D/g, '');
-    
+
     // India (+91) - exactly 10 digits
     if (countryCode === '+91') {
       return digitsOnly.length === 10;
     }
-    
+
     // US/Canada (+1) - 10 digits
     if (countryCode === '+1') {
       return digitsOnly.length === 10;
     }
-    
+
     // UK (+44) - 10 digits
     if (countryCode === '+44') {
       return digitsOnly.length === 10;
     }
-    
+
     // Australia (+61) - 9 digits
     if (countryCode === '+61') {
       return digitsOnly.length === 9;
     }
-    
+
     // Germany (+49) - 10-11 digits
     if (countryCode === '+49') {
       return digitsOnly.length >= 10 && digitsOnly.length <= 11;
     }
-    
+
     // France (+33) - 9 digits
     if (countryCode === '+33') {
       return digitsOnly.length === 9;
     }
-    
+
     // Default: validate for 7-15 digits (most countries fall in this range)
     return digitsOnly.length >= 7 && digitsOnly.length <= 15;
   };
@@ -213,7 +245,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
         // Check if we're in the ApplicationScreen flow
         const routeParams = route?.params as any;
         const fromApplicationScreen = routeParams?.fromApplicationScreen || false;
-        
+
         if (isPhoneInput) {
           const fullPhoneNumber = `${selectedCountryCode}${phoneNumber.trim()}`;
           console.log('Send code for:', { fullName, phoneNumber: fullPhoneNumber, countryCode: selectedCountryCode });
@@ -333,7 +365,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
                         style={styles.searchInput}
                         value={searchQuery}
                         onChangeText={setSearchQuery}
-                      placeholder={t('search_country_or_code')}
+                        placeholder={t('search_country_or_code')}
                         placeholderTextColor="#A0AEC0"
                         autoFocus={true}
                         textAlign={isRTL ? 'right' : 'left'}

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 interface TravelerDetailsListProps {
   travelers: Traveler[];
-  onEditPress: (index: number) => void;
+  onEditPress: (index: number, traveler: Traveler) => void;
   onAddTraveler: () => void;
 }
 
@@ -33,7 +33,7 @@ const TravelerDetailsList: React.FC<TravelerDetailsListProps> = ({
               <Text style={styles.travelerName}>{traveler.name}</Text>
             </View>
 
-            <TouchableOpacity onPress={() => onEditPress(index)}>
+            <TouchableOpacity onPress={() => onEditPress(index, traveler)}>
               <Text style={styles.editText}>{t('edit')}</Text>
             </TouchableOpacity>
           </View>
@@ -55,6 +55,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(14),
     color: '#707478',
     marginBottom: ScaleFont(12),
+    textAlign:'left'
   },
   travelerCard: {
     backgroundColor: '#E6F2FF66',
@@ -85,6 +86,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
     color: '#00366B',
+    textAlign:'left'
     // marginBottom: ScaleFont(2),
   },
   editText: {

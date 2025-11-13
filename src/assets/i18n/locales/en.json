@@ -156,7 +156,7 @@
   "registration_title": "Welcome back",
   "registration_description": "Almost there! Finish your registration to continue",
   "login_title": "Save your progress",
-  "login_description": "Use your phone or email to save progress and receive updates.",
+  "login_description": "Use your phone number or email to save progress and receive updates.",
   "label_phone_or_email": "What's your phone number or email?",
   "label_email": "What's your phone number or email?",
   "label_phone": "Phone number",
@@ -463,6 +463,8 @@
   "visa_applied_before": "If applied before {{date}}, {{time}} GST",
   "get_date": "Get on",
   "no_record_found": "No destination available for this visa mode",
+  "no_record_found_travel_date": "No destination available for this travel date",
+
   
   "apply_now_with": "Apply now with",
   "see_more_options": "See more options",

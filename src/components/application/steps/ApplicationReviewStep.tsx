@@ -16,7 +16,7 @@ interface ApplicationReviewStepProps {
   };
   whyChooseMusafir: any[];
   onAddTraveler: () => void; // ✅ typed callback
-  onEditTraveler?: (index: number) => void; // ✅ optional callback
+  onEditTraveler?: (index: number, traveler: Traveler) => void; // ✅ optional callback
 }
 
 const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
@@ -39,7 +39,10 @@ const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
 
   const handleEditTraveler = (index: number) => {
     if (onEditTraveler) {
-      onEditTraveler(index);
+      const traveler = safeTravelers[index];
+      if (traveler) {
+        onEditTraveler(index, traveler);
+      }
     }
   };
 

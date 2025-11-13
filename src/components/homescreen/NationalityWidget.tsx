@@ -905,7 +905,7 @@ const styles = StyleSheet.create({
   visaBadge: {
     paddingHorizontal: ScaleFont(10),
     paddingVertical: ScaleFont(4),
-    backgroundColor: 'rgba(255, 255, 255, 0.53)',
+    backgroundColor: 'rgba(255, 255, 255, 0.73)',
     borderTopLeftRadius: 0,
     borderBottomLeftRadius: ScaleFont(10),
     borderBottomRightRadius: ScaleFont(10),

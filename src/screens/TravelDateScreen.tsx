@@ -20,6 +20,7 @@ import { ScaleFont } from '../common/ScaleFonts';
 import type { RootStackParamList } from "../navigations/AppNavigator";
 import { useTranslation } from "react-i18next";
 import ApiService from "../services/ApiService";
+import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 
 const TravelDateScreen = () => {
     const navigation = useNavigation();
@@ -29,6 +30,8 @@ const TravelDateScreen = () => {
     const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
     const { t, i18n } = useTranslation();
     const [travelDateValue, setTravelDateValue] = useState<any[]>([]);
+        const [loading, setLoading] = useState(false);
+    
 
     // Tabs for travel date filter
     const travelTabs = [
@@ -85,8 +88,13 @@ const TravelDateScreen = () => {
         const fetchDestinations = async () => {
             console.log("✅ Visa Modes Tab", selectedTab.toLowerCase());
             try {
+                // const result1: any = await ApiService.request(
+                //     `v1/sku/skubytraveldate?travelDate=${formattedApiDate}`,
+                //     "",
+                //     "GET",
+                // );
                 const result: any = await ApiService.request(
-                    `v1/sku/skubytraveldate?travelDate=${formattedApiDate}`,
+                    `v1/sku/skubytraveldate?travelDate=${formattedApiDate}&entityId=68df7149872198361965b962`,
                     "",
                     "GET",
                 );
@@ -107,7 +115,7 @@ const TravelDateScreen = () => {
             } catch (error) {
                 console.log("Error fetching destination data:", error);
             } finally {
-                // setLoading(false);
+                setLoading(false);
             }
         };
 
@@ -340,14 +348,47 @@ const TravelDateScreen = () => {
 
             {/* ==== Grid ==== */}
             <ScrollView showsVerticalScrollIndicator={false}>
+                {loading ? (
+                    <View style={styles.loadingContainer}>
+                        <Text style={styles.loadingText}>{t('loading')}...</Text>
+                         <View style={StyleSheet.absoluteFill}>
+                    <SkeletonPlaceholder borderRadius={16}>
+                        <View style={styles.skeleton} />
+                    </SkeletonPlaceholder>
+                </View>
+                    </View>
+                ) : travelDateValue && travelDateValue.length > 0 ? (
                 <DestinationGrid
                     data={travelDateValue}
                     nationality={nationality}
                     residency={residency}
                     module="TravelDate"
                 />
+                ) : (
+                    <View style={styles.noDataContainer}>
+                        <Text style={styles.noDataText}>{t('no_record_found_travel_date')}</Text>
+                    </View>
+                )}
             </ScrollView>
 
+ {/* <ScrollView showsVerticalScrollIndicator={false}>
+                {loading ? (
+                    <View style={styles.loadingContainer}>
+                        <Text style={styles.loadingText}>{t('loading')}...</Text>
+                    </View>
+                ) : visaModeValue && visaModeValue.length > 0 ? (
+                    <DestinationGrid
+                        data={visaModeValue}
+                        nationality={nationality}
+                        residency={residency}
+                        module="VisaMode"
+                    />
+                ) : (
+                    <View style={styles.noDataContainer}>
+                        <Text style={styles.noDataText}>{t('no_record_found')}</Text>
+                    </View>
+                )}
+            </ScrollView> */}
             {/* ==== Travel Date Selector Modal ==== */}
             <TravelDateSelector
                 isVisible={isCalendarVisible}
@@ -387,10 +428,35 @@ const styles = StyleSheet.create({
         paddingHorizontal: ScaleFont(16),
         paddingTop: ScaleFont(20),
     },
+     skeleton: {
+        height: "100%",
+        width: "100%",
+        borderRadius: ScaleFont(20),
+    },
     headerLeft: {
         flexDirection: "row",
         alignItems: "center",
 
+    },
+    noDataContainer: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: ScaleFont(100),
+    },
+    noDataText: {
+        fontSize: ScaleFont(14),
+        color: '#707478',
+        fontFamily: Fonts.PoppinsMedium,
+    },
+    loadingContainer: {
+        padding: ScaleFont(20),
+        alignItems: 'center',
+    },
+    loadingText: {
+        fontSize: ScaleFont(14),
+        color: "#707478",
+        fontFamily: Fonts.PoppinsRegular,
     },
     backIcon: {
         width: ScaleFont(24),

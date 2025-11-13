@@ -39,6 +39,10 @@ export interface ScreenConfig {
   allowSkip?: boolean;
   customValidation?: string; // Custom validation rules
   icon?: any;
+  travelers?: any[];
+  itinerary?: any;
+  whyChooseMusafir?: any[];
+  payment?: any;
 }
 
 export interface ApplicationStep {

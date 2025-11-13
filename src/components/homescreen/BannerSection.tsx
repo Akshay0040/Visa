@@ -103,7 +103,7 @@ export default function BannerSection({ loading = false }) {
         <TabSelector />
 
         <View style={styles.centerCta}>
-          <TouchableOpacity activeOpacity={0.8} onPress={() => navigation.navigate('InspireScreen')}>
+          <TouchableOpacity activeOpacity={0.8} onPress={() => navigation.navigate('InspireScreen', { fromLauncher: false })}>
             <View style={[styles.inspireBorderWrapper, { width: 150, height: 40 }]}>
               <Svg height={36} width={140}>
                 <Defs>

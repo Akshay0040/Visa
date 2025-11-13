@@ -14,12 +14,16 @@ import CountrySelectorModal from '../../../common/CountrySelectorModal';
 import DatePickerModal from '../../common/DatePickerModal';
 import ApiService from '../../../services/ApiService';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../../assets/i18n/i18n';
+
 
 interface Props {
   initialValues?: any;
   onProgressUpdate: (completedFields: number) => void;
   onShowToast?: (message: string, type: 'success' | 'error' | 'info') => void;
   onFieldChange?: (id: string, value: any) => void;
+  onFieldUpdate?: (id: string, value: any) => void;
+  onFileChange?: (id: string, file: any) => void;
 }
 
 interface Country {
@@ -235,14 +239,14 @@ const ReviewPassportStep: React.FC<Props> = ({
   const setField = (field: keyof PassportDetails, value: string) => {
     // Mark that user has edited
     userHasEdited.current = true;
-    
+
     // ✅ Normalize value: trim and convert to string, empty string if null/undefined
     const normalizedValue = value !== undefined && value !== null ? String(value).trim() : '';
-    
+
     // ✅ Update parent formData FIRST so progress calculation can use it
     // Pass empty string when field is cleared - parent will handle deletion from formData
     onFieldChange?.(field, normalizedValue);
-    
+
     // Then update local state
     setDetails(prev => {
       const updated = { ...prev, [field]: normalizedValue };
@@ -314,6 +318,21 @@ const ReviewPassportStep: React.FC<Props> = ({
     loadCountries();
   }, []);
 
+  // Add this useEffect AFTER your existing state declarations
+  useEffect(() => {
+    // Update nationality to translated value when language changes
+    // Only if it's currently set to a default nationality value
+    const defaultNationalities = ['Emirati', 'اماراتي', ''];
+    if (defaultNationalities.includes(details.nationality)) {
+      const translatedNationality = t('field_default_nationality');
+      setDetails(prev => ({
+        ...prev,
+        nationality: translatedNationality
+      }));
+      // Also update parent
+      onFieldChange?.('nationality', translatedNationality);
+    }
+  }, [i18n.language]); // Trigger when language changes
   // Initialize progress
   // Removed initial progress update - progress is now calculated from formData in parent
   // useEffect(() => {
@@ -507,7 +526,9 @@ const ReviewPassportStep: React.FC<Props> = ({
         countries={modalCountries}
         onClose={() => setIsNationalityModalVisible(false)}
         onSelect={country => {
-          setField('nationality', country.nationality || country.name);
+          const selectedNationality =
+            country.nationality || country.name || '';
+          setField('nationality', selectedNationality);
           setTouched(prev => ({ ...prev, nationality: true }));
           setIsNationalityModalVisible(false);
         }}
@@ -581,7 +602,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
     color: '#07A654',
-   
+
   },
   formContainer: { width: '100%', marginBottom: ScaleFont(10) },
   fieldContainer: { marginBottom: ScaleFont(16) },
@@ -590,8 +611,8 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
     color: '#707478',
     marginBottom: ScaleFont(8),
-    textAlign:'left'
-    
+    textAlign: 'left'
+
   },
   inputContainer: {
     flexDirection: 'row',
@@ -614,7 +635,8 @@ const styles = StyleSheet.create({
     color: '#00366B',
     paddingVertical: 0,
     textAlignVertical: 'center',
-    
+    textAlign: 'left'
+
   },
   flagIcon: {
     width: ScaleFont(20),

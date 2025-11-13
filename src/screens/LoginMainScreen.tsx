@@ -42,22 +42,23 @@ const LoginScreen = () => {
 
     // Check if current language is Arabic (RTL)
     const isRTL = i18n.language === 'ar';
-
-
+    
     /**
      * Helper function to detect if input is email or phone
      * Uses libphonenumber-js for proper phone number detection
      */
     const getInputType = (value: string): 'email' | 'phone' => {
         if (!value.trim()) return 'phone'; // default to phone
-        
+
         // Check if it's an email first
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (emailRegex.test(value.trim())) return 'email';
-        
+
         // If not email, assume it's a phone number
         return 'phone';
     };
+    
+
 
     /**
      * Validation function for email or phone using libphonenumber-js
@@ -67,7 +68,7 @@ const LoginScreen = () => {
         if (!value.trim()) return false;
 
         const trimmedValue = value.trim();
-        
+
         // Email validation
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (emailRegex.test(trimmedValue)) return true;
@@ -76,21 +77,21 @@ const LoginScreen = () => {
         try {
             // Remove common formatting characters (spaces, dashes, parentheses)
             const cleanedPhone = trimmedValue.replace(/[\s\-()]/g, '');
-            
+
             // Skip validation if the input is too short (user is still typing)
             // Minimum 4 characters to start validation (e.g., "+123" or "1234")
             if (cleanedPhone.length < 4) return false;
-            
+
             // Extract digits only for length check
             const digitsOnly = cleanedPhone.replace(/\D/g, '');
-            
+
             // Basic length check: phone numbers should be between 7-15 digits (E.164 standard)
             if (digitsOnly.length < 7 || digitsOnly.length > 15) {
                 // If user is still typing and hasn't reached minimum, allow it
                 // This provides better UX while typing
                 return digitsOnly.length >= 4 && cleanedPhone.length <= 20;
             }
-            
+
             // Try to parse and validate the phone number
             if (cleanedPhone.startsWith('+')) {
                 // Phone number with country code (international format)
@@ -100,7 +101,7 @@ const LoginScreen = () => {
                 // Phone number without country code - try common countries
                 // Based on the app's target markets (India, UAE, Saudi Arabia, Egypt, US, UK)
                 const commonCountries = ['IN', 'AE', 'SA', 'EG', 'US', 'GB'];
-                
+
                 // Try each country code until we find a valid match
                 for (const country of commonCountries) {
                     try {
@@ -112,7 +113,7 @@ const LoginScreen = () => {
                         continue;
                     }
                 }
-                
+
                 // If none of the common countries matched, the number might still be valid
                 // but we don't know the country. Allow it if it has a reasonable length.
                 // This is a fallback for better UX - the number will be normalized on submit.
@@ -126,6 +127,8 @@ const LoginScreen = () => {
         }
     };
 
+
+  
     const handleInputChange = (text: string) => {
         setPhoneOrEmail(text);
         setIsValid(validateInput(text));
@@ -142,6 +145,9 @@ const LoginScreen = () => {
         Keyboard.dismiss();
         setIsInputFocused(false);
     };
+    const handleBack = () => {
+        navigation.goBack()
+    };
 
     /**
      * Normalize phone number to E.164 format using libphonenumber-js
@@ -149,17 +155,17 @@ const LoginScreen = () => {
      */
     const normalizePhoneNumber = (value: string): string => {
         const trimmedValue = value.trim();
-        
+
         // If it's an email, return as-is
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (emailRegex.test(trimmedValue)) {
             return trimmedValue;
         }
-        
+
         // Normalize phone number to E.164 format
         try {
             const cleanedPhone = trimmedValue.replace(/[\s\-()]/g, '');
-            
+
             if (cleanedPhone.startsWith('+')) {
                 // Phone number with country code - parse and normalize
                 const phoneNumber = parsePhoneNumber(cleanedPhone);
@@ -169,7 +175,7 @@ const LoginScreen = () => {
             } else {
                 // Phone number without country code - try common countries
                 const commonCountries = ['US', 'GB', 'IN', 'AE', 'SA', 'EG'];
-                
+
                 for (const country of commonCountries) {
                     try {
                         if (isValidPhoneNumber(cleanedPhone, country)) {
@@ -181,7 +187,7 @@ const LoginScreen = () => {
                     }
                 }
             }
-            
+
             // If normalization fails, return cleaned phone number
             return cleanedPhone;
         } catch (error) {
@@ -196,7 +202,7 @@ const LoginScreen = () => {
             const inputType = getInputType(phoneOrEmail.trim());
             // Normalize phone number to E.164 format before sending
             const normalizedValue = normalizePhoneNumber(phoneOrEmail.trim());
-            
+
             console.log('Sending code to:', normalizedValue, 'Type:', inputType, 'Mode:', mode);
             console.log('Original input:', phoneOrEmail.trim());
 
@@ -281,6 +287,25 @@ const LoginScreen = () => {
                     keyboardShouldPersistTaps="always"
                     keyboardDismissMode="none"
                 >
+
+
+                    {!isInputFocused && (
+
+
+                        <View style={styles.header}>
+                            <TouchableOpacity style={styles.backButton} onPress={handleBack}>
+                                {/* <Text style={vStyles.backArrow}>←</Text> */}
+                                <Image
+                                    source={require("../assets/back_arrow_black.png")}
+                                    // style={styles.backarrowImage}
+                                    style={[styles.backarrowImage, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
+                                    resizeMode="contain"
+                                />
+                            </TouchableOpacity>
+                        </View>
+
+                    )}
+
                     {/* Back Button - Only show when input is focused */}
                     {isInputFocused && (
                         // <TouchableOpacity
