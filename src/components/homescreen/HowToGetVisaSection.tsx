@@ -22,9 +22,14 @@ type HowToGetVisaData = {
 interface Props {
   countryName?: string;
   code?: string;
+  nationality?: string;
 }
 
-const HowToGetVisaSection: React.FC<Props> = ({ countryName, code }) => {
+const HowToGetVisaSection: React.FC<Props> = ({
+  countryName,
+  code,
+  nationality,
+}) => {
   const [data, setData] = useState<HowToGetVisaData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -46,14 +51,9 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName, code }) => {
       try {
         setLoading(true);
         setError(null);
-        
-        const endpoint = `meta/visasteps?EntityId=68df7149872198361965b962&IsoCode2=${code}`;
-        const response = await ApiService.request<any>(
-          endpoint,
-          {},
-          'GET'
-        );
 
+        const endpoint = `meta/visasteps?EntityId=68df7149872198361965b962&IsoCode2=${code}`;
+        const response = await ApiService.request<any>(endpoint, {}, 'GET');
 
         if (
           response?.context?.statusCode === 200 &&
@@ -62,7 +62,7 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName, code }) => {
         ) {
           const visaData = response.response[0];
           const steps = visaData?.steps || [];
-          
+
           if (steps.length > 0) {
             const formattedData: HowToGetVisaData = {
               countryName: countryName || visaData?.countryName || '',
@@ -81,7 +81,9 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName, code }) => {
         }
       } catch (e: any) {
         if (isMounted) {
-          setError(e?.message || 'Failed to load visa steps. Please try again later.');
+          setError(
+            e?.message || 'Failed to load visa steps. Please try again later.',
+          );
           setData(null);
         }
       } finally {
@@ -97,14 +99,16 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName, code }) => {
   }, [code, countryName]);
 
   const sectionTitle = useMemo(() => {
-    const resolvedName = countryName || data?.countryName || '';
-    return `${t('how_to_get')} ${resolvedName ? resolvedName + ' ' : ''}${t('visa')}?`;
+    const resolvedName = nationality;
+    return `${t('how_to_get')} ${resolvedName ? nationality + ' ' : ''}${t(
+      'visa',
+    )}?`;
   }, [countryName, data?.countryName]);
 
   if (loading) {
     return (
       <View style={styles.container}>
-        <HowToGetVisaSectionSkeleton/>
+        <HowToGetVisaSectionSkeleton />
       </View>
     );
   }
@@ -139,7 +143,9 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName, code }) => {
                       end={{ x: 1, y: 1 }}
                       style={styles.stepPill}
                     >
-                      <Text style={styles.stepPillText}>{`${t('step')} ${realIndex + 1}`}</Text>
+                      <Text style={styles.stepPillText}>{`${t('step')} ${
+                        realIndex + 1
+                      }`}</Text>
                     </LinearGradient>
 
                     {index < visibleSteps.length - 1 && (
@@ -170,7 +176,9 @@ const HowToGetVisaSection: React.FC<Props> = ({ countryName, code }) => {
             <TouchableOpacity onPress={handleToggle} activeOpacity={0.8}>
               <View style={styles.viewAllContainer}>
                 <Text style={styles.viewAllText}>
-                  {showAll ? t('view_less') : `${t('view_all')} ${totalSteps} ${t('steps')}`}
+                  {showAll
+                    ? t('view_less')
+                    : `${t('view_all')} ${totalSteps} ${t('steps')}`}
                 </Text>
               </View>
             </TouchableOpacity>

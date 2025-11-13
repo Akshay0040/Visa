@@ -520,5 +520,10 @@
   "entry": "عدد المرات التي يمكنك فيها دخول البلاد",
   "window": "الفترة الزمنية التي يجب أن تدخل خلالها",
   "requirements_updated_toast": "تم تحديث المتطلبات. يُرجى المراجعة قبل المتابعة.",
-  "field_default_nationality": "اماراتي"
+  "field_default_nationality": "اماراتي",
+  "bank_statement_added_successfully": "تمت إضافة كشف الحساب البنكي بنجاح",
+  "document_added_successfully": "تمت إضافة المستند بنجاح",
+  "change_visa": "تغيير التأشيرة",
+   "ask_anything_about_german_visa": "اسأل عن أي شيء بخصوص التأشيرة الألمانية"
+
 }

@@ -131,7 +131,7 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
                     subtitle={field.subtitle}
                     required={field.required}
                     icon={field.icon}
-
+                    successMessage={field.successMessage} 
                     // ✅ pass stored file when editing
                     existingFile={uploaded[field.id]}
 

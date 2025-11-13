@@ -4,6 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import VisaSelectionModal from './VisaSelectionModal';
+import { useTranslation } from 'react-i18next';
 
 interface VisaDetails {
   price: string;
@@ -42,6 +43,8 @@ const VisaInfoCard: React.FC<Props> = ({
   setToastMessage
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
+    const { t } = useTranslation();
+  
   const [currentVisa, setCurrentVisa] = useState<VisaDetails>({
     price,
     visaType,
@@ -50,7 +53,6 @@ const VisaInfoCard: React.FC<Props> = ({
     stayValidity,
     processingTime: '3 days',
   });
-console.log("@#@#",price)
   // NEW: Track current selections
   const [currentSelections, setCurrentSelections] = useState<
     Record<string, string>
@@ -138,10 +140,11 @@ console.log("@#@#",price)
               onPress={handleEditPress}
             >
               <Image
-                source={require('../../assets/pencil_country_screen.png')}
+                source={require('../../assets/pencil.png')}
                 style={styles.penciletIcon}
                 resizeMode="contain"
               />
+               <Text style={styles.editVisa}>{t('change_visa')}</Text>
             </TouchableOpacity>
           </View>
 
@@ -208,6 +211,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
   },
+  editVisa: {
+    fontSize: ScaleFont(12),
+    color: '#0080FF',
+    fontFamily: Fonts.PoppinsMedium,
+    marginStart:ScaleFont(5),
+  },
   gradientTop: {
     position: 'absolute',
     top: ScaleFont(0),
@@ -232,15 +241,16 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsSemiBold,
   },
   editIconWrapper: {
-    width: ScaleFont(28),
-    height: ScaleFont(28),
+    // width: ScaleFont(38),
+    // height: ScaleFont(28),
     borderRadius: ScaleFont(100),
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection:'row'
   },
   penciletIcon: {
-    width: ScaleFont(28),
-    height: ScaleFont(28),
+    width: ScaleFont(15),
+    height: ScaleFont(15),
   },
   visaTypeWrapper: {
     marginTop: ScaleFont(4),

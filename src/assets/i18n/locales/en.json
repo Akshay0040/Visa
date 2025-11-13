@@ -510,5 +510,9 @@
   "entry": "Number of times you can enter the country",
   "window": "Time period within which you must enter",
   "requirements_updated_toast": "Requirements updated. Please review before proceeding.",
-  "field_default_nationality": "Emirati"
+  "field_default_nationality": "Emirati",
+   "bank_statement_added_successfully": "Bank statement added successfully",
+  "document_added_successfully": "Document added successfully",
+  "change_visa":"Change visa",
+  "ask_anything_about_german_visa": "Ask anything about german visa"
 }

@@ -1696,7 +1696,6 @@ const ApplicationScreen: React.FC = () => {
           initialData,
         );
         setCurrentProgress(firstScreenProgress);
-        handleShowToast(t('step_completed_successfully'), 'success');
 
           if (currentStepData.id === 1) {
             const step1 = applicationConfig.steps.find(s => s.id === 1);

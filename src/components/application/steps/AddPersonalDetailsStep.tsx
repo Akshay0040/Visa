@@ -1,5 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { ScrollView, Text, StyleSheet, TextInput, View, I18nManager } from 'react-native';
+import {
+  ScrollView,
+  Text,
+  StyleSheet,
+  TextInput,
+  View,
+  I18nManager,
+} from 'react-native';
 import UploadCard from '../applicationComponents/DocumentUploadCard';
 import InfoNote from '../applicationComponents/DocumentInfoNote';
 import { ScaleFont } from '../../../common/ScaleFonts';
@@ -15,10 +22,9 @@ interface AddPersonalStepProps {
   screenIcon?: any;
 }
 
-
 const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
   fields,
-  initialValues,   // ✅ add
+  initialValues, // ✅ add
   onFieldUpdate,
   onProgressUpdate,
   description,
@@ -34,10 +40,15 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
     f => f.fieldType === 'email' || f.fieldType === 'phone',
   );
 
-  const [uploadedItems, setUploadedItems] = useState<Record<string, { uri: string; name?: string; type?: string }>>(() => {
+  const [uploadedItems, setUploadedItems] = useState<
+    Record<string, { uri: string; name?: string; type?: string }>
+  >(() => {
     if (initialValues?.personal) {
-      const items: Record<string, { uri: string; name?: string; type?: string }> = {};
-      Object.keys(initialValues.personal).forEach((key) => {
+      const items: Record<
+        string,
+        { uri: string; name?: string; type?: string }
+      > = {};
+      Object.keys(initialValues.personal).forEach(key => {
         if (key !== inputField?.id && initialValues.personal[key]) {
           const value = initialValues.personal[key];
           if (typeof value === 'string' && value.trim()) {
@@ -45,14 +56,15 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
             items[key] = {
               uri: value,
               name: key,
-              type: value.includes('.pdf') ? 'pdf' : 'image'
+              type: value.includes('.pdf') ? 'pdf' : 'image',
             };
           } else if (value && typeof value === 'object' && value.uri) {
             // It's a file object
             items[key] = {
               uri: value.uri,
               name: value.name || key,
-              type: value.type || (value.uri.includes('.pdf') ? 'pdf' : 'image')
+              type:
+                value.type || (value.uri.includes('.pdf') ? 'pdf' : 'image'),
             };
           }
         }
@@ -62,31 +74,33 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
     return {};
   });
 
-
   const [inputValue, setInputValue] = useState(
-    initialValues?.personal?.[inputField?.id] || inputField?.defaultValue || ''
+    initialValues?.personal?.[inputField?.id] || inputField?.defaultValue || '',
   );
   const [inputValid, setInputValid] = useState(!!inputField?.defaultValue);
-
 
   // ✅ Load files + progress from draft on first render
   useEffect(() => {
     if (initialValues?.personal) {
-      const items: Record<string, { uri: string; name?: string; type?: string }> = {};
-      Object.keys(initialValues.personal).forEach((key) => {
+      const items: Record<
+        string,
+        { uri: string; name?: string; type?: string }
+      > = {};
+      Object.keys(initialValues.personal).forEach(key => {
         if (key !== inputField?.id && initialValues.personal[key]) {
           const value = initialValues.personal[key];
           if (typeof value === 'string' && value.trim()) {
             items[key] = {
               uri: value,
               name: key,
-              type: value.includes('.pdf') ? 'pdf' : 'image'
+              type: value.includes('.pdf') ? 'pdf' : 'image',
             };
           } else if (value && typeof value === 'object' && value.uri) {
             items[key] = {
               uri: value.uri,
               name: value.name || key,
-              type: value.type || (value.uri.includes('.pdf') ? 'pdf' : 'image')
+              type:
+                value.type || (value.uri.includes('.pdf') ? 'pdf' : 'image'),
             };
           }
         }
@@ -94,11 +108,10 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
 
       setUploadedItems(items);
 
-      const valid = validateInput(initialValues.personal[inputField?.id] || "");
+      const valid = validateInput(initialValues.personal[inputField?.id] || '');
       setInputValid(valid);
       updateProgress(Object.keys(items), valid);
     }
-
   }, []);
 
   useEffect(() => {
@@ -129,13 +142,17 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
     setInputValue(text);
     const valid = validateInput(text);
     setInputValid(valid);
-    
+
     if (inputField) onFieldUpdate(inputField.id, text); // ✅ send back to store
     updateProgress(Object.keys(uploadedItems), valid);
   };
 
   const handleUploadComplete = (id: string, uri: string, file?: any) => {
-    const fileObj = file || { uri, name: id, type: uri.includes('.pdf') ? 'pdf' : 'image' };
+    const fileObj = file || {
+      uri,
+      name: id,
+      type: uri.includes('.pdf') ? 'pdf' : 'image',
+    };
 
     if (!uploadedItems[id]) {
       const updated = { ...uploadedItems, [id]: fileObj };
@@ -143,7 +160,6 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
       onFieldUpdate(id, fileObj); // ✅ Save in draft
       updateProgress(Object.keys(updated), inputValid);
     } else {
-      
     }
   };
 
@@ -178,21 +194,25 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <InfoNote
-        text={description || t("personal_details_secure_message")}
+        text={description || t('personal_details_secure_message')}
         icon={screenIcon || require('../../../assets/trust_icon.png')}
         iconSize={20}
       />
-
 
       {/* ✅ Dynamic Email/Phone Input */}
       {inputField && (
         <View style={styles.fieldContainer}>
           <Text style={styles.label}>{inputField.label}</Text>
           <TextInput
-            style={[styles.input, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}
-            placeholder={inputField.fieldType === 'email'
-              ? t("enter_your_email_placeholder")
-              : t("enter_your_phone_placeholder")}
+            style={[
+              styles.input,
+              { textAlign: I18nManager.isRTL ? 'right' : 'left' },
+            ]}
+            placeholder={
+              inputField.fieldType === 'email'
+                ? t('enter_your_email_placeholder')
+                : t('enter_your_phone_placeholder')
+            }
             value={inputValue}
             onChangeText={handleInputChange}
             keyboardType={
@@ -202,8 +222,8 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
           {!inputValid && inputValue.length > 0 && (
             <Text style={styles.errorText}>
               {inputField.fieldType === 'email'
-                ? t("enter_valid_email_error")
-                : t("enter_valid_phone_error")}
+                ? t('enter_valid_email_error')
+                : t('enter_valid_phone_error')}
             </Text>
           )}
         </View>
@@ -213,16 +233,18 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
       {uploadItems.map(item => (
         <UploadCard
           key={item.id}
-          id={item.id}             // ✅ make sure this exists
+          id={item.id} // ✅ make sure this exists
           title={item.label}
-          subtitle={t("upload_your_field", { fieldLabel: item.label })}
+          subtitle={t('upload_your_field', { fieldLabel: item.label })}
           icon={item.icon}
           required={item.required}
+          successMessage={item.successMessage}
           existingFile={uploadedItems[item.id]} // ✅ Pass existing file for edit mode
-          onUploadComplete={(uri, file) => handleUploadComplete(item.id, uri, file)}
+          onUploadComplete={(uri, file) =>
+            handleUploadComplete(item.id, uri, file)
+          }
           onFileRemoved={() => handleFileRemoved(item.id)}
         />
-
       ))}
 
       {/* <Text style={styles.footerText}>Supports .png, .jpg, .pdf</Text> */}

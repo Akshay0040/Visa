@@ -319,9 +319,8 @@ const styles = StyleSheet.create({
     country: {
         // fontSize: ScaleFont(14),
         // color: '#fff',
-        // fontFamily: Fonts.PoppinsMedium,
+        fontFamily: Fonts.PoppinsMedium,
         width: ScaleFont(90),
-        fontFamily: 'Poppins',
         fontWeight: '500',
         fontSize: 14,
         color: '#ffffff',
@@ -345,6 +344,7 @@ const styles = StyleSheet.create({
         paddingVertical: 6,
         borderTopLeftRadius: 20,
         borderBottomLeftRadius: 20,
+        // fontFamily: Fonts.PoppinsRegular,
 
     },
     card: {

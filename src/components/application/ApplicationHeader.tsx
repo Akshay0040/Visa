@@ -122,6 +122,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: ScaleFont(15),
+    marginTop:Platform.OS==="ios"?ScaleFont(15):0
   },
   backArrow: {
     width: ScaleFont(24),

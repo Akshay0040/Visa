@@ -43,6 +43,7 @@ interface StickyApplyNowBarProps {
   optionsCount?: number;
   onOptionSelect?: (option: ProcessingOption) => void;
   onApplyNow?: () => void;
+  hideChatbotLauncher?: boolean;
 }
 
 type StickyApplyNowBarNavigationProp = NativeStackNavigationProp<
@@ -54,6 +55,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
   optionsCount = 2,
   onOptionSelect,
   onApplyNow,
+  hideChatbotLauncher
 }) => {
   const navigation = useNavigation<StickyApplyNowBarNavigationProp>();
 
@@ -694,6 +696,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
 
   return (
     <View style={styles.container}>
+      {hideChatbotLauncher === false &&
       <View
         style={[
           styles.chatbotWrapper,
@@ -701,7 +704,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
         ]}
       >
         <ChatbotLauncher fromLauncher={true} />
-      </View>
+      </View>}
       <View
         style={styles.applyContainer}
         onLayout={(event) => {

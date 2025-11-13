@@ -9,11 +9,14 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
 import FastImage from 'react-native-fast-image';
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 
-type NavigationProp = NativeStackNavigationProp<RootStackParamList, "InspireScreen">;
+type NavigationProp = NativeStackNavigationProp<
+  RootStackParamList,
+  'InspireScreen'
+>;
 
 interface ChatbotLauncherProps {
   fromLauncher?: boolean;
@@ -78,43 +81,6 @@ const ChatbotLauncher: React.FC<ChatbotLauncherProps> = ({
               />
             </View>
           </LinearGradient>
-          {/* <View style={styles.wrapper}>
-            <Svg
-              width={ScaleFont(50)}
-              height={ScaleFont(50)}
-              style={styles.gradientBorder}
-            >
-              <Defs>
-                <RadialGradient
-                  id="circleGradient"
-                  cx="50%"
-                  cy="50%"
-                  r="50%"
-                  fx="50%"
-                  fy="50%"
-                >
-                  <Stop offset="50%" stopColor="#D536F6" />
-                  <Stop offset="50%" stopColor="#0AB1BA" />
-                </RadialGradient>
-              </Defs>
-
-              <Circle
-                cx={ScaleFont(25)}
-                cy={ScaleFont(25)}
-                r={ScaleFont(25)}
-                fill="url(#grad)"
-              />
-
-            </Svg>
-            <View style={styles.innerCircle}>
-              <FastImage
-                style={styles.iconImage}
-                source={require('../../assets/inspireme.gif')}
-              />
-            </View>
-
-          </View> */}
-
         </TouchableOpacity>
       </Animated.View>
     </View>
@@ -129,19 +95,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   glowCircle: {
-    // position: 'absolute',
-    // width: ScaleFont(70),
-    // height: ScaleFont(70),
-    // borderRadius: ScaleFont(45),
-    // opacity: 0.1, // lighter glow
-    // ...(Platform.OS === 'ios'
-    //   ? { shadowColor: '#D536F6', shadowRadius: 12 }
-    //   : {}),
     position: 'absolute',
     width: ScaleFont(65),
     height: ScaleFont(65),
     borderRadius: ScaleFont(35),
-    // backgroundColor: '#D536F6',
     opacity: Platform.OS === 'ios' ? 0.3 : 0.2,
     ...(Platform.OS === 'ios'
       ? { shadowColor: '#D536F6', shadowRadius: 20 }
@@ -169,14 +126,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
-
-    // width: ScaleFont(45), // simulate padding: 1-2 units smaller
-    // height: ScaleFont(45),
-    // borderRadius: ScaleFont(24),
-    // backgroundColor: '#fff',
-    // justifyContent: 'center',
-    // alignItems: 'center',
-    // overflow: 'hidden',
   },
   iconImage: {
     width: ScaleFont(50),

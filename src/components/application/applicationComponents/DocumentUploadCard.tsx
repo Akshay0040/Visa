@@ -17,6 +17,7 @@ interface UploadCardProps {
   subtitle: string;
   icon: any;
   required?: boolean;
+  successMessage?: string;
   onUploadComplete?: (uri: string, file: any) => void;
   onFileRemoved?: () => void;
   id: string; // <-- make sure you pass this from Personal Details step
@@ -28,6 +29,7 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
   subtitle,
   icon,
   required,
+  successMessage,
   onUploadComplete, // ✅ added
   onFileRemoved, // ✅ added
   existingFile, // ✅ Add existingFile
@@ -132,7 +134,7 @@ const DocumentUploadCard: React.FC<UploadCardProps> = ({
             // style={styles.uploadIcon}
           />
           <View style={{ flex: 1 }}>
-            <Text style={styles.successText}>{t("photo_added_successfully")}</Text>
+            <Text style={styles.successText}>{successMessage}</Text>
 
             <View style={styles.previewContainer}>
               {file.uri && file.type === 'pdf' ? (

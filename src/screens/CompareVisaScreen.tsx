@@ -2916,7 +2916,7 @@ const CompareVisaScreen = () => {
             </View>
           </View>
 
-          <TouchableOpacity style={styles.cardSelectButton}>
+          <TouchableOpacity style={styles.cardSelectButton}  onPress={() => navigation.goBack()}>
             <Text style={styles.cardSelectButtonText}>{t('select')}</Text>
           </TouchableOpacity>
         </View>
@@ -3121,7 +3121,7 @@ const CompareVisaScreen = () => {
                       index === filteredVisas.length - 1 && [styles.lastCell, styles.lastCellBottomRight]
                     ]}
                   >
-                    <TouchableOpacity style={styles.tableSelectButton}>
+                    <TouchableOpacity style={styles.tableSelectButton}  onPress={() => navigation.goBack()}>
                       <Text style={styles.tableSelectButtonText}>{t('select')}</Text>
                     </TouchableOpacity>
                   </View>

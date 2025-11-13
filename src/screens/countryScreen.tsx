@@ -10,6 +10,8 @@ import {
   ActivityIndicator,
   Animated,
   Platform,
+  Image,
+  I18nManager,
 } from 'react-native';
 import CountryHeader from '../components/countryscreen/CountryHeader';
 import VisaInfoCard from '../components/countryscreen/VisaInfoCard';
@@ -58,6 +60,7 @@ const CountryScreen: React.FC = () => {
   const [headerData, setHeaderData] = useState<any>(null);
   const [headerLoading, setHeaderLoading] = useState(true);
   const [visaSKUCode, setVisaSKUCode] = useState("");
+  const [hideChatbotLauncher, setHideChatbotLauncher] = useState(false);
   const [visaInfo, setVisaInfo] = useState({
     price: '',
     visaType: '',
@@ -180,6 +183,21 @@ const CountryScreen: React.FC = () => {
           setShowTabs(true);
         }
 
+          // 👇 place chatbot visibility logic **here** (inside listener)
+      const sampleVisaY = sectionYPositions.current['sampleVisa'];
+      const sampleVisaHeight = sectionHeights.current['sampleVisa'] || 0;
+
+      if (sampleVisaY !== undefined) {
+        const sectionTop = sampleVisaY - 150; // buffer
+        const sectionBottom = sampleVisaY + sampleVisaHeight + 150;
+
+        if (scrollYValue >= sectionTop && scrollYValue <= sectionBottom) {
+          if (!hideChatbotLauncher) setHideChatbotLauncher(true);
+        } else {
+          if (hideChatbotLauncher) setHideChatbotLauncher(false);
+        }
+      }
+
         if (showTabs && scrollYValue <= 50) {
           setShowTabs(false);
           setActiveTab(0);
@@ -221,7 +239,7 @@ const CountryScreen: React.FC = () => {
             const lastSectionIndex = SECTIONS.length - 1;
             const lastSectionKey = SECTIONS[lastSectionIndex].key;
             const lastSectionY = sectionYPositions.current[lastSectionKey];
-            
+
             if (lastSectionY !== undefined && lastSectionY !== null && lastSectionY > 0) {
               activeIndex = lastSectionIndex;
             }
@@ -273,7 +291,7 @@ const CountryScreen: React.FC = () => {
                   // For last section, check if scroll is past its top
                   const isLastSection = i === SECTIONS.length - 1;
                   const threshold = isLastSection ? viewportThreshold + 200 : viewportThreshold;
-                  
+
                   if (scrollYValue >= y - threshold) {
                     activeIndex = i;
                     break;
@@ -496,8 +514,7 @@ const CountryScreen: React.FC = () => {
             backgroundImage={headerData?.Images?.[0]?.Filename}
             subtitle={subtitleText}
             // badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + t('days')}
-              badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + " " + t('days')}
-            
+            badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + " " + t('days')}
             bannerText={headerData?.Label}
             showHeaderTitle={showHeaderTitle}
             showSubHeaderTitle={false}
@@ -537,7 +554,12 @@ const CountryScreen: React.FC = () => {
           <View onLayout={handleSectionLayout('about')}>
             <View style={styles.headerRow}>
               <Text style={styles.aboutText}>{t('about_visa')}</Text>
-              <TouchableOpacity onPress={handleComparePress}>
+              <TouchableOpacity onPress={handleComparePress} style={{flexDirection:'row'}}>
+                <Image
+                  source={require('../assets/compare_icon.png')}
+                  // style={styles.icon}
+                  style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+                />
                 <Text style={styles.compareText}>{t('Compare')}</Text>
               </TouchableOpacity>
             </View>
@@ -578,7 +600,8 @@ const CountryScreen: React.FC = () => {
           <View onLayout={handleSectionLayout('howToGet')}>
             <HowToGetVisaSection
               countryName={selectedCountry?.name || t('country')}
-              code={selectedCountry?.code || ''} />
+              code={selectedCountry?.code || ''} 
+              nationality={selectedCountry?.nationality || t('country')}/>
           </View>
 
           {/* Company Highlight */}
@@ -602,7 +625,7 @@ const CountryScreen: React.FC = () => {
 
       {/* Sticky Elements */}
       <View style={styles.stickyBarContainer}>
-        <StickyApplyNowBar />
+        <StickyApplyNowBar hideChatbotLauncher={hideChatbotLauncher} />
       </View>
 
       {/* Toast Notification */}
@@ -621,6 +644,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
+  },
+  icon: {
+    width: ScaleFont(20),
+    height: ScaleFont(20),
+    resizeMode: 'contain',
   },
   loadingContainer: {
     flex: 1,
@@ -672,6 +700,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     color: '#0080FF',
     fontFamily: Fonts.PoppinsMedium,
+    marginStart:ScaleFont(5),
   },
   tabsContainer: {
     backgroundColor: '#fff',

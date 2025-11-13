@@ -160,7 +160,7 @@ const clientAConfig: WhiteLabelConfig = {
   
   // Support/Contact Information
   support: {
-    email: 'support@clienta.com',
+    email: 'visa@musafir.com',
     phone: '+1234567890',
     website: 'https://clienta.com/support',
   },

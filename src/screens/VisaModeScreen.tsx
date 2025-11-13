@@ -237,9 +237,10 @@ const styles = StyleSheet.create({
         resizeMode: "contain",
     },
     headerTitle: {
+        flex: 1,
+        textAlign: "center",
         fontSize: ScaleFont(16),
         color: "#000000",
-        marginLeft: ScaleFont(20),
         fontFamily: Fonts.PoppinsMedium
     },
     loadingContainer: {

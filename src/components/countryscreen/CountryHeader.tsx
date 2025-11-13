@@ -61,7 +61,7 @@ const CountryHeader: React.FC<Props> = ({
   const handleFavoritePress = () => {
     setIsFavorite(prev => !prev);
   };
-  const { t ,i18n} = useTranslation();
+  const { t, i18n } = useTranslation();
   const handleSharePress = async () => {
     try {
       const shareUrl = `https://example.com/${countryName.replace(/\s+/g, '-').toLowerCase()}`;
@@ -239,28 +239,38 @@ const CountryHeader: React.FC<Props> = ({
 
             <View style={styles.bannerWrapper}>
               {/* Left Tail Image */}
-              <Image
+              {/* <Image
                 source={require('../../assets/banner_left_tail.png')}
                 style={[styles.bannerLeftTail, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
               // resizeMode="stretch"
-              />
+              /> */}
 
               {/* Center Gradient Box */}
-              <LinearGradient
-                colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
+              {/* <LinearGradient
+                colors={['#404242ff', '#353737ff', '#353737ff', '#353737ff']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.bannerCenter}
               >
                 <Text style={styles.bannerText}>{bannerText}</Text>
-              </LinearGradient>
+              </LinearGradient> */}
+              <View style={styles.visaBadgeContainer}>
+                <View style={styles.visaBadge}>
+              <Image
+                source={require('../../assets/trophy.png')}
+                style={[styles.bannerLeftTail, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
+              // resizeMode="stretch"
+              />
+                  <Text style={styles.bannerText}>{bannerText}</Text>
+                </View>
+              </View>
 
               {/* Right Tail Image */}
-              <Image
+              {/* <Image
                 source={require('../../assets/banner_right_tail.png')}
                 style={[styles.bannerRightTail, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
               // resizeMode="contain"
-              />
+              /> */}
             </View>
           </View>
         </View>
@@ -281,10 +291,25 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     position: 'relative',
-    height: Platform.OS === 'android' ? ScaleFont(359) : ScaleFont(380),
+    height: Platform.OS === 'android' ? ScaleFont(280) : ScaleFont(280),
     width: '100%',
     borderBottomWidth: 1,
     borderBottomColor: '#E5E5E5',
+  },
+  visaBadgeContainer: {
+    position: 'absolute',
+    zIndex: 1,
+    marginTop:ScaleFont(45),
+  },
+  visaBadge: {
+  flexDirection:'row',
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+    // backgroundColor: 'rgba(42, 40, 40, 0.77)',
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+
+    borderTopLeftRadius: 10,
+    borderTopRightRadius:10,
   },
   headerImage: {
     height: '100%',
@@ -422,14 +447,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: ScaleFont(15),
+    marginTop: ScaleFont(17),
   },
   bannerLeftTail: {
-    marginRight: -ScaleFont(5),
-    borderBottomRightRadius: ScaleFont(2),
-    marginTop: ScaleFont(13),
-    width: ScaleFont(24),
-    height: ScaleFont(28),
+    width: ScaleFont(20),
+    height: ScaleFont(20),
+    margin:5,
   },
   bannerRightTail: {
     marginLeft: -ScaleFont(6),
@@ -454,12 +477,12 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   bannerText: {
-    color: '#00366B',
+    color: '#FFD754',
     fontSize: ScaleFont(12),
     paddingVertical: ScaleFont(6),
-    paddingHorizontal: ScaleFont(18),
+    paddingHorizontal: ScaleFont(2),
     textAlign: 'center',
-    fontFamily: Fonts.PoppinsRegular,
+    fontFamily: Fonts.PoppinsMedium,
   },
 });
 

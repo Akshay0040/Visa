@@ -6,13 +6,13 @@ import { TFunction } from 'i18next';
 export interface FieldConfig {
   id: string;
   fieldType:
-  | 'text'
-  | 'date'
-  | 'dropdown'
-  | 'file'
-  | 'number'
-  | 'email'
-  | 'phone';
+    | 'text'
+    | 'date'
+    | 'dropdown'
+    | 'file'
+    | 'number'
+    | 'email'
+    | 'phone';
   label: string;
   placeholder?: string;
   required: boolean;
@@ -27,6 +27,7 @@ export interface FieldConfig {
   dependsOn?: string; // Field ID this depends on
   icon?: any;
   subtitle?: any;
+  successMessage?: string;
 }
 
 export interface ScreenConfig {
@@ -195,6 +196,7 @@ const baseMockApplicationConfig: ApplicationConfig = {
               subtitle: 'Upload your photo for identification.',
               required: true,
               icon: require('../assets/upload_passport.png'),
+              successMessage: 'Photo added successfully',
             },
             {
               id: 'bank-statement',
@@ -203,6 +205,7 @@ const baseMockApplicationConfig: ApplicationConfig = {
               subtitle: 'Last 3 months required.',
               required: true,
               icon: require('../assets/bank_icon.png'),
+              successMessage: 'Bank statement added successfully',
             },
           ],
         },
@@ -224,7 +227,8 @@ const baseMockApplicationConfig: ApplicationConfig = {
           id: 'personal-details',
           screenType: 'upload', // custom upload UI
           title: 'Personal details',
-          description: 'Your details are secure and will only be used for your visa application.',
+          description:
+            'Your details are secure and will only be used for your visa application.',
           icon: require('../assets/trust_icon.png'),
           fields: [
             {
@@ -240,6 +244,7 @@ const baseMockApplicationConfig: ApplicationConfig = {
               label: 'Emirates ID',
               required: false,
               icon: require('../assets/upload_passport.png'),
+              successMessage: 'Document added successfully',
             },
             // {
             //   id: "address-proof",
@@ -285,89 +290,87 @@ const baseMockApplicationConfig: ApplicationConfig = {
     {
       id: 4,
       stepNumber: 4,
-      title: "Review application",
-      description: "Verify all details before submitting",
+      title: 'Review application',
+      description: 'Verify all details before submitting',
       progressPercentage: 100,
       isCompleted: false,
       isAvailable: true,
-      stepType: "binary",
+      stepType: 'binary',
       completedFields: 0,
       currentScreenIndex: 0,
       screens: [
         {
-          id: "application-review",
-          screenType: "review",
-          title: "Review application",
-          description: "Visa guaranteed on 11 Oct 2025",
+          id: 'application-review',
+          screenType: 'review',
+          title: 'Review application',
+          description: 'Visa guaranteed on 11 Oct 2025',
           itinerary: {
-            country: "Germany",
-            visaType: "Tourist e-Visa (30 Days)",
-            dates: "09 Nov 25 to 08 Dec 25"
+            country: 'Germany',
+            visaType: 'Tourist e-Visa (30 Days)',
+            dates: '09 Nov 25 to 08 Dec 25',
           },
           travelers: [
-            { name: "Harsh Chaudhari" },
+            { name: 'Harsh Chaudhari' },
             // { name: "Ayisha" }
           ],
           whyChooseMusafir: [
             {
               icon: 'icon-visa-discovery.png',
-              title: "One-Click Discovery",
-              description: "Find visas quickly"
+              title: 'One-Click Discovery',
+              description: 'Find visas quickly',
             },
             {
               icon: 'icon-quick-trusted.png',
-              title: "Fast Reliable Processing",
-              description: "Quick approvals"
+              title: 'Fast Reliable Processing',
+              description: 'Quick approvals',
             },
             {
               icon: 'icon-online-guided.png',
-              title: "Digital Journey",
-              description: "100% online application"
+              title: 'Digital Journey',
+              description: '100% online application',
             },
             {
               icon: 'icon-transparent-pricing.png',
-              title: "Clear Pricing, No Surprises",
-              description: "No hidden charges"
-            }
+              title: 'Clear Pricing, No Surprises',
+              description: 'No hidden charges',
+            },
           ],
 
           payment: {
-            currency: "₹",
+            currency: '₹',
             totalFare: 4200,
             breakup: [
               {
-                title: "Adult traveler",
+                title: 'Adult traveler',
                 count: 2,
-                basePrice: 2600,   // used for formula display
-                amount: 5200
+                basePrice: 2600, // used for formula display
+                amount: 5200,
               },
               {
-                title: "Child traveler",
+                title: 'Child traveler',
                 count: 1,
                 basePrice: 1600,
-                amount: 1600
+                amount: 1600,
               },
               {
-                title: "Government fees",
-                amount: 3200
+                title: 'Government fees',
+                amount: 3200,
               },
               {
-                title: "Service/platform fees",
-                amount: 800
+                title: 'Service/platform fees',
+                amount: 800,
               },
               {
-                title: "Taxes",
+                title: 'Taxes',
                 percentage: 5,
-                amount: 200
-              }
-            ]
+                amount: 200,
+              },
+            ],
           },
-          fields: []
-        }
-      ]
-
+          fields: [],
+        },
+      ],
     },
-
   ],
   metadata: {
     estimatedCompletionTime: '15-20 minutes',
@@ -376,10 +379,14 @@ const baseMockApplicationConfig: ApplicationConfig = {
   },
 };
 
-let mockApplicationConfig: ApplicationConfig = JSON.parse(JSON.stringify(baseMockApplicationConfig));
+let mockApplicationConfig: ApplicationConfig = JSON.parse(
+  JSON.stringify(baseMockApplicationConfig),
+);
 
 const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
-  const config = JSON.parse(JSON.stringify(baseMockApplicationConfig)) as ApplicationConfig;
+  const config = JSON.parse(
+    JSON.stringify(baseMockApplicationConfig),
+  ) as ApplicationConfig;
 
   config.countryName = t('country_france');
   config.visaType = t('visa_type_tourist');
@@ -398,7 +405,9 @@ const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
         if (field.id === 'passport-file') {
           field.label = t('field_passport_document_label');
           if (field.validation) {
-            field.validation.customMessage = t('field_passport_document_validation');
+            field.validation.customMessage = t(
+              'field_passport_document_validation',
+            );
           }
         }
       });
@@ -426,7 +435,9 @@ const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
             field.label = t('field_passport_number_label');
             field.placeholder = t('field_passport_number_placeholder');
             if (field.validation) {
-              field.validation.customMessage = t('field_passport_number_validation');
+              field.validation.customMessage = t(
+                'field_passport_number_validation',
+              );
             }
             break;
           case 'passportExpiry':
@@ -448,7 +459,9 @@ const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
   if (step2) {
     step2.title = t('step_2_title');
     step2.description = t('step_2_description');
-    const documentsUpload = step2.screens.find(s => s.id === 'documents-upload');
+    const documentsUpload = step2.screens.find(
+      s => s.id === 'documents-upload',
+    );
     if (documentsUpload) {
       documentsUpload.title = t('screen_documents_upload_title');
       documentsUpload.description = t('screen_documents_upload_description');
@@ -456,10 +469,12 @@ const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
         if (field.id === 'passport-photo') {
           field.label = t('field_add_photo_label');
           field.subtitle = t('field_add_photo_subtitle');
+          field.successMessage = t('photo_added_successfully');
         }
         if (field.id === 'bank-statement') {
           field.label = t('field_bank_statement_label');
           field.subtitle = t('field_bank_statement_subtitle');
+          field.successMessage = t('bank_statement_added_successfully');
         }
       });
     }
@@ -469,7 +484,9 @@ const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
   if (step3) {
     step3.title = t('step_3_title');
     step3.description = t('step_3_description');
-    const personalDetails = step3.screens.find(s => s.id === 'personal-details');
+    const personalDetails = step3.screens.find(
+      s => s.id === 'personal-details',
+    );
     if (personalDetails) {
       personalDetails.title = t('screen_personal_details_title');
       personalDetails.description = t('screen_personal_details_description');
@@ -479,6 +496,7 @@ const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
         }
         if (field.id === 'id-photo') {
           field.label = t('field_emirates_id_label');
+          field.successMessage = t('document_added_successfully');
         }
       });
     }
@@ -488,55 +506,81 @@ const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
   if (step4) {
     step4.title = t('step_4_title');
     step4.description = t('step_4_description');
-    const applicationReview = step4.screens.find(s => s.id === 'application-review');
+    const applicationReview = step4.screens.find(
+      s => s.id === 'application-review',
+    );
     if (applicationReview) {
       applicationReview.title = t('screen_application_review_title');
-      applicationReview.description = t('screen_application_review_description');
+      applicationReview.description = t(
+        'screen_application_review_description',
+      );
       if (applicationReview.itinerary) {
         applicationReview.itinerary.country = t('country_germany');
-        applicationReview.itinerary.visaType = t('visa_type_tourist_evisa_30_days');
+        applicationReview.itinerary.visaType = t(
+          'visa_type_tourist_evisa_30_days',
+        );
         applicationReview.itinerary.dates = t('visa_dates_example');
       }
       if (applicationReview.whyChooseMusafir) {
-        applicationReview.whyChooseMusafir = applicationReview.whyChooseMusafir.map(item => {
-          switch (item.icon) {
-            case 'icon-visa-discovery.png':
-              return { ...item, title: t('why_choose_one_click_discovery_title'), description: t('why_choose_one_click_discovery_description') };
-            case 'icon-quick-trusted.png':
-              return { ...item, title: t('why_choose_fast_processing_title'), description: t('why_choose_fast_processing_description') };
-            case 'icon-online-guided.png':
-              return { ...item, title: t('why_choose_digital_journey_title'), description: t('why_choose_digital_journey_description') };
-            case 'icon-transparent-pricing.png':
-              return { ...item, title: t('why_choose_clear_pricing_title'), description: t('why_choose_clear_pricing_description') };
-            default:
-              return item;
-          }
-        });
+        applicationReview.whyChooseMusafir =
+          applicationReview.whyChooseMusafir.map(item => {
+            switch (item.icon) {
+              case 'icon-visa-discovery.png':
+                return {
+                  ...item,
+                  title: t('why_choose_one_click_discovery_title'),
+                  description: t('why_choose_one_click_discovery_description'),
+                };
+              case 'icon-quick-trusted.png':
+                return {
+                  ...item,
+                  title: t('why_choose_fast_processing_title'),
+                  description: t('why_choose_fast_processing_description'),
+                };
+              case 'icon-online-guided.png':
+                return {
+                  ...item,
+                  title: t('why_choose_digital_journey_title'),
+                  description: t('why_choose_digital_journey_description'),
+                };
+              case 'icon-transparent-pricing.png':
+                return {
+                  ...item,
+                  title: t('why_choose_clear_pricing_title'),
+                  description: t('why_choose_clear_pricing_description'),
+                };
+              default:
+                return item;
+            }
+          });
       }
       if (applicationReview.payment) {
-        applicationReview.payment.breakup = applicationReview.payment.breakup.map(entry => {
-          switch (entry.title) {
-            case 'Adult traveler':
-              return { ...entry, title: t('payment_adult_traveler') };
-            case 'Child traveler':
-              return { ...entry, title: t('payment_child_traveler') };
-            case 'Government fees':
-              return { ...entry, title: t('payment_government_fees') };
-            case 'Service/platform fees':
-              return { ...entry, title: t('payment_service_platform_fees') };
-            case 'Taxes':
-              return { ...entry, title: t('payment_taxes') };
-            default:
-              return entry;
-          }
-        });
+        applicationReview.payment.breakup =
+          applicationReview.payment.breakup.map(entry => {
+            switch (entry.title) {
+              case 'Adult traveler':
+                return { ...entry, title: t('payment_adult_traveler') };
+              case 'Child traveler':
+                return { ...entry, title: t('payment_child_traveler') };
+              case 'Government fees':
+                return { ...entry, title: t('payment_government_fees') };
+              case 'Service/platform fees':
+                return { ...entry, title: t('payment_service_platform_fees') };
+              case 'Taxes':
+                return { ...entry, title: t('payment_taxes') };
+              default:
+                return entry;
+            }
+          });
       }
     }
   }
 
   if (config.metadata) {
     if (config.metadata.estimatedCompletionTime) {
-      config.metadata.estimatedCompletionTime = t('metadata_estimated_completion_time');
+      config.metadata.estimatedCompletionTime = t(
+        'metadata_estimated_completion_time',
+      );
     }
     if (config.metadata.processingTime) {
       config.metadata.processingTime = t('metadata_processing_time');
@@ -546,7 +590,9 @@ const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
   return config;
 };
 
-export const initializeMockApplicationConfig = (t: TFunction): ApplicationConfig => {
+export const initializeMockApplicationConfig = (
+  t: TFunction,
+): ApplicationConfig => {
   mockApplicationConfig = translateApplicationConfig(t);
   return mockApplicationConfig;
 };
@@ -610,7 +656,7 @@ export class ApplicationService {
     }
 
     const requiredFields = screen.fields.filter(f => f.required);
-    
+
     if (requiredFields.length === 0) {
       return 100; // No required fields means auto complete
     }
@@ -619,7 +665,7 @@ export class ApplicationService {
 
     for (const field of requiredFields) {
       const value = formData[field.id];
-      
+
       // For file/image fields: check if file is uploaded
       if (field.fieldType === 'file') {
         // File can be stored in different formats:
@@ -629,7 +675,7 @@ export class ApplicationService {
         // 4. Object with name and type (even without explicit uri, if it's a file object)
         if (value) {
           let isComplete = false;
-          
+
           // Check if it's an object
           if (typeof value === 'object' && value !== null) {
             // Check for uri property (most common)
@@ -649,19 +695,19 @@ export class ApplicationService {
             else if (value.name || value.type) {
               isComplete = true;
             }
-          } 
+          }
           // Check if it's a string URI
           else if (typeof value === 'string' && value.trim() !== '') {
             isComplete = true;
           }
-          
+
           if (isComplete) {
             completedCount++;
           } else {
           }
         } else {
         }
-      } 
+      }
       // For other field types: check if value exists and not empty
       else {
         // ✅ If field is not in formData (deleted when cleared), it's incomplete
@@ -691,7 +737,11 @@ export class ApplicationService {
             // For text, email, phone, number, dropdown fields
             // Convert to string and check if it's not empty after trimming
             const stringValue = String(value).trim();
-            if (stringValue !== '' && stringValue !== 'undefined' && stringValue !== 'null') {
+            if (
+              stringValue !== '' &&
+              stringValue !== 'undefined' &&
+              stringValue !== 'null'
+            ) {
               completedCount++;
             } else {
             }
@@ -701,10 +751,11 @@ export class ApplicationService {
       }
     }
 
-    const percentage = requiredFields.length > 0
-      ? Math.round((completedCount / requiredFields.length) * 100)
-      : 100;
-    
+    const percentage =
+      requiredFields.length > 0
+        ? Math.round((completedCount / requiredFields.length) * 100)
+        : 100;
+
     return Math.min(Math.max(percentage, 0), 100);
   }
 
@@ -733,9 +784,7 @@ export class ApplicationService {
 
     // If this screen is 100% complete and it’s not the last one, reset to 0 when moving next
     if (progress === 100 && step.currentScreenIndex < step.screens.length - 1) {
-       
     }
-
 
     return progress;
   }
@@ -754,7 +803,7 @@ export class ApplicationService {
     if (step.currentScreenIndex < step.screens.length - 1) {
       step.currentScreenIndex++;
       step.progressPercentage = 0; // Reset circular progress to 0% for sub-screen
-     
+
       return true;
     }
 
@@ -773,7 +822,7 @@ export class ApplicationService {
 
     if (step.currentScreenIndex > 0) {
       step.currentScreenIndex--;
-      
+
       return true;
     }
 
@@ -801,7 +850,7 @@ export class ApplicationService {
 
     if (nextStep) {
       config.currentStepId = nextStep.id;
-     
+
       return nextStep;
     }
 
@@ -825,6 +874,32 @@ export class ApplicationService {
   static validateField(field: FieldConfig, value: any): string | null {
     if (field.required && (!value || value.toString().trim() === '')) {
       return `${field.label} is required`;
+    }
+
+    // ✅ File-type restriction logic
+    if (field.fieldType === 'file' && value) {
+      // Extract file name or mime type
+      const fileName = value?.name || '';
+      const fileType = value?.type || '';
+
+      // Skip this rule for the photo field (passport-photo)
+      const isPhotoField =
+        field.id === 'passport-photo' ||
+        field.id === 'photo' ||
+        field.label.toLowerCase().includes('photo');
+
+      if (!isPhotoField) {
+        const isPDF =
+          fileType?.toLowerCase().includes('pdf') ||
+          fileName?.toLowerCase().endsWith('.pdf');
+
+        if (!isPDF) {
+          return (
+            field.validation?.customMessage ||
+            `${field.label} must be a PDF file`
+          );
+        }
+      }
     }
 
     if (field.validation && value) {

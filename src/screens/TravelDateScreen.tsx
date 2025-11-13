@@ -30,8 +30,8 @@ const TravelDateScreen = () => {
     const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
     const { t, i18n } = useTranslation();
     const [travelDateValue, setTravelDateValue] = useState<any[]>([]);
-        const [loading, setLoading] = useState(false);
-    
+    const [loading, setLoading] = useState(false);
+
 
     // Tabs for travel date filter
     const travelTabs = [
@@ -305,20 +305,22 @@ const TravelDateScreen = () => {
         <View style={styles.container}>
             {/* ==== Header ==== */}
             <View style={styles.headerContainer}>
-                <View style={styles.headerLeft}>
-                    <TouchableOpacity onPress={() => navigation.goBack()}>
-                        <Image
-                            source={require("../assets/back_arrow_black.png")}
-                            style={[styles.backIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
-                        />
-                    </TouchableOpacity>
-                    <Text style={styles.headerTitle}>
-                        {selectedDateFromHome ? t("travel_on") :
-                            selectedTab === "morethanmonth" ? t("travel_after") :
-                                t("travel_before")}
-                    </Text>
-                </View>
+                {/* 🔙 Back Button */}
+                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+                    <Image
+                        source={require("../assets/back_arrow_black.png")}
+                        style={[styles.backIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+                    />
+                </TouchableOpacity>
 
+                {/* 🧭 Centered Title */}
+                <Text style={styles.headerTitle}>
+                    {selectedDateFromHome ? t("travel_on") :
+                        selectedTab === "morethanmonth" ? t("travel_after") :
+                            t("travel_before")}
+                </Text>
+
+                {/* 📅 Date on the right */}
                 <TouchableOpacity
                     style={styles.dateContainer}
                     onPress={() => setIsCalendarVisible(true)}
@@ -334,6 +336,7 @@ const TravelDateScreen = () => {
                     />
                 </TouchableOpacity>
             </View>
+
 
             {/* ==== Tabs ==== */}
             <SelectableTabs
@@ -351,19 +354,19 @@ const TravelDateScreen = () => {
                 {loading ? (
                     <View style={styles.loadingContainer}>
                         <Text style={styles.loadingText}>{t('loading')}...</Text>
-                         <View style={StyleSheet.absoluteFill}>
-                    <SkeletonPlaceholder borderRadius={16}>
-                        <View style={styles.skeleton} />
-                    </SkeletonPlaceholder>
-                </View>
+                        <View style={StyleSheet.absoluteFill}>
+                            <SkeletonPlaceholder borderRadius={16}>
+                                <View style={styles.skeleton} />
+                            </SkeletonPlaceholder>
+                        </View>
                     </View>
                 ) : travelDateValue && travelDateValue.length > 0 ? (
-                <DestinationGrid
-                    data={travelDateValue}
-                    nationality={nationality}
-                    residency={residency}
-                    module="TravelDate"
-                />
+                    <DestinationGrid
+                        data={travelDateValue}
+                        nationality={nationality}
+                        residency={residency}
+                        module="TravelDate"
+                    />
                 ) : (
                     <View style={styles.noDataContainer}>
                         <Text style={styles.noDataText}>{t('no_record_found_travel_date')}</Text>
@@ -371,7 +374,7 @@ const TravelDateScreen = () => {
                 )}
             </ScrollView>
 
- {/* <ScrollView showsVerticalScrollIndicator={false}>
+            {/* <ScrollView showsVerticalScrollIndicator={false}>
                 {loading ? (
                     <View style={styles.loadingContainer}>
                         <Text style={styles.loadingText}>{t('loading')}...</Text>
@@ -424,11 +427,16 @@ const styles = StyleSheet.create({
     headerContainer: {
         flexDirection: "row",
         alignItems: "center",
-        // justifyContent: "space-between",
+        justifyContent: "space-between",
         paddingHorizontal: ScaleFont(16),
         paddingTop: ScaleFont(20),
     },
-     skeleton: {
+    backButton: {
+        width: ScaleFont(40),
+        justifyContent: "center",
+        alignItems: "flex-start",
+    },
+    skeleton: {
         height: "100%",
         width: "100%",
         borderRadius: ScaleFont(20),
@@ -464,35 +472,38 @@ const styles = StyleSheet.create({
         resizeMode: "contain",
     },
     headerTitle: {
+        flex: 1,
+        textAlign: "center",
         fontSize: ScaleFont(16),
         color: "#000000",
-        marginLeft: ScaleFont(20),
-        fontFamily: Fonts.PoppinsMedium
+        fontFamily: Fonts.PoppinsMedium,
+
+
     },
     dateContainer: {
         flexDirection: "row",
         alignItems: "center",
-        // backgroundColor: "#F9FAFB",
-        // borderRadius: ScaleFont(16),
-        paddingHorizontal: ScaleFont(10),
-        paddingVertical: ScaleFont(6),
+        justifyContent: "flex-end",
+        width: ScaleFont(120), // adjust width as needed for spacing
     },
+
     calendarIcon: {
         width: ScaleFont(14),
         height: ScaleFont(14),
         tintColor: "#00366B",
-        marginRight: ScaleFont(5),
+        marginRight: ScaleFont(4),
     },
+
     dateText: {
         fontSize: ScaleFont(12),
-        marginTop: ScaleFont(2),
         color: "#00366B",
-        fontFamily: Fonts.PoppinsMedium
+        fontFamily: Fonts.PoppinsMedium,
     },
+
     editIcon: {
         width: ScaleFont(13),
         height: ScaleFont(13),
         tintColor: "#0080FF",
-        marginLeft: ScaleFont(5),
+        marginLeft: ScaleFont(4),
     },
 });

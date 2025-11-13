@@ -14,11 +14,27 @@ import type { FaqItem } from '../../services/visaInfoService';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ApiService from '../../services/ApiService';
-
+import LinearGradient from 'react-native-linear-gradient';
+import FastImage from 'react-native-fast-image';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../navigations/AppNavigator';
+import { Text as RNText } from 'react-native';
+import Svg, {
+  Defs,
+  Stop,
+  LinearGradient as SvgLinearGradient,
+  Text as SvgText,
+} from 'react-native-svg';
 
 type Props = { items: any[] };
 
 const DURATION = 600;
+
+type NavigationProp = NativeStackNavigationProp<
+  RootStackParamList,
+  'InspireScreen'
+>;
 
 const FaqSectionCountry: React.FC<Props> = ({ items }) => {
   const { t } = useTranslation();
@@ -27,18 +43,23 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
   const toggleItem = (index: number) => {
     setExpandedIndex(expandedIndex === index ? null : index);
   };
-    const [faqItems, setFaqItems] = useState<FaqItem[]>([]);
+  const [faqItems, setFaqItems] = useState<FaqItem[]>([]);
 
+  const navigation = useNavigation<NavigationProp>();
+  const scaleAnim = useRef(new Animated.Value(1)).current;
 
+  const [textWidth, setTextWidth] = useState(0);
+  const gradientText = t('ask_anything_about_german_visa');
 
   useEffect(() => {
     async function fetchFaqs() {
       try {
         // Replace with your actual props/params
         const res: any = await ApiService.request(
-          "countries/FAQs?SKUId=690a0f99c3599f253833c8eb&CountryCode="+items.code,
-          "",
-          "GET"
+          'countries/FAQs?SKUId=690a0f99c3599f253833c8eb&CountryCode=' +
+            items.code,
+          '',
+          'GET',
         );
         // Flatten the response to a single list if only one category,
         // Or adjust if you want categories shown
@@ -52,9 +73,30 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
     }
     fetchFaqs();
   }, []);
+
+  const handlePressIn = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 0.9,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      friction: 3,
+      tension: 40,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handlePress = () => {
+    navigation.navigate('InspireScreen', { fromLauncher: true });
+  };
+
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>{t("faqs")}</Text>
+      <Text style={styles.heading}>{t('faqs')}</Text>
       {faqItems.map((item, idx) => (
         <FaqItem
           key={idx}
@@ -63,6 +105,98 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
           onToggle={() => toggleItem(idx)}
         />
       ))}
+
+      <View style={{ alignSelf: 'center', marginTop: ScaleFont(20) }}>
+        <TouchableOpacity
+          onPress={handlePress}
+          onPressIn={handlePressIn}
+          onPressOut={handlePressOut}
+          activeOpacity={0.9}
+        >
+          <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+            <View style={styles.buttonContainer}>
+              {/* Soft glow shadow - single layer with blur effect */}
+              <LinearGradient
+                colors={['rgba(213,54,246,0.25)', 'rgba(117,236,243,0.25)']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.glowShadow}
+              />
+
+              {/* Gradient Border Button */}
+              <LinearGradient
+                colors={['#D536F6', '#75ECF3']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.gradientBorderRow}
+              >
+                <View style={styles.innerRow}>
+                  <FastImage
+                    style={styles.rowIcon}
+                    source={require('../../assets/inspireme.gif')}
+                  />
+                  {/* <Text style={styles.rowText}>
+                    {t('ask_anything_about_german_visa')}
+                  </Text> */}
+                  <View style={styles.textWrapper}>
+                    {/* Hidden text to measure width */}
+                    <RNText
+                      style={[
+                        styles.hiddenText,
+                        {
+                          fontSize: ScaleFont(12),
+                          fontFamily: Fonts.PoppinsMedium,
+                        },
+                      ]}
+                      onLayout={e => setTextWidth(e.nativeEvent.layout.width)}
+                    >
+                      {gradientText}
+                    </RNText>
+
+                    {textWidth > 0 && (
+                      <Svg
+                        height={ScaleFont(20)}
+                        width={textWidth + ScaleFont(4)}
+                      >
+                        <Defs>
+                          <SvgLinearGradient
+                            id="grad"
+                            x1="0"
+                            y1="0"
+                            x2="1"
+                            y2="0"
+                          >
+                            <Stop
+                              offset="0"
+                              stopColor="#D536F6"
+                              stopOpacity="1"
+                            />
+                            <Stop
+                              offset="1"
+                              stopColor="#0AB1BA"
+                              stopOpacity="1"
+                            />
+                          </SvgLinearGradient>
+                        </Defs>
+                        <SvgText
+                          fill="url(#grad)"
+                          fontSize={ScaleFont(12)}
+                          fontWeight="700"
+                          x="0"
+                          y={ScaleFont(13)}
+                          fontFamily={Fonts.PoppinsMedium}
+                        >
+                          {gradientText}
+                        </SvgText>
+                      </Svg>
+                    )}
+                  </View>
+                </View>
+              </LinearGradient>
+            </View>
+          </Animated.View>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
@@ -86,7 +220,11 @@ const FaqItem: React.FC<{
 
   return (
     <View style={styles.accordionItem}>
-      <TouchableOpacity style={styles.header} onPress={onToggle} activeOpacity={0.7}>
+      <TouchableOpacity
+        style={styles.header}
+        onPress={onToggle}
+        activeOpacity={0.7}
+      >
         <Text style={styles.question}>{item.question}</Text>
         <Animated.View
           style={[
@@ -108,25 +246,7 @@ const FaqItem: React.FC<{
         </Animated.View>
       </TouchableOpacity>
 
-      {/* Fade Animated container */}
-      {/* <Animated.View
-        style={[
-          styles.animatedContainer,
-          {
-            opacity: opacityAnim,
-            transform: [
-              {
-                translateY: opacityAnim.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [-5, 0], // small slide with fade
-                }),
-              },
-            ],
-          },
-        ]}
-      > */}
       {isOpen && <Text style={styles.answer}>{item.answer}</Text>}
-      {/* </Animated.View> */}
 
       <View style={styles.bottomBorder} />
     </View>
@@ -138,7 +258,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(10),
     marginVertical: ScaleFont(10),
-    marginBottom: Platform.OS==="ios"?ScaleFont(80):ScaleFont(30)
+    marginBottom: Platform.OS === 'ios' ? ScaleFont(80) : ScaleFont(30),
   },
   heading: {
     fontFamily: Fonts.PoppinsSemiBold,
@@ -184,6 +304,75 @@ const styles = StyleSheet.create({
   bottomBorder: {
     height: ScaleFont(1),
     backgroundColor: '#F2F2F2',
+  },
+  buttonContainer: {
+    position: 'relative',
+    marginBottom: ScaleFont(15),
+  },
+  gradientShadow: {
+    position: 'absolute',
+    top: ScaleFont(-4), // Extend above the button
+    left: ScaleFont(-6), // Extend to the left
+    right: ScaleFont(-6), // Extend to the right
+    bottom: ScaleFont(-8), // Extend more at the bottom for depth
+    borderRadius: ScaleFont(32),
+    opacity: 0.5,
+    zIndex: -1,
+  },
+  // Soft glow shadow
+  glowShadow: {
+    position: 'absolute',
+    top: ScaleFont(-2.5),
+    left: ScaleFont(-2.5),
+    right: ScaleFont(-2.5),
+    bottom: ScaleFont(-2.5),
+    borderRadius: ScaleFont(31),
+    zIndex: -1,
+    opacity: 0.4, // 👈 much lighter glow
+  },
+  gradientBorderRow: {
+    borderRadius: ScaleFont(30),
+    padding: ScaleFont(1), // 👈 thinner gradient border
+    ...Platform.select({
+      ios: {
+        shadowColor: '#D536F6',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.08, // 👈 very subtle shadow
+        shadowRadius: 2,
+      },
+      android: {
+        elevation: 0, // 👈 no harsh Android shadow
+      },
+    }),
+  },
+  innerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF', // white background
+    borderRadius: ScaleFont(30),
+    paddingVertical: ScaleFont(2),
+    paddingHorizontal: ScaleFont(5),
+  },
+  rowIcon: {
+    width: ScaleFont(35),
+    height: ScaleFont(35),
+    resizeMode: 'contain',
+  },
+  rowText: {
+    fontSize: ScaleFont(13),
+    fontFamily: Fonts.PoppinsSemiBold,
+    color: '#003669',
+  },
+  textWrapper: {
+    flexShrink: 1, // prevent overflow
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: ScaleFont(2),
+  },
+  hiddenText: {
+    position: 'absolute',
+    opacity: 0,
   },
 });
 
