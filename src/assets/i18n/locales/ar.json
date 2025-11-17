@@ -546,5 +546,10 @@
   "document_updated": "تم تحديث المستند بنجاح!",
   "failed_to_pick": "فشل في اختيار المستند.",
   "downloading": "جاري التحميل",
-  "jan_10_2025": "10 يناير 2025"
+  "jan_10_2025": "10 يناير 2025",
+  "wishlist": "قائمة الرغبات",
+  "your_wishlist_is_empty": "قائمة أمنياتك فارغة",
+  "looks_like_you_havent_saved_any_trips_yet_start_exploring_and_tap_the_heart_icon_to_add_them_here": "يبدو أنك لم تحفظ أي رحلات بعد. ابدأ الاستكشاف وانقر على رمز القلب لإضافتها هنا.",
+  "start_exploring": "ابدأ بالاستكشاف",
+  "visa_validity": "صحة"
 }

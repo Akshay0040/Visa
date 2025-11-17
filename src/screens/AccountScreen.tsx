@@ -88,6 +88,8 @@ const AccountScreen: React.FC = () => {
     // Handle navigation for each menu item
     if (item.id === 'my-documents') {
       navigation.navigate('MyDocuments');
+    } else if (item.id === 'wishlist') {
+      navigation.navigate('Wishlist');
     }
   };
 

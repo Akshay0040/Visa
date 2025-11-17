@@ -22,6 +22,7 @@ import AccountScreen from '../screens/AccountScreen';
 import RequestCallbackScreen from '../screens/RequestCallbackScreen';
 import NationalityFullView from '../components/homescreen/NationalityFullView';
 import MyDocuments from '../components/accountscreen/MyDocuments';
+import Wishlist from '../components/accountscreen/Wishlist';
 
 export type RootStackParamList = {
   OnBoarding: undefined;
@@ -63,6 +64,7 @@ export type RootStackParamList = {
   RequestCallbackScreen: { visaAvailable: boolean };
   NationalityFullView: { continentName: string; isoCode: string };
   MyDocuments: undefined;
+  Wishlist: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -136,6 +138,7 @@ const AppNavigator = () => {
           component={NationalityFullView}
         />
         <Stack.Screen name="MyDocuments" component={MyDocuments} />
+        <Stack.Screen name="Wishlist" component={Wishlist} />
       </Stack.Navigator>
     </NavigationContainer>
   );

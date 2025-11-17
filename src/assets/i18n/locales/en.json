@@ -532,5 +532,10 @@
   "document_updated": "Document updated successfully!",
   "failed_to_pick": "Failed to pick document.",
   "downloading": "Downloading",
-  "jan_10_2025": "Jan 10, 2025"
+  "jan_10_2025": "Jan 10, 2025",
+  "wishlist": "Wishlist",
+  "your_wishlist_is_empty": "Your wishlist is empty",
+  "looks_like_you_havent_saved_any_trips_yet_start_exploring_and_tap_the_heart_icon_to_add_them_here": "Looks like you haven’t saved any trips yet. Start exploring and tap the heart icon to add them here.",
+  "start_exploring": "Start exploring",
+  "visa_validity": "Validity"
 }
