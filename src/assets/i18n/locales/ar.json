@@ -524,6 +524,13 @@
   "bank_statement_added_successfully": "تمت إضافة كشف الحساب البنكي بنجاح",
   "document_added_successfully": "تمت إضافة المستند بنجاح",
   "change_visa": "تغيير التأشيرة",
-   "ask_anything_about_german_visa": "اسأل عن أي شيء بخصوص التأشيرة الألمانية"
+   "ask_anything_about_german_visa": "اسأل عن أي شيء بخصوص التأشيرة الألمانية",
+   "Phone number is required": "رقم الهاتف مطلوب",
+  "Enter a valid phone number": "أدخل رقم هاتف صالح",
+  "Email ID is required": "معرف البريد الإلكتروني مطلوب",
+  "Enter a valid email address": "أدخل عنوان بريد إلكتروني صالح",
+  "This field is required": "هذه الخانة مطلوبه",
+  "You must accept the Privacy Policy & Terms": "يجب عليك قبول سياسة الخصوصية والشروط",
+  
 
 }

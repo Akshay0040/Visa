@@ -314,11 +314,14 @@ const TravelDateScreen = () => {
                 </TouchableOpacity>
 
                 {/* 🧭 Centered Title */}
-                <Text style={styles.headerTitle}>
-                    {selectedDateFromHome ? t("travel_on") :
-                        selectedTab === "morethanmonth" ? t("travel_after") :
-                            t("travel_before")}
-                </Text>
+                <View style={{ alignContent: "flex-end", flex: 1 }}>
+                    <Text style={styles.headerTitle}>
+                        {selectedDateFromHome ? t("travel_on") :
+                            selectedTab === "morethanmonth" ? t("travel_after") :
+                                t("travel_before")}
+                    </Text>
+                </View>
+
 
                 {/* 📅 Date on the right */}
                 <TouchableOpacity
@@ -473,7 +476,8 @@ const styles = StyleSheet.create({
     },
     headerTitle: {
         flex: 1,
-        textAlign: "center",
+        // textAlign: "center",
+        textAlign: 'right',
         fontSize: ScaleFont(16),
         color: "#000000",
         fontFamily: Fonts.PoppinsMedium,

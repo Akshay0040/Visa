@@ -83,7 +83,7 @@ const CountryHeader: React.FC<Props> = ({
     }
   };
 
-  const CountryHeaderBar: React.FC<SubProps> = ({ countryName, onBack, onLike, onShare }) => {
+  const CountryHeaderBar1: React.FC<SubProps> = ({ countryName, onBack, onLike, onShare }) => {
     return (
       <View style={styles.container}>
         {/* Left side: Back + Country */}
@@ -128,6 +128,50 @@ const CountryHeader: React.FC<Props> = ({
       </View>
     );
   };
+
+
+  const CountryHeaderBar: React.FC<SubProps> = ({ countryName, onBack, onLike, onShare }) => {
+  return (
+    <View style={styles.container}>
+
+      {/* Left: Back Button */}
+      <View style={styles.leftContainer}>
+        <TouchableOpacity onPress={onBack} style={styles.iconButton}>
+          <Image
+            source={require('../../assets/back_arrow_black.png')}
+            style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+          />
+        </TouchableOpacity>
+      </View>
+
+      {/* Center Title */}
+      <Text style={styles.title} numberOfLines={1}>
+        {countryName}
+      </Text>
+
+      {/* Right: Like + Share */}
+      <View style={styles.rightContainer}>
+        <TouchableOpacity onPress={onLike} style={styles.iconButton}>
+          <Icon
+            name={isFavorite ? 'favorite' : 'favorite-border'}
+            size={26}
+            color={isFavorite ? '#FF4B4B' : '#000'}
+            style={{ marginRight: 10 }}
+          />
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={onShare} style={styles.iconButton}>
+          <Icon
+            name="share"
+            size={26}
+            color="#000"
+            style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }}
+          />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
 
 
   return (

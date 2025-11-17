@@ -586,8 +586,9 @@ const InspireScreen = () => {
         {/* Input Bar */}
         <View
           style={{
-            marginVertical: ScaleFont(20),
+            marginBottom: ScaleFont(20),
             marginHorizontal: ScaleFont(10),
+            marginTop: ScaleFont(5)
           }}
         >
           {/* SVG Gradient Background */}
@@ -770,7 +771,9 @@ const styles = StyleSheet.create({
     marginTop: ScaleFont(30),
     paddingHorizontal: ScaleFont(10),
     paddingVertical: ScaleFont(20),
+    flex: 1,
     alignItems: 'center',
+    justifyContent: 'flex-end'
   },
   launcherButtonsContainer: {
     marginTop: ScaleFont(30),

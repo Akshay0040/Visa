@@ -20,6 +20,7 @@ import { VerificationScreen } from "../components/login/VerificationScreen";
 import ApplicationScreen from "../screens/ApplicationScreen";
 import AccountScreen from "../screens/AccountScreen";
 import RequestCallbackScreen from "../screens/RequestCallbackScreen";
+import NationalityFullView from "../components/homescreen/NationalityFullView";
 
 export type RootStackParamList = {
     OnBoarding: undefined;
@@ -46,6 +47,7 @@ export type RootStackParamList = {
     AccountScreen: undefined;
     CompareVisaScreen: undefined;
     RequestCallbackScreen: { visaAvailable: boolean };
+    NationalityFullView:{ continentName: string; isoCode: string;}
 
 };
 
@@ -108,6 +110,8 @@ const AppNavigator = () => {
                 <Stack.Screen name="ApplicationScreen" component={ApplicationScreen} />
                 <Stack.Screen name="AccountScreen" component={AccountScreen} />
                 <Stack.Screen name="RequestCallbackScreen" component={RequestCallbackScreen} />
+                <Stack.Screen name="NationalityFullView" component={NationalityFullView} />
+
 
             </Stack.Navigator>
         </NavigationContainer>

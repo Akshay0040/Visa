@@ -305,7 +305,7 @@ const baseMockApplicationConfig: ApplicationConfig = {
           title: 'Review application',
           description: 'Visa guaranteed on 11 Oct 2025',
           itinerary: {
-            country: 'Germany',
+            country: 'German',
             visaType: 'Tourist e-Visa (30 Days)',
             dates: '09 Nov 25 to 08 Dec 25',
           },

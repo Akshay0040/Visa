@@ -384,7 +384,7 @@
   "menu_save_what_you_like": "Save what you like",
   "menu_notifications": "Notifications",
   "menu_control_notifications": "Control what you get notified about",
-  "country_germany": "Germany",
+  "country_germany": "German",
   "country_india": "India",
   "country_france": "France",
   "country_italy": "Italy",
@@ -514,5 +514,11 @@
    "bank_statement_added_successfully": "Bank statement added successfully",
   "document_added_successfully": "Document added successfully",
   "change_visa":"Change visa",
-  "ask_anything_about_german_visa": "Ask anything about german visa"
+  "ask_anything_about_german_visa": "Ask anything about german visa",
+  "Phone number is required": "Phone number is required",
+  "Enter a valid phone number": "Enter a valid phone number",
+  "Email ID is required": "Email ID is required",
+  "Enter a valid email address": "Enter a valid email address",
+  "This field is required": "This field is required",
+  "You must accept the Privacy Policy & Terms": "You must accept the Privacy Policy & Terms"
 }

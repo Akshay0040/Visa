@@ -135,6 +135,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     color: '#000',
     flex: 1,
+    textAlign:'center'
   },
   stepRow: {
     flexDirection: 'row',

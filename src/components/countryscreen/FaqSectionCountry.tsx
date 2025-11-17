@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(10),
     marginVertical: ScaleFont(10),
-    marginBottom: Platform.OS === 'ios' ? ScaleFont(80) : ScaleFont(30),
+    marginBottom: Platform.OS === 'ios' ? ScaleFont(80) : ScaleFont(100),
   },
   heading: {
     fontFamily: Fonts.PoppinsSemiBold,

@@ -53,6 +53,7 @@ const DestinationGrid: React.FC<Props> = ({
     return (
         <View style={styles.container}>
             {/* ==== Nationality & Residency Info ==== */}
+            {module!=="NationalityWidget" &&
             <View style={styles.infoContainer}>
                 {/* === Top Line === */}
                 <View style={styles.topRow}>
@@ -107,7 +108,7 @@ const DestinationGrid: React.FC<Props> = ({
                     </TouchableOpacity>
                 </View>
             </View>
-
+}
             {/* ==== Scrollable Cards ==== */}
             <FlatList
                 data={data}

@@ -33,7 +33,7 @@ const CompanyHighlight = () => {
       // Get current API language from AsyncStorage
       const apiLanguage = await AsyncStorage.getItem('apiLanguage') || 'en-US';
       const response = await ApiService.request<any>(
-        'countries/companyhighlights?EntityId=68df7149872198361965b962',
+        'meta/companyhighlights?EntityId=68df7149872198361965b962',
         {},
         'GET',
       );
@@ -152,7 +152,7 @@ const CompanyHighlight = () => {
             ]}>
               <View style={styles.cardImageContainer}>
                 <Image
-                  source={require('../../assets/stair_step.png')}
+                  source={{uri: item.icon}}
                   style={styles.cardImage}
                 />
               </View>
@@ -323,8 +323,8 @@ const styles = StyleSheet.create({
     marginTop: Platform.OS === "ios" && !I18nManager.isRTL ? 25 : 0,
   },
   cardImage: {
-    width: ScaleFont(30),
-    height: ScaleFont(30),
+    width: ScaleFont(40),
+    height: ScaleFont(40),
     resizeMode: 'contain',
   },
   cardTitle: {

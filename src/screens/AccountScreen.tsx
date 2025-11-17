@@ -375,7 +375,8 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
-    textAlign:'left'
+    textAlign:'center',
+    marginStart:ScaleFont(-20)
   },
   scrollView: {
     flex: 1,

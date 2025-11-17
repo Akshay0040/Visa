@@ -10,7 +10,7 @@ import {
   FlatList,
   I18nManager,
 } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { Animated, Dimensions } from 'react-native';
@@ -53,6 +53,8 @@ import { storeUserData, getUserData } from '../../utils/onBoardStorage';
 import ApiService from '../../services/ApiService';
 import SearchBarSkeleton from '../skeletons/SearchBarSkeleton';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../navigations/AppNavigator';
 
 const NationalityWidget: React.FC = () => {
   const panResponder = useRef(
@@ -87,6 +89,9 @@ const NationalityWidget: React.FC = () => {
   const [apiCountries, setApiCountries] = useState<ApiCountry[]>([]);
   const [countriesLoading, setCountriesLoading] = useState(false);
   const [apiError, setApiError] = useState<boolean>(false);
+  const [continentName, setContinentName] = useState<string>("");
+  const latestFetchId = useRef(0);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const getFlagUrl = (countryId: string) =>
     `https://flagcdn.com/w80/${countryId.toLowerCase()}.png`;
@@ -114,10 +119,13 @@ const NationalityWidget: React.FC = () => {
 
   // ✅ FIXED: Map API response fields correctly (lowercase)
   const fetchCountriesByContinent = async (continentName: string) => {
+    const fetchId = ++latestFetchId.current;
     setCountriesLoading(true);
     setApiError(false);
     try {
       const apiContinentName = getApiContinentName(continentName);
+      console.log("##Values",apiContinentName)
+      setContinentName(apiContinentName)
       const isoCode = selectedNationality?.id;
 
       if (!isoCode) {
@@ -132,7 +140,10 @@ const NationalityWidget: React.FC = () => {
         'GET',
       );
 
-
+      if (fetchId !== latestFetchId.current) {
+        // This response is outdated, so ignore it
+        return;
+      }
       // ✅ FIXED: Check for 'response' (lowercase) instead of 'Response'
       if (result?.response && Array.isArray(result.response)) {
         const mappedCountries: ApiCountry[] = result.response.map(
@@ -158,10 +169,13 @@ const NationalityWidget: React.FC = () => {
         setApiError(false);
       }
     } catch (error) {
+      if (fetchId !== latestFetchId.current) return;
       setApiCountries([]);
       setApiError(true);
     } finally {
-      setCountriesLoading(false);
+      if (fetchId === latestFetchId.current) {
+        setCountriesLoading(false);
+      }
     }
   };
 
@@ -199,15 +213,24 @@ const NationalityWidget: React.FC = () => {
       } else {
         await storeUserData(country, country);
       }
-
     } catch (error) {
     } finally {
       setIsDropdownVisible(false);
     }
   };
 
-  const handleCountrySelect = (country: Country) => {
+  const handleCountrySelect = (country: Country) => { };
+  const handleViewAll = () => {
+    navigation.navigate("NationalityFullView", {
+      continentName: continentName,
+      isoCode: selectedNationality?.id
+    });
+
+    setShowAllCountries(!showAllCountries)
+
+
   };
+
 
   const modalCountries = dropdownCountries.map(c => ({
     name: c.nationality || '',
@@ -257,7 +280,7 @@ const NationalityWidget: React.FC = () => {
   // Manual continent list - no need for mock data
   useEffect(() => {
     const manualContinents: Continent[] = [
-       { id: 'asia', name: t('asia'), englishName: 'Asia', countries: [] },
+      { id: 'asia', name: t('asia'), englishName: 'Asia', countries: [] },
       {
         id: 'north-america',
         name: t('north_america'),
@@ -271,7 +294,7 @@ const NationalityWidget: React.FC = () => {
         countries: [],
       },
       { id: 'europe', name: t('europe'), englishName: 'Europe', countries: [] },
-     
+
       { id: 'africa', name: t('africa'), englishName: 'Africa', countries: [] },
       {
         id: 'oceania',
@@ -337,7 +360,7 @@ const NationalityWidget: React.FC = () => {
               name: match.nationality || match.name || '',
             });
           }
-        } catch {}
+        } catch { }
       })();
       return () => {
         isActive = false;
@@ -366,7 +389,7 @@ const NationalityWidget: React.FC = () => {
             });
           }
         }
-      } catch {}
+      } catch { }
     }, 1500);
     return () => {
       isMounted = false;
@@ -377,13 +400,13 @@ const NationalityWidget: React.FC = () => {
   useEffect(() => {
     try {
       flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
-    } catch (e) {
-    }
+    } catch (e) { }
   }, [selectedContinentIndex]);
 
   useEffect(() => {
     if (selectedContinent?.englishName && selectedNationality?.id) {
       setShowAllCountries(false);
+      setApiError(false);
       fetchCountriesByContinent(selectedContinent.englishName);
     }
   }, [
@@ -440,6 +463,22 @@ const NationalityWidget: React.FC = () => {
 
             <View style={styles.countriesAbsolute}>{renderCountries()}</View>
 
+            {/* Show All button when there are more than 2 countries */}
+            {apiCountries.length > 5 && !countriesLoading && !apiError && (
+              <View style={styles.showAllButtonAbsolute}>
+                <TouchableOpacity
+                  onPress={() =>
+                    handleViewAll()
+                  }
+                  style={styles.showAllButtonContainer}
+                >
+                  <Text style={styles.showAllText}>
+                    {showAllCountries ? t('see_all') : t('see_all')}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
             <View style={styles.continentHeader}>
               <TouchableOpacity
                 onPress={handlePrevContinent}
@@ -447,7 +486,10 @@ const NationalityWidget: React.FC = () => {
               >
                 <Image
                   source={require('../../assets/left_arrow.png')}
-                  style={[styles.arrow, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+                  style={[
+                    styles.arrow,
+                    I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+                  ]}
                 />
               </TouchableOpacity>
 
@@ -463,7 +505,10 @@ const NationalityWidget: React.FC = () => {
               >
                 <Image
                   source={require('../../assets/right_arrow.png')}
-                  style={[styles.arrow, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+                  style={[
+                    styles.arrow,
+                    I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+                  ]}
                 />
               </TouchableOpacity>
             </View>
@@ -504,9 +549,7 @@ const NationalityWidget: React.FC = () => {
       return (
         <View style={styles.errorBannerContainer}>
           <View style={styles.errorBanner}>
-            <Text style={styles.errorBannerText}>
-              {t('no_results_found')}
-            </Text>
+            <Text style={styles.errorBannerText}>{t('no_results_found')}</Text>
           </View>
         </View>
       );
@@ -516,7 +559,7 @@ const NationalityWidget: React.FC = () => {
       apiCountries.length > 0
         ? showAllCountries
           ? apiCountries
-          : apiCountries.slice(0, 4)
+          : apiCountries.slice(0, 2)
         : [];
 
     // Empty State: No visas found
@@ -574,9 +617,10 @@ const NationalityWidget: React.FC = () => {
             });
 
             // ✅ Store image source once to avoid repetition
-            const imageSource = (item as ApiCountry).images &&
-              (item as ApiCountry).images!.length > 0 &&
-              (item as ApiCountry).images![0]?.filename
+            const imageSource =
+              (item as ApiCountry).images &&
+                (item as ApiCountry).images!.length > 0 &&
+                (item as ApiCountry).images![0]?.filename
                 ? { uri: (item as ApiCountry).images![0]!.filename }
                 : require('../../assets/sample_country_img.jpg');
 
@@ -593,10 +637,7 @@ const NationalityWidget: React.FC = () => {
                   <TouchableOpacity onPress={() => handleCountrySelect(item)}>
                     <View style={styles.countryImageWrapper}>
                       {/* ✅ Single image source used */}
-                      <Image
-                        source={imageSource}
-                        style={styles.countryImage}
-                      />
+                      <Image source={imageSource} style={styles.countryImage} />
                       {/* Light grey overlay on top of image, behind text - Only show when centered */}
                       <Animated.View
                         style={[
@@ -621,7 +662,11 @@ const NationalityWidget: React.FC = () => {
                       </Animated.View>
                       {/* Gradient overlay at the bottom */}
                       <LinearGradient
-                        colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.5)', 'rgba(0,0,0,0.7)']}
+                        colors={[
+                          'rgba(0,0,0,0)',
+                          'rgba(0,0,0,0.5)',
+                          'rgba(0,0,0,0.7)',
+                        ]}
                         locations={[0, 0.4878, 1]}
                         style={styles.gradientOverlay}
                       >
@@ -685,7 +730,7 @@ const NationalityWidget: React.FC = () => {
       if (scrollViewRef?.current?.scrollToOffset) {
         scrollViewRef.current.scrollToOffset({ offset: 0, animated: false });
       }
-    } catch {}
+    } catch { }
   }, [selectedContinentIndex]);
 
   return (
@@ -788,7 +833,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
     color: '#000',
-     textAlign:'left'
+    textAlign: 'left',
   },
   continentOuter: {
     alignItems: 'center',
@@ -796,7 +841,7 @@ const styles = StyleSheet.create({
   },
   continentStage: {
     width: ScaleFont(380),
-    height: ScaleFont(290),
+    height: ScaleFont(310),
     position: 'relative',
   },
   fullSize: {
@@ -809,6 +854,15 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     alignItems: 'center',
+  },
+  showAllButtonAbsolute: {
+    position: 'absolute',
+    top: ScaleFont(260),
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 10,
   },
   continentHeader: {
     position: 'absolute',
@@ -944,6 +998,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(14),
     color: '#fff',
     fontFamily: Fonts.PoppinsMedium,
+    paddingHorizontal: ScaleFont(10)
   },
   price: {
     color: '#fff',
@@ -965,6 +1020,14 @@ const styles = StyleSheet.create({
     marginTop: ScaleFont(5),
     paddingHorizontal: ScaleFont(20),
     alignSelf: 'flex-end',
+  },
+  showAllButtonContainer: {
+    paddingVertical: ScaleFont(15),
+    paddingHorizontal: ScaleFont(20),
+    alignItems: 'center',
+    justifyContent: 'center',
+
+
   },
   showAllText: {
     color: '#003669',

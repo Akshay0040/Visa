@@ -65,7 +65,6 @@ const ApplicationScreen: React.FC = () => {
   const [isLogin, setIsLogin] = useState(false);
   const [cameFromLogin, setCameFromLogin] = useState(false);
 
-
   // Form data for dynamic fields
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [screenFormData, setScreenFormData] = useState<
