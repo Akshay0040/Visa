@@ -144,7 +144,6 @@ const VisaSelectionModal: React.FC<Props> = ({
     Record<string, string>
   >({});
   const [loading, setLoading] = useState(false);
-  const [fetchingOptions, setFetchingOptions] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showInfo, setShowInfo] = useState<string | null>(null);
   const [infoButtonPositions, setInfoButtonPositions] = useState<
@@ -154,7 +153,6 @@ const VisaSelectionModal: React.FC<Props> = ({
   const [previewVisa, setPreviewVisa] = useState<VisaDetails>(currentVisa);
   const [visaCategories, setVisaCategories] = useState<VisaCategory[]>([]);
   const [allSkuData, setAllSkuData] = useState<SkuResponse[]>([]);
-  const [selectedSkuCode, setSelectedSkuCode] = useState<string>('');
   const [availableOptions, setAvailableOptions] = useState<Set<string>>(
     new Set(),
   );
@@ -178,64 +176,6 @@ const VisaSelectionModal: React.FC<Props> = ({
     return `${t('get_date')} ${day} ${month} ${year}`;
   };
 
-  // Build SKU code from selections - find exact match or construct
-  const buildSkuCode = (selections: Record<string, string>): string => {
-    // First try to find exact matching SKU from all data
-    const matchingSku = allSkuData.find(sku => {
-      return (
-        sku.purposeCode === selections.purpose &&
-        sku.stayDuration === selections.duration &&
-        sku.entryType === selections.entry &&
-        sku.validity === selections.validity &&
-        sku.stayWindow === selections.window
-      );
-    });
-
-    if (matchingSku) {
-      return matchingSku.code;
-    }
-
-    // If no exact match, try partial matches to find closest SKU
-    const partialMatch = allSkuData.find(sku => {
-      return (
-        sku.purposeCode === selections.purpose &&
-        sku.stayDuration === selections.duration &&
-        sku.entryType === selections.entry
-      );
-    });
-
-    if (partialMatch) {
-      return partialMatch.code;
-    }
-
-    // Fallback: construct SKU code (though this shouldn't happen with proper data)
-    const purposeMap: Record<string, string> = {
-      'Tourist Visa': 'TOUR',
-      'Business Visa': 'BUSI',
-      'Medical Visa': 'MEDI',
-      'Transit Visa': 'TRAN',
-      'Student Visa': 'STUDT',
-    };
-
-    const entryMap: Record<string, string> = {
-      'Single Entry': 'SINGL',
-      'Multiple Entry': 'MULTI',
-    };
-
-    const durationMap: Record<string, string> = {
-      '14 Days': '14D',
-      '30 Days': '30D',
-      '90 Days': '90D',
-      '180 Days': '180D',
-    };
-
-    const purpose = purposeMap[selections.purpose] || 'TOUR';
-    const duration = durationMap[selections.duration] || '30D';
-    const entry = entryMap[selections.entry] || 'SINGL';
-
-    return `${isoCode2}_${purpose}_${duration}_${entry}_003`;
-  };
-
   const hasSelectionChanged = (): boolean => {
     const initial = initialSelectionsRef.current;
     const current = selectedOptions;
@@ -251,6 +191,22 @@ const VisaSelectionModal: React.FC<Props> = ({
       'window',
     ];
     return keys.some(key => current[key] !== initial[key]);
+  };
+
+  const formatPurpose = (p: string) => p.replace(/\s*Visa\s*$/i, '').trim();
+  const formatDuration = (d: string) => {
+    const m = d.match(/^(\d+)\s*Days?$/i);
+    return m ? `${m[1]} days stay` : d;
+  };
+  const formatEntry = (e: string) =>
+    e.replace(/\s*Entry\s*$/i, '').trim() + ' entry';
+  const formatValidity = (v: string) => {
+    const m = v.match(/^(\d+)\s*Days?/i);
+    return m ? `${m[1]} days` : v;
+  };
+  const formatStayWindow = (w: string) => {
+    const m = w.match(/^(\d+)\s*Days?$/i);
+    return m ? `${m[1]} days within 180 days (rolling)` : w;
   };
 
   // Fetch initial visa selection data - UPDATED
@@ -289,20 +245,24 @@ const VisaSelectionModal: React.FC<Props> = ({
           validity: primarySku.validity,
           entry: primarySku.entryType,
           window: primarySku.stayWindow,
+          mode: primarySku.mode,
         };
 
         setSelectedOptions(initialSelections);
         initialSelectionsRef.current = initialSelections;
-        setSelectedSkuCode(primarySku.code);
 
         // Update preview visa
         const visaDetails: VisaDetails = {
           price: `₹${primarySku.skuPricing}`,
-          visaType: `${primarySku.purposeCode} ${primarySku.mode} • ${primarySku.stayDuration} • ${primarySku.entryType}`,
+          visaType: `${formatPurpose(primarySku.purposeCode)} ${
+            primarySku.mode
+          } • ${formatDuration(primarySku.stayDuration)} • ${formatEntry(
+            primarySku.entryType,
+          )}`,
           getDate: formatDeliveryDate(primarySku.deliveryDate),
-          validity: primarySku.validity,
+          validity: formatValidity(primarySku.validity),
           processingTime: '3 days',
-          stayValidity: primarySku.stayWindow,
+          stayValidity: formatStayWindow(primarySku.stayWindow),
           skuCode: primarySku.code,
           mode: primarySku.mode,
         };
@@ -320,7 +280,6 @@ const VisaSelectionModal: React.FC<Props> = ({
         };
         setSelectedOptions(fallbackSelections);
         initialSelectionsRef.current = fallbackSelections;
-        setSelectedSkuCode(fallbackSku.code);
         // ... update preview as needed
       } else {
         // No SKUs at all
@@ -442,98 +401,6 @@ const VisaSelectionModal: React.FC<Props> = ({
     setVisaCategories(categories);
   };
 
-  // Fetch visa by SKU code - CORRECTED
-  const fetchVisaBySku = async (skuCode: string) => {
-    try {
-      const response = await ApiService.request<{
-        context: any;
-        response: SkuResponse[];
-        error: any;
-      }>(`v1/sku/visaselectionbycode?skucode=${skuCode}`, {}, 'GET', true);
-
-      if (response.error) {
-        throw new Error(
-          response.error.message || 'Failed to fetch visa details',
-        );
-      }
-
-      // Filter only ACTIVE status SKUs
-      const activeSkus = response.response.filter(
-        sku => sku.status === 'ACTIVE',
-      );
-
-      // Find primary SKU if exists
-      const primarySku = activeSkus.find(sku => sku.isPrimary);
-
-      // If primary SKU exists, auto-select its options
-      if (primarySku) {
-        const autoSelections = {
-          purpose: primarySku.purposeCode,
-          duration: primarySku.stayDuration,
-          validity: primarySku.validity,
-          entry: primarySku.entryType,
-          window: primarySku.stayWindow,
-        };
-        setSelectedOptions(autoSelections);
-        setSelectedSkuCode(primarySku.code);
-      }
-
-      // Update available options based on the selected purposeCode
-      const selectedPurpose =
-        primarySku?.purposeCode || activeSkus[0]?.purposeCode;
-
-      const newAvailableOptions = new Set<string>();
-
-      // Add options from SKUs that match the selected purposeCode
-      if (selectedPurpose) {
-        const purposeSpecificSkus = allSkuData.filter(
-          sku => sku.purposeCode === selectedPurpose && sku.status === 'ACTIVE',
-        );
-
-        purposeSpecificSkus.forEach(sku => {
-          newAvailableOptions.add(sku.purposeCode);
-          newAvailableOptions.add(sku.stayDuration);
-          newAvailableOptions.add(sku.validity);
-          newAvailableOptions.add(sku.entryType);
-          newAvailableOptions.add(sku.stayWindow);
-        });
-      }
-
-      // If no options were found for the selected purpose, fallback to all active options
-      if (newAvailableOptions.size === 0) {
-        activeSkus.forEach(sku => {
-          newAvailableOptions.add(sku.purposeCode);
-          newAvailableOptions.add(sku.stayDuration);
-          newAvailableOptions.add(sku.validity);
-          newAvailableOptions.add(sku.entryType);
-          newAvailableOptions.add(sku.stayWindow);
-        });
-      }
-
-      setAvailableOptions(newAvailableOptions);
-
-      // Update preview with primary SKU or first active SKU
-      const displaySku = primarySku || activeSkus[0];
-
-      if (displaySku) {
-        const visaDetails: VisaDetails = {
-          price: `₹${displaySku.skuPricing}`,
-          visaType: `${displaySku.purposeCode} • ${displaySku.stayDuration} • ${displaySku.entryType}`,
-          getDate: formatDeliveryDate(displaySku.deliveryDate),
-          validity: displaySku.validity,
-          processingTime: '3 days',
-          stayValidity: displaySku.stayWindow,
-          skuCode: displaySku.code,
-          mode: displaySku.mode,
-        };
-
-        setPreviewVisa(visaDetails);
-      }
-    } catch (err: any) {
-      console.error('Error fetching visa by SKU:', err);
-    }
-  };
-
   // Handle option selection
   const handleOptionSelect = (categoryId: string, optionValue: string) => {
     if (categoryId === 'purpose') {
@@ -564,21 +431,23 @@ const VisaSelectionModal: React.FC<Props> = ({
           window: minPricingSku.stayWindow,
         };
         setSelectedOptions(cheapestSelections);
-        setSelectedSkuCode(minPricingSku.code);
         setPreviewVisa({
           price: `₹${minPricingSku.skuPricing}`,
-          visaType: `${minPricingSku.purposeCode} • ${minPricingSku.stayDuration} • ${minPricingSku.entryType}`,
+          visaType: `${formatPurpose(minPricingSku.purposeCode)} ${
+            minPricingSku.mode
+          } • ${formatDuration(minPricingSku.stayDuration)} • ${formatEntry(
+            minPricingSku.entryType,
+          )}`,
           getDate: formatDeliveryDate(minPricingSku.deliveryDate),
-          validity: minPricingSku.validity,
+          validity: formatValidity(minPricingSku.validity),
           processingTime: '3 days',
-          stayValidity: minPricingSku.stayWindow,
+          stayValidity: formatStayWindow(minPricingSku.stayWindow),
           skuCode: minPricingSku.code,
           mode: minPricingSku.mode,
         });
         return;
       } else {
         setSelectedOptions({ purpose: optionValue });
-        setSelectedSkuCode('');
         setPreviewVisa({
           price: '₹--',
           visaType: `${optionValue} • Select options`,
@@ -623,15 +492,18 @@ const VisaSelectionModal: React.FC<Props> = ({
         window: minPricingSku.stayWindow,
       };
       setSelectedOptions(newSelections);
-      setSelectedSkuCode(minPricingSku.code);
 
       setPreviewVisa({
         price: `₹${minPricingSku.skuPricing}`,
-        visaType: `${minPricingSku.purposeCode} • ${minPricingSku.stayDuration} • ${minPricingSku.entryType}`,
+        visaType: `${formatPurpose(minPricingSku.purposeCode)} ${
+          minPricingSku.mode
+        } • ${formatDuration(minPricingSku.stayDuration)} • ${formatEntry(
+          minPricingSku.entryType,
+        )}`,
         getDate: formatDeliveryDate(minPricingSku.deliveryDate),
-        validity: minPricingSku.validity,
+        validity: formatValidity(minPricingSku.validity),
         processingTime: '3 days',
-        stayValidity: minPricingSku.stayWindow,
+        stayValidity: formatStayWindow(minPricingSku.stayWindow),
         skuCode: minPricingSku.code,
         mode: minPricingSku.mode,
       });
@@ -673,8 +545,6 @@ const VisaSelectionModal: React.FC<Props> = ({
     setToastVisible(true);
     setToastMessage(t('requirements_updated_toast'));
   };
-
-  const isContinueEnabled = !loading && hasSelectionChanged();
 
   const handleRetry = () => {
     setError(null);
@@ -767,7 +637,26 @@ const VisaSelectionModal: React.FC<Props> = ({
                   option.disabled && styles.disabledOptionText,
                 ]}
               >
-                {option.label}
+                {(() => {
+                  const label = option.label;
+                  if (category.id === 'purpose') {
+                    return label.replace(/\s*Visa\s*$/i, '').trim();
+                  } else if (category.id === 'duration') {
+                    const match = label.match(/^(\d+)\s*Days?$/i);
+                    return match ? `Up to ${match[1]} days` : label;
+                  } else if (category.id === 'validity') {
+                    const match = label.match(/^(\d+)\s*Days?/i);
+                    return match ? `${match[1]} days` : label;
+                  } else if (category.id === 'entry') {
+                    return label.replace(/\s*Entry\s*$/i, '').trim();
+                  } else if (category.id === 'window') {
+                    const match = label.match(/^(\d+)\s*Days?\s*Window$/i);
+                    return match
+                      ? `${match[1]} days within 180 days (rolling)`
+                      : label;
+                  }
+                  return label;
+                })()}
               </Text>
             </TouchableOpacity>
           ))}
@@ -834,7 +723,7 @@ const VisaSelectionModal: React.FC<Props> = ({
                 </View>
                 <View style={styles.validityBadge}>
                   <Text style={styles.validityText}>
-                    {previewVisa.validity}
+                    {t('visa_validity')}: {previewVisa.validity}
                   </Text>
                 </View>
               </View>

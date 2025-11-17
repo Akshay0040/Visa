@@ -20,6 +20,7 @@ import FooterSection from '../components/homescreen/FooterSection';
 import type { FooterData } from '../services/visaInfoService';
 import { useLocalizedUserData } from '../hooks/useLocalizedUserData';
 import { useTranslation } from 'react-i18next';
+import LinearGradient from 'react-native-linear-gradient';
 
 type AccountScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -50,8 +51,7 @@ const AccountScreen: React.FC = () => {
     try {
       const localData = await import('../data/visaInfo.json');
       setFooterData(localData.default.footer);
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   const loadAccountData = async () => {
@@ -72,8 +72,7 @@ const AccountScreen: React.FC = () => {
     //     mode: "registration",
     //     inputType: 'phoneOrEmail',
     //   });
-     navigation.navigate('LoginMainScreen');
-
+    navigation.navigate('LoginMainScreen');
   };
 
   const handleLogin = () => {
@@ -87,6 +86,11 @@ const AccountScreen: React.FC = () => {
 
   const handleMenuItemPress = (item: MenuItem) => {
     // Handle navigation for each menu item
+    if (item.id === 'my-documents') {
+      navigation.navigate('MyDocuments');
+    } else if (item.id === 'wishlist') {
+      navigation.navigate('Wishlist');
+    }
   };
 
   const getIconSource = (itemId: string) => {
@@ -94,9 +98,9 @@ const AccountScreen: React.FC = () => {
       'nationality-residency': require('../assets/user.png'),
       'my-applications': require('../assets/edit_action.png'),
       'my-documents': require('../assets/document.png'),
-      'wishlist': require('../assets/wishlist.png'),
-      'language': require('../assets/program_algorithm.png'),
-      'notifications': require('../assets/notification.png'),
+      wishlist: require('../assets/wishlist.png'),
+      language: require('../assets/program_algorithm.png'),
+      notifications: require('../assets/notification.png'),
       'contact-us': require('../assets/question.png'),
     };
 
@@ -115,7 +119,7 @@ const AccountScreen: React.FC = () => {
                 resizeMode="cover"
               />
               <Text style={styles.nationalityResidencyText}>
-                {nationality.nationality || nationality.name} {t("passport")}
+                {nationality.nationality || nationality.name} {t('passport')}
               </Text>
             </View>
           )}
@@ -130,7 +134,7 @@ const AccountScreen: React.FC = () => {
                 resizeMode="cover"
               />
               <Text style={styles.nationalityResidencyText}>
-                {residency.residency || residency.name} {t("resident")}
+                {residency.residency || residency.name} {t('resident')}
               </Text>
             </View>
           )}
@@ -157,21 +161,25 @@ const AccountScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+      <LinearGradient
+        colors={['#E6F2FF', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        style={styles.topShadow}
+      />
       <StatusBar barStyle="dark-content" />
 
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-        >
+        <TouchableOpacity onPress={() => navigation.goBack()}>
           <Image
             source={require('../assets/back_arrow.png')}
             // style={styles.backIcon}
-            style={[styles.backIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
-
+            style={[
+              styles.backIcon,
+              I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+            ]}
           />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t("account_title")}</Text>
+        <Text style={styles.headerTitle}>{t('account_title')}</Text>
       </View>
 
       <ScrollView
@@ -210,7 +218,7 @@ const AccountScreen: React.FC = () => {
                 style={styles.editProfileButton}
                 onPress={handleEditProfile}
               >
-                <Text style={styles.editProfileText}>{t("edit_profile")}</Text>
+                <Text style={styles.editProfileText}>{t('edit_profile')}</Text>
               </TouchableOpacity>
             </View>
 
@@ -240,11 +248,14 @@ const AccountScreen: React.FC = () => {
                       {renderMenuItemSubtitle(item)}
                     </View>
                   </View>
-                  <Image source={require('../assets/right_chevron.png')}
-                  //  style={styles.rightChevron}
-                    style={[styles.rightChevron, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
-                    />
-
+                  <Image
+                    source={require('../assets/right_chevron.png')}
+                    //  style={styles.rightChevron}
+                    style={[
+                      styles.rightChevron,
+                      I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+                    ]}
+                  />
                 </TouchableOpacity>
               ))}
             </View>
@@ -255,7 +266,10 @@ const AccountScreen: React.FC = () => {
             {/* Branding Section */}
             <View style={styles.brandingSection}>
               <View style={styles.brandingTextContainer}>
-                <Image source={require('../assets/search_banner.png')} style={styles.bannerImg} />
+                <Image
+                  source={require('../assets/search_banner.png')}
+                  style={styles.bannerImg}
+                />
               </View>
             </View>
 
@@ -265,14 +279,14 @@ const AccountScreen: React.FC = () => {
                 style={styles.registerButton}
                 onPress={handleRegister}
               >
-                <Text style={styles.registerButtonText}>{t("register")}</Text>
+                <Text style={styles.registerButtonText}>{t('register')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.loginButton}
                 onPress={handleLogin}
                 activeOpacity={0.8}
               >
-                <Text style={styles.loginButtonText}>{t("login")}</Text>
+                <Text style={styles.loginButtonText}>{t('login')}</Text>
               </TouchableOpacity>
             </View>
 
@@ -302,9 +316,14 @@ const AccountScreen: React.FC = () => {
                       {renderMenuItemSubtitle(item)}
                     </View>
                   </View>
-                  <Image source={require('../assets/right_chevron.png')} 
-                  // style={styles.rightChevron} 
-                   style={[styles.rightChevron, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}/>
+                  <Image
+                    source={require('../assets/right_chevron.png')}
+                    // style={styles.rightChevron}
+                    style={[
+                      styles.rightChevron,
+                      I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+                    ]}
+                  />
                 </TouchableOpacity>
               ))}
             </View>
@@ -313,25 +332,33 @@ const AccountScreen: React.FC = () => {
 
         {/* Footer Links */}
         <View style={styles.footerLinks}>
-          <TouchableOpacity
-            style={styles.footerLink}
-          >
-            <Text style={styles.footerLinkText}>{t("big_terms_conditions")}</Text>
-            <Image source={require('../assets/right_chevron.png')} 
-            // style={styles.rightChevron} 
-            style={[styles.rightChevron, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
+          <TouchableOpacity style={styles.footerLink}>
+            <Text style={styles.footerLinkText}>
+              {t('big_terms_conditions')}
+            </Text>
+            <Image
+              source={require('../assets/right_chevron.png')}
+              // style={styles.rightChevron}
+              style={[
+                styles.rightChevron,
+                I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+              ]}
             />
           </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.footerLink}
-          >
-            <Text style={styles.footerLinkText}>{t("big_privacy_policy")}</Text>
-            <Image source={require('../assets/right_chevron.png')}
-            //  style={styles.rightChevron} 
-              style={[styles.rightChevron, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
-             />
+          <TouchableOpacity style={styles.footerLink}>
+            <Text style={styles.footerLinkText}>{t('big_privacy_policy')}</Text>
+            <Image
+              source={require('../assets/right_chevron.png')}
+              //  style={styles.rightChevron}
+              style={[
+                styles.rightChevron,
+                I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+              ]}
+            />
           </TouchableOpacity>
-          <Text style={styles.appVersion}>{t("app_version")} {appVersion}</Text>
+          <Text style={styles.appVersion}>
+            {t('app_version')} {appVersion}
+          </Text>
         </View>
 
         {/* Footer Section */}
@@ -343,7 +370,9 @@ const AccountScreen: React.FC = () => {
           onPress={() => setIsAuthenticated(!isAuthenticated)}
         >
           <Text style={styles.toggleButtonText}>
-            {isAuthenticated ? t("switch_to_guest") : t("switch_to_authenticated")}
+            {isAuthenticated
+              ? t('switch_to_guest')
+              : t('switch_to_authenticated')}
           </Text>
         </TouchableOpacity>
       </ScrollView>
@@ -369,14 +398,16 @@ const styles = StyleSheet.create({
     columnGap: ScaleFont(15),
     paddingHorizontal: ScaleFont(28),
     paddingTop: ScaleFont(35),
+    backgroundColor: 'transparent',
+    zIndex: 2, // header on top of shadow
   },
   headerTitle: {
     flex: 1,
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
-    textAlign:'center',
-    marginStart:ScaleFont(-20)
+    textAlign: 'center',
+    marginStart: ScaleFont(-20),
   },
   scrollView: {
     flex: 1,
@@ -409,7 +440,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     includeFontPadding: false, // removes Android font padding
     textAlignVertical: 'center', // helps vertical centering
-    lineHeight: ScaleFont(36), // fine-tunes visual balance 
+    lineHeight: ScaleFont(36), // fine-tunes visual balance
   },
   userName: {
     fontSize: ScaleFont(18),
@@ -431,7 +462,7 @@ const styles = StyleSheet.create({
   verifiedIcon: {
     width: ScaleFont(14),
     height: ScaleFont(14),
-    resizeMode: 'contain'
+    resizeMode: 'contain',
   },
   editProfileButton: {
     paddingHorizontal: ScaleFont(28),
@@ -439,13 +470,13 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(10),
     borderWidth: ScaleFont(1),
     borderColor: '#EAEAEB',
-    width: "100%",
+    width: '100%',
   },
   editProfileText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
     color: '#0087FA',
-    textAlign: "center"
+    textAlign: 'center',
   },
   // Branding Section (Guest)
   brandingSection: {
@@ -530,8 +561,8 @@ const styles = StyleSheet.create({
     marginBottom: ScaleFont(20),
     overflow: 'hidden',
     borderWidth: ScaleFont(1),
-    borderColor: "#F2F2F8",
-    paddingVertical: ScaleFont(10)
+    borderColor: '#F2F2F8',
+    paddingVertical: ScaleFont(10),
   },
   menuItem: {
     flexDirection: 'row',
@@ -575,13 +606,13 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
     marginBottom: ScaleFont(2),
-    textAlign:'left'
+    textAlign: 'left',
   },
   menuItemSubtitle: {
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
     color: '#9D9FA3',
-    textAlign:'left'
+    textAlign: 'left',
   },
   // Footer Links
   footerLinks: {
@@ -623,16 +654,16 @@ const styles = StyleSheet.create({
   backIcon: {
     width: ScaleFont(20),
     height: ScaleFont(20),
-    resizeMode: "contain"
+    resizeMode: 'contain',
   },
   bannerImg: {
     height: ScaleFont(75),
-    resizeMode: "contain",
+    resizeMode: 'contain',
   },
   rightChevron: {
     width: ScaleFont(10),
     height: ScaleFont(10),
-    resizeMode: "contain",
+    resizeMode: 'contain',
   },
   nationalityResidencyRow: {
     flexDirection: 'row',
@@ -653,5 +684,13 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
     color: '#00366B',
+  },
+  topShadow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: ScaleFont(120), // adjust height of shadow
+    zIndex: 1,
   },
 });
