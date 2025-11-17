@@ -1,0 +1,429 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  ScrollView,
+  StyleSheet,
+  Alert,
+  Platform,
+  Image,
+  I18nManager,
+} from 'react-native';
+import * as DocumentPicker from '@react-native-documents/picker';
+import { ScaleFont } from '../../common/ScaleFonts';
+import { Fonts } from '../../common/Fonts';
+import DocumentInfoNote from '../application/applicationComponents/DocumentInfoNote';
+import { useNavigation } from '@react-navigation/native';
+import LinearGradient from 'react-native-linear-gradient';
+import { useTranslation } from 'react-i18next';
+
+interface Document {
+  id: string;
+  type: string;
+  lastUpdated: string;
+  syncedOffline: boolean;
+}
+
+interface CustomToggleProps {
+  value: boolean;
+  onToggle: (newValue: boolean) => void;
+}
+
+const CustomToggle = ({ value, onToggle }: CustomToggleProps) => {
+  return (
+    <TouchableOpacity
+      activeOpacity={0.8}
+      onPress={() => onToggle(!value)}
+      style={[
+        styles.toggleContainer,
+        { backgroundColor: value ? '#0087FA' : '#BDBFC1' },
+        I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+      ]}
+    >
+      <View
+        style={[
+          styles.toggleCircle,
+          value ? styles.toggleOn : styles.toggleOff,
+        ]}
+      />
+    </TouchableOpacity>
+  );
+};
+
+const MyDocuments = () => {
+  const { t } = useTranslation();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showOfflineOnly, setShowOfflineOnly] = useState(false);
+  const navigation = useNavigation();
+  const [documents, setDocuments] = useState<Document[]>([
+    {
+      id: '1',
+      type: t('document_passport'),
+      lastUpdated: t('jan_10_2025'),
+      syncedOffline: true,
+    },
+    {
+      id: '2',
+      type: t('document_id_1'),
+      lastUpdated: t('jan_10_2025'),
+      syncedOffline: true,
+    },
+    {
+      id: '3',
+      type: t('document_id_2'),
+      lastUpdated: t('jan_10_2025'),
+      syncedOffline: true,
+    },
+  ]);
+
+  const filteredDocuments = documents.filter(doc => {
+    const matchesSearch = doc.type
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase());
+    const matchesOffline = showOfflineOnly ? doc.syncedOffline : true;
+    return matchesSearch && matchesOffline;
+  });
+
+  const handleReplace = async (docId: string) => {
+    try {
+      const result = await DocumentPicker.pick({
+        allowMultiSelection: false,
+        type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
+        copyTo: 'cachesDirectory',
+      });
+
+      if (!result || !result[0]) return;
+
+      const selected = result[0];
+
+      // Validate supported formats
+      const validFormats = [
+        'image/jpeg',
+        'image/png',
+        'image/jpg',
+        'application/pdf',
+      ];
+
+      if (!validFormats.includes(selected.type || '')) {
+        Alert.alert(t('invalid_format'), t('invalid_format_message'));
+        return;
+      }
+
+      // Determine actual file type (same as your DocumentUploadCard)
+      const isPdf =
+        selected.type?.includes('pdf') ||
+        selected.name?.toLowerCase().endsWith('.pdf') ||
+        selected.uri?.toLowerCase().includes('.pdf');
+
+      const uploadedFile = {
+        name: selected.name ?? 'file',
+        uri: selected.uri,
+        type: isPdf ? 'pdf' : 'image',
+      };
+
+      Alert.alert(t('uploading'), t('uploading_message'));
+
+      // Simulate update
+      setTimeout(() => {
+        setDocuments(prevDocs =>
+          prevDocs.map(doc =>
+            doc.id === docId
+              ? {
+                  ...doc,
+                  lastUpdated: new Date().toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  }),
+                }
+              : doc,
+          ),
+        );
+
+        Alert.alert(t('success'), t('document_updated'));
+      }, 1500);
+    } catch (error: any) {
+      if (error?.message?.includes('cancelled')) {
+        return;
+      }
+      Alert.alert(t('error'), t('failed_to_pick'));
+      console.error(error);
+    }
+  };
+
+  const handleDownload = (docType: string) => {
+    Alert.alert(t('download'), `${t('downloading')} ${docType}...`, [
+      {
+        text: t('ok'),
+        onPress: () => console.log(`${docType} download initiated`),
+      },
+    ]);
+  };
+
+  return (
+    <View style={styles.container}>
+      {/* 🔵 ADD TOP SHADOW HERE */}
+      <LinearGradient
+        colors={['#E6F2FF', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        style={styles.topShadow}
+      />
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Image
+            source={require('../../assets/arrow_left.png')}
+            style={[
+              styles.icon,
+              I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+            ]}
+          />
+        </TouchableOpacity>
+        <View style={styles.headerTitleContainer}>
+          <Text style={styles.headerTitle}>{t('my_documents')}</Text>
+        </View>
+      </View>
+
+      {/* Search Bar */}
+      <View style={styles.searchContainer}>
+        <TextInput
+          style={styles.searchInput}
+          placeholder={t('search_document_name')}
+          placeholderTextColor="#B5B5B5"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+        />
+        <Image
+          source={require('../../assets/search.png')}
+          style={styles.searchIcon}
+        />
+      </View>
+
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Info Banner */}
+        <View>
+          <DocumentInfoNote
+            text={t('info_note_text')}
+            icon={require('../../assets/doc_icon.png')}
+            iconSize={14}
+          />
+        </View>
+
+        {/* Offline Toggle */}
+        <View style={styles.offlineToggleContainer}>
+          <Text style={styles.offlineToggleText}>{t('show_only_offline')}</Text>
+          <CustomToggle value={showOfflineOnly} onToggle={setShowOfflineOnly} />
+        </View>
+
+        {/* Document List */}
+        {filteredDocuments.map(doc => (
+          <View key={doc.id} style={styles.documentCard}>
+            <Text style={styles.documentType}>{doc.type}</Text>
+            <Text style={styles.documentDate}>
+              {t('last_updated')}: {doc.lastUpdated}
+            </Text>
+            <View style={styles.syncedContainer}>
+              <Image
+                source={require('../../assets/successToast.png')}
+                style={styles.successIcon}
+              />
+              <Text style={styles.syncedText}>{t('synced_for_offline')}</Text>
+            </View>
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity
+                style={styles.replaceButton}
+                onPress={() => handleReplace(doc.id)}
+              >
+                <Text style={styles.replaceButtonText}>{t('replace')}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.downloadButton}
+                onPress={() => handleDownload(doc.type)}
+              >
+                <Text style={styles.downloadButtonText}>{t('download')}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        ))}
+      </ScrollView>
+    </View>
+  );
+};
+
+export default MyDocuments;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+    paddingHorizontal: ScaleFont(28),
+    paddingVertical: ScaleFont(10),
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingTop: Platform.OS === 'ios' ? ScaleFont(60) : ScaleFont(40),
+    paddingBottom: ScaleFont(16),
+    backgroundColor: 'transparent',
+    zIndex: 2, // header on top of shadow
+  },
+  headerTitleContainer: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: ScaleFont(16),
+    textAlign: 'center',
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#00366B',
+  },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: ScaleFont(20),
+    paddingHorizontal: ScaleFont(12),
+    paddingVertical: ScaleFont(5),
+    borderRadius: ScaleFont(14),
+    borderWidth: ScaleFont(2),
+    borderColor: '#F2F2F8',
+    backgroundColor: 'transparent',
+    zIndex: 2,
+  },
+  searchIcon: {
+    width: ScaleFont(16),
+    height: ScaleFont(16),
+    resizeMode: 'contain',
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: ScaleFont(12),
+    color: '#00366B',
+    fontFamily: Fonts.PoppinsRegular,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  offlineToggleContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginVertical: ScaleFont(12),
+    marginBottom: ScaleFont(18),
+  },
+  offlineToggleText: {
+    fontSize: ScaleFont(14),
+    color: '#00366B',
+    fontFamily: Fonts.PoppinsMedium,
+  },
+  documentCard: {
+    backgroundColor: '#F8F8F8',
+    marginBottom: ScaleFont(20),
+    paddingVertical: ScaleFont(16),
+    paddingHorizontal: ScaleFont(20),
+    borderRadius: ScaleFont(10),
+  },
+  documentType: {
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(14),
+    color: '#00366B',
+    marginBottom: ScaleFont(4),
+  },
+  documentDate: {
+    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(12),
+    color: '#707478',
+    marginBottom: ScaleFont(4),
+  },
+  syncedContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: ScaleFont(8),
+  },
+  syncedText: {
+    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(12),
+    color: '#707478',
+    marginLeft: 6,
+  },
+  buttonContainer: {
+    flexDirection: 'row',
+    gap: ScaleFont(14),
+  },
+  replaceButton: {
+    flex: 1,
+    paddingVertical: ScaleFont(8),
+    borderRadius: ScaleFont(6),
+    borderWidth: ScaleFont(1),
+    borderColor: '#BDBFC1',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderStartEndRadius: ScaleFont(10),
+    borderEndEndRadius: ScaleFont(10),
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: '#BDBFC1',
+  },
+  replaceButtonText: {
+    fontSize: ScaleFont(10),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#00366B',
+  },
+  downloadButton: {
+    flex: 1,
+    paddingVertical: ScaleFont(8),
+    borderRadius: ScaleFont(6),
+    backgroundColor: '#0087FA',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderStartEndRadius: ScaleFont(10),
+    borderEndEndRadius: ScaleFont(10),
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: '#0868cfff',
+  },
+  downloadButtonText: {
+    fontSize: ScaleFont(10),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#FFFFFF',
+  },
+  icon: {
+    width: ScaleFont(24),
+    height: ScaleFont(24),
+    resizeMode: 'contain',
+  },
+  successIcon: {
+    width: ScaleFont(12),
+    height: ScaleFont(12),
+    resizeMode: 'contain',
+  },
+  topShadow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: ScaleFont(120), // adjust height of shadow
+    zIndex: 1,
+  },
+  toggleContainer: {
+    width: ScaleFont(40),
+    height: ScaleFont(20),
+    borderRadius: ScaleFont(30),
+    justifyContent: 'center',
+  },
+  toggleCircle: {
+    width: ScaleFont(16),
+    height: ScaleFont(16),
+    borderRadius: ScaleFont(20),
+    backgroundColor: '#FFFFFF',
+    position: 'absolute',
+  },
+  toggleOff: {
+    left: ScaleFont(2),
+  },
+  toggleOn: {
+    right: ScaleFont(2),
+  },
+});
