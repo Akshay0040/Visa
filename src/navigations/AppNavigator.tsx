@@ -23,6 +23,7 @@ import RequestCallbackScreen from '../screens/RequestCallbackScreen';
 import NationalityFullView from '../components/homescreen/NationalityFullView';
 import MyDocuments from '../components/accountscreen/MyDocuments';
 import Wishlist from '../components/accountscreen/Wishlist';
+import Language from '../components/accountscreen/Language';
 
 export type RootStackParamList = {
   OnBoarding: undefined;
@@ -65,6 +66,7 @@ export type RootStackParamList = {
   NationalityFullView: { continentName: string; isoCode: string };
   MyDocuments: undefined;
   Wishlist: undefined;
+  Language: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -139,6 +141,7 @@ const AppNavigator = () => {
         />
         <Stack.Screen name="MyDocuments" component={MyDocuments} />
         <Stack.Screen name="Wishlist" component={Wishlist} />
+        <Stack.Screen name="Language" component={Language} />
       </Stack.Navigator>
     </NavigationContainer>
   );

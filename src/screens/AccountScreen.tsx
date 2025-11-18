@@ -90,6 +90,8 @@ const AccountScreen: React.FC = () => {
       navigation.navigate('MyDocuments');
     } else if (item.id === 'wishlist') {
       navigation.navigate('Wishlist');
+    } else if (item.id === 'language') {
+      navigation.navigate('Language');
     }
   };
 
