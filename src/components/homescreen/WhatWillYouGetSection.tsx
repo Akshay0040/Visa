@@ -6,7 +6,7 @@ import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { useTranslation } from 'react-i18next';
 import ImageViewer from 'react-native-image-zoom-viewer';
-import ApiService from '../../services/ApiService';
+import ApiService, { ENTITY_ID } from '../../services/ApiService';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -64,7 +64,7 @@ const WhatWillYouGetSection: React.FC<Props> = ({ code }) => {
         setError(null);
 
         const response = await ApiService.request<VisaStepsResponse>(
-          `meta/visasteps?EntityId=68df7149872198361965b962&IsoCode2=${code}`,
+          `meta/visasteps?entityId=${ENTITY_ID}&IsoCode2=${code}`,
           {},
           'GET'
         );

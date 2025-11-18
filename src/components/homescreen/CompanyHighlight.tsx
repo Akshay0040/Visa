@@ -14,7 +14,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
-import ApiService from '../../services/ApiService'; // 👈 adjust path if needed
+import ApiService, { ENTITY_ID } from '../../services/ApiService'; // 👈 adjust path if needed
 import CompanyHighlightSkeleton from '../skeletons/CompanyHighlightSkeleton';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
@@ -33,7 +33,7 @@ const CompanyHighlight = () => {
       // Get current API language from AsyncStorage
       const apiLanguage = await AsyncStorage.getItem('apiLanguage') || 'en-US';
       const response = await ApiService.request<any>(
-        'meta/companyhighlights?EntityId=68df7149872198361965b962',
+        'meta/companyhighlights?entityId='+ENTITY_ID,
         {},
         'GET',
       );

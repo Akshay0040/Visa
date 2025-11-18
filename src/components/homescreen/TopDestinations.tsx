@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
-import ApiService from '../../services/ApiService';
+import ApiService, { ENTITY_ID } from '../../services/ApiService';
 import TopDestinationsSkeleton from '../skeletons/TopDestinationsSkeleton';
 import { useTranslation } from 'react-i18next';
 import TopDestinationCardSkeleton from '../skeletons/TopDestinationCardSkeleton';
@@ -109,7 +109,7 @@ const TopDestinations = () => {
     try {
       setLoading(true);
       const topdestinations: any = await ApiService.request(
-        `v1/destination/topdestinations?entityId=68df7149872198361965b962&count=10`,
+        `v1/destination/topdestinations?entityId=${ENTITY_ID}&count=10`,
         '',
         'GET',
       );

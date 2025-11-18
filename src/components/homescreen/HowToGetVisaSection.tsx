@@ -5,7 +5,7 @@ import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
-import ApiService from '../../services/ApiService'; // ✅ Use your API service
+import ApiService, { ENTITY_ID } from '../../services/ApiService'; // ✅ Use your API service
 import HowToGetVisaSectionSkeleton from '../skeletons/HowToGetVisaSectionSkeleton';
 
 type StepItem = {
@@ -52,7 +52,7 @@ const HowToGetVisaSection: React.FC<Props> = ({
         setLoading(true);
         setError(null);
 
-        const endpoint = `meta/visasteps?EntityId=68df7149872198361965b962&IsoCode2=${code}`;
+        const endpoint = `meta/visasteps?entityId=${ENTITY_ID}&IsoCode2=${code}`;
         const response = await ApiService.request<any>(endpoint, {}, 'GET');
 
         if (

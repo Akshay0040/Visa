@@ -50,7 +50,7 @@ import CountrySelectorModal, {
   Country as ModalCountry,
 } from '../../common/CountrySelectorModal';
 import { storeUserData, getUserData } from '../../utils/onBoardStorage';
-import ApiService from '../../services/ApiService';
+import ApiService, { ENTITY_ID } from '../../services/ApiService';
 import SearchBarSkeleton from '../skeletons/SearchBarSkeleton';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -135,7 +135,7 @@ const NationalityWidget: React.FC = () => {
       }
 
       const result: any = await ApiService.request(
-        `countries/destinations?entityId=68df7149872198361965b962&continent=${apiContinentName}&isoCode2=${isoCode}`,
+        `countries/destinations?entityId=${ENTITY_ID}&continent=${apiContinentName}&isoCode2=${isoCode}`,
         '',
         'GET',
       );

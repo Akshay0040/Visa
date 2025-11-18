@@ -19,7 +19,7 @@ import { Fonts } from '../common/Fonts';
 import { ScaleFont } from '../common/ScaleFonts';
 import type { RootStackParamList } from "../navigations/AppNavigator";
 import { useTranslation } from "react-i18next";
-import ApiService from "../services/ApiService";
+import ApiService, { ENTITY_ID } from "../services/ApiService";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 
 const TravelDateScreen = () => {
@@ -94,7 +94,7 @@ const TravelDateScreen = () => {
                 //     "GET",
                 // );
                 const result: any = await ApiService.request(
-                    `v1/sku/skubytraveldate?travelDate=${formattedApiDate}&entityId=68df7149872198361965b962`,
+                    `v1/sku/skubytraveldate?travelDate=${formattedApiDate}&entityId=${ENTITY_ID}`,
                     "",
                     "GET",
                 );

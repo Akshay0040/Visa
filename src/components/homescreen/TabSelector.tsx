@@ -320,13 +320,14 @@ export default function TabSelector() {
       {active === 'destination' && (
         <>
           <Card style={styles.dateFieldCard}>
-            <View style={styles.dateFieldRow}>
-              {/* <Text style={styles.dateFieldPlaceholder}> */}
-              <TouchableOpacity
+             <TouchableOpacity
                 style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}
                 onPress={() => setShowDestinationModal(true)}
                 activeOpacity={0.8}
               >
+            <View style={styles.dateFieldRow}>
+              {/* <Text style={styles.dateFieldPlaceholder}> */}
+             
                 <Text style={styles.dateFieldPlaceholder} numberOfLines={1}>
                   {t('search_by_country_or_city')}
                 </Text>
@@ -334,9 +335,8 @@ export default function TabSelector() {
                   source={require('../../assets/search.png')}
                   style={styles.searchIcon}
                 />
-              </TouchableOpacity>
-
             </View>
+              </TouchableOpacity>
           </Card>
 
           {/* ✅ Integrated with countries.response */}
@@ -679,12 +679,14 @@ const styles = StyleSheet.create({
     borderColor: '#F2F2F8',
   },
   dateFieldRow: {
+    flex:1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: ScaleFont(12),
     paddingHorizontal: ScaleFont(14),
     minHeight: ScaleFont(40),
+    // backgroundColor:'red'
   },
   dateFieldPlaceholder: {
     color: '#B5B5B5',

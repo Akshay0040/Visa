@@ -7,6 +7,8 @@ const API_BASE_URL = "https://jettvisa.dev.api.musafirbiz.com/api/";
 // const API_BASE_URL = "https://jettvisa.qa.api.musafirbiz.com/api/";
 //UAT
 // const API_BASE_URL = "https://jettvisa.uat.api.musafirbiz.com/api/";
+export const ENTITY_ID = "690d9de767ed2fd1dad34243";
+
 
 /**
  * SECURITY NOTE: TLS Pinning for Production

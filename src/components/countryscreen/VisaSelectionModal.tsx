@@ -15,7 +15,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import ApiService from '../../services/ApiService';
+import ApiService, { ENTITY_ID } from '../../services/ApiService';
 
 interface VisaOption {
   id: string;
@@ -220,7 +220,7 @@ const VisaSelectionModal: React.FC<Props> = ({
         response: SkuResponse[];
         error: any;
       }>(
-        `v1/sku/visaselection?entityId=68df7149872198361965b962&isoCode2=${isoCode2}`,
+       `v1/sku/visaselection?entityId=${ENTITY_ID}&isoCode2=${isoCode2}`,
         {},
         'GET',
       );

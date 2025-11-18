@@ -133,7 +133,7 @@ const baseMockApplicationConfig: ApplicationConfig = {
               id: 'nationality',
               fieldType: 'dropdown',
               label: 'Nationality',
-              placeholder: 'Select nationality',
+              placeholder: 'Select Nationality',
               required: true,
               defaultValue: 'Emirati',
             },

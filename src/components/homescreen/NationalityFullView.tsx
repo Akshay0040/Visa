@@ -13,7 +13,7 @@ import type { RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { RootStackParamList } from "../../navigations/AppNavigator";
 import { useLocalizedUserData } from "../../hooks/useLocalizedUserData";
-import ApiService from "../../services/ApiService";
+import ApiService, { ENTITY_ID } from "../../services/ApiService";
 import DestinationGrid from "../searchResultsScreen/DestinationGrid";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
@@ -38,7 +38,7 @@ const NationalityFullView = () => {
         const fetchDestinations = async () => {
             try {
                 const result: any = await ApiService.request(
-                    `countries/destinations?entityId=68df7149872198361965b962&continent=${continentName}&isoCode2=${isoCode}`,
+                    `countries/destinations?entityId=${ENTITY_ID}&continent=${continentName}&isoCode2=${isoCode}`,
                     '',
                     'GET',
                 );

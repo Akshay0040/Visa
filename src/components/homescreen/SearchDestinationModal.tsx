@@ -160,19 +160,7 @@ const SearchDestinationModal: React.FC<Props> = ({
     };
 
 
-    const renderItem1 = (item: Destination) => (
-        <TouchableOpacity style={styles.optionRow} onPress={() => handleSelect(item)}>
-            <View style={styles.destinationRow}>
-                <Image source={{ uri: item.flag }} style={styles.flag} />
-                <Text style={styles.optionText}>{item.name}</Text>
-            </View>
-            <Image
-                source={require("../../assets/arrow_top_right_icon.png")}
-                style={[styles.arrowTopRightIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
-                resizeMode="contain"
-            />
-        </TouchableOpacity>
-    );
+    
 
 
     return (

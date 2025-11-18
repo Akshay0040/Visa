@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
@@ -29,7 +28,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigations/AppNavigator';
-import ApiService from '../services/ApiService';
+import ApiService, { ENTITY_ID } from '../services/ApiService';
 import FaqSectionCountry from '../components/countryscreen/FaqSectionCountry';
 import VisaInfoCardSkeleton from '../components/skeletons/VisaInfoCardSkeleton';
 import CountryHeaderSkeleton from '../components/skeletons/CountryHeaderSkeleton';
@@ -116,7 +115,7 @@ const CountryScreen: React.FC = () => {
 
     const fetchData = async () => {
       try {
-        const url = `v1/destination/GetHeaderSection?isoCode2=${selectedCountry.code}&entityId=68df7149872198361965b962`;
+        const url = `v1/destination/GetHeaderSection?isoCode2=${selectedCountry.code}&entityId=${ENTITY_ID}`;
         const res: any = await ApiService.request(url, '', 'GET');
 
         if (mounted && res?.Context?.StatusCode === 200) {
@@ -422,16 +421,6 @@ const CountryScreen: React.FC = () => {
             subHeaderHeightRef.current = event.nativeEvent.layout.height;
           }}
         >
-          {/* <CountryHeader
-            countryName={selectedCountry?.name || t('country')}
-            backgroundImage="https://images.unsplash.com/photo-1505761671935-60b3a7427bad"
-            subtitle={subtitleText}
-            badgeText={t('visa_badge')}
-            bannerText={t('visa_banner')}
-            showHeaderTitle={false}
-            showSubHeaderTitle={true}
-            hideImageBackground={true}
-          /> */}
           {!headerLoading ? (
             <CountryHeader
               countryName={headerData?.Name}
@@ -450,20 +439,6 @@ const CountryScreen: React.FC = () => {
           ) : (
             <CountryHeaderSkeleton />
           )}
-
-          {/* <CountryHeader
-            countryName={headerData?.Name}
-            backgroundImage={headerData?.Images?.[0]?.Filename}
-            subtitle={subtitleText}
-            badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + t('days')}
-            bannerText={headerData?.Label}
-            showHeaderTitle={showHeaderTitle}
-            showSubHeaderTitle={true}
-            hideImageBackground={showTabs}
-            visaProcessed={headerData?.VisaProcessed}
-            getVisaDays={headerData?.GetVisaDays}
-            appliedBefore={headerData?.appliedBefore}
-          /> */}
         </View>
       )}
 
@@ -495,19 +470,6 @@ const CountryScreen: React.FC = () => {
         scrollEventThrottle={8}
         stickyHeaderIndices={showTabs && !showSubHeaderTitle ? [1] : []}
       >
-        {/* Scrollable Country Header */}
-        {/* <CountryHeader
-          countryName={selectedCountry?.name || 'Country'}
-          backgroundImage="https://images.unsplash.com/photo-1505761671935-60b3a7427bad"
-          subtitle={subtitleText}
-          badgeText={t('visa_badge')}
-          bannerText={t('visa_banner')}
-          showHeaderTitle={showHeaderTitle}
-          showSubHeaderTitle={false}
-          hideImageBackground={showTabs}
-        /> */}
-
-
         {!headerLoading ? (
           <CountryHeader
             countryName={headerData?.Name}
@@ -554,7 +516,7 @@ const CountryScreen: React.FC = () => {
           <View onLayout={handleSectionLayout('about')}>
             <View style={styles.headerRow}>
               <Text style={styles.aboutText}>{t('about_visa')}</Text>
-              <TouchableOpacity onPress={handleComparePress} style={{flexDirection:'row'}}>
+              <TouchableOpacity onPress={handleComparePress} style={{ flexDirection: 'row' }}>
                 <Image
                   source={require('../assets/compare_icon.png')}
                   // style={styles.icon}
@@ -563,14 +525,7 @@ const CountryScreen: React.FC = () => {
                 <Text style={styles.compareText}>{t('Compare')}</Text>
               </TouchableOpacity>
             </View>
-            {/* <VisaInfoCard
-              price="₹2100"
-              visaType="Tourist e-Visa • 30 days stay • Single entry"
-              getDate="Get on 11 Oct 2025"
-              validity="Validity: 60 days"
-              countryName={selectedCountry?.name || t('country')}
-              isoCode2={selectedCountry?.code || ''}
-            /> */}
+            
             {visaInfo.price ? (
               <VisaInfoCard
                 price={visaInfo.price}
@@ -600,8 +555,8 @@ const CountryScreen: React.FC = () => {
           <View onLayout={handleSectionLayout('howToGet')}>
             <HowToGetVisaSection
               countryName={selectedCountry?.name || t('country')}
-              code={selectedCountry?.code || ''} 
-              nationality={selectedCountry?.nationality || t('country')}/>
+              code={selectedCountry?.code || ''}
+              nationality={selectedCountry?.nationality || t('country')} />
           </View>
 
           {/* Company Highlight */}
@@ -690,6 +645,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: ScaleFont(28),
+    
   },
   aboutText: {
     fontSize: ScaleFont(16),
@@ -700,7 +656,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     color: '#0080FF',
     fontFamily: Fonts.PoppinsMedium,
-    marginStart:ScaleFont(5),
+    marginStart: ScaleFont(5),
   },
   tabsContainer: {
     backgroundColor: '#fff',

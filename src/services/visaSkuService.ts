@@ -1,4 +1,4 @@
-import ApiService from './ApiService';
+import ApiService, { ENTITY_ID } from './ApiService';
 
 export interface VisaSku {
   skuId: string;
@@ -34,7 +34,7 @@ export const fetchVisaSkus = async (
 ): Promise<VisaSku[]> => {
   try {
     const response = await ApiService.request<VisaSkuResponse>(
-      `countries/visaSkus?EntityId=68df7149872198361965b962&IsoCode2=${countryCode}&Language=${language}`,
+      `countries/visaSkus?entityId=${ENTITY_ID}&IsoCode2=${countryCode}&Language=${language}`,
       {},
       'GET',
       true // Skip language append since we're adding it manually

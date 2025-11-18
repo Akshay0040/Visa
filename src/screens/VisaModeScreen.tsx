@@ -19,7 +19,7 @@ import { ScaleFont } from '../common/ScaleFonts';
 import type { RouteProp } from "@react-navigation/native";
 import type { RootStackParamList } from "../navigations/AppNavigator";
 import { useTranslation } from "react-i18next";
-import ApiService from "../services/ApiService";
+import ApiService, { ENTITY_ID } from "../services/ApiService";
 
 interface VisaMode {
     Code: string;
@@ -72,7 +72,7 @@ const VisaModeScreen = () => {
                 //     "GET",
                 // );
                 const result: any = await ApiService.request(
-                    `v1/sku/visamodeselection?visaMode=${selectedTab.toUpperCase()}&entityId=68df7149872198361965b962`,
+                    `v1/sku/visamodeselection?visaMode=${selectedTab.toUpperCase()}&entityId=${ENTITY_ID}`,
                     {},
                     "GET"
                 );
@@ -88,12 +88,14 @@ const VisaModeScreen = () => {
                         time: `${item.time}`, // ✅ correct
 
                     }));
-
-
                     setVisaModeValue(mapped);
+                } else {
+                    console.log("✅ Visa Modes API Response:Error", result);
+                    setVisaModeValue([]);
                 }
             } catch (error) {
                 console.log("Error fetching destination data:", error);
+                setVisaModeValue([]);
             } finally {
                 setLoading(false);
             }

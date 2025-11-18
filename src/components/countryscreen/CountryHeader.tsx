@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   Image,
   Share,
   I18nManager,
+  Animated
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
@@ -56,6 +57,27 @@ const CountryHeader: React.FC<Props> = ({
 }) => {
   const [isFavorite, setIsFavorite] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const headerFadeAnim = useRef(new Animated.Value(showSubHeaderTitle ? 1 : 0)).current;
+  const headerTranslateAnim = useRef(new Animated.Value(showSubHeaderTitle ? 0 : -10)).current;
+  const imageHeaderOpacity = useRef(new Animated.Value(hideImageBackground ? 0 : 1)).current;
+  const subHeaderOpacity = useRef(new Animated.Value(showSubHeaderTitle ? 1 : 0)).current;
+  const imageWrapperOpacity = useRef(new Animated.Value(hideImageBackground ? 0 : 1)).current;
+
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(headerFadeAnim, {
+        toValue: showSubHeaderTitle ? 1 : 0,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(headerTranslateAnim, {
+        toValue: showSubHeaderTitle ? 0 : -10,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [showSubHeaderTitle, headerFadeAnim, headerTranslateAnim]);
 
 
   const handleFavoritePress = () => {
@@ -131,57 +153,61 @@ const CountryHeader: React.FC<Props> = ({
 
 
   const CountryHeaderBar: React.FC<SubProps> = ({ countryName, onBack, onLike, onShare }) => {
-  return (
-    <View style={styles.container}>
+    return (
+      <View style={styles.container}>
 
-      {/* Left: Back Button */}
-      <View style={styles.leftContainer}>
-        <TouchableOpacity onPress={onBack} style={styles.iconButton}>
-          <Image
-            source={require('../../assets/back_arrow_black.png')}
-            style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
-          />
-        </TouchableOpacity>
+        {/* Left: Back Button */}
+        <View style={styles.leftContainer}>
+          <TouchableOpacity onPress={onBack} style={styles.iconButton}>
+            <Image
+              source={require('../../assets/back_arrow_black.png')}
+              style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+            />
+          </TouchableOpacity>
+        </View>
+
+        {/* Center Title */}
+        <Text style={styles.title} numberOfLines={1}>
+          {countryName}
+        </Text>
+
+        {/* Right: Like + Share */}
+        <View style={styles.rightContainer}>
+          <TouchableOpacity onPress={onLike} style={styles.iconButton}>
+            <Icon
+              name={isFavorite ? 'favorite' : 'favorite-border'}
+              size={26}
+              color={isFavorite ? '#FF4B4B' : '#000'}
+              style={{ marginRight: 10 }}
+            />
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={onShare} style={styles.iconButton}>
+            <Icon
+              name="share"
+              size={26}
+              color="#000"
+              style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }}
+            />
+          </TouchableOpacity>
+        </View>
       </View>
-
-      {/* Center Title */}
-      <Text style={styles.title} numberOfLines={1}>
-        {countryName}
-      </Text>
-
-      {/* Right: Like + Share */}
-      <View style={styles.rightContainer}>
-        <TouchableOpacity onPress={onLike} style={styles.iconButton}>
-          <Icon
-            name={isFavorite ? 'favorite' : 'favorite-border'}
-            size={26}
-            color={isFavorite ? '#FF4B4B' : '#000'}
-            style={{ marginRight: 10 }}
-          />
-        </TouchableOpacity>
-
-        <TouchableOpacity onPress={onShare} style={styles.iconButton}>
-          <Icon
-            name="share"
-            size={26}
-            color="#000"
-            style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }}
-          />
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-};
+    );
+  };
 
 
   return (
     <View style={styles.headerContainer}>
-      {/* <StatusBar
-        barStyle="light-content"
-        translucent
-        backgroundColor="transparent"
-      /> */}
-      <View>
+
+      <Animated.View
+        pointerEvents={showSubHeaderTitle ? 'auto' : 'none'}
+        style={[
+          {
+            opacity: headerFadeAnim,
+            transform: [{ translateY: headerTranslateAnim }],
+          },
+        ]}
+      >
         {showSubHeaderTitle && (
           <CountryHeaderBar
             countryName={countryName}
@@ -190,11 +216,22 @@ const CountryHeader: React.FC<Props> = ({
             onShare={handleSharePress}
           />
         )}
-      </View>
+      </Animated.View>
+
 
       {/* Image and overlay views container - Hide when hideImageBackground is true */}
       {!hideImageBackground && (
-        <View style={styles.imageWrapper}>
+        <Animated.View
+          style={[
+            styles.imageWrapper,
+            {
+              opacity: Animated.multiply(imageHeaderOpacity, imageWrapperOpacity),
+              // Hide from layout when fully faded out
+              ...(showSubHeaderTitle && { position: 'absolute', zIndex: -1 })
+            }
+          ]}
+          pointerEvents={showSubHeaderTitle ? 'none' : 'auto'}
+        >
           <View style={styles.imageContainer}>
             <ImageBackground
               source={{ uri: backgroundImage }}
@@ -209,52 +246,48 @@ const CountryHeader: React.FC<Props> = ({
             </ImageBackground>
           </View>
 
-          {/* Separate headerTop view - positioned over image */}
-          {!showSubHeaderTitle && (
-            <View style={styles.headerTop}>
-              <View style={styles.leftGroup}>
-                <TouchableOpacity onPress={() => navigation.goBack()}>
-                  <Image
-                    source={require('../../assets/arrow_left_white.png')}
-                    // style={styles.arrowLeftIcon}
-                    style={[styles.arrowLeftIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
-                    resizeMode="contain"
-                  />
-                </TouchableOpacity>
+          {/* Header Top */}
+          <View style={styles.headerTop}>
+            <View style={styles.leftGroup}>
+              <TouchableOpacity onPress={() => navigation.goBack()}>
+                <Image
+                  source={require('../../assets/arrow_left_white.png')}
+                  style={[styles.arrowLeftIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
 
-                {showHeaderTitle && (
-                  <Text style={styles.headerTitleText}>{countryName}</Text>
-                )}
-              </View>
-
-              <View style={[styles.headerIcons, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}>
-                <TouchableOpacity onPress={handleFavoritePress}>
-                  <Icon
-                    name={isFavorite ? 'favorite' : 'favorite-border'}
-                    size={26}
-                    color={isFavorite ? '#FF4B4B' : '#fff'}
-                    style={{ marginRight: ScaleFont(15) }}
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity onPress={handleSharePress}>
-                  <Image
-                    source={require('../../assets/share_icon.png')}
-                    style={[styles.shareIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
-                    resizeMode="contain"
-                  />
-                </TouchableOpacity>
-              </View>
+              {showHeaderTitle && (
+                <Text style={styles.headerTitleText}>{countryName}</Text>
+              )}
             </View>
-          )}
 
-          {/* Separate headerContent view - positioned over image */}
+            <View style={[styles.headerIcons, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}>
+              <TouchableOpacity onPress={handleFavoritePress}>
+                <Icon
+                  name={isFavorite ? 'favorite' : 'favorite-border'}
+                  size={26}
+                  color={isFavorite ? '#FF4B4B' : '#fff'}
+                  style={{ marginRight: ScaleFont(15) }}
+                />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={handleSharePress}>
+                <Image
+                  source={require('../../assets/share_icon.png')}
+                  style={[styles.shareIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Header Content */}
           <View style={styles.headerContent}>
             <Text style={styles.countryText}>{countryName}</Text>
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{badgeText}</Text>
             </View>
             {appliedBefore && (() => {
-              // const { t, i18n } = useTranslation();
               const date = new Date(appliedBefore);
 
               const formattedDate = date.toLocaleDateString(
@@ -268,7 +301,7 @@ const CountryHeader: React.FC<Props> = ({
                   hour: '2-digit',
                   minute: '2-digit',
                   hour12: true,
-                  timeZone: 'Asia/Dubai' // GST
+                  timeZone: 'Asia/Dubai'
                 }
               );
 
@@ -279,46 +312,21 @@ const CountryHeader: React.FC<Props> = ({
 
               return <Text style={styles.subText}>{appliedBeforeText}</Text>;
             })()}
-
-
             <View style={styles.bannerWrapper}>
-              {/* Left Tail Image */}
-              {/* <Image
-                source={require('../../assets/banner_left_tail.png')}
-                style={[styles.bannerLeftTail, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
-              // resizeMode="stretch"
-              /> */}
-
-              {/* Center Gradient Box */}
-              {/* <LinearGradient
-                colors={['#404242ff', '#353737ff', '#353737ff', '#353737ff']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.bannerCenter}
-              >
-                <Text style={styles.bannerText}>{bannerText}</Text>
-              </LinearGradient> */}
               <View style={styles.visaBadgeContainer}>
                 <View style={styles.visaBadge}>
-              <Image
-                source={require('../../assets/trophy.png')}
-                style={[styles.bannerLeftTail, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
-              // resizeMode="stretch"
-              />
+                  <Image
+                    source={require('../../assets/trophy.png')}
+                    style={[styles.bannerLeftTail, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+                  />
                   <Text style={styles.bannerText}>{bannerText}</Text>
                 </View>
               </View>
-
-              {/* Right Tail Image */}
-              {/* <Image
-                source={require('../../assets/banner_right_tail.png')}
-                style={[styles.bannerRightTail, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
-              // resizeMode="contain"
-              /> */}
             </View>
           </View>
-        </View>
+        </Animated.View>
       )}
+
     </View>
   );
 };
@@ -343,17 +351,17 @@ const styles = StyleSheet.create({
   visaBadgeContainer: {
     position: 'absolute',
     zIndex: 1,
-    marginTop:ScaleFont(45),
+    marginTop: ScaleFont(45),
   },
   visaBadge: {
-  flexDirection:'row',
+    flexDirection: 'row',
     paddingHorizontal: 10,
     paddingVertical: 2,
     // backgroundColor: 'rgba(42, 40, 40, 0.77)',
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
 
     borderTopLeftRadius: 10,
-    borderTopRightRadius:10,
+    borderTopRightRadius: 10,
   },
   headerImage: {
     height: '100%',
@@ -496,7 +504,7 @@ const styles = StyleSheet.create({
   bannerLeftTail: {
     width: ScaleFont(20),
     height: ScaleFont(20),
-    margin:5,
+    margin: 5,
   },
   bannerRightTail: {
     marginLeft: -ScaleFont(6),
@@ -529,4 +537,3 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
   },
 });
-
