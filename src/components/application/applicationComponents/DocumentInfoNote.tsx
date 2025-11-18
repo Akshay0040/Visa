@@ -19,8 +19,9 @@ const DocumentInfoNote: React.FC<InfoNoteProps> = ({
   return (
     <View style={styles.noteContainer}>
       {/* Document Icon Container */}
-      <View style={styles.iconCircle}>
+      <View style={styles.iconCircle} testID="icon-container">
         <Image
+          testID="document-icon"
           source={icon} // 👈 replace with your document icon
           style={[
             styles.icon,

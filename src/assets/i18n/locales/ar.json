@@ -296,7 +296,6 @@
   "failed_to_scan_passport": "فشل مسح جواز السفر. يرجى المحاولة مرة أخرى أو التحميل من الجهاز.",
   "remove_passport": "إزالة جواز السفر",
   "confirm_remove_passport": "هل أنت متأكد أنك تريد إزالة جواز السفر المرفوع؟",
-  "request_recorded_thank_you": "شكرًا لك. لقد سجلنا طلبك. سنخطرك إذا أصبحت هذه الوجهة متاحة.",
   "photo_added_successfully": "تمت إضافة الصورة بنجاح",
   "documents_protected_encryption": "مستنداتك محمية بتشفير AES-256 من الدرجة المصرفية",
   "saving": "جارٍ الحفظ",
@@ -551,5 +550,8 @@
   "your_wishlist_is_empty": "قائمة أمنياتك فارغة",
   "looks_like_you_havent_saved_any_trips_yet_start_exploring_and_tap_the_heart_icon_to_add_them_here": "يبدو أنك لم تحفظ أي رحلات بعد. ابدأ الاستكشاف وانقر على رمز القلب لإضافتها هنا.",
   "start_exploring": "ابدأ بالاستكشاف",
-  "visa_validity": "صحة"
+  "visa_validity": "صحة",
+  "added_to_wishlist": "تمت إضافته إلى قائمة الرغبات.",
+  "removed_from_wishlist": "تمت إزالته من قائمة الرغبات.",
+  "request_recorded_thank_you": "شكرا لك. لقد تلقينا طلبك."
 }

@@ -301,7 +301,6 @@
   "failed_to_scan_passport": "Failed to scan passport. Please try again or upload from device.",
   "remove_passport": "Remove Passport",
   "confirm_remove_passport": "Are you sure you want to remove the uploaded passport?",
-  "request_recorded_thank_you": "Thank you. We've recorded your request. We'll notify you if this destination becomes available.",
   "photo_added_successfully": "Photo added successfully",
   "documents_protected_encryption": "Your documents are protected with bank-grade AES-256 encryption",
   "saving": "Saving",
@@ -537,5 +536,8 @@
   "your_wishlist_is_empty": "Your wishlist is empty",
   "looks_like_you_havent_saved_any_trips_yet_start_exploring_and_tap_the_heart_icon_to_add_them_here": "Looks like you haven’t saved any trips yet. Start exploring and tap the heart icon to add them here.",
   "start_exploring": "Start exploring",
-  "visa_validity": "Validity"
+  "visa_validity": "Validity",
+  "added_to_wishlist": "Added to Wishlist.",
+  "removed_from_wishlist": "Removed from Wishlist.",
+  "request_recorded_thank_you": "Thanks. We received your request."
 }

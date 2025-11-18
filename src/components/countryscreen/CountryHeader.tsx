@@ -9,7 +9,7 @@ import {
   Image,
   Share,
   I18nManager,
-  Animated
+  Animated,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
@@ -19,6 +19,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigations/AppNavigator';
 import { useTranslation } from 'react-i18next'; // 👈 Add this if not already
+import CommonToast from '../../common/CommonToast';
 
 // Inside component:
 
@@ -56,13 +57,32 @@ const CountryHeader: React.FC<Props> = ({
   appliedBefore,
 }) => {
   const [isFavorite, setIsFavorite] = useState(false);
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const headerFadeAnim = useRef(new Animated.Value(showSubHeaderTitle ? 1 : 0)).current;
-  const headerTranslateAnim = useRef(new Animated.Value(showSubHeaderTitle ? 0 : -10)).current;
-  const imageHeaderOpacity = useRef(new Animated.Value(hideImageBackground ? 0 : 1)).current;
-  const subHeaderOpacity = useRef(new Animated.Value(showSubHeaderTitle ? 1 : 0)).current;
-  const imageWrapperOpacity = useRef(new Animated.Value(hideImageBackground ? 0 : 1)).current;
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const headerFadeAnim = useRef(
+    new Animated.Value(showSubHeaderTitle ? 1 : 0),
+  ).current;
+  const headerTranslateAnim = useRef(
+    new Animated.Value(showSubHeaderTitle ? 0 : -10),
+  ).current;
+  const imageHeaderOpacity = useRef(
+    new Animated.Value(hideImageBackground ? 0 : 1),
+  ).current;
+  const subHeaderOpacity = useRef(
+    new Animated.Value(showSubHeaderTitle ? 1 : 0),
+  ).current;
+  const imageWrapperOpacity = useRef(
+    new Animated.Value(hideImageBackground ? 0 : 1),
+  ).current;
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const [toastType, setToastType] = useState<'success' | 'error' | 'info'>(
+    'success',
+  );
 
+  const handleToastHide = () => {
+    setToastVisible(false);
+  };
 
   useEffect(() => {
     Animated.parallel([
@@ -79,14 +99,32 @@ const CountryHeader: React.FC<Props> = ({
     ]).start();
   }, [showSubHeaderTitle, headerFadeAnim, headerTranslateAnim]);
 
-
   const handleFavoritePress = () => {
-    setIsFavorite(prev => !prev);
+    setIsFavorite(prev => {
+      const newValue = !prev;
+
+      if (newValue) {
+        // When added to wishlist
+        setToastVisible(true);
+        setToastType('success');
+        setToastMessage(t('added_to_wishlist'));
+      } else {
+        // When removed from wishlist
+        setToastVisible(true);
+        setToastType('error');
+        setToastMessage(t('removed_from_wishlist'));
+      }
+
+      return newValue;
+    });
   };
+
   const { t, i18n } = useTranslation();
   const handleSharePress = async () => {
     try {
-      const shareUrl = `https://example.com/${countryName.replace(/\s+/g, '-').toLowerCase()}`;
+      const shareUrl = `https://example.com/${countryName
+        .replace(/\s+/g, '-')
+        .toLowerCase()}`;
       const message = `Check out this amazing destination: ${countryName}! 🌍\n${subtitle}\n\nLearn more here:\n${shareUrl}\n\nDownload our app or visit our site to explore more places.`;
 
       const result = await Share.share({
@@ -101,11 +139,15 @@ const CountryHeader: React.FC<Props> = ({
         }
       } else if (result.action === Share.dismissedAction) {
       }
-    } catch (error: any) {
-    }
+    } catch (error: any) {}
   };
 
-  const CountryHeaderBar1: React.FC<SubProps> = ({ countryName, onBack, onLike, onShare }) => {
+  const CountryHeaderBar1: React.FC<SubProps> = ({
+    countryName,
+    onBack,
+    onLike,
+    onShare,
+  }) => {
     return (
       <View style={styles.container}>
         {/* Left side: Back + Country */}
@@ -114,14 +156,22 @@ const CountryHeader: React.FC<Props> = ({
             <Image
               source={require('../../assets/back_arrow_black.png')}
               // style={styles.icon}
-              style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+              style={[
+                styles.icon,
+                I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+              ]}
             />
           </TouchableOpacity>
           <Text style={styles.title}>{countryName}</Text>
         </View>
 
         {/* Right side: Like + Share */}
-        <View style={[styles.rightContainer, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}>
+        <View
+          style={[
+            styles.rightContainer,
+            I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+          ]}
+        >
           <TouchableOpacity onPress={onLike} style={styles.iconButton}>
             <Icon
               name={isFavorite ? 'favorite' : 'favorite-border'}
@@ -151,17 +201,23 @@ const CountryHeader: React.FC<Props> = ({
     );
   };
 
-
-  const CountryHeaderBar: React.FC<SubProps> = ({ countryName, onBack, onLike, onShare }) => {
+  const CountryHeaderBar: React.FC<SubProps> = ({
+    countryName,
+    onBack,
+    onLike,
+    onShare,
+  }) => {
     return (
       <View style={styles.container}>
-
         {/* Left: Back Button */}
         <View style={styles.leftContainer}>
           <TouchableOpacity onPress={onBack} style={styles.iconButton}>
             <Image
               source={require('../../assets/back_arrow_black.png')}
-              style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+              style={[
+                styles.icon,
+                I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+              ]}
             />
           </TouchableOpacity>
         </View>
@@ -195,10 +251,8 @@ const CountryHeader: React.FC<Props> = ({
     );
   };
 
-
   return (
     <View style={styles.headerContainer}>
-
       <Animated.View
         pointerEvents={showSubHeaderTitle ? 'auto' : 'none'}
         style={[
@@ -218,17 +272,19 @@ const CountryHeader: React.FC<Props> = ({
         )}
       </Animated.View>
 
-
       {/* Image and overlay views container - Hide when hideImageBackground is true */}
       {!hideImageBackground && (
         <Animated.View
           style={[
             styles.imageWrapper,
             {
-              opacity: Animated.multiply(imageHeaderOpacity, imageWrapperOpacity),
+              opacity: Animated.multiply(
+                imageHeaderOpacity,
+                imageWrapperOpacity,
+              ),
               // Hide from layout when fully faded out
-              ...(showSubHeaderTitle && { position: 'absolute', zIndex: -1 })
-            }
+              ...(showSubHeaderTitle && { position: 'absolute', zIndex: -1 }),
+            },
           ]}
           pointerEvents={showSubHeaderTitle ? 'none' : 'auto'}
         >
@@ -252,7 +308,10 @@ const CountryHeader: React.FC<Props> = ({
               <TouchableOpacity onPress={() => navigation.goBack()}>
                 <Image
                   source={require('../../assets/arrow_left_white.png')}
-                  style={[styles.arrowLeftIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+                  style={[
+                    styles.arrowLeftIcon,
+                    I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+                  ]}
                   resizeMode="contain"
                 />
               </TouchableOpacity>
@@ -262,7 +321,12 @@ const CountryHeader: React.FC<Props> = ({
               )}
             </View>
 
-            <View style={[styles.headerIcons, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}>
+            <View
+              style={[
+                styles.headerIcons,
+                I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+              ]}
+            >
               <TouchableOpacity onPress={handleFavoritePress}>
                 <Icon
                   name={isFavorite ? 'favorite' : 'favorite-border'}
@@ -274,7 +338,10 @@ const CountryHeader: React.FC<Props> = ({
               <TouchableOpacity onPress={handleSharePress}>
                 <Image
                   source={require('../../assets/share_icon.png')}
-                  style={[styles.shareIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+                  style={[
+                    styles.shareIcon,
+                    I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+                  ]}
                   resizeMode="contain"
                 />
               </TouchableOpacity>
@@ -287,37 +354,41 @@ const CountryHeader: React.FC<Props> = ({
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{badgeText}</Text>
             </View>
-            {appliedBefore && (() => {
-              const date = new Date(appliedBefore);
+            {appliedBefore &&
+              (() => {
+                const date = new Date(appliedBefore);
 
-              const formattedDate = date.toLocaleDateString(
-                i18n.language === 'ar' ? 'ar-EG' : 'en-GB',
-                { day: 'numeric', month: 'short', year: '2-digit' }
-              );
+                const formattedDate = date.toLocaleDateString(
+                  i18n.language === 'ar' ? 'ar-EG' : 'en-GB',
+                  { day: 'numeric', month: 'short', year: '2-digit' },
+                );
 
-              const formattedTime = date.toLocaleTimeString(
-                i18n.language === 'ar' ? 'ar-EG' : 'en-GB',
-                {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  hour12: true,
-                  timeZone: 'Asia/Dubai'
-                }
-              );
+                const formattedTime = date.toLocaleTimeString(
+                  i18n.language === 'ar' ? 'ar-EG' : 'en-GB',
+                  {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true,
+                    timeZone: 'Asia/Dubai',
+                  },
+                );
 
-              const appliedBeforeText = t('visa_applied_before', {
-                date: formattedDate,
-                time: formattedTime,
-              });
+                const appliedBeforeText = t('visa_applied_before', {
+                  date: formattedDate,
+                  time: formattedTime,
+                });
 
-              return <Text style={styles.subText}>{appliedBeforeText}</Text>;
-            })()}
+                return <Text style={styles.subText}>{appliedBeforeText}</Text>;
+              })()}
             <View style={styles.bannerWrapper}>
               <View style={styles.visaBadgeContainer}>
                 <View style={styles.visaBadge}>
                   <Image
                     source={require('../../assets/trophy.png')}
-                    style={[styles.bannerLeftTail, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+                    style={[
+                      styles.bannerLeftTail,
+                      I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+                    ]}
                   />
                   <Text style={styles.bannerText}>{bannerText}</Text>
                 </View>
@@ -327,6 +398,12 @@ const CountryHeader: React.FC<Props> = ({
         </Animated.View>
       )}
 
+      <CommonToast
+        visible={toastVisible}
+        type={toastType}
+        message={toastMessage}
+        onHide={handleToastHide}
+      />
     </View>
   );
 };
@@ -413,8 +490,6 @@ const styles = StyleSheet.create({
   progressiveBlurContainer: {
     flex: 1,
   },
-
-
 
   bottomFade: {
     position: 'absolute',
@@ -515,7 +590,6 @@ const styles = StyleSheet.create({
     // zIndex:1
   },
   bannerCenter: {
-
     borderTopLeftRadius: ScaleFont(4),
     borderBottomLeftRadius: ScaleFont(4),
     borderTopRightRadius: ScaleFont(4),
