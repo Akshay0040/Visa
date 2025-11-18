@@ -539,5 +539,7 @@
   "visa_validity": "Validity",
   "added_to_wishlist": "Added to Wishlist.",
   "removed_from_wishlist": "Removed from Wishlist.",
-  "request_recorded_thank_you": "Thanks. We received your request."
+  "request_recorded_thank_you": "Thanks. We received your request.",
+  "no_documents_found": "No documents found",
+  "try_adjusting_your_search": "Try adjusting your search"
 }

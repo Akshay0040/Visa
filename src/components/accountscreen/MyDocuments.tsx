@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   ScrollView,
   StyleSheet,
-  Alert,
   Platform,
   Image,
   I18nManager,
@@ -17,6 +16,8 @@ import DocumentInfoNote from '../application/applicationComponents/DocumentInfoN
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
+import * as DocumentPicker from '@react-native-documents/picker';
+import CommonToast from '../../common/CommonToast';
 
 interface Document {
   id: string;
@@ -30,7 +31,7 @@ interface CustomToggleProps {
   onToggle: (newValue: boolean) => void;
 }
 
- export const CustomToggle = ({ value, onToggle }: CustomToggleProps) => {
+export const CustomToggle = ({ value, onToggle }: CustomToggleProps) => {
   return (
     <TouchableOpacity
       testID="offline-toggle"
@@ -57,6 +58,12 @@ const MyDocuments = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showOfflineOnly, setShowOfflineOnly] = useState(false);
   const navigation = useNavigation();
+  // Toast state
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const [toastType, setToastType] = useState<'success' | 'error' | 'info'>(
+    'success',
+  );
   const [documents, setDocuments] = useState<Document[]>([
     {
       id: '1',
@@ -78,6 +85,10 @@ const MyDocuments = () => {
     },
   ]);
 
+  const handleToastHide = () => {
+    setToastVisible(false);
+  };
+
   const filteredDocuments = documents.filter(doc => {
     const matchesSearch = doc.type
       .toLowerCase()
@@ -85,6 +96,58 @@ const MyDocuments = () => {
     const matchesOffline = showOfflineOnly ? doc.syncedOffline : true;
     return matchesSearch && matchesOffline;
   });
+
+  const handleReplace = async (docId: string) => {
+    try {
+      const result = await DocumentPicker.pick({
+        allowMultiSelection: false,
+        type: [DocumentPicker.types.pdf, 'image/jpeg', 'image/png'],
+        copyTo: 'cachesDirectory',
+      });
+
+      if (!result || !result[0]) return;
+
+      const selected = result[0];
+
+      // Allowed types
+      const validFormats = ['image/jpeg', 'image/png', 'application/pdf'];
+
+      if (!validFormats.includes(selected.type || '')) {
+        setToastVisible(true);
+        setToastType('error');
+        setToastMessage(t('invalid_format_message')); // ← translation key
+        return;
+      }
+
+      // Update document
+      setTimeout(() => {
+        setDocuments(prevDocs =>
+          prevDocs.map(doc =>
+            doc.id === docId
+              ? {
+                  ...doc,
+                  lastUpdated: new Date().toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  }),
+                }
+              : doc,
+          ),
+        );
+
+        setToastVisible(true);
+        setToastType('success');
+        setToastMessage(t('document_updated'));
+      }, 1500);
+    } catch (error: any) {
+      if (error?.message?.includes('cancelled')) return;
+
+      setToastVisible(true);
+      setToastType('error');
+      setToastMessage(t('failed_to_pick'));
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -144,32 +207,70 @@ const MyDocuments = () => {
         </View>
 
         {/* Document List */}
-        {filteredDocuments.map(doc => (
-          <View key={doc.id} style={styles.documentCard}>
-            <Text style={styles.documentType}>{doc.type}</Text>
-            <Text style={styles.documentDate}>
-              {t('last_updated')}: {doc.lastUpdated}
+        {/* No Results Message */}
+        {filteredDocuments.length === 0 && searchQuery.length > 0 ? (
+          <View
+            style={{ paddingVertical: ScaleFont(30), alignItems: 'center' }}
+          >
+            <Text
+              style={{
+                fontSize: ScaleFont(14),
+                fontFamily: Fonts.PoppinsMedium,
+                color: '#00366B',
+                marginBottom: ScaleFont(6),
+              }}
+            >
+              {t('no_documents_found')}
             </Text>
-            <View style={styles.syncedContainer}>
-              <Image
-                source={require('../../assets/successToast.png')}
-                style={styles.successIcon}
-              />
-              <Text style={styles.syncedText}>{t('synced_for_offline')}</Text>
-            </View>
-            <View style={styles.buttonContainer}>
-              <TouchableOpacity style={styles.replaceButton}>
-                <Text style={styles.replaceButtonText}>{t('replace')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.downloadButton}
-              >
-                <Text style={styles.downloadButtonText}>{t('download')}</Text>
-              </TouchableOpacity>
-            </View>
+
+            <Text
+              style={{
+                fontSize: ScaleFont(12),
+                fontFamily: Fonts.PoppinsRegular,
+                color: '#707478',
+              }}
+            >
+              {t('try_adjusting_your_search')}
+            </Text>
           </View>
-        ))}
+        ) : (
+          filteredDocuments.map(doc => (
+            <View key={doc.id} style={styles.documentCard}>
+              <Text style={styles.documentType}>{doc.type}</Text>
+              <Text style={styles.documentDate}>
+                {t('last_updated')}: {doc.lastUpdated}
+              </Text>
+
+              <View style={styles.syncedContainer}>
+                <Image
+                  source={require('../../assets/successToast.png')}
+                  style={styles.successIcon}
+                />
+                <Text style={styles.syncedText}>{t('synced_for_offline')}</Text>
+              </View>
+
+              <View style={styles.buttonContainer}>
+                <TouchableOpacity
+                  style={styles.replaceButton}
+                  onPress={() => handleReplace(doc.id)}
+                >
+                  <Text style={styles.replaceButtonText}>{t('replace')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.downloadButton}>
+                  <Text style={styles.downloadButtonText}>{t('download')}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))
+        )}
       </ScrollView>
+
+      <CommonToast
+        visible={toastVisible}
+        type={toastType}
+        message={toastMessage}
+        onHide={handleToastHide}
+      />
     </View>
   );
 };

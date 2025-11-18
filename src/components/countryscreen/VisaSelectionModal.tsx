@@ -220,7 +220,7 @@ const VisaSelectionModal: React.FC<Props> = ({
         response: SkuResponse[];
         error: any;
       }>(
-       `v1/sku/visaselection?entityId=${ENTITY_ID}&isoCode2=${isoCode2}`,
+        `v1/visa/sku/select?entityId=${ENTITY_ID}&isoCode2=${isoCode2}`,
         {},
         'GET',
       );
