@@ -553,5 +553,7 @@
   "visa_validity": "صحة",
   "added_to_wishlist": "تمت إضافته إلى قائمة الرغبات.",
   "removed_from_wishlist": "تمت إزالته من قائمة الرغبات.",
-  "request_recorded_thank_you": "شكرا لك. لقد تلقينا طلبك."
+  "request_recorded_thank_you": "شكرا لك. لقد تلقينا طلبك.",
+  "no_documents_found": "لم يتم العثور على وثائق",
+  "try_adjusting_your_search": "حاول تعديل بحثك"
 }
