@@ -11,7 +11,6 @@ import {
   Image,
   I18nManager,
 } from 'react-native';
-import * as DocumentPicker from '@react-native-documents/picker';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import DocumentInfoNote from '../application/applicationComponents/DocumentInfoNote';
@@ -31,9 +30,10 @@ interface CustomToggleProps {
   onToggle: (newValue: boolean) => void;
 }
 
-const CustomToggle = ({ value, onToggle }: CustomToggleProps) => {
+ export const CustomToggle = ({ value, onToggle }: CustomToggleProps) => {
   return (
     <TouchableOpacity
+      testID="offline-toggle"
       activeOpacity={0.8}
       onPress={() => onToggle(!value)}
       style={[
@@ -86,82 +86,6 @@ const MyDocuments = () => {
     return matchesSearch && matchesOffline;
   });
 
-  const handleReplace = async (docId: string) => {
-    try {
-      const result = await DocumentPicker.pick({
-        allowMultiSelection: false,
-        type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
-        copyTo: 'cachesDirectory',
-      });
-
-      if (!result || !result[0]) return;
-
-      const selected = result[0];
-
-      // Validate supported formats
-      const validFormats = [
-        'image/jpeg',
-        'image/png',
-        'image/jpg',
-        'application/pdf',
-      ];
-
-      if (!validFormats.includes(selected.type || '')) {
-        Alert.alert(t('invalid_format'), t('invalid_format_message'));
-        return;
-      }
-
-      // Determine actual file type (same as your DocumentUploadCard)
-      const isPdf =
-        selected.type?.includes('pdf') ||
-        selected.name?.toLowerCase().endsWith('.pdf') ||
-        selected.uri?.toLowerCase().includes('.pdf');
-
-      const uploadedFile = {
-        name: selected.name ?? 'file',
-        uri: selected.uri,
-        type: isPdf ? 'pdf' : 'image',
-      };
-
-      Alert.alert(t('uploading'), t('uploading_message'));
-
-      // Simulate update
-      setTimeout(() => {
-        setDocuments(prevDocs =>
-          prevDocs.map(doc =>
-            doc.id === docId
-              ? {
-                  ...doc,
-                  lastUpdated: new Date().toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                  }),
-                }
-              : doc,
-          ),
-        );
-
-        Alert.alert(t('success'), t('document_updated'));
-      }, 1500);
-    } catch (error: any) {
-      if (error?.message?.includes('cancelled')) {
-        return;
-      }
-      Alert.alert(t('error'), t('failed_to_pick'));
-      console.error(error);
-    }
-  };
-
-  const handleDownload = (docType: string) => {
-    Alert.alert(t('download'), `${t('downloading')} ${docType}...`, [
-      {
-        text: t('ok'),
-        onPress: () => console.log(`${docType} download initiated`),
-      },
-    ]);
-  };
-
   return (
     <View style={styles.container}>
       {/* 🔵 ADD TOP SHADOW HERE */}
@@ -170,8 +94,8 @@ const MyDocuments = () => {
         style={styles.topShadow}
       />
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+      <View testID="header-container" style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} testID="back-btn">
           <Image
             source={require('../../assets/arrow_left.png')}
             style={[
@@ -234,15 +158,11 @@ const MyDocuments = () => {
               <Text style={styles.syncedText}>{t('synced_for_offline')}</Text>
             </View>
             <View style={styles.buttonContainer}>
-              <TouchableOpacity
-                style={styles.replaceButton}
-                onPress={() => handleReplace(doc.id)}
-              >
+              <TouchableOpacity style={styles.replaceButton}>
                 <Text style={styles.replaceButtonText}>{t('replace')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.downloadButton}
-                onPress={() => handleDownload(doc.type)}
               >
                 <Text style={styles.downloadButtonText}>{t('download')}</Text>
               </TouchableOpacity>

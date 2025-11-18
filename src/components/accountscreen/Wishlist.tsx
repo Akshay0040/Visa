@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  ScrollView,
   StyleSheet,
   Platform,
   Image,
@@ -14,12 +13,15 @@ import { Fonts } from '../../common/Fonts';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
-import DestinationCard from '../searchResultsScreen/DestinationCard';
+import DestinationGrid from '../searchResultsScreen/DestinationGrid';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../navigations/AppNavigator';
 
 const mockWishlist = [
   {
     id: '1',
-    image: 'https://example.com/paris.jpg',
+    image:
+      'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cGFyaXN8ZW58MHx8MHx8fDA%3D',
     name: 'Paris, France',
     price: '₹45,999',
     time: '5',
@@ -27,7 +29,8 @@ const mockWishlist = [
   },
   {
     id: '2',
-    image: 'https://example.com/tokyo.jpg',
+    image:
+      'https://images.unsplash.com/photo-1554797589-7241bb691973?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8dG9reW98ZW58MHx8MHx8fDA%3D',
     name: 'Tokyo, Japan',
     price: '₹62,500',
     time: '7',
@@ -35,7 +38,8 @@ const mockWishlist = [
   },
   {
     id: '3',
-    image: 'https://example.com/dubai.jpg',
+    image:
+      'https://images.unsplash.com/photo-1518684079-3c830dcef090?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZHViYWl8ZW58MHx8MHx8fDA%3D',
     name: 'Dubai, UAE',
     price: '₹38,200',
     time: '3',
@@ -46,10 +50,10 @@ const mockWishlist = [
 
 const Wishlist = () => {
   const { t } = useTranslation();
-  const navigation = useNavigation();
-  const [wishlistItems, setWishlistItems] = useState<any[]>([]); // start empty
-  // OR set to mockWishlist to test filled state:
-  //   const [wishlistItems, setWishlistItems] = useState(mockWishlist);
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  // const [wishlistItems, setWishlistItems] = useState<any[]>([]); // start empty
+  const [wishlistItems, setWishlistItems] = useState(mockWishlist);
 
   return (
     <View style={styles.container}>
@@ -60,7 +64,10 @@ const Wishlist = () => {
       />
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity
+          testID="back-button"
+          onPress={() => navigation.goBack()}
+        >
           <Image
             source={require('../../assets/arrow_left.png')}
             style={[
@@ -89,32 +96,22 @@ const Wishlist = () => {
               'looks_like_you_havent_saved_any_trips_yet_start_exploring_and_tap_the_heart_icon_to_add_them_here',
             )}
           </Text>
-          <TouchableOpacity style={styles.startExploringButton}>
+          <TouchableOpacity
+            style={styles.startExploringButton}
+            onPress={() => navigation.navigate('DashBoard')}
+          >
             <Text style={styles.startExploringButtonText}>
               {t('start_exploring')}
             </Text>
           </TouchableOpacity>
         </View>
       ) : (
-        <ScrollView
-          style={styles.scrollView}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.cardsContainer}>
-            {wishlistItems.map(item => (
-              <DestinationCard
-                key={item.id}
-                image={item.image}
-                name={item.name}
-                price={item.price}
-                time={item.time}
-                width={ScaleFont(165)}
-                module={item.module}
-                isEarliest={item.isEarliest}
-              />
-            ))}
-          </View>
-        </ScrollView>
+        <DestinationGrid
+          data={wishlistItems}
+          module="NationalityWidget"
+          nationality={null}
+          residency={null}
+        />
       )}
     </View>
   );
@@ -126,16 +123,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(10),
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingTop: Platform.OS === 'ios' ? ScaleFont(60) : ScaleFont(40),
-    paddingBottom: ScaleFont(16),
     backgroundColor: 'transparent',
     zIndex: 2, // header on top of shadow
+    paddingHorizontal: ScaleFont(28),
   },
   headerTitleContainer: {
     flex: 1,
@@ -146,9 +142,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
-  },
-  scrollView: {
-    flex: 1,
   },
   topShadow: {
     position: 'absolute',
@@ -167,6 +160,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     paddingBottom: ScaleFont(60),
+    paddingHorizontal: ScaleFont(28),
   },
   heartIconContainer: {
     width: ScaleFont(100),
@@ -214,11 +208,5 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
     color: '#FFFFFF',
-  },
-  cardsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    paddingBottom: ScaleFont(30),
   },
 });
