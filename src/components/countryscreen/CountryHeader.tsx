@@ -262,14 +262,14 @@ const CountryHeader: React.FC<Props> = ({
           },
         ]}
       >
-        {showSubHeaderTitle && (
+        {/* {showSubHeaderTitle && (
           <CountryHeaderBar
             countryName={countryName}
             onBack={() => navigation.goBack()}
             onLike={handleFavoritePress}
             onShare={handleSharePress}
           />
-        )}
+        )} */}
       </Animated.View>
 
       {/* Image and overlay views container - Hide when hideImageBackground is true */}

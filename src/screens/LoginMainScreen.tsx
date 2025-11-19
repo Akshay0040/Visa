@@ -14,6 +14,7 @@ import {
     Keyboard,
     I18nManager,
 } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ScaleFont } from '../common/ScaleFonts';
@@ -21,6 +22,7 @@ import { Fonts } from '../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../navigations/AppNavigator';
 import { isEmailOrPhoneVerified, getVerifiedRegistration } from '../utils/registrationStorage';
+import { getLoginData, isEmailOrPhoneLoggedIn } from '../utils/loginStorage';
 import { parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'LoginMainScreen'>;
@@ -206,13 +208,46 @@ const LoginScreen = () => {
             console.log('Sending code to:', normalizedValue, 'Type:', inputType, 'Mode:', mode);
             console.log('Original input:', phoneOrEmail.trim());
 
-            // ✅ For login mode, always navigate directly to OTP verification
+            // ✅ For login mode, check if user was previously logged in with this phone/email
             if (isLoginMode) {
-                navigation.navigate('OTPVerificationScreen', {
-                    email: normalizedValue,
-                    inputType: inputType,
-                    fromLogin: true, // Mark this as a login flow
-                });
+                const wasLoggedIn = await isEmailOrPhoneLoggedIn(normalizedValue);
+                
+                if (wasLoggedIn) {
+                    // ✅ User previously logged in with this phone/email - navigate to VerificationScreen (welcome back)
+                    const loginData = await getLoginData();
+                    
+                    console.log('✅ Previously logged in phone/email detected, navigating to VerificationScreen');
+                    
+                    // If they logged in with phone, show email field next
+                    // If they logged in with email, show phone field next
+                    if (loginData?.loginType === 'phone') {
+                        // They logged in with phone before, need email next - navigate to VerificationScreen with email input
+                        navigation.navigate('VerificationScreen', {
+                            mode: 'login',
+                            inputType: 'email', // Show email field
+                        });
+                    } else if (loginData?.loginType === 'email') {
+                        // They logged in with email before, need phone next - navigate to VerificationScreen with phone input
+                        navigation.navigate('VerificationScreen', {
+                            mode: 'login',
+                            inputType: 'phone', // Show phone field
+                        });
+                    } else {
+                        // Fallback: navigate to OTP verification
+                        navigation.navigate('OTPVerificationScreen', {
+                            email: normalizedValue,
+                            inputType: inputType,
+                            fromLogin: true,
+                        });
+                    }
+                } else {
+                    // First time login - navigate directly to OTP verification
+                    navigation.navigate('OTPVerificationScreen', {
+                        email: normalizedValue,
+                        inputType: inputType,
+                        fromLogin: true, // Mark this as a login flow
+                    });
+                }
                 return;
             }
 
@@ -225,17 +260,19 @@ const LoginScreen = () => {
                 const verifiedData = await getVerifiedRegistration();
 
                 console.log('✅ Previously verified email/phone detected, navigating to VerificationScreen');
+                console.log('✅ Previously verified email/phone detected,',verifiedData);
 
-                // If they verified email first, they need phone next (VerificationScreen in registration mode shows phone)
-                // If they verified phone first, they need email next, but VerificationScreen in registration mode forces phone
-                // So we navigate to LoginDetails if they verified phone first
+
+                // If they verified email first, they need phone next (VerificationScreen in registration mode shows phone by default)
+                // If they verified phone first, they need email next - navigate to VerificationScreen with email input
                 if (verifiedData?.inputType === 'phone') {
-                    // They verified phone first, need email next - navigate to LoginDetails
-                    navigation.navigate('LoginDetails', {
-                        inputType: 'email',
+                    // They verified phone first, need email next - navigate to VerificationScreen with email input
+                    navigation.navigate('VerificationScreen', {
+                        mode: 'registration',
+                        inputType: 'email', // Show email field for welcome back flow
                     });
                 } else {
-                    // They verified email first, need phone next - navigate to VerificationScreen
+                    // They verified email first, need phone next - navigate to VerificationScreen (phone is default for registration mode)
                     navigation.navigate('VerificationScreen', {
                         mode: 'registration',
                     });
@@ -270,11 +307,14 @@ const LoginScreen = () => {
                     <View style={styles.backgroundImageContainer}>
                         <Image
                             source={require("../assets/loginBackground.png")}
-                            style={[styles.logoBackground, {
-                                opacity: 0.3,
-                                transform: [{ scale: 1 }], // 🔍 zoom in (1.0 = normal, 1.2 = 20% zoom)
-                            },]}
-                            resizeMode="stretch"
+                            style={styles.logoBackground}
+                            resizeMode="cover"
+                        />
+                        <LinearGradient
+                            pointerEvents="none"
+                            colors={['rgba(0, 0, 0, 0)', '#fff']}
+                            locations={[0.35, 1]}
+                            style={styles.backgroundWhiteFade}
                         />
                     </View>
                 )}
@@ -308,17 +348,7 @@ const LoginScreen = () => {
 
                     {/* Back Button - Only show when input is focused */}
                     {isInputFocused && (
-                        // <TouchableOpacity
-                        //     style={[styles.backButton, { alignSelf: isRTL ? 'flex-end' : 'flex-start' }]}
-                        //     onPress={handleBackPress}
-                        // >
-                        //     <Icon
-                        //         name={isRTL ? "arrow-forward" : "arrow-back"}
-                        //         size={ScaleFont(24)}
-                        //         color="#00366B"
-                        //     />
-                        // </TouchableOpacity>
-
+                         
                         <View style={styles.header}>
                             <TouchableOpacity style={styles.backButton} onPress={handleBackPress}>
                                 {/* <Text style={vStyles.backArrow}>←</Text> */}
@@ -540,12 +570,19 @@ const styles = StyleSheet.create({
         top: 0,
         left: 0,
         right: 0,
-        height: '25%',
+        height: '28%',
         overflow: 'hidden',
     },
     logoBackground: {
         width: '100%',
         height: '100%',
+    },
+    backgroundWhiteFade: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: ScaleFont(120),
     },
     header: {
         flexDirection: 'row',

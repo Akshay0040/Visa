@@ -59,6 +59,7 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
     const [emailError, setEmailError] = useState(false);
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const MAX_MESSAGE_LENGTH = 500;
 
     // --- Reset errors when inputs change ---
     const handleCountryChange = (name: string, countryObj: Country) => {
@@ -70,22 +71,30 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
 
     const handleEmailChange = (text: string) => {
         setEmail(text);
-        if (emailError) setEmailError(false); // reset error
+        // Set error if email is non-empty and invalid
+        if (text && !emailRegex.test(text)) {
+            setEmailError(true);
+        } else {
+            setEmailError(false); // reset error
+        }
     };
 
+    const handleMessageChange = (text: string) => {
+        if (text.length <= MAX_MESSAGE_LENGTH) {
+            setMessage(text);
+        }
+    };
+
+    // Check if email is valid when non-empty
+    const isEmailValid = email === "" || emailRegex.test(email);
+    
+    // Button should be disabled if: country not selected OR email is non-empty but invalid
+    const isButtonDisabled = !country || (email !== "" && !isEmailValid);
+
     const handleSubmit = async () => {
-        if (!country) {
-            return
+        if (isButtonDisabled) {
+            return;
         }
-        let hasError = false;
-
-        // Email validation if entered
-        if (email && !emailRegex.test(email)) {
-            setEmailError(true);
-            hasError = true;
-        }
-
-        if (hasError) return;
 
         // All validations passed
         const payload = { country, email, message };
@@ -181,13 +190,20 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                         {/* Message Input */}
                         <View style={{ marginVertical: ScaleFont(10) }}>
                             <Text style={{ fontFamily: Fonts.PoppinsRegular, color: "#00366B", }}>{t('message_optional')}</Text>
+                           
+                            <Text style={styles.characterCount}>
+                                {message.length}/{MAX_MESSAGE_LENGTH}
+                            </Text>
                             <TextInput
                                 style={styles.searchMessageInput}
                                 placeholder={t('tell_us_more')}
                                 placeholderTextColor="#7A7A7A"
                                 value={message}
-                                onChangeText={setMessage}
+                                onChangeText={handleMessageChange}
+                                maxLength={MAX_MESSAGE_LENGTH}
+                                multiline={true}
                             />
+                           
                         </View>
 
                         {/* Submit Button */}
@@ -195,11 +211,12 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                             style={[
                                 styles.saveButton,
                                 {
-                                    backgroundColor: country ? "#0084FF" : "#B5B5B5",
-                                    borderBottomColor: country ? '#0868cfff' : '#7a7878',
+                                    backgroundColor: !isButtonDisabled ? "#0084FF" : "#B5B5B5",
+                                    borderBottomColor: !isButtonDisabled ? '#0868cfff' : '#7a7878',
                                 },
                             ]}
                             onPress={handleSubmit}
+                            disabled={isButtonDisabled}
                         >
                             <Text style={styles.submitButtonText}>{t('send_request')}</Text>
                         </TouchableOpacity>
@@ -301,7 +318,7 @@ const styles = StyleSheet.create({
         borderEndEndRadius: 10,
         borderBottomWidth: ScaleFont(6),
         alignItems: "center",
-        marginTop: ScaleFont(25),
+        marginTop: ScaleFont(15),
         marginBottom: ScaleFont(30),
         // borderBottomColor: '#0868cfff',
     },
@@ -361,21 +378,32 @@ const styles = StyleSheet.create({
         color: "#00000",
         borderWidth: ScaleFont(1),
         borderColor: "#E0E0E0",
+         fontFamily: Fonts.PoppinsRegular,
         borderRadius: ScaleFont(12),
         paddingHorizontal: ScaleFont(10),
         paddingVertical: ScaleFont(10), // add vertical padding
-        textAlignVertical: "top",       // ensures text starts at the top for multiline
+        textAlignVertical: "top", 
+              // ensures text starts at the top for multiline
     },
     searchMessageInput: {
         fontSize: ScaleFont(14),
         color: "#00000",
+        fontFamily: Fonts.PoppinsRegular,
         borderWidth: ScaleFont(1),
         borderColor: "#E0E0E0",
         borderRadius: ScaleFont(12),
         paddingHorizontal: ScaleFont(10),
         paddingVertical: ScaleFont(10), // add vertical padding
         textAlignVertical: "top",
-        // height: ScaleFont(100),      // ensures text starts at the top for multiline
+        height: ScaleFont(60),      // ensures text starts at the top for multiline
+        width:'100%'
+    },
+    characterCount: {
+        fontSize: ScaleFont(12),
+        color: "#7A7A7A",
+        fontFamily: Fonts.PoppinsRegular,
+        textAlign: "right",
+        marginTop: ScaleFont(4),
     },
 
 });

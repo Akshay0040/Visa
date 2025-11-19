@@ -129,3 +129,47 @@ export const getAndClearTempPhone = async (): Promise<string | null> => {
   }
 };
 
+/**
+ * Check if email/phone was previously logged in
+ * Returns true if the provided email/phone matches stored login data
+ */
+export const isEmailOrPhoneLoggedIn = async (emailOrPhone: string): Promise<boolean> => {
+  try {
+    const loginData = await getLoginData();
+    if (!loginData) return false;
+
+    const normalizedInput = emailOrPhone.trim().toLowerCase();
+    
+    // Check if input matches stored email
+    if (loginData.email) {
+      const normalizedEmail = loginData.email.trim().toLowerCase();
+      if (normalizedInput === normalizedEmail) {
+        return true;
+      }
+    }
+    
+    // Check if input matches stored phone
+    if (loginData.phone) {
+      const normalizedPhone = loginData.phone.trim().toLowerCase();
+      const normalizedInputPhone = normalizedInput.replace(/[\s\-()]/g, '').replace(/\D/g, '');
+      const normalizedStoredPhone = normalizedPhone.replace(/[\s\-()]/g, '').replace(/\D/g, '');
+      
+      // Compare digits only
+      if (normalizedInputPhone === normalizedStoredPhone) {
+        return true;
+      }
+      
+      // Also check if one ends with the other (for cases where country code might be missing)
+      if (normalizedInputPhone.endsWith(normalizedStoredPhone) || 
+          normalizedStoredPhone.endsWith(normalizedInputPhone)) {
+        return true;
+      }
+    }
+    
+    return false;
+  } catch (error) {
+    console.error('❌ Error checking login status:', error);
+    return false;
+  }
+};
+

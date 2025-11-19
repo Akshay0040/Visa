@@ -39,7 +39,7 @@ const OnBoardingScreen: React.FC = () => {
     useEffect(() => {
         const fetchCountries = async () => {
             try {
-                const result: any = await ApiService.request("countries/all", "", "GET");
+                const result: any = await ApiService.request("v1/visa/countries/all", "", "GET");
                 if (result?.response && Array.isArray(result.response)) {
                     console.log("API12",result?.response )
                     const mapped = result.response.map((item: any) => ({
@@ -80,7 +80,7 @@ const OnBoardingScreen: React.FC = () => {
                 }
 
                 // Step 2️⃣ — Fetch geo info from backend
-                const geoResult: any = await ApiService.request(`geoip?ip=${userIp}`, "", "GET");
+                const geoResult: any = await ApiService.request(`/v1/visa/geoip?ip=${userIp}`, "", "GET");
 
                 const response = geoResult?.response;
                 console.log("API",response)

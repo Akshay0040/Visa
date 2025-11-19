@@ -25,7 +25,7 @@ export const useLocalizedUserData = (): LocalizedUserData => {
             setLoading(true);
             try {
                 // Fetch countries with current language
-                const result: any = await ApiService.request("countries/all", "", "GET");
+                const result: any = await ApiService.request("v1/visa/countries/all", "", "GET");
 
                 if (result?.response && Array.isArray(result.response)) {
                     const mapped = result.response.map((item: any) => ({

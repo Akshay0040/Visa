@@ -37,7 +37,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
         const fetchCountriesAndMatchStored = async () => {
             setLoading(true);
             try {
-                const result: any = await ApiService.request("countries/all", "", "GET");
+                const result: any = await ApiService.request("v1/visa/countries/all", "", "GET");
 console.log("##APIURLresult",result)
                 if (result?.response && Array.isArray(result.response)) {
                     const mapped = result.response.map((item: any) => ({

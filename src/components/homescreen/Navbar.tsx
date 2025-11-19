@@ -50,7 +50,7 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
     
     const fetchCountries = async () => {
       try {
-        const result: any = await ApiService.request("countries/all", "", 'GET');
+        const result: any = await ApiService.request("v1/visa/countries/all", "", 'GET');
         if (result?.response && Array.isArray(result.response)) {
           const mappedCountries = result.response.map((item: any) => ({
             id: item.id || item.isoCode || Math.random().toString(),

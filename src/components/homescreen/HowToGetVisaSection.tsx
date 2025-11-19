@@ -52,7 +52,7 @@ const HowToGetVisaSection: React.FC<Props> = ({
         setLoading(true);
         setError(null);
 
-        const endpoint = `meta/visasteps?entityId=${ENTITY_ID}&IsoCode2=${code}`;
+        const endpoint = `v1/visa/meta/steps?EntityId=${ENTITY_ID}&IsoCode2=${code}`;
         const response = await ApiService.request<any>(endpoint, {}, 'GET');
 
         if (

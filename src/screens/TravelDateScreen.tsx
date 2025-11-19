@@ -94,7 +94,7 @@ const TravelDateScreen = () => {
                 //     "GET",
                 // );
                 const result: any = await ApiService.request(
-                    `v1/sku/skubytraveldate?travelDate=${formattedApiDate}&entityId=${ENTITY_ID}`,
+                    `v1/visa/sku/modebytraveldate?travelDate=${formattedApiDate}&entityId=${ENTITY_ID}`,
                     "",
                     "GET",
                 );

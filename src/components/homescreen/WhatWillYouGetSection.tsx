@@ -64,7 +64,7 @@ const WhatWillYouGetSection: React.FC<Props> = ({ code }) => {
         setError(null);
 
         const response = await ApiService.request<VisaStepsResponse>(
-          `meta/visasteps?entityId=${ENTITY_ID}&IsoCode2=${code}`,
+          `v1/visa/meta/steps?EntityId=${ENTITY_ID}&IsoCode2=${code}`,
           {},
           'GET'
         );

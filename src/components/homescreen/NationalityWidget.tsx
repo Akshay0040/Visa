@@ -135,7 +135,7 @@ const NationalityWidget: React.FC = () => {
       }
 
       const result: any = await ApiService.request(
-        `countries/destinations?entityId=${ENTITY_ID}&continent=${apiContinentName}&isoCode2=${isoCode}`,
+        `v1/visa/countries/destinations?entityId=${ENTITY_ID}&continent=${apiContinentName}&isoCode2=${isoCode}`,
         '',
         'GET',
       );
@@ -247,7 +247,7 @@ const NationalityWidget: React.FC = () => {
       setLoading(true);
       try {
         const result: any = await ApiService.request(
-          'countries/all',
+          'v1/visa/countries/all',
           '',
           'GET',
         );
@@ -559,7 +559,7 @@ const NationalityWidget: React.FC = () => {
       apiCountries.length > 0
         ? showAllCountries
           ? apiCountries
-          : apiCountries.slice(0, 2)
+          : apiCountries.slice(0, 5)
         : [];
 
     // Empty State: No visas found
@@ -1081,7 +1081,7 @@ const styles = StyleSheet.create({
   emptyStateText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#E65100',
+    color: '#0000',
     textAlign: 'center',
   },
 });

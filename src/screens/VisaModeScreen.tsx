@@ -71,8 +71,9 @@ const VisaModeScreen = () => {
                 //     { visaMode: selectedTab.toLowerCase() },
                 //     "GET",
                 // );
+                setVisaModeValue([]);
                 const result: any = await ApiService.request(
-                    `v1/sku/visamodeselection?visaMode=${selectedTab.toUpperCase()}&entityId=${ENTITY_ID}`,
+                    `v1/visa/sku/selectbymode?visaMode=${selectedTab.toUpperCase()}&entityId=${ENTITY_ID}`,
                     {},
                     "GET"
                 );

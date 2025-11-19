@@ -109,7 +109,7 @@ const TopDestinations = () => {
     try {
       setLoading(true);
       const topdestinations: any = await ApiService.request(
-        `v1/destination/topdestinations?entityId=${ENTITY_ID}&count=10`,
+        `v1/visa/destination/topdestinations?entityId=${ENTITY_ID}&count=10`,
         '',
         'GET',
       );

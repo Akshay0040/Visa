@@ -287,7 +287,7 @@ const ReviewPassportStep: React.FC<Props> = ({
       setLoading(true);
       try {
         const result: any = await ApiService.request(
-          'countries/all',
+          'v1/visa/countries/all',
           '',
           'GET',
         );

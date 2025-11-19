@@ -81,7 +81,7 @@ export default function TabSelector() {
       setLoading(true);
       try {
 
-        const result: any = await ApiService.request("countries/all", "", 'GET');
+        const result: any = await ApiService.request("v1/visa/countries/all", "", 'GET');
         if (result?.response && Array.isArray(result.response)) {
           const mappedCountries = result.response.map((item: any) => ({
             id: item.id || item.isoCode || Math.random().toString(), // fallback

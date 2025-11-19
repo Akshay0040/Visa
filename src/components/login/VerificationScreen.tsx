@@ -21,6 +21,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { useTranslation } from 'react-i18next';
 import { Fonts } from '../../common/Fonts';
 import { countryCodes } from 'react-native-country-codes-picker';
+import { getVerifiedRegistration } from '../../utils/registrationStorage';
 
 
 const { width: vWidth, height: vHeight } = Dimensions.get('window');
@@ -111,13 +112,13 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
   const fromApplicationScreen = route?.params?.fromApplicationScreen || false;
 
   // ✅ Override inputType based on mode:
-  // - registration: force phone only
-  // - login: allow phone or email (toggle between both)
+  // - registration: use phone by default, but allow email if explicitly provided (for welcome back flow)
+  // - login: use provided inputType (email or phone) if specified, otherwise allow both
   // - When fromApplicationScreen is true, allow BOTH phone and email (phoneOrEmail mode)
   const inputType = mode === 'registration' 
-    ? 'phone' // Always phone for registration mode (including fromApplicationScreen)
+    ? (routeInputType || propInputType || 'phone') // Allow email in registration mode if explicitly provided (for welcome back flow)
     : mode === 'login' 
-      ? (fromApplicationScreen ? 'phoneOrEmail' : 'phoneOrEmail') // Allow both phone and email when fromApplicationScreen
+      ? (fromApplicationScreen ? 'phoneOrEmail' : (routeInputType || propInputType || 'phoneOrEmail')) // Use provided inputType in login mode
       : (routeInputType || propInputType || 'phoneOrEmail');
   const defaultValue = routeDefaultValue || propDefaultValue || '';
 
@@ -139,6 +140,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
   const infoBox = routeInfoBox || propInfoBox || (mode === 'registration' ? defaultRegistrationInfoBox : defaultLoginInfoBox);
 
   const [value, setValue] = useState(defaultValue);
+  const [fullName, setFullName] = useState('');
   const [selectedCountryCode, setSelectedCountryCode] = useState('+91');
   const [selectedCountryFlag, setSelectedCountryFlag] = useState('🇮🇳');
   const [selectedCountryCodeISO, setSelectedCountryCodeISO] = useState('IN');
@@ -222,19 +224,23 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
   const isValidInput = (val: string): boolean => {
     if (!val.trim()) return false;
     
-    // For registration mode: validate phone only (minimum 10 digits)
+    // For registration mode: validate phone only (minimum 10 digits) and full name
     if (mode === 'registration') {
       const phoneRegex = /^\+?[0-9]{10,15}$/;
-      return phoneRegex.test(val.replace(/[\s-()]/g, ''));
+      const isPhoneValid = phoneRegex.test(val.replace(/[\s-()]/g, ''));
+      const isFullNameValid = fullName.trim().length > 0;
+      return isPhoneValid && isFullNameValid;
     }
     
-    // For login mode: validate email OR phone (both are acceptable)
+    // For login mode: validate email OR phone (both are acceptable) and full name
     if (mode === 'login') {
       // Accept both email and phone for login mode (including fromApplicationScreen)
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       const phoneRegex = /^\+?[0-9]{10,15}$/;
       const cleanedPhone = val.replace(/[\s-()]/g, '');
-      return emailRegex.test(val) || phoneRegex.test(cleanedPhone);
+      const isInputValid = emailRegex.test(val) || phoneRegex.test(cleanedPhone);
+      const isFullNameValid = fullName.trim().length > 0;
+      return isInputValid && isFullNameValid;
     }
     
     // For other modes: validate based on inputType
@@ -276,39 +282,39 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
     }
   }, [mode, value]);
 
-  // ✅ For registration: only phone, for login: show toggle and auto-detect
+  // ✅ For registration: only phone, for login: respect inputType if specified, otherwise auto-detect
   const isPhoneOrEmail = inputType === 'phoneOrEmail';
   const isEmail = mode === 'login'
-    ? detectInputType(value) === 'email' 
+    ? (inputType === 'email' || (isPhoneOrEmail && detectInputType(value) === 'email'))
     : (inputType === 'email' || (isPhoneOrEmail && selectedInputType === 'email'));
   const isPhone = mode === 'login'
-    ? detectInputType(value) === 'phone'
+    ? (inputType === 'phone' || (isPhoneOrEmail && detectInputType(value) === 'phone'))
     : (inputType === 'phone' || (isPhoneOrEmail && selectedInputType === 'phone'));
 
   const label = mode === 'login' 
-    ? t('label_phone_or_email')
+    ? (isPhoneOrEmail ? t('label_phone_or_email') : (isEmail ? t('label_email') : t('label_phone')))
     : isPhoneOrEmail
       ? t('label_phone_or_email')
       : isEmail
         ? t('label_email')
         : t('label_phone');
 
-  // ✅ For login mode: flexible placeholder, for others: specific
+  // ✅ For login mode: use specific placeholder if inputType is specified, otherwise flexible
   const placeholder = mode === 'login' 
-    ? 'Enter email or phone number'
+    ? (isPhoneOrEmail ? 'Enter email or phone number' : (isEmail ? 'Harsh@gmail.com' : '9325451346'))
     : (isEmail ? 'Harsh@gmail.com' : '9325451346');
   const keyboardType = mode === 'login' 
-    ? 'default' // Allow both types
+    ? (isPhoneOrEmail ? 'default' : (isEmail ? 'email-address' : 'phone-pad'))
     : (isEmail ? 'email-address' : 'phone-pad');
 
-  const handleSendCode = () => {
+  const handleSendCode = async () => {
     if (!isValidInput(value)) {
       return;
     }
 
-    // ✅ For login mode, detect the input type (works for both regular login and fromApplicationScreen)
+    // ✅ For login mode, use inputType if specified, otherwise auto-detect
     const finalInputType = mode === 'login' 
-      ? detectInputType(value) // Auto-detect for login mode
+      ? (inputType !== 'phoneOrEmail' ? inputType : detectInputType(value)) // Use inputType if specified, otherwise auto-detect
       : selectedInputType;
 
     // For phone input, prepend country code
@@ -320,11 +326,28 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
     if (propOnSendCode) {
       propOnSendCode(finalValue, finalInputType);
     } else {
+      // ✅ Check if we're in registration mode and the opposite input type was already verified
+      // If yes, this means we're completing the second verification, so pass fromLoginDetails: true
+      let fromLoginDetails = false;
+      if (mode === 'registration') {
+        const verifiedData = await getVerifiedRegistration();
+        if (verifiedData) {
+          // If we're verifying phone and email was already verified, or vice versa
+          // This means we're completing the registration, so navigate to DashBoard after OTP
+          if ((finalInputType === 'phone' && verifiedData.inputType === 'email') ||
+              (finalInputType === 'email' && verifiedData.inputType === 'phone')) {
+            fromLoginDetails = true;
+          }
+        }
+      }
+
       // Navigate to OTP screen
       navigation.navigate('OTPVerificationScreen', {
         email: finalValue,
         inputType: finalInputType,
         fromApplicationScreen: fromApplicationScreen,
+        fromLoginDetails: fromLoginDetails, // ✅ Pass this flag if completing registration
+        fromLogin: mode === 'login', // ✅ Pass this flag if in login mode
       });
     }
   };
@@ -373,6 +396,24 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
 
           {/* Form Section */}
           <View style={vStyles.formSection}>
+            {/* Full Name Field - Show in registration mode and login mode (welcome back flow) */}
+            {(mode === 'registration' || mode === 'login') && (
+              <>
+                <Text style={vStyles.label}>{t('label_full_name')}</Text>
+                <TextInput
+                  style={vStyles.input}
+                  value={fullName}
+                  onChangeText={setFullName}
+                  placeholder={t('name')}
+                  placeholderTextColor="#A0AEC0"
+                  autoCapitalize="words"
+                  autoCorrect={false}
+                  textAlign={isRTL ? 'right' : 'left'}
+                />
+                <View style={{ marginBottom: ScaleFont(16) }} />
+              </>
+            )}
+
             <Text style={vStyles.label}>{label}</Text>
 
             {/* Phone or Email Toggle (for phoneOrEmail mode) */}
@@ -415,8 +456,9 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
               </View>
             )}
 
-            {/* ✅ For login mode: show single input that accepts both phone and email */}
-            {mode === 'login' ? (
+            {/* ✅ For login mode: show input based on inputType (email, phone, or phoneOrEmail) */}
+            {mode === 'login' && isPhoneOrEmail ? (
+              // Login mode with phoneOrEmail - show single input that accepts both
               <TextInput
                 style={vStyles.input}
                 value={value}
@@ -434,6 +476,8 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
                     {t('enter_mobile_desc')}
                   </Text>
                 )}
+
+                 
                 <View style={vStyles.phoneInputContainer}>
                   <TouchableOpacity
                     style={vStyles.countryCodeContainer}

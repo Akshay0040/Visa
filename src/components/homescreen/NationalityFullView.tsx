@@ -38,7 +38,7 @@ const NationalityFullView = () => {
         const fetchDestinations = async () => {
             try {
                 const result: any = await ApiService.request(
-                    `countries/destinations?entityId=${ENTITY_ID}&continent=${continentName}&isoCode2=${isoCode}`,
+                    `v1/visa/countries/destinations?entityId=${ENTITY_ID}&continent=${continentName}&isoCode2=${isoCode}`,
                     '',
                     'GET',
                 );

@@ -115,13 +115,13 @@ const CountryScreen: React.FC = () => {
 
     const fetchData = async () => {
       try {
-        const url = `v1/destination/GetHeaderSection?isoCode2=${selectedCountry.code}&entityId=${ENTITY_ID}`;
+        const url = `v1/visa/destination/headerSection?isoCode2=${selectedCountry.code}&entityId=${ENTITY_ID}`;
         const res: any = await ApiService.request(url, '', 'GET');
 
         if (mounted && res?.Context?.StatusCode === 200) {
           if (res?.Response?.VisaSkuDetail?.length > 0) {
             const skuCode = res.Response.VisaSkuDetail[0].VisaSKU_Code;
-            const visaUrl = `v1/sku/visaselectionbycode?skucode=${skuCode}`;
+            const visaUrl = `v1/visa/sku/selectbycode?skucode=${skuCode}`;
             const visaDetails: any = await ApiService.request(visaUrl, '', 'GET');
 
             if (visaDetails?.context?.statusCode === 200 && visaDetails?.response?.length > 0) {
@@ -182,20 +182,20 @@ const CountryScreen: React.FC = () => {
           setShowTabs(true);
         }
 
-          // 👇 place chatbot visibility logic **here** (inside listener)
-      const sampleVisaY = sectionYPositions.current['sampleVisa'];
-      const sampleVisaHeight = sectionHeights.current['sampleVisa'] || 0;
+        // 👇 place chatbot visibility logic **here** (inside listener)
+        const sampleVisaY = sectionYPositions.current['sampleVisa'];
+        const sampleVisaHeight = sectionHeights.current['sampleVisa'] || 0;
 
-      if (sampleVisaY !== undefined) {
-        const sectionTop = sampleVisaY - 150; // buffer
-        const sectionBottom = sampleVisaY + sampleVisaHeight + 150;
+        if (sampleVisaY !== undefined) {
+          const sectionTop = sampleVisaY - 150; // buffer
+          const sectionBottom = sampleVisaY + sampleVisaHeight + 150;
 
-        if (scrollYValue >= sectionTop && scrollYValue <= sectionBottom) {
-          if (!hideChatbotLauncher) setHideChatbotLauncher(true);
-        } else {
-          if (hideChatbotLauncher) setHideChatbotLauncher(false);
+          if (scrollYValue >= sectionTop && scrollYValue <= sectionBottom) {
+            if (!hideChatbotLauncher) setHideChatbotLauncher(true);
+          } else {
+            if (hideChatbotLauncher) setHideChatbotLauncher(false);
+          }
         }
-      }
 
         if (showTabs && scrollYValue <= 50) {
           setShowTabs(false);
@@ -335,7 +335,6 @@ const CountryScreen: React.FC = () => {
         offset = y - (tabsHeightRef.current || ScaleFont(50));
       }
       offset = Math.max(0, offset - 20);
-
       scrollViewRef.current.scrollTo({ y: offset, animated: true });
       setActiveTab(index);
       scrollTabIntoView(index); // 👈 Auto-scroll tabs when manually clicking
@@ -355,13 +354,13 @@ const CountryScreen: React.FC = () => {
     };
   }, []);
 
-  if (loading || !data) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#0080FF" />
-      </View>
-    );
-  }
+  // if (loading || !data) {
+  //   return (
+  //     <View style={styles.loadingContainer}>
+  //       <ActivityIndicator size="large" color="#0080FF" />
+  //     </View>
+  //   );
+  // }
 
   const handleComparePress = () => {
     navigation.navigate("CompareVisaScreen")
@@ -525,7 +524,7 @@ const CountryScreen: React.FC = () => {
                 <Text style={styles.compareText}>{t('Compare')}</Text>
               </TouchableOpacity>
             </View>
-            
+
             {visaInfo.price ? (
               <VisaInfoCard
                 price={visaInfo.price}
@@ -645,7 +644,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: ScaleFont(28),
-    
+
   },
   aboutText: {
     fontSize: ScaleFont(16),

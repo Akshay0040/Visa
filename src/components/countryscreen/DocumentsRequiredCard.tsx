@@ -35,7 +35,7 @@ const DocumentsRequiredCard: React.FC = () => {
       try {
         setLoading(true); // start loading
         const res: any = await ApiService.request(
-          `v1/destination/GetDocuments?isoCode2=${selectedCountry?.isoCode2 || 'DE'}`,
+          `v1/visa/destination/documents?isoCode2=${selectedCountry?.isoCode2 || 'DE'}`,
           '',
           'GET'
         );
