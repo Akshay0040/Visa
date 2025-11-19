@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -18,6 +18,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import * as DocumentPicker from '@react-native-documents/picker';
 import CommonToast from '../../common/CommonToast';
+import MyDocumentsSkeleton from '../skeletons/MyDocumentsSkeleton';
 
 interface Document {
   id: string;
@@ -53,11 +54,15 @@ export const CustomToggle = ({ value, onToggle }: CustomToggleProps) => {
   );
 };
 
+export const getHeaderPaddingTop = (platformOS: typeof Platform.OS = Platform.OS) =>
+  platformOS === 'ios' ? ScaleFont(30) : ScaleFont(40);
+
 const MyDocuments = () => {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [showOfflineOnly, setShowOfflineOnly] = useState(false);
   const navigation = useNavigation();
+  const [loading, setLoading] = useState(true);
   // Toast state
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
@@ -84,6 +89,14 @@ const MyDocuments = () => {
       syncedOffline: true,
     },
   ]);
+
+  useEffect(() => {
+    // Simulate loading
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleToastHide = () => {
     setToastVisible(false);
@@ -149,17 +162,22 @@ const MyDocuments = () => {
     }
   };
 
+  if (loading) {
+    return <MyDocumentsSkeleton />;
+  }
+
   return (
     <View style={styles.container}>
       {/* 🔵 ADD TOP SHADOW HERE */}
       <LinearGradient
-        colors={['#E6F2FF', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={['#E9F2F6', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
         style={styles.topShadow}
       />
       {/* Header */}
       <View testID="header-container" style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} testID="back-btn">
           <Image
+            testID="back-icon"
             source={require('../../assets/arrow_left.png')}
             style={[
               styles.icon,
@@ -287,7 +305,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: Platform.OS === 'ios' ? ScaleFont(60) : ScaleFont(40),
+    paddingTop: getHeaderPaddingTop(),
     paddingBottom: ScaleFont(16),
     backgroundColor: 'transparent',
     zIndex: 2, // header on top of shadow

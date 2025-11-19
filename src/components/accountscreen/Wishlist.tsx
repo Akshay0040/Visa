@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import DestinationGrid from '../searchResultsScreen/DestinationGrid';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
+import WishlistSkeleton from '../skeletons/WishlistSkeleton';
 
 const mockWishlist = [
   {
@@ -48,18 +49,57 @@ const mockWishlist = [
   },
 ];
 
-const Wishlist = () => {
+type DestinationGridProps = React.ComponentProps<typeof DestinationGrid>;
+
+interface WishlistProps {
+  initialItems?: typeof mockWishlist;
+  initialLoading?: boolean;
+  SkeletonComponent?: React.ComponentType;
+  DestinationGridComponent?: React.ComponentType<DestinationGridProps>;
+}
+
+export const getWishlistHeaderPaddingTop = (
+  platformOS: typeof Platform.OS = Platform.OS,
+) => (platformOS === 'ios' ? ScaleFont(30) : ScaleFont(40));
+
+const Wishlist = (props: WishlistProps) => {
+  const {
+    initialItems,
+    initialLoading,
+    SkeletonComponent,
+    DestinationGridComponent,
+  } = props;
+
+  const resolvedItems = initialItems ?? mockWishlist;
+  const resolvedLoading = initialLoading ?? true;
+  const Skeleton = SkeletonComponent ?? WishlistSkeleton;
+  const GridComponent = DestinationGridComponent ?? DestinationGrid;
   const { t } = useTranslation();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  // const [wishlistItems, setWishlistItems] = useState<any[]>([]); // start empty
-  const [wishlistItems, setWishlistItems] = useState(mockWishlist);
+  const [wishlistItems, setWishlistItems] = useState(resolvedItems);
+  const [loading, setLoading] = useState(resolvedLoading);
+
+  React.useEffect(() => {
+    if (!loading) {
+      return;
+    }
+    // Simulate loading
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [loading]);
+
+  if (loading) {
+    return <Skeleton />;
+  }
 
   return (
     <View style={styles.container}>
       {/* 🔵 ADD TOP SHADOW HERE */}
       <LinearGradient
-        colors={['#E6F2FF', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={['#E9F2F6', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
         style={styles.topShadow}
       />
       {/* Header */}
@@ -69,6 +109,7 @@ const Wishlist = () => {
           onPress={() => navigation.goBack()}
         >
           <Image
+            testID="wishlist-back-icon"
             source={require('../../assets/arrow_left.png')}
             style={[
               styles.icon,
@@ -97,6 +138,7 @@ const Wishlist = () => {
             )}
           </Text>
           <TouchableOpacity
+            testID="start-exploring-button"
             style={styles.startExploringButton}
             onPress={() => navigation.navigate('DashBoard')}
           >
@@ -106,7 +148,7 @@ const Wishlist = () => {
           </TouchableOpacity>
         </View>
       ) : (
-        <DestinationGrid
+        <GridComponent
           data={wishlistItems}
           module="NationalityWidget"
           nationality={null}
@@ -128,7 +170,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: Platform.OS === 'ios' ? ScaleFont(60) : ScaleFont(40),
+    paddingTop: getWishlistHeaderPaddingTop(),
     backgroundColor: 'transparent',
     zIndex: 2, // header on top of shadow
     paddingHorizontal: ScaleFont(28),

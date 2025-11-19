@@ -96,6 +96,7 @@ const DestinationGrid: React.FC<Props> = ({
 
                     {/* ✏️ Pencil icon aligned to right & now pressable */}
                     <TouchableOpacity
+                        testID="destination-grid-edit-button"
                         activeOpacity={0.7}
                         onPress={onEditPress}
                         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
