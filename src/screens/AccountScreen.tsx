@@ -9,6 +9,7 @@ import {
   StatusBar,
   Image,
   I18nManager,
+  Platform,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -21,6 +22,7 @@ import type { FooterData } from '../services/visaInfoService';
 import { useLocalizedUserData } from '../hooks/useLocalizedUserData';
 import { useTranslation } from 'react-i18next';
 import LinearGradient from 'react-native-linear-gradient';
+import AccountScreenSkeleton from '../components/skeletons/AccountScreenSkeleton';
 
 type AccountScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -149,14 +151,7 @@ const AccountScreen: React.FC = () => {
   };
 
   if (loading || !accountData) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <StatusBar barStyle="dark-content" />
-        <View style={styles.loadingContainer}>
-          <Text>Loading...</Text>
-        </View>
-      </SafeAreaView>
-    );
+    return <AccountScreenSkeleton />;
   }
 
   const { user, menuItems, appVersion } = accountData;
@@ -399,7 +394,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     columnGap: ScaleFont(15),
     paddingHorizontal: ScaleFont(28),
-    paddingTop: ScaleFont(35),
+    paddingTop: Platform.OS === 'ios' ? ScaleFont(25) : ScaleFont(35),
     backgroundColor: 'transparent',
     zIndex: 2, // header on top of shadow
   },

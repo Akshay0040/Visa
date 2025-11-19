@@ -38,7 +38,7 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, mod
     return (
         <View style={styles.card}>
             {!loaded && (
-                <View style={StyleSheet.absoluteFill}>
+                <View style={StyleSheet.absoluteFill} testID="destination-card-skeleton">
                     <SkeletonPlaceholder borderRadius={16}>
                         <View style={styles.skeleton} />
                     </SkeletonPlaceholder>
@@ -47,6 +47,7 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, mod
 
             <Animated.View style={[StyleSheet.absoluteFill, { opacity: fadeAnim }]}>
                 <ImageBackground
+                    testID="destination-card-image"
                     source={imgSource}
                     style={StyleSheet.absoluteFill}
                     imageStyle={styles.image}
@@ -58,7 +59,7 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, mod
                     <View style={styles.overlay}>
                         {isEarliest && (
                             <View style={styles.topTagContainer}>
-                                <View style={styles.earliesttag}>
+                                <View style={styles.earliesttag} testID="destination-card-earliest-tag">
                                     <Text style={styles.earliestText}>{t("earliest")}</Text>
                                 </View>
                             </View>

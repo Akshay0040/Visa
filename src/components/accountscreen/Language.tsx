@@ -18,6 +18,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import CommonToast from '../../common/CommonToast';
 import RNRestart from 'react-native-restart';
+import LanguageSkeleton from '../skeletons/LanguageSkeleton';
 
 const LANGUAGES = [
   { code: 'en-AU', label: 'English (Australia)' },
@@ -32,7 +33,7 @@ const LANGUAGES = [
 
   { code: 'de-DE', label: 'Deutsch', englishLabel: 'German' },
   { code: 'it-IT', label: 'Italiano' },
-  { code: 'ar-AE', label: 'العربية (الإمارات)' },
+  { code: 'ar-AE', label: 'Arabic (UAE)' },
 ];
 
 type LanguageType = {
@@ -41,7 +42,15 @@ type LanguageType = {
   englishLabel?: string;
 };
 
-const Language = () => {
+interface LanguageProps {
+  languageData?: LanguageType[];
+}
+
+export const getLanguageHeaderPaddingTop = (
+  platformOS: typeof Platform.OS = Platform.OS,
+) => (platformOS === 'ios' ? ScaleFont(30) : ScaleFont(40));
+
+const Language = ({ languageData = LANGUAGES }: LanguageProps) => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation();
 
@@ -49,6 +58,7 @@ const Language = () => {
   const [selectedLang, setSelectedLang] = useState('');
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const [loading, setLoading] = useState(true);
 
   const handleToastHide = () => {
     setToastVisible(false);
@@ -69,13 +79,21 @@ const Language = () => {
         await AsyncStorage.setItem('appLanguage', 'en');
         await AsyncStorage.setItem('apiLanguage', 'en-US');
       }
+      setLoading(false);
     })();
   }, []);
 
-  // Filter language list
-  const filteredLanguages = LANGUAGES.filter(item =>
-    item.label.toLowerCase().includes(search.toLowerCase()),
-  );
+  const normalizedSearch = search.trim().toLowerCase();
+  const filteredLanguages = languageData.filter(item => {
+    if (!normalizedSearch) {
+      return true;
+    }
+    const labelMatch = item.label.toLowerCase().includes(normalizedSearch);
+    const englishMatch = item.englishLabel
+      ? item.englishLabel.toLowerCase().includes(normalizedSearch)
+      : false;
+    return labelMatch || englishMatch;
+  });
 
   const handleLanguageSelect = async (lang: LanguageType) => {
     try {
@@ -123,18 +141,26 @@ const Language = () => {
     }
   };
 
+  if (loading) {
+    return <LanguageSkeleton />;
+  }
+
   return (
     <View style={styles.container}>
       {/* Top Shadow */}
       <LinearGradient
-        colors={['#E6F2FF', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={['#E9F2F6', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
         style={styles.topShadow}
       />
 
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity
+          testID="back-button"
+          onPress={() => navigation.goBack()}
+        >
           <Image
+            testID="language-back-icon"
             source={require('../../assets/arrow_left.png')}
             style={[
               styles.icon,
@@ -165,8 +191,39 @@ const Language = () => {
 
       {/* Language List */}
       <FlatList
+        testID="language-list"
         data={filteredLanguages}
+        initialNumToRender={filteredLanguages.length}
+        showsVerticalScrollIndicator={false}
         keyExtractor={item => item.code}
+        ListEmptyComponent={() =>
+          search.trim().length > 0 ? (
+            <View
+              style={{ paddingVertical: ScaleFont(30), alignItems: 'center' }}
+            >
+              <Text
+                style={{
+                  fontSize: ScaleFont(14),
+                  fontFamily: Fonts.PoppinsMedium,
+                  color: '#00366B',
+                  marginBottom: ScaleFont(6),
+                }}
+              >
+                {t('no_language_found')}
+              </Text>
+
+              <Text
+                style={{
+                  fontSize: ScaleFont(12),
+                  fontFamily: Fonts.PoppinsRegular,
+                  color: '#707478',
+                }}
+              >
+                {t('try_adjusting_your_search')}
+              </Text>
+            </View>
+          ) : null
+        }
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.row}
@@ -193,6 +250,7 @@ const Language = () => {
 
             {selectedLang === item.code && (
               <Image
+                testID="check-icon"
                 source={require('../../assets/check.png')}
                 style={styles.checkIcon}
               />
@@ -203,7 +261,6 @@ const Language = () => {
 
       <CommonToast
         visible={toastVisible}
-        type="success"
         message={toastMessage}
         onHide={handleToastHide}
       />
@@ -224,7 +281,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: Platform.OS === 'ios' ? ScaleFont(60) : ScaleFont(40),
+    paddingTop: getLanguageHeaderPaddingTop(),
     paddingBottom: ScaleFont(16),
     backgroundColor: 'transparent',
     zIndex: 2,
