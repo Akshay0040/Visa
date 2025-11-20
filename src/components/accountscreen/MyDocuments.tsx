@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: ScaleFont(20),
     paddingHorizontal: ScaleFont(12),
-    paddingVertical: ScaleFont(5),
+    paddingVertical: Platform.OS === 'ios' ? ScaleFont(15) : ScaleFont(5),
     borderRadius: ScaleFont(14),
     borderWidth: ScaleFont(2),
     borderColor: '#F2F2F8',

@@ -88,12 +88,16 @@ const AccountScreen: React.FC = () => {
 
   const handleMenuItemPress = (item: MenuItem) => {
     // Handle navigation for each menu item
-    if (item.id === 'my-documents') {
+    if (item.id === 'my-applications') {
+      navigation.navigate('MyApplication');
+    } else if (item.id === 'my-documents') {
       navigation.navigate('MyDocuments');
     } else if (item.id === 'wishlist') {
       navigation.navigate('Wishlist');
     } else if (item.id === 'language') {
       navigation.navigate('Language');
+    } else if (item.id === 'notifications') {
+      navigation.navigate('NotificationSettingsScreen');
     }
   };
 

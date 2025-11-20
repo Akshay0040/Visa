@@ -566,6 +566,8 @@
   "notifications_sync_error": "تعذر تحديث تفضيلك. يرجى المحاولة مرة أخرى.",
   "notifications_permission_denied": "ما زالت الإشعارات متوقفة. يرجى التفعيل من الإعدادات.",
   "no_language_found": "لم يتم العثور على لغة",
-"please_enter_valid_email": "يرجى إدخال عنوان بريد إلكتروني صالح"
-
+  "please_enter_valid_email": "يرجى إدخال عنوان بريد إلكتروني صالح",
+  "my_applications": "تطبيقاتي",
+  "search_by_country_or_applicant_name": "البحث حسب البلد أو اسم المتقدم",
+  "history": "تاريخ"
 }
