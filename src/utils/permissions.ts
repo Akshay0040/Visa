@@ -1,5 +1,16 @@
 import { Platform, PermissionsAndroid, Alert } from 'react-native';
-import { check, request, openSettings, PERMISSIONS, RESULTS, Permission } from 'react-native-permissions';
+import {
+  check,
+  request,
+  checkNotifications,
+  requestNotifications,
+  openSettings,
+  PERMISSIONS,
+  RESULTS,
+  Permission,
+  NotificationsResponse,
+  NotificationOption,
+} from 'react-native-permissions';
 import i18n from '../assets/i18n/i18n';
 
 /**
@@ -53,10 +64,10 @@ export const requestStoragePermission = async (): Promise<boolean> => {
 const requestMediaPermission = async (): Promise<boolean> => {
   try {
     const permission: Permission = PERMISSIONS.ANDROID.READ_MEDIA_IMAGES;
-    
+
     // Check current permission status
     const checkResult = await check(permission);
-    
+
     if (checkResult === RESULTS.GRANTED) {
       return true;
     }
@@ -91,10 +102,10 @@ const requestMediaPermission = async (): Promise<boolean> => {
 const requestReadStoragePermission = async (): Promise<boolean> => {
   try {
     const permission: Permission = PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
-    
+
     // Check current permission status
     const checkResult = await check(permission);
-    
+
     if (checkResult === RESULTS.GRANTED) {
       return true;
     }
@@ -137,16 +148,16 @@ const requestReadStoragePermissionLegacy = async (): Promise<boolean> => {
       return true;
     }
 
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
-          {
-            title: i18n.t('storage_permission'),
-            message: i18n.t('storage_permission_message'),
-            buttonNeutral: i18n.t('ask_me_later'),
-            buttonNegative: i18n.t('cancel'),
-            buttonPositive: i18n.t('ok'),
-          }
-        );
+    const granted = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+      {
+        title: i18n.t('storage_permission'),
+        message: i18n.t('storage_permission_message'),
+        buttonNeutral: i18n.t('ask_me_later'),
+        buttonNegative: i18n.t('cancel'),
+        buttonPositive: i18n.t('ok'),
+      }
+    );
 
     return granted === PermissionsAndroid.RESULTS.GRANTED;
   } catch (error) {
@@ -197,6 +208,62 @@ const requestLegacyStoragePermissions = async (): Promise<boolean> => {
 /**
  * Request camera permission (cross-platform)
  */
+export type NotificationPermissionStatus = NotificationsResponse['status'];
+
+const iosNotificationOptions: NotificationOption[] = ['alert', 'sound', 'badge'];
+
+export const checkNotificationPermission = async (): Promise<NotificationPermissionStatus | null> => {
+  try {
+    const result = await checkNotifications();
+    // Handle case where result might be undefined or null on Android when permission is revoked
+    if (!result || result.status === undefined) {
+      console.warn('Notification permission check returned invalid result');
+      return null;
+    }
+    return result.status;
+  } catch (error) {
+    // On Android, when permission is revoked, checkNotifications may throw an error
+    // Return null instead of crashing
+    console.error('Error checking notification permission:', error);
+    return null;
+  }
+};
+
+export const requestNotificationPermission = async (): Promise<NotificationPermissionStatus | null> => {
+  try {
+    const { status } = await requestNotifications(
+      Platform.OS === 'ios' ? iosNotificationOptions : [],
+    );
+
+    if (status === RESULTS.BLOCKED) {
+      Alert.alert(
+        i18n.t('permission_required'),
+        i18n.t('notifications_permission_required', {
+          defaultValue: 'Notifications are blocked. Please enable them in settings.',
+        }),
+        [
+          { text: i18n.t('cancel'), style: 'cancel' },
+          {
+            text: i18n.t('open_settings'),
+            onPress: () => openSettings(),
+          },
+        ],
+      );
+    }
+
+    return status;
+  } catch (error) {
+    console.error('Error requesting notification permission:', error);
+    Alert.alert(
+      i18n.t('permission_error'),
+      i18n.t('notifications_permission_error', {
+        defaultValue: 'Unable to request notifications. Please try again later.',
+      }),
+    );
+    return null;
+  }
+};
+
 export const requestCameraPermission = async (): Promise<boolean> => {
   try {
     if (Platform.OS === 'android') {

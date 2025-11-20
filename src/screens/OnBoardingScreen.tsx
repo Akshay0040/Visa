@@ -71,16 +71,26 @@ const OnBoardingScreen: React.FC = () => {
 
                 // Step 1️⃣ — Get user's public IP
                 const ipResponse = await fetch("https://api.ipify.org?format=json");
+                
+                if (!ipResponse.ok) {
+                    console.log("IP fetch failed:", ipResponse.status);
+                    setLoadingResidency(false);
+                    return;
+                }
+                
                 const ipData = await ipResponse.json();
+                console.log("###IP Data:", ipData);
                 const userIp = ipData?.ip;
+                console.log("###User IP:", userIp);
 
                 if (!userIp) {
+                    console.log("No IP found in response");
                     setLoadingResidency(false);
                     return;
                 }
 
                 // Step 2️⃣ — Fetch geo info from backend
-                const geoResult: any = await ApiService.request(`/v1/visa/geoip?ip=${userIp}`, "", "GET");
+                const geoResult: any = await ApiService.request(`v1/visa/geoip?ip=${userIp}`, "", "GET");
 
                 const response = geoResult?.response;
                 console.log("API",response)
@@ -100,6 +110,7 @@ const OnBoardingScreen: React.FC = () => {
                 } else {
                 }
             } catch (error) {
+                console.log("Error fetching residency from IP:", error);
             } finally {
                 setLoadingResidency(false);
             }

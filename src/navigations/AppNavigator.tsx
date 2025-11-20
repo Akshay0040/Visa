@@ -24,6 +24,10 @@ import NationalityFullView from '../components/homescreen/NationalityFullView';
 import MyDocuments from '../components/accountscreen/MyDocuments';
 import Wishlist from '../components/accountscreen/Wishlist';
 import Language from '../components/accountscreen/Language';
+import NotificationSettingsScreen from '../components/accountscreen/NotificationSettingsScreen';
+
+
+
 
 export type RootStackParamList = {
   OnBoarding: undefined;
@@ -67,6 +71,8 @@ export type RootStackParamList = {
   MyDocuments: undefined;
   Wishlist: undefined;
   Language: undefined;
+  NotificationSettingsScreen: undefined;
+
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -81,6 +87,7 @@ const AppNavigator = () => {
         if (data.nationality && data.residency) {
           // ✅ User has already completed onboarding
           setInitialRoute('DashBoard');
+          // setInitialRoute('NotificationSettingsScreen');
           // setInitialRoute("CompareVisaScreen");
         } else {
           // 🆕 New user — go to onboarding
@@ -142,6 +149,8 @@ const AppNavigator = () => {
         <Stack.Screen name="MyDocuments" component={MyDocuments} />
         <Stack.Screen name="Wishlist" component={Wishlist} />
         <Stack.Screen name="Language" component={Language} />
+        <Stack.Screen name="NotificationSettingsScreen" component={NotificationSettingsScreen} />
+
       </Stack.Navigator>
     </NavigationContainer>
   );

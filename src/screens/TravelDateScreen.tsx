@@ -476,11 +476,12 @@ const styles = StyleSheet.create({
     },
     headerTitle: {
         flex: 1,
-        // textAlign: "center",
-        textAlign: 'right',
+        textAlign: "center",
+        // textAlign: 'right',
         fontSize: ScaleFont(16),
         color: "#000000",
         fontFamily: Fonts.PoppinsMedium,
+        // backgroundColor:'red'
 
 
     },

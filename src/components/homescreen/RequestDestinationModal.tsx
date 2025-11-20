@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
     View,
     Text,
@@ -33,6 +33,7 @@ type Props = {
     onClose: () => void;
     onSubmit?: (payload: { country: string; email?: string; message?: string }) => void;
     destinations: Destination[];
+    initialSearchQuery?: string;
 };
 export type Country = {
     id?: string;
@@ -45,7 +46,7 @@ export type Country = {
     acronyms?: string[];
 };
 
-const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, destinations }) => {
+const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, destinations, initialSearchQuery }) => {
     const [country, setCountry] = useState<string>("");
     const [selectedNationality, setSelectedNationality] = useState<Country | null>(null);
     const { t } = useTranslation();
@@ -61,6 +62,23 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const MAX_MESSAGE_LENGTH = 500;
 
+    // Reset form fields when modal closes or set initial search query when modal opens
+    useEffect(() => {
+        if (!visible) {
+            setCountry("");
+            setSelectedNationality(null);
+            setEmail("");
+            setMessage("");
+            setCountryError(false);
+            setEmailError(false);
+            setShowDestinationModal(false);
+        } else if (visible && initialSearchQuery) {
+            // Set the search query as the country value when modal opens
+            setCountry(initialSearchQuery);
+            setCountryError(false);
+        }
+    }, [visible, initialSearchQuery]);
+
     // --- Reset errors when inputs change ---
     const handleCountryChange = (name: string, countryObj: Country) => {
 
@@ -71,12 +89,8 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
 
     const handleEmailChange = (text: string) => {
         setEmail(text);
-        // Set error if email is non-empty and invalid
-        if (text && !emailRegex.test(text)) {
-            setEmailError(true);
-        } else {
-            setEmailError(false); // reset error
-        }
+        // Clear error when user types
+        if (emailError) setEmailError(false);
     };
 
     const handleMessageChange = (text: string) => {
@@ -85,14 +99,17 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
         }
     };
 
-    // Check if email is valid when non-empty
-    const isEmailValid = email === "" || emailRegex.test(email);
-    
-    // Button should be disabled if: country not selected OR email is non-empty but invalid
-    const isButtonDisabled = !country || (email !== "" && !isEmailValid);
+    // Button should be disabled only if country is not selected
+    const isButtonDisabled = !selectedNationality;
 
     const handleSubmit = async () => {
         if (isButtonDisabled) {
+            return;
+        }
+
+        // Validate email if provided
+        if (email && !emailRegex.test(email)) {
+            setEmailError(true);
             return;
         }
 
@@ -103,6 +120,7 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
         setSelectedNationality(null);
         setEmail("");
         setMessage("");
+        setEmailError(false);
 
         // Show toast
         setToastVisible(true);
@@ -185,6 +203,9 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                                 onChangeText={handleEmailChange}
                                 multiline
                             />
+                            {emailError && (
+                                <Text style={styles.errorText}>{t('please_enter_valid_email')}</Text>
+                            )}
                         </View>
 
                         {/* Message Input */}
@@ -403,6 +424,12 @@ const styles = StyleSheet.create({
         color: "#7A7A7A",
         fontFamily: Fonts.PoppinsRegular,
         textAlign: "right",
+        marginTop: ScaleFont(4),
+    },
+    errorText: {
+        fontSize: ScaleFont(12),
+        color: "red",
+        fontFamily: Fonts.PoppinsRegular,
         marginTop: ScaleFont(4),
     },
 

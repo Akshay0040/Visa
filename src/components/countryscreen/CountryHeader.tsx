@@ -434,9 +434,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingHorizontal: 10,
     paddingVertical: 2,
-    // backgroundColor: 'rgba(42, 40, 40, 0.77)',
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
   },
@@ -574,7 +572,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: ScaleFont(17),
+    // marginTop: ScaleFont(17),
+    marginTop: Platform.OS==="ios"?ScaleFont(30):ScaleFont(17),
   },
   bannerLeftTail: {
     width: ScaleFont(20),

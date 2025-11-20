@@ -276,6 +276,7 @@ const SearchDestinationModal: React.FC<Props> = ({
                 visible={noDestinationModalVisible}
                 onClose={() => setNoDestinationModalVisible(false)}
                 destinations={destinations}
+                initialSearchQuery={searchQuery}
                 onSubmit={(payload) => {
                     setSearchQuery("")
                     setToastVisible(true);

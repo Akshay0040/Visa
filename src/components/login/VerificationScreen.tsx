@@ -224,47 +224,44 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
   const isValidInput = (val: string): boolean => {
     if (!val.trim()) return false;
     
-    // For registration mode: validate phone only (minimum 10 digits) and full name
+    // Determine the actual input type being used
+    let actualInputType: 'phone' | 'email';
     if (mode === 'registration') {
-      const phoneRegex = /^\+?[0-9]{10,15}$/;
-      const isPhoneValid = phoneRegex.test(val.replace(/[\s-()]/g, ''));
-      const isFullNameValid = fullName.trim().length > 0;
-      return isPhoneValid && isFullNameValid;
+      // For registration mode, use inputType from route params if available, otherwise selectedInputType
+      actualInputType = (inputType === 'email' || inputType === 'phone') ? inputType : selectedInputType;
+    } else if (mode === 'login') {
+      // For login mode, auto-detect or use provided inputType
+      actualInputType = inputType !== 'phoneOrEmail' ? (inputType as 'phone' | 'email') : detectInputType(val);
+    } else {
+      // For other modes, use inputType or selectedInputType
+      actualInputType = (inputType === 'email' || inputType === 'phone') ? inputType : selectedInputType;
     }
     
-    // For login mode: validate email OR phone (both are acceptable) and full name
-    if (mode === 'login') {
-      // Accept both email and phone for login mode (including fromApplicationScreen)
+    // Validate based on actual input type
+    let isInputValid = false;
+    if (actualInputType === 'email') {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      isInputValid = emailRegex.test(val);
+    } else {
+      // Phone validation
       const phoneRegex = /^\+?[0-9]{10,15}$/;
-      const cleanedPhone = val.replace(/[\s-()]/g, '');
-      const isInputValid = emailRegex.test(val) || phoneRegex.test(cleanedPhone);
+      isInputValid = phoneRegex.test(val.replace(/[\s-()]/g, ''));
+    }
+    
+    // For registration and login modes, also require full name
+    if (mode === 'registration' || mode === 'login') {
       const isFullNameValid = fullName.trim().length > 0;
       return isInputValid && isFullNameValid;
     }
     
-    // For other modes: validate based on inputType
-    if (inputType === 'email') {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return emailRegex.test(val);
-    } else if (inputType === 'phone') {
-      // Phone number validation: minimum 10 digits (spaces are already trimmed on input)
-      const phoneRegex = /^\+?[0-9]{10,15}$/;
-      return phoneRegex.test(val.replace(/[\s-()]/g, ''));
-    } else {
-      // phoneOrEmail mode
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      const phoneRegex = /^\+?[0-9]{10,15}$/;
-      const cleanedPhone = val.replace(/[\s-()]/g, '');
-      return emailRegex.test(val) || phoneRegex.test(cleanedPhone);
-    }
+    return isInputValid;
   };
 
   // ✅ Set initial selectedInputType based on mode
-  // For registration mode (including fromApplicationScreen), always use phone
+  // For registration mode: use inputType from route params if explicitly set (for welcome back flow), otherwise default to phone
   // For login mode, default to email but allow toggle
   const initialInputType = mode === 'registration' 
-    ? 'phone' 
+    ? ((inputType === 'email' || inputType === 'phone') ? inputType : 'phone')
     : mode === 'login' 
       ? 'email' // Default to email for login mode
       : (inputType === 'phone' ? 'phone' : 'email');
@@ -273,14 +270,18 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
   // ✅ Update selectedInputType when mode changes or value changes (for login mode auto-detection)
   useEffect(() => {
     if (mode === 'registration') {
-      // Always use phone for registration mode (including fromApplicationScreen)
-      setSelectedInputType('phone');
+      // For registration mode, use inputType from route params if explicitly set (for welcome back flow), otherwise default to phone
+      if (inputType === 'email' || inputType === 'phone') {
+        setSelectedInputType(inputType);
+      } else {
+        setSelectedInputType('phone');
+      }
     } else if (mode === 'login') {
       // Auto-detect input type based on what user enters (works for both regular login and fromApplicationScreen)
       const detectedType = detectInputType(value);
       setSelectedInputType(detectedType);
     }
-  }, [mode, value]);
+  }, [mode, value, inputType]);
 
   // ✅ For registration: only phone, for login: respect inputType if specified, otherwise auto-detect
   const isPhoneOrEmail = inputType === 'phoneOrEmail';
@@ -312,10 +313,12 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
       return;
     }
 
-    // ✅ For login mode, use inputType if specified, otherwise auto-detect
+    // ✅ Determine final input type based on mode
+    // For registration mode: use inputType from route params if explicitly set (for welcome back flow), otherwise selectedInputType
+    // For login mode: use inputType if specified, otherwise auto-detect
     const finalInputType = mode === 'login' 
       ? (inputType !== 'phoneOrEmail' ? inputType : detectInputType(value)) // Use inputType if specified, otherwise auto-detect
-      : selectedInputType;
+      : ((inputType === 'email' || inputType === 'phone') ? inputType : selectedInputType); // Use route inputType if explicitly set, otherwise selectedInputType
 
     // For phone input, prepend country code
     let finalValue = value;

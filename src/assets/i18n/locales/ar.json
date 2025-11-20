@@ -565,5 +565,7 @@
   "notifications_status_system_off": "فعّل الإشعارات من إعدادات النظام لتلقي التنبيهات.",
   "notifications_sync_error": "تعذر تحديث تفضيلك. يرجى المحاولة مرة أخرى.",
   "notifications_permission_denied": "ما زالت الإشعارات متوقفة. يرجى التفعيل من الإعدادات.",
-  "no_language_found": "لم يتم العثور على لغة"
+  "no_language_found": "لم يتم العثور على لغة",
+"please_enter_valid_email": "يرجى إدخال عنوان بريد إلكتروني صالح"
+
 }

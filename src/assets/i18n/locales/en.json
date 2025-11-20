@@ -551,5 +551,6 @@
   "notifications_status_system_off": "Enable notifications in system settings to receive push alerts.",
   "notifications_sync_error": "We couldn't update your preference. Please try again.",
   "notifications_permission_denied": "Notifications are still disabled. Please enable them in Settings.",
-  "no_language_found": "No Language Found"
+  "no_language_found": "No Language Found",
+  "please_enter_valid_email": "Please enter a valid email address"
 }
