@@ -21,19 +21,8 @@ import RNRestart from 'react-native-restart';
 import LanguageSkeleton from '../skeletons/LanguageSkeleton';
 
 const LANGUAGES = [
-  { code: 'en-AU', label: 'English (Australia)' },
-  { code: 'en-CA', label: 'English (Canada)' },
-  { code: 'en-IN', label: 'English (India)' },
-  { code: 'en-IE', label: 'English (Ireland)' },
-  { code: 'en-NZ', label: 'English (New Zealand)' },
-  // 👉 Added languages
-  { code: 'en-SG', label: 'English (Singapore)' },
-  { code: 'en-ZA', label: 'English (South Africa)' },
   { code: 'en-US', label: 'English (US)' },
-
-  { code: 'de-DE', label: 'Deutsch', englishLabel: 'German' },
-  { code: 'it-IT', label: 'Italiano' },
-  { code: 'ar-AE', label: 'Arabic (UAE)' },
+  { code: 'ar-AE', label: 'Arabic (AE)' },
 ];
 
 type LanguageType = {
@@ -229,22 +218,24 @@ const Language = ({ languageData = LANGUAGES }: LanguageProps) => {
             style={styles.row}
             onPress={() => handleLanguageSelect(item)}
           >
-            <View>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Image
+                style={styles.flagIcon}
+                source={{
+                  uri: `https://flagcdn.com/w80/${item.code
+                    .split('-')[1]
+                    .toLowerCase()}.png`,
+                }}
+              />
+
               <Text
                 style={[
                   styles.title,
+                  { marginLeft: ScaleFont(10) },
                   selectedLang === item.code && { color: '#0087FA' },
                 ]}
               >
                 {item.label}
-              </Text>
-              <Text
-                style={[
-                  styles.subtitle,
-                  selectedLang === item.code && { color: '#0087FA' },
-                ]}
-              >
-                {item.englishLabel || item.label}
               </Text>
             </View>
 
@@ -312,9 +303,9 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: ScaleFont(20),
+    marginBottom: ScaleFont(30),
     paddingHorizontal: ScaleFont(12),
-    paddingVertical: ScaleFont(5),
+    paddingVertical: Platform.OS === 'ios' ? ScaleFont(15) : ScaleFont(5),
     borderRadius: ScaleFont(14),
     borderWidth: ScaleFont(2),
     borderColor: '#F2F2F8',
@@ -332,26 +323,26 @@ const styles = StyleSheet.create({
     color: '#00366B',
     fontFamily: Fonts.PoppinsRegular,
   },
-
   // Language list
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingBottom: ScaleFont(14),
+    paddingBottom: ScaleFont(25),
   },
   title: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
   },
-  subtitle: {
-    fontSize: ScaleFont(12),
-    fontFamily: Fonts.PoppinsRegular,
-    color: '#9D9FA3',
-  },
   checkIcon: {
     width: ScaleFont(20),
     height: ScaleFont(20),
+  },
+  flagIcon: {
+    width: ScaleFont(24),
+    height: ScaleFont(24),
+    borderRadius: ScaleFont(12), // perfect circle
+    resizeMode: 'cover',
   },
 });

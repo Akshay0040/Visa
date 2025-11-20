@@ -25,9 +25,9 @@ import MyDocuments from '../components/accountscreen/MyDocuments';
 import Wishlist from '../components/accountscreen/Wishlist';
 import Language from '../components/accountscreen/Language';
 import NotificationSettingsScreen from '../components/accountscreen/NotificationSettingsScreen';
-
-
-
+import MyApplication from '../components/accountscreen/MyApplication';
+import History from '../components/accountscreen/History';
+import ApplicationProgressScreen from '../screens/ApplicationProgressScreen';
 
 export type RootStackParamList = {
   OnBoarding: undefined;
@@ -68,11 +68,13 @@ export type RootStackParamList = {
   CompareVisaScreen: undefined;
   RequestCallbackScreen: { visaAvailable: boolean };
   NationalityFullView: { continentName: string; isoCode: string };
+  MyApplication: undefined;
+  History: undefined;
   MyDocuments: undefined;
   Wishlist: undefined;
   Language: undefined;
   NotificationSettingsScreen: undefined;
-
+  ApplicationProgress: { applicationId: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -146,11 +148,19 @@ const AppNavigator = () => {
           name="NationalityFullView"
           component={NationalityFullView}
         />
+        <Stack.Screen name="MyApplication" component={MyApplication} />
+        <Stack.Screen name="History" component={History} />
         <Stack.Screen name="MyDocuments" component={MyDocuments} />
         <Stack.Screen name="Wishlist" component={Wishlist} />
         <Stack.Screen name="Language" component={Language} />
-        <Stack.Screen name="NotificationSettingsScreen" component={NotificationSettingsScreen} />
-
+        <Stack.Screen
+          name="NotificationSettingsScreen"
+          component={NotificationSettingsScreen}
+        />
+        <Stack.Screen
+          name="ApplicationProgress"
+          component={ApplicationProgressScreen}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
