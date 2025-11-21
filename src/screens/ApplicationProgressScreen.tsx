@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -15,6 +15,10 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
 import { RootStackParamList } from '../navigations/AppNavigator';
+import {
+  getStatusChipStyle,
+  type ApplicationStatus,
+} from '../components/accountscreen/ApplicationCard';
 
 type NavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -69,6 +73,13 @@ type ProgressStatus =
   | 'visa_issued'
   | 'visa_rejected';
 
+// Map ProgressStatus to ApplicationStatus for getStatusChipStyle
+const mapProgressStatusToApplicationStatus = (
+  status: ProgressStatus,
+): ApplicationStatus => {
+  return status;
+};
+
 interface ApplicationProgressDetail {
   id: string;
   applicationId: string;
@@ -78,7 +89,7 @@ interface ApplicationProgressDetail {
   visaInfo: string;
   validityLabel: string;
   alertBanner?: {
-    type: 'info' | 'danger';
+    type: 'action_required';
     title: string;
     message: string;
   };
@@ -93,7 +104,7 @@ interface ApplicationProgressDetail {
     description: string;
   };
   infoBanner?: {
-    type: 'info' | 'success';
+    type: 'processing' | 'visa_issued' | 'visa_rejected';
     title: string;
     subtitle?: string;
   };
@@ -119,11 +130,12 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
     status: 'processing',
     countryCode: 'ae',
     destination: 'United Arab Emirates',
-    visaInfo: 'Tourist e-Visa  •  30 days stay  •  Single entry\n90 days within 180 days (rolling)',
+    visaInfo:
+      'Tourist e-Visa  •  30 days stay  •  Single entry\n90 days within 180 days (rolling)',
     validityLabel: 'Validity: 60 days',
     alertBanner: undefined,
     infoBanner: {
-      type: 'info',
+      type: 'processing',
       title: 'Your application is being processed.',
       subtitle: "We'll notify you of any updates.",
     },
@@ -237,10 +249,11 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
     status: 'action_required',
     countryCode: 'ae',
     destination: 'United Arab Emirates',
-    visaInfo: 'Tourist e-Visa  •  30 days stay  •  Single entry\n90 days within 180 days (rolling)',
+    visaInfo:
+      'Tourist e-Visa  •  30 days stay  •  Single entry\n90 days within 180 days (rolling)',
     validityLabel: 'Validity: 60 days',
     alertBanner: {
-      type: 'danger',
+      type: 'action_required',
       title: 'Action Required',
       message: 'Please complete the pending items to avoid delay in processing',
     },
@@ -261,14 +274,14 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
           name: 'Photograph.jpg',
           status: 'missing',
           detail: 'Missing info',
-          thumbnail: require('../assets/sample_visa.jpg'),
+          thumbnail: require('../assets/photograph.png'),
         },
         {
           id: 'salary',
           name: 'Salary certificate.pdf',
           status: 'missing',
           detail: 'Missing info',
-          thumbnail: require('../assets/sample_country_img.jpg'),
+          thumbnail: require('../assets/doc_icon.png'),
         },
       ],
     },
@@ -365,7 +378,8 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
     status: 'visa_issued',
     countryCode: 'ae',
     destination: 'United Arab Emirates',
-    visaInfo: 'Tourist e-Visa  •  30 days stay  •  Single entry\n90 days within 180 days (rolling)',
+    visaInfo:
+      'Tourist e-Visa  •  30 days stay  •  Single entry\n90 days within 180 days (rolling)',
     validityLabel: 'Validity: 60 days',
     hero: {
       icon: 'success',
@@ -374,7 +388,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
       gradient: ['#E3F9EF', '#FFFFFF'],
     },
     infoBanner: {
-      type: 'success',
+      type: 'visa_issued',
       title: 'Visa copy mailed on harsh@gmail.com',
       subtitle:
         'Please print before travel. Contact us if any correction is required.',
@@ -475,7 +489,12 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
     footerLinks: ['Terms & Conditions', 'Refund Policy', 'Privacy Notice'],
     ctas: [
       { id: 'email', label: 'Email Visa', variant: 'secondary', type: 'email' },
-      { id: 'download', label: 'Download Visa', variant: 'primary', type: 'download' },
+      {
+        id: 'download',
+        label: 'Download Visa',
+        variant: 'primary',
+        type: 'download',
+      },
     ],
   },
   {
@@ -484,7 +503,8 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
     status: 'visa_rejected',
     countryCode: 'ae',
     destination: 'United Arab Emirates',
-    visaInfo: 'Tourist e-Visa  •  30 days stay  •  Single entry\n90 days within 180 days (rolling)',
+    visaInfo:
+      'Tourist e-Visa  •  30 days stay  •  Single entry\n90 days within 180 days (rolling)',
     validityLabel: 'Validity: 60 days',
     hero: {
       icon: 'error',
@@ -497,9 +517,10 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
       description: 'Travel history not sufficient.',
     },
     infoBanner: {
-      type: 'info',
+      type: 'visa_rejected',
       title: 'Refund information',
-      subtitle: 'Refund (if applicable) will be processed within 7 working days.',
+      subtitle:
+        'Refund (if applicable) will be processed within 7 working days.',
     },
     documents: {
       title: 'Visa status',
@@ -604,6 +625,7 @@ const ApplicationProgressScreen = () => {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<ProgressRouteProp>();
   const applicationId = route.params?.applicationId ?? 'applied-processing';
+  const [isApplicantInfoExpanded, setIsApplicantInfoExpanded] = useState(false);
 
   const details = useMemo(() => {
     return (
@@ -612,43 +634,186 @@ const ApplicationProgressScreen = () => {
     );
   }, [applicationId]);
 
-  const renderTimeline = () => (
-    <View style={styles.timelineContainer}>
-      {details.timeline.map((step, index) => (
-        <View key={step.id} style={styles.timelineRow}>
-          <View style={styles.timelineIndicatorWrapper}>
-            <View
-              style={[
-                styles.timelineIndicator,
-                step.status === 'completed' && styles.timelineIndicatorCompleted,
-                step.status === 'current' && styles.timelineIndicatorCurrent,
-                step.status === 'issue' && styles.timelineIndicatorIssue,
-              ]}
-            >
-              {step.status === 'completed' && (
-                <Icon name="checkmark" size={ScaleFont(10)} color="#fff" />
-              )}
-              {step.status === 'issue' && (
-                <Icon name="alert" size={ScaleFont(10)} color="#fff" />
-              )}
-            </View>
-            {index !== details.timeline.length - 1 && (
-              <View style={styles.timelineConnector} />
-            )}
-          </View>
-          <View style={styles.timelineContent}>
-            <Text style={styles.timelineTitle}>{step.title}</Text>
-            <Text style={styles.timelineDate}>{step.date}</Text>
-            {step.helperText && (
-              <View style={styles.timelineHelperPill}>
-                <Text style={styles.timelineHelperText}>{step.helperText}</Text>
+  const renderTimeline = () => {
+    // Get status style for background colors
+    const statusStyle = getStatusChipStyle(
+      mapProgressStatusToApplicationStatus(details.status),
+    );
+
+    // Determine if step is action required based on status
+    const isActionRequired = details.status === 'action_required';
+
+    return (
+      <View style={styles.timelineContainer}>
+        {details.timeline.map((step, index) => {
+          const isCompleted = step.status === 'completed';
+          const isCurrent = step.status === 'current';
+          const isIssue = step.status === 'issue';
+          const isPending = step.status === 'pending';
+          const isLast = index === details.timeline.length - 1;
+
+          // Determine background color based on step status (use status chip background colors)
+          let indicatorBgColor = '#FFFFFF';
+          let borderColor = '#E0E6EF';
+
+          if (isCompleted) {
+            indicatorBgColor = '#E6F6EE'; // Visa issued background color
+            borderColor = '#07A654'; // Green border for completed
+          } else if (isCurrent && details.status === 'processing') {
+            indicatorBgColor = '#FDF0EA'; // Processing background
+            borderColor = '#E86C30'; // Orange border for processing
+          } else if (isIssue) {
+            if (details.status === 'visa_rejected') {
+              indicatorBgColor = '#F8E7E7'; // Visa rejected background
+              borderColor = '#BB0F0C'; // Red border for rejected
+            } else {
+              indicatorBgColor = '#F8E7E7'; // Action required background
+              borderColor = '#BB0F0C'; // Red border for action required
+            }
+          } else if (isCurrent && isActionRequired) {
+            indicatorBgColor = '#F8E7E7'; // Action required background
+            borderColor = '#BB0F0C'; // Red border for action required
+          } else if (isPending) {
+            indicatorBgColor = '#F2F2F8'; // Pending background
+            borderColor = '#E0E6EF'; // Light gray border for pending
+          }
+
+          // Get icon based on step status
+          let iconSource = null;
+          if (isCompleted) {
+            iconSource = require('../assets/application_check.png');
+          } else if (isCurrent && details.status === 'processing') {
+            iconSource = require('../assets/application_clock.png');
+          } else if (isIssue) {
+            if (details.status === 'visa_rejected') {
+              iconSource = require('../assets/cancel.png');
+            } else {
+              iconSource = require('../assets/option_error.png');
+            }
+          } else if (isCurrent && isActionRequired) {
+            iconSource = require('../assets/option_error.png');
+          } else if (isPending) {
+            iconSource = require('../assets/hour_glass.png');
+          }
+
+          // Determine connector image: use completed_lines.png for line after completed step
+          const connectorImage = isCompleted
+            ? require('../assets/completed_lines.png')
+            : require('../assets/pending_lines.png');
+
+          // Determine timeline title color based on step status
+          let titleColor = '#00366B'; // Default
+          let dateColor = '#54595E'; // Default
+
+          // Check if date contains "Get it on" - should be #07A654
+          const hasGetItOnDate = step.date?.includes('Get it on');
+
+          if (isPending) {
+            // Special colors for pending steps
+            titleColor = '#707478';
+            dateColor = '#9D9FA3';
+            // Override if it's "Get it on" date
+            if (hasGetItOnDate) {
+              dateColor = '#07A654';
+            }
+          } else if (isCompleted) {
+            // For completed steps, keep default colors
+            // Only change date color to #07A654 when status is visa_issued or has "Get it on"
+            if (details.status === 'visa_issued' || hasGetItOnDate) {
+              dateColor = '#07A654';
+            }
+            // titleColor stays #00366B (default)
+            // dateColor is #07A654 for visa_issued or "Get it on", otherwise #54595E (default)
+          } else if (isCurrent && details.status === 'processing') {
+            const processingStyle = getStatusChipStyle('processing');
+            titleColor = processingStyle.color; // #E86C30
+            dateColor = processingStyle.color; // #E86C30
+            // Override if it's "Get it on" date
+            if (hasGetItOnDate) {
+              dateColor = '#07A654';
+            }
+          } else if (isIssue) {
+            if (details.status === 'visa_rejected') {
+              // For visa rejected step (issue status), use specific colors
+              titleColor = '#707478';
+              dateColor = '#54595E';
+            } else {
+              // For action required, use same colors as completed (default)
+              titleColor = '#00366B';
+              dateColor = '#54595E';
+            }
+            // Override if it's "Get it on" date
+            if (hasGetItOnDate) {
+              dateColor = '#07A654';
+            }
+          } else if (isCurrent && isActionRequired) {
+            // For action required, use same colors as completed (default)
+            titleColor = '#00366B';
+            dateColor = '#54595E';
+            // Override if it's "Get it on" date
+            if (hasGetItOnDate) {
+              dateColor = '#07A654';
+            }
+          }
+
+          return (
+            <View key={step.id} style={styles.timelineRow}>
+              <View style={styles.timelineIndicatorWrapper}>
+                <View
+                  style={[
+                    styles.timelineIndicator,
+                    {
+                      backgroundColor: indicatorBgColor,
+                      borderColor: borderColor,
+                      borderWidth: ScaleFont(2),
+                    },
+                  ]}
+                >
+                  {iconSource && (
+                    <Image
+                      source={iconSource}
+                      style={[
+                        styles.timelineIcon,
+                        iconSource !==
+                          require('../assets/application_check.png') &&
+                          styles.timelineIconLarge,
+                      ]}
+                      resizeMode="contain"
+                    />
+                  )}
+                </View>
+                {!isLast && (
+                  <Image
+                    source={connectorImage}
+                    style={styles.timelineConnector}
+                    resizeMode="contain"
+                  />
+                )}
               </View>
-            )}
-          </View>
-        </View>
-      ))}
-    </View>
-  );
+              <View style={styles.timelineContent}>
+                <Text style={[styles.timelineTitle, { color: titleColor }]}>
+                  {step.title}
+                </Text>
+                {/* Hide date for action required step */}
+                {!(isIssue && details.status === 'action_required') && (
+                  <Text style={[styles.timelineDate, { color: dateColor }]}>
+                    {step.date}
+                  </Text>
+                )}
+                {step.helperText && (
+                  <View style={styles.timelineHelperPill}>
+                    <Text style={styles.timelineHelperText}>
+                      {step.helperText}
+                    </Text>
+                  </View>
+                )}
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    );
+  };
 
   const renderHeroCard = () => {
     if (!details.hero) {
@@ -674,22 +839,25 @@ const ApplicationProgressScreen = () => {
 
   const renderOverviewCard = () => {
     const isProcessing = details.status === 'processing';
+    const isIssued = details.status === 'visa_issued';
+    const statusStyle = getStatusChipStyle(
+      mapProgressStatusToApplicationStatus(details.status),
+    );
+
     const content = (
       <>
         <View style={styles.cardHeaderRow}>
-          <View style={styles.flagWrapper}>
+          <View style={styles.flagTitleRow}>
             <Image
               source={{
                 uri: `https://flagcdn.com/w80/${details.countryCode}.png`,
               }}
               style={styles.flagImage}
             />
-          </View>
-          <View style={styles.flexFill}>
-            <Text style={styles.cardTitle}>{details.destination}</Text>
-            <Text style={styles.visaInfoText}>{details.visaInfo}</Text>
+            <Text style={styles.destinationText}>{details.destination}</Text>
           </View>
         </View>
+        <Text style={styles.visaInfoText}>{details.visaInfo}</Text>
         <View style={styles.validityPill}>
           <Text style={styles.validityText}>{details.validityLabel}</Text>
         </View>
@@ -698,27 +866,37 @@ const ApplicationProgressScreen = () => {
       </>
     );
 
-    const isIssued = details.status === 'visa_issued';
-
     if (isProcessing || isIssued) {
+      const gradientColors = isIssued
+        ? ['#F1FBF4', '#FFFFFF']
+        : ['#F5FBFF', '#FFFFFF'];
       return (
         <LinearGradient
-          colors={isIssued ? ['#F1FBF4', '#FFFFFF'] : ['#F5FBFF', '#FFFFFF']}
+          colors={gradientColors}
           style={[styles.card, styles.processingCard]}
         >
           {content}
           {details.infoBanner && (
             <View style={styles.processingInfoBanner}>
               <Icon
-                name={isIssued ? 'checkmark-circle' : 'information-circle'}
+                name={
+                  details.infoBanner.type === 'visa_issued'
+                    ? 'checkmark-circle'
+                    : 'information-circle'
+                }
                 size={18}
-                color={isIssued ? '#1FAB5D' : '#0F5EA8'}
+                color={
+                  details.infoBanner.type === 'visa_issued'
+                    ? '#07A654'
+                    : '#0F5EA8'
+                }
               />
               <View style={styles.flexFill}>
                 <Text
                   style={[
                     styles.processingInfoTitle,
-                    isIssued && styles.processingInfoTitleSuccess,
+                    details.infoBanner.type === 'visa_issued' &&
+                      styles.processingInfoTitleSuccess,
                   ]}
                 >
                   {details.infoBanner.title}
@@ -727,7 +905,8 @@ const ApplicationProgressScreen = () => {
                   <Text
                     style={[
                       styles.processingInfoSubtitle,
-                      isIssued && styles.processingInfoSubtitleSuccess,
+                      details.infoBanner.type === 'visa_issued' &&
+                        styles.processingInfoSubtitleSuccess,
                     ]}
                   >
                     {details.infoBanner.subtitle}
@@ -740,60 +919,104 @@ const ApplicationProgressScreen = () => {
       );
     }
 
-    return <View style={styles.card}>{content}</View>;
+    // Use same gradient as ApplicationCard for all cards
+    return (
+      <LinearGradient colors={['#E9F2F6', '#FFFFFF']} style={styles.card}>
+        {content}
+      </LinearGradient>
+    );
   };
 
-  const renderDocuments = () => (
-    <View style={styles.card}>
-      <View style={styles.cardHeaderRow}>
-        <Text style={styles.cardTitle}>{details.documents.title}</Text>
-        {details.documents.statusLabel && (
-          <View style={styles.statusChipDanger}>
-            <Text style={styles.statusChipDangerText}>
-              {details.documents.statusLabel}
-            </Text>
-          </View>
-        )}
-      </View>
-      {details.documents.items.map(item => (
-        <View key={item.id} style={styles.documentRow}>
-          <View style={styles.documentThumb}>
-            {item.thumbnail ? (
-              <Image source={item.thumbnail} style={styles.documentImage} />
-            ) : (
-              <Icon name="document-text-outline" color="#3B4A65" size={16} />
-            )}
-          </View>
-          <View style={styles.documentInfo}>
-            <Text style={styles.documentName}>{item.name}</Text>
-            <Text
+  const renderDocuments = () => {
+    const statusStyle = getStatusChipStyle(
+      mapProgressStatusToApplicationStatus(details.status),
+    );
+    return (
+      <View style={styles.card}>
+        <View style={styles.cardHeaderRow}>
+          <Text style={styles.cardTitle}>{details.documents.title}</Text>
+          {details.documents.statusLabel && (
+            <View
               style={[
-                styles.documentDetail,
-                item.status === 'missing' && styles.documentDetailDanger,
+                styles.statusPill,
+                { backgroundColor: statusStyle.backgroundColor },
               ]}
             >
-              {item.detail}
-            </Text>
-          </View>
+              <Text
+                style={[styles.statusPillText, { color: statusStyle.color }]}
+              >
+                {details.documents.statusLabel}
+              </Text>
+            </View>
+          )}
         </View>
-      ))}
-    </View>
-  );
-
-  const renderApplicantInfo = () => (
-    <View style={styles.card}>
-      <TouchableOpacity activeOpacity={0.7} style={styles.cardHeaderRow}>
-        <Text style={styles.cardTitle}>Applicant Information</Text>
-        <Icon name="chevron-up" size={16} color="#00366B" />
-      </TouchableOpacity>
-      <View style={styles.infoGrid}>
-        {details.applicantInfo.map(item => (
-          <View key={item.label} style={styles.infoRow}>
-            <Text style={styles.infoLabel}>{item.label}</Text>
-            <Text style={styles.infoValue}>{item.value}</Text>
+        {details.documents.items.map(item => (
+          <View key={item.id} style={styles.documentRow}>
+            <View style={styles.documentThumb}>
+              {item.thumbnail ? (
+                <Image source={item.thumbnail} style={styles.documentImage} />
+              ) : (
+                <Icon name="document-text-outline" color="#3B4A65" size={16} />
+              )}
+            </View>
+              <View style={styles.documentInfo}>
+              <Text style={styles.documentName}>{item.name}</Text>
+              <View style={styles.documentStatus}>
+                <Image
+                  source={
+                    details.status === 'processing'
+                      ? require('../assets/successToast.png')
+                      : require('../assets/option_error.png')
+                  }
+                  style={styles.documentStatusImg}
+                />
+                <Text
+                  style={[
+                    styles.documentDetail,
+                    item.status === 'missing' && styles.documentDetailDanger,
+                  ]}
+                >
+                  {item.detail}
+                </Text>
+              </View>
+            </View>
           </View>
         ))}
       </View>
+    );
+  };
+
+  const renderApplicantInfo = () => (
+    <View style={styles.card}>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        style={styles.cardHeaderRow}
+        onPress={() => setIsApplicantInfoExpanded(!isApplicantInfoExpanded)}
+      >
+        <Text style={styles.cardTitle}>Applicant Information</Text>
+        <Image
+          source={
+            isApplicantInfoExpanded
+              ? require('../assets/keyboard_arrow_up.png')
+              : require('../assets/keyboard_arrow_down.png')
+          }
+          style={styles.arrowIcon}
+        />
+      </TouchableOpacity>
+      {isApplicantInfoExpanded && (
+        <View style={styles.infoGrid}>
+          {details.applicantInfo.map((item, index) => (
+            <View key={item.label}>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>{item.label}</Text>
+                <Text style={styles.infoValue}>{item.value}</Text>
+              </View>
+              {/* Add dashed divider after "Date of birth" (index 3) */}
+              {index === 3 && <View style={styles.infoDivider} />}
+            </View>
+          ))}
+        </View>
+      )}
     </View>
   );
 
@@ -801,9 +1024,9 @@ const ApplicationProgressScreen = () => {
     <View style={styles.card}>
       <Text style={styles.cardTitle}>Payment summary</Text>
       {details.paymentSummary.map(item => (
-        <View key={item.label} style={styles.infoRow}>
-          <Text style={styles.infoLabel}>{item.label}</Text>
-          <Text style={styles.infoValue}>{item.value}</Text>
+        <View key={item.label} style={styles.paymentRow}>
+          <Text style={styles.paymentLabel}>{item.label}</Text>
+          <Text style={styles.paymentValue}>{item.value}</Text>
         </View>
       ))}
     </View>
@@ -816,7 +1039,10 @@ const ApplicationProgressScreen = () => {
         {details.helpChannels.map(channel => (
           <View
             key={channel.id}
-            style={[styles.helpCard, { backgroundColor: channel.backgroundColor }]}
+            style={[
+              styles.helpCard,
+              { backgroundColor: channel.backgroundColor },
+            ]}
           >
             <View style={styles.helpIconWrapper}>
               <Image source={channel.icon} style={styles.helpIcon} />
@@ -835,11 +1061,24 @@ const ApplicationProgressScreen = () => {
     // Placeholder action for mock data
   };
 
+  // Separate proceed button from other CTAs
+  const proceedCTA = details.ctas?.find(
+    cta =>
+      cta.type === 'proceed' || cta.label === 'Proceed to complete application',
+  );
+  const otherCTAs =
+    details.ctas?.filter(
+      cta =>
+        cta.type !== 'proceed' &&
+        cta.label !== 'Proceed to complete application',
+    ) || [];
+
   const renderCTAs = () => {
-    if (!details.ctas || !details.ctas.length) return null;
+    if (!otherCTAs.length) return null;
     // For rejected state, show only the primary "Apply again" button
     if (details.status === 'visa_rejected') {
-      const primaryCTA = details.ctas.find(cta => cta.variant === 'primary') || details.ctas[0];
+      const primaryCTA =
+        otherCTAs.find(cta => cta.variant === 'primary') || otherCTAs[0];
       return (
         <TouchableOpacity
           activeOpacity={0.9}
@@ -852,8 +1091,8 @@ const ApplicationProgressScreen = () => {
         </TouchableOpacity>
       );
     }
-    if (details.ctas.length === 1) {
-      const [cta] = details.ctas;
+    if (otherCTAs.length === 1) {
+      const [cta] = otherCTAs;
       return (
         <TouchableOpacity
           activeOpacity={0.9}
@@ -878,7 +1117,7 @@ const ApplicationProgressScreen = () => {
     }
     return (
       <View style={styles.dualCTAContainer}>
-        {details.ctas.map(cta => (
+        {otherCTAs.map(cta => (
           <TouchableOpacity
             key={cta.id}
             activeOpacity={0.9}
@@ -906,6 +1145,21 @@ const ApplicationProgressScreen = () => {
     );
   };
 
+  const renderStickyProceedButton = () => {
+    if (!proceedCTA) return null;
+    return (
+      <View style={styles.stickyButtonContainer}>
+        <TouchableOpacity
+          activeOpacity={0.9}
+          onPress={() => handleCTA(proceedCTA)}
+          style={styles.stickyProceedButton}
+        >
+          <Text style={styles.stickyProceedButtonText}>{proceedCTA.label}</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -928,51 +1182,51 @@ const ApplicationProgressScreen = () => {
         <View style={{ width: ScaleFont(24) }} />
       </View>
 
-      {details.alertBanner && (
-        <View
-          style={[
-            styles.alertBanner,
-            details.alertBanner.type === 'danger'
-              ? styles.alertBannerDanger
-              : styles.alertBannerInfo,
-          ]}
-        >
-          <Icon
-            name="alert-circle"
-            size={16}
-            color={details.alertBanner.type === 'danger' ? '#B12626' : '#0F5EA8'}
-          />
-            <View style={styles.flexFill}>
-            <Text
-              style={[
-                styles.alertBannerTitle,
-                details.alertBanner.type === 'danger'
-                  ? styles.alertBannerTitleDanger
-                  : styles.alertBannerTitleInfo,
-              ]}
-            >
-              {details.alertBanner.title}
-            </Text>
-            <Text style={styles.alertBannerMessage}>
-              {details.alertBanner.message}
-            </Text>
-          </View>
-        </View>
-      )}
-
-      {renderHeroCard()}
-
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          proceedCTA && styles.scrollContentWithStickyButton,
+        ]}
       >
+        {details.alertBanner && (
+          <View
+            style={[
+              styles.alertBanner,
+              details.alertBanner.type === 'action_required' &&
+                styles.alertBannerActionRequired,
+            ]}
+          >
+            <Image
+              source={require('../assets/option_error.png')}
+              style={styles.optionError}
+            />
+            <View style={styles.flexFill}>
+              <Text
+                style={[
+                  styles.alertBannerTitle,
+                  styles.alertBannerTitleActionRequired,
+                ]}
+              >
+                {details.alertBanner.title}
+              </Text>
+              <Text style={styles.alertBannerMessage}>
+                {details.alertBanner.message}
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {renderHeroCard()}
         {renderOverviewCard()}
 
         {details.reasonCard && (
           <View style={styles.reasonCard}>
             <View style={styles.reasonCardHeader}>
-              <Icon name="alert-circle" size={16} color="#B12626" />
-              <Text style={styles.reasonCardTitle}>{details.reasonCard.title}</Text>
+              <Icon name="alert-circle" size={16} color="#BB0F0C" />
+              <Text style={styles.reasonCardTitle}>
+                {details.reasonCard.title}
+              </Text>
             </View>
             <Text style={styles.reasonDescription}>
               {details.reasonCard.description}
@@ -985,48 +1239,41 @@ const ApplicationProgressScreen = () => {
         {renderPaymentSummary()}
         {renderHelp()}
 
-        {details.infoBanner && details.status !== 'processing' && details.status !== 'visa_issued' && (
-          <View
-            style={[
-              styles.infoBanner,
-              details.infoBanner.type === 'success'
-                ? styles.infoBannerSuccess
-                : styles.infoBannerInfo,
-            ]}
-          >
-            <Icon
-              name={
-                details.infoBanner.type === 'success'
-                  ? 'checkmark-circle'
-                  : 'information-circle'
-              }
-              size={18}
-              color={
-                details.infoBanner.type === 'success' ? '#1FAB5D' : '#0F5EA8'
-              }
-            />
-            <View style={styles.flexFill}>
-              <Text style={styles.infoBannerTitle}>{details.infoBanner.title}</Text>
-              {details.infoBanner.subtitle && (
-                <Text style={styles.infoBannerSubtitle}>
-                  {details.infoBanner.subtitle}
+        {details.infoBanner &&
+          details.status !== 'processing' &&
+          details.status !== 'visa_issued' && (
+            <View
+              style={[
+                styles.infoBanner,
+                details.infoBanner.type === 'visa_rejected' &&
+                  styles.infoBannerRejected,
+              ]}
+            >
+              <Icon name="information-circle" size={18} color="#0F5EA8" />
+              <View style={styles.flexFill}>
+                <Text style={styles.infoBannerTitle}>
+                  {details.infoBanner.title}
                 </Text>
-              )}
+                {details.infoBanner.subtitle && (
+                  <Text style={styles.infoBannerSubtitle}>
+                    {details.infoBanner.subtitle}
+                  </Text>
+                )}
+              </View>
             </View>
+          )}
+        <View style={styles.bottomSafeArea}>
+          <View style={styles.footerLinksRow}>
+            {details.footerLinks.map(link => (
+              <TouchableOpacity key={link} style={styles.footerLink}>
+                <Text style={styles.footerLinkText}>{link}</Text>
+              </TouchableOpacity>
+            ))}
           </View>
-        )}
-
-      </ScrollView>
-      <View style={styles.bottomSafeArea}>
-        <View style={styles.footerLinksRow}>
-          {details.footerLinks.map(link => (
-            <TouchableOpacity key={link} style={styles.footerLink}>
-              <Text style={styles.footerLinkText}>{link}</Text>
-            </TouchableOpacity>
-          ))}
+          {renderCTAs()}
         </View>
-        {renderCTAs()}
-      </View>
+      </ScrollView>
+      {renderStickyProceedButton()}
     </View>
   );
 };
@@ -1034,7 +1281,7 @@ const ApplicationProgressScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFD',
+    backgroundColor: '#fff',
   },
   topShadow: {
     position: 'absolute',
@@ -1101,47 +1348,46 @@ const styles = StyleSheet.create({
   },
   alertBanner: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: ScaleFont(10),
-    marginHorizontal: ScaleFont(28),
+    alignItems: 'flex-start',
+    columnGap: ScaleFont(8),
     marginBottom: ScaleFont(12),
-    padding: ScaleFont(16),
-    borderRadius: ScaleFont(16),
+    paddingHorizontal: ScaleFont(16),
+    paddingVertical: ScaleFont(10),
+    borderRadius: ScaleFont(14),
   },
-  alertBannerDanger: {
-    backgroundColor: '#FEECEC',
+  alertBannerActionRequired: {
+    backgroundColor: '#F8E7E7',
   },
-  alertBannerInfo: {
-    backgroundColor: '#EAF4FF',
+  optionError: {
+    width: ScaleFont(16),
+    height: ScaleFont(16),
   },
   alertBannerTitle: {
-    fontFamily: Fonts.PoppinsSemiBold,
-    fontSize: ScaleFont(13),
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(12),
   },
-  alertBannerTitleDanger: {
-    color: '#B12626',
-  },
-  alertBannerTitleInfo: {
-    color: '#0F5EA8',
+  alertBannerTitleActionRequired: {
+    color: '#BB0F0C',
   },
   alertBannerMessage: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#4D5C71',
+    color: '#BB0F0C',
   },
   scrollContent: {
     paddingHorizontal: ScaleFont(28),
     paddingBottom: ScaleFont(20),
+  },
+  scrollContentWithStickyButton: {
+    paddingBottom: ScaleFont(Platform.OS === 'ios' ? 110 : 90),
   },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: ScaleFont(20),
     padding: ScaleFont(18),
     marginBottom: ScaleFont(18),
-    shadowColor: '#0F18281A',
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
-    elevation: 3,
+    borderWidth: ScaleFont(2),
+    borderColor: '#F2F2F8',
   },
   processingCard: {
     padding: ScaleFont(20),
@@ -1152,50 +1398,56 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: ScaleFont(14),
   },
+  flagTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ScaleFont(10),
+  },
+  destinationText: {
+    fontSize: ScaleFont(16),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#00366B',
+    lineHeight: ScaleFont(18),
+  },
   cardTitle: {
-    fontFamily: Fonts.PoppinsSemiBold,
-    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(16),
     color: '#00366B',
   },
-  flagWrapper: {
-    width: ScaleFont(44),
-    height: ScaleFont(44),
-    borderRadius: ScaleFont(16),
-    backgroundColor: '#EFF4FA',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: ScaleFont(12),
-  },
   flagImage: {
-    width: ScaleFont(32),
-    height: ScaleFont(32),
+    width: ScaleFont(18),
+    height: ScaleFont(18),
     borderRadius: ScaleFont(16),
   },
   visaInfoText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#4E5F73',
+    color: '#00366B',
     lineHeight: ScaleFont(18),
   },
   validityPill: {
     alignSelf: 'flex-start',
-    backgroundColor: '#EEF4FF',
-    borderRadius: ScaleFont(10),
+    backgroundColor: '#E6F2FF',
+    borderRadius: ScaleFont(100),
     paddingHorizontal: ScaleFont(12),
     paddingVertical: ScaleFont(4),
+    marginTop: ScaleFont(10),
   },
   validityText: {
-    fontFamily: Fonts.PoppinsMedium,
+    fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(10),
-    color: '#083F7A',
+    color: '#00366B',
   },
   cardDivider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: '#E5E9EF',
-    marginVertical: ScaleFont(16),
+    marginHorizontal: 0,
+    height: 1,
+    borderBottomWidth: 0.6,
+    borderColor: '#E4E4F3',
+    borderStyle: 'dashed',
+    marginVertical: ScaleFont(14),
   },
   timelineContainer: {
-    gap: ScaleFont(12),
+    gap: ScaleFont(4),
   },
   timelineRow: {
     flexDirection: 'row',
@@ -1205,31 +1457,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   timelineIndicator: {
-    width: ScaleFont(18),
-    height: ScaleFont(18),
-    borderRadius: ScaleFont(9),
+    width: ScaleFont(35),
+    height: ScaleFont(35),
+    borderRadius: ScaleFont(18),
     borderWidth: ScaleFont(2),
     borderColor: '#E0E6EF',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFFFFF',
+    overflow: 'hidden',
   },
-  timelineIndicatorCompleted: {
-    backgroundColor: '#1FAB5D',
-    borderColor: '#1FAB5D',
+  timelineIcon: {
+    width: ScaleFont(10),
+    height: ScaleFont(10),
+    resizeMode: 'contain',
   },
-  timelineIndicatorCurrent: {
-    borderColor: '#F28C00',
-  },
-  timelineIndicatorIssue: {
-    backgroundColor: '#D44333',
-    borderColor: '#D44333',
+  timelineIconLarge: {
+    width: ScaleFont(16),
+    height: ScaleFont(16),
   },
   timelineConnector: {
-    width: StyleSheet.hairlineWidth,
     flex: 1,
-    backgroundColor: '#E0E6EF',
-    marginTop: ScaleFont(4),
+    minHeight: ScaleFont(20),
+    width: ScaleFont(3),
+    marginTop: ScaleFont(1),
+    marginBottom: ScaleFont(1),
   },
   timelineContent: {
     flex: 1,
@@ -1237,25 +1489,25 @@ const styles = StyleSheet.create({
   timelineTitle: {
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
-    fontSize: ScaleFont(13),
+    fontSize: ScaleFont(12),
   },
   timelineDate: {
     fontFamily: Fonts.PoppinsRegular,
-    color: '#677487',
-    fontSize: ScaleFont(11),
+    color: '#54595E',
+    fontSize: ScaleFont(12),
   },
   timelineHelperPill: {
     marginTop: ScaleFont(6),
     alignSelf: 'flex-start',
-    backgroundColor: '#FEECEC',
-    borderRadius: ScaleFont(12),
-    paddingHorizontal: ScaleFont(10),
-    paddingVertical: ScaleFont(2),
+    backgroundColor: '#F8E7E7',
+    borderRadius: ScaleFont(20),
+    paddingHorizontal: ScaleFont(12),
+    paddingVertical: ScaleFont(4),
   },
   timelineHelperText: {
-    fontFamily: Fonts.PoppinsMedium,
+    fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(10),
-    color: '#B12626',
+    color: '#BB0F0C',
   },
   documentRow: {
     flexDirection: 'row',
@@ -1265,11 +1517,13 @@ const styles = StyleSheet.create({
   documentThumb: {
     width: ScaleFont(44),
     height: ScaleFont(44),
-    borderRadius: ScaleFont(12),
-    backgroundColor: '#EFF3FA',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: ScaleFont(12),
+    borderWidth: ScaleFont(1),
+    borderColor: '#EAEAEB',
+    borderRadius: ScaleFont(6),
+    padding: ScaleFont(5),
   },
   documentImage: {
     width: '100%',
@@ -1282,7 +1536,17 @@ const styles = StyleSheet.create({
   documentName: {
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
-    fontSize: ScaleFont(13),
+    fontSize: ScaleFont(12),
+  },
+  documentStatus: {
+    flexDirection: 'row',
+    columnGap: ScaleFont(5),
+    alignItems: 'flex-start'
+  },
+  documentStatusImg: {
+    width: ScaleFont(12),
+    height: ScaleFont(12),
+    resizeMode: 'contain'
   },
   documentDetail: {
     fontFamily: Fonts.PoppinsRegular,
@@ -1290,36 +1554,61 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(11),
   },
   documentDetailDanger: {
-    color: '#B12626',
+    color: '#BB0F0C',
   },
-  statusChipDanger: {
-    backgroundColor: '#FEECEC',
-    paddingHorizontal: ScaleFont(12),
+  statusPill: {
+    paddingHorizontal: ScaleFont(8),
     paddingVertical: ScaleFont(4),
-    borderRadius: ScaleFont(16),
+    borderRadius: ScaleFont(20),
   },
-  statusChipDangerText: {
+  statusPillText: {
     fontFamily: Fonts.PoppinsMedium,
-    color: '#B12626',
     fontSize: ScaleFont(11),
   },
   infoGrid: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#EBEFF5',
     paddingTop: ScaleFont(10),
   },
   infoRow: {
     marginBottom: ScaleFont(10),
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   infoLabel: {
     fontFamily: Fonts.PoppinsRegular,
     color: '#7B8794',
     fontSize: ScaleFont(11),
+    flex: 1,
   },
   infoValue: {
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
     fontSize: ScaleFont(12),
+    flex: 1,
+    textAlign: 'right',
+  },
+  infoDivider: {
+    height: 1,
+    borderBottomWidth: 0.6,
+    borderColor: '#E4E4F3',
+    borderStyle: 'dashed',
+    marginVertical: ScaleFont(10),
+  },
+  paymentRow: {
+    marginBottom: ScaleFont(10),
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  paymentLabel: {
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#7B8794',
+    fontSize: ScaleFont(11),
+  },
+  paymentValue: {
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#00366B',
+    fontSize: ScaleFont(11),
+    textAlign: 'right',
   },
   helpList: {
     gap: ScaleFont(12),
@@ -1362,11 +1651,8 @@ const styles = StyleSheet.create({
     padding: ScaleFont(14),
     marginBottom: ScaleFont(16),
   },
-  infoBannerInfo: {
+  infoBannerRejected: {
     backgroundColor: '#EAF4FF',
-  },
-  infoBannerSuccess: {
-    backgroundColor: '#E7F7EE',
   },
   processingInfoBanner: {
     flexDirection: 'row',
@@ -1390,12 +1676,12 @@ const styles = StyleSheet.create({
   processingInfoTitleSuccess: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#1FAB5D',
+    color: '#07A654',
   },
   processingInfoSubtitleSuccess: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(11),
-    color: '#2C8252',
+    color: '#07A654',
   },
   infoBannerTitle: {
     fontFamily: Fonts.PoppinsMedium,
@@ -1408,12 +1694,12 @@ const styles = StyleSheet.create({
     color: '#536070',
   },
   reasonCard: {
-    backgroundColor: '#FEECEC',
+    backgroundColor: '#F8E7E7',
     borderRadius: ScaleFont(20),
     padding: ScaleFont(18),
     marginBottom: ScaleFont(18),
-    borderWidth: 1,
-    borderColor: '#F8CACA',
+    borderWidth: 2,
+    borderColor: '#F2F2F8',
   },
   reasonCardHeader: {
     flexDirection: 'row',
@@ -1423,12 +1709,12 @@ const styles = StyleSheet.create({
   },
   reasonCardTitle: {
     fontFamily: Fonts.PoppinsSemiBold,
-    color: '#B12626',
+    color: '#BB0F0C',
     fontSize: ScaleFont(14),
   },
   reasonDescription: {
     fontFamily: Fonts.PoppinsRegular,
-    color: '#B12626',
+    color: '#BB0F0C',
     fontSize: ScaleFont(12),
     lineHeight: ScaleFont(18),
   },
@@ -1491,10 +1777,36 @@ const styles = StyleSheet.create({
     paddingTop: ScaleFont(8),
     paddingBottom: ScaleFont(12),
     paddingHorizontal: ScaleFont(28),
-    backgroundColor: '#F8FAFD',
   },
+  stickyProceedButton: {
+    backgroundColor: '#0080FF',
+    paddingHorizontal: ScaleFont(32),
+    paddingVertical: ScaleFont(12),
+    borderRadius: ScaleFont(10),
+    marginTop: ScaleFont(8),
+    borderStartEndRadius: ScaleFont(10),
+    borderEndEndRadius: ScaleFont(10),
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: '#0868cfff',
+    paddingBottom: ScaleFont(Platform.OS === 'ios' ? 34 : 12),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: ScaleFont(28),
+    marginBottom: ScaleFont(25),
+  },
+  stickyProceedButtonText: {
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(14),
+    color: '#FFFFFF',
+    textAlign: 'center',
+  },
+  stickyButtonContainer: {
+    backgroundColor: '#fff',
+  },
+  arrowIcon: {
+    width: ScaleFont(25),
+    height: ScaleFont(25)
+  }
 });
 
 export default ApplicationProgressScreen;
-
-
