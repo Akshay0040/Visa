@@ -249,8 +249,8 @@
   "entry_type": "Entry type",
   "validity_period": "Validity period",
   "stay_window": "Stay window",
-  "get_in": "Get in",
-  "total": "Total",
+  "get_in": "Get in days",
+  "total": "Total fees",
   "subject_to_immigration_approval": "Subject to immigration approval",
   "changing_language": "Changing language...",
   "failed_to_load_application": "Failed to load application",
@@ -553,7 +553,8 @@
   "notifications_permission_denied": "Notifications are still disabled. Please enable them in Settings.",
   "no_language_found": "No Language Found",
   "please_enter_valid_email": "Please enter a valid email address",
-  "my_applications": "My applications",
-  "search_by_country_or_applicant_name": "Search by country or applicant name",
-  "history": "History"
+"no_visas_found":"No visas found",
+"my_applications": "My applications",
+"search_by_country_or_applicant_name": "Search by country or applicant name",
+"history": "History"
 }

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
     View,
     Text,
@@ -13,6 +13,7 @@ import {
     Image,
     Keyboard,
     I18nManager,
+    FlatList,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -24,6 +25,8 @@ import { RootStackParamList } from '../navigations/AppNavigator';
 import { isEmailOrPhoneVerified, getVerifiedRegistration } from '../utils/registrationStorage';
 import { getLoginData, isEmailOrPhoneLoggedIn } from '../utils/loginStorage';
 import { parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
+import { countryCodes } from 'react-native-country-codes-picker';
+import { getUserData } from '../utils/onBoardStorage';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'LoginMainScreen'>;
 type LoginMainScreenRouteProp = RouteProp<RootStackParamList, 'LoginMainScreen'>;
@@ -33,6 +36,12 @@ const LoginScreen = () => {
     const [isChecked, setIsChecked] = useState(true);
     const [isValid, setIsValid] = useState(false);
     const [isInputFocused, setIsInputFocused] = useState(false);
+    const [defaultCountryCode, setDefaultCountryCode] = useState('+971');
+    const [defaultCountryFlag, setDefaultCountryFlag] = useState('🇦🇪');
+    const [activeCountryCode, setActiveCountryCode] = useState<string | null>(null);
+    const [activeCountryFlag, setActiveCountryFlag] = useState<string | null>(null);
+    const [showCountryPicker, setShowCountryPicker] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
     const inputRef = useRef<TextInput>(null);
     const { t, i18n } = useTranslation();
     const navigation = useNavigation<NavigationProp>();
@@ -131,13 +140,119 @@ const LoginScreen = () => {
 
 
   
+    useEffect(() => {
+        const fetchLocalizedData = async () => {
+            try {
+                const storedData = await getUserData();
+                if (storedData?.residency?.code) {
+                    const residencyCode = storedData.residency.code.toUpperCase();
+                    const matchedCountry = countryCodes.find(
+                        (country) => country.code === residencyCode
+                    );
+
+                    if (matchedCountry?.dial_code) {
+                        setDefaultCountryCode(matchedCountry.dial_code);
+                        setDefaultCountryFlag(matchedCountry.flag);
+                    }
+                }
+            } catch (error) {
+                console.warn('Failed to load residency country code', error);
+            }
+        };
+
+        fetchLocalizedData();
+    }, []);
+
+    const filteredCountries = useMemo(() => {
+        const query = searchQuery.trim().toLowerCase();
+        if (!query) return countryCodes;
+
+        return countryCodes.filter((country) => {
+            const nameMatch = country.name?.en?.toLowerCase().includes(query);
+            const dialMatch = country.dial_code?.includes(query);
+            const codeMatch = country.code?.toLowerCase().includes(query);
+            return nameMatch || dialMatch || codeMatch;
+        });
+    }, [searchQuery]);
+
+    const updateCountryBadge = (value: string) => {
+        const trimmedValue = value.trim();
+        const inputType = getInputType(trimmedValue);
+
+        if (inputType === 'email') {
+            setActiveCountryCode(null);
+            setActiveCountryFlag(null);
+            setShowCountryPicker(false);
+            return;
+        }
+
+        const digitsOnly = trimmedValue.replace(/\D/g, '');
+
+        if (digitsOnly.length <= 2) {
+            setActiveCountryCode(null);
+            setActiveCountryFlag(null);
+            setShowCountryPicker(false);
+            return;
+        }
+
+        if (trimmedValue.startsWith('+')) {
+            const match = trimmedValue.match(/^\+\d{1,4}/);
+            if (match) {
+                setActiveCountryCode(match[0]);
+                setActiveCountryFlag(null);
+                setShowCountryPicker(false);
+                return;
+            }
+        }
+
+        setActiveCountryCode(defaultCountryCode);
+        setActiveCountryFlag(defaultCountryFlag);
+    };
+
+    const handleCountrySelect = (item: any) => {
+        if (item?.dial_code) {
+            setDefaultCountryCode(item.dial_code);
+            setActiveCountryCode(item.dial_code);
+        }
+        if (item?.flag) {
+            setDefaultCountryFlag(item.flag);
+            setActiveCountryFlag(item.flag);
+        } else {
+            setActiveCountryFlag(null);
+        }
+        setShowCountryPicker(false);
+        setSearchQuery('');
+    };
+
+    const renderCountryItem = ({ item }: { item: any }) => (
+        <TouchableOpacity
+            style={styles.countryItem}
+            onPress={() => handleCountrySelect(item)}
+        >
+            <Text style={styles.countryFlag}>{item.flag}</Text>
+            <Text style={styles.countryNameText} numberOfLines={1}>
+                {item.name?.en || item.name}
+            </Text>
+            <Text style={styles.dialCodeText}>{item.dial_code}</Text>
+        </TouchableOpacity>
+    );
+
+    useEffect(() => {
+        if (phoneOrEmail.trim()) {
+            updateCountryBadge(phoneOrEmail);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [defaultCountryCode, defaultCountryFlag]);
+
     const handleInputChange = (text: string) => {
         setPhoneOrEmail(text);
         setIsValid(validateInput(text));
+        updateCountryBadge(text);
     };
 
     const handleInputFocus = () => {
         setIsInputFocused(true);
+        setShowCountryPicker(false);
     };
 
     const handleBackPress = () => {
@@ -146,8 +261,10 @@ const LoginScreen = () => {
         }
         Keyboard.dismiss();
         setIsInputFocused(false);
+        setShowCountryPicker(false);
     };
     const handleBack = () => {
+        setShowCountryPicker(false);
         navigation.goBack()
     };
 
@@ -422,6 +539,18 @@ const LoginScreen = () => {
                         <Text style={styles.title}>{t('whats_your_phone_or_email')}</Text>
 
                         <View style={styles.searchContainer}>
+                            {activeCountryCode && (
+                                <TouchableOpacity
+                                    style={styles.countryBadgeContainer}
+                                    onPress={() => setShowCountryPicker((prev) => !prev)}
+                                    activeOpacity={0.8}
+                                >
+                                    {activeCountryFlag && (
+                                        <Text style={styles.countryBadgeFlag}>{activeCountryFlag}</Text>
+                                    )}
+                                    <Text style={styles.countryBadgeText}>{activeCountryCode}</Text>
+                                </TouchableOpacity>
+                            )}
                             <TextInput
                                 ref={inputRef}
                                 style={[
@@ -439,6 +568,46 @@ const LoginScreen = () => {
                                 textAlignVertical="center"
                             />
                         </View>
+                        {showCountryPicker && (
+                            <View style={styles.pickerContainer}>
+                                <View style={styles.pickerSearchRow}>
+                                    <TextInput
+                                        style={[
+                                            styles.pickerSearchInput,
+                                            isRTL && styles.searchInputRTL
+                                        ]}
+                                        value={searchQuery}
+                                        onChangeText={setSearchQuery}
+                                        placeholder={t('search_country_or_code')}
+                                        placeholderTextColor="#A0AEC0"
+                                        autoFocus
+                                        textAlign={isRTL ? 'right' : 'left'}
+                                    />
+                                    <TouchableOpacity
+                                        style={styles.pickerCloseButton}
+                                        onPress={() => {
+                                            setShowCountryPicker(false);
+                                            setSearchQuery('');
+                                        }}
+                                    >
+                                        <Text style={styles.pickerCloseText}>✕</Text>
+                                    </TouchableOpacity>
+                                </View>
+                                <FlatList
+                                    data={filteredCountries}
+                                    renderItem={renderCountryItem}
+                                    keyExtractor={(item, index) => `${item.code}-${index}`}
+                                    style={styles.countryList}
+                                    keyboardShouldPersistTaps="handled"
+                                    nestedScrollEnabled
+                                    ListEmptyComponent={
+                                        <Text style={styles.emptyText}>
+                                            {t('no_countries_found') || 'No countries found'}
+                                        </Text>
+                                    }
+                                />
+                            </View>
+                        )}
 
                         <Text style={styles.helperText}>
                             {t('verification_helper')}
@@ -825,6 +994,91 @@ const styles = StyleSheet.create({
     link: {
         color: '#0066CC',
         textDecorationLine: 'underline',
+    },
+    countryBadgeContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: ScaleFont(4),
+        borderRadius: ScaleFont(10),
+        marginRight: ScaleFont(8),
+    },
+    countryBadgeFlag: {
+        fontSize: ScaleFont(14),
+        marginRight: ScaleFont(6),
+    },
+    countryBadgeText: {
+        fontSize: ScaleFont(14),
+        fontFamily: Fonts.PoppinsMedium,
+        color: '#00366B',
+    },
+    pickerContainer: {
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: '#E2E8F0',
+        borderRadius: ScaleFont(14),
+        marginTop: ScaleFont(8),
+        maxHeight: ScaleFont(300),
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 3,
+    },
+    pickerSearchRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderBottomWidth: 1,
+        borderBottomColor: '#E2E8F0',
+    },
+    pickerSearchInput: {
+        flex: 1,
+        fontSize: ScaleFont(14),
+        color: '#00366B',
+        paddingVertical: ScaleFont(10),
+        paddingHorizontal: ScaleFont(12),
+        fontFamily: Fonts.PoppinsRegular,
+    },
+    pickerCloseButton: {
+        paddingHorizontal: ScaleFont(12),
+        paddingVertical: ScaleFont(8),
+    },
+    pickerCloseText: {
+        fontSize: ScaleFont(18),
+        color: '#718096',
+        fontWeight: 'bold',
+    },
+    countryList: {
+        maxHeight: ScaleFont(250),
+    },
+    countryItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: ScaleFont(16),
+        paddingVertical: ScaleFont(12),
+        borderBottomWidth: 1,
+        borderBottomColor: '#F7FAFC',
+    },
+    countryFlag: {
+        fontSize: ScaleFont(22),
+        marginRight: ScaleFont(12),
+    },
+    countryNameText: {
+        flex: 1,
+        fontSize: ScaleFont(14),
+        color: '#00366B',
+        fontFamily: Fonts.PoppinsRegular,
+    },
+    dialCodeText: {
+        fontSize: ScaleFont(14),
+        color: '#718096',
+        fontFamily: Fonts.PoppinsMedium,
+    },
+    emptyText: {
+        textAlign: 'center',
+        padding: ScaleFont(20),
+        fontSize: ScaleFont(14),
+        color: '#A0AEC0',
+        fontFamily: Fonts.PoppinsRegular,
     },
 
 });

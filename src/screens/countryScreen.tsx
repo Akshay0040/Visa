@@ -65,6 +65,8 @@ const CountryScreen: React.FC = () => {
     visaType: '',
     getDate: '',
     validity: '',
+    purposeCode: '',
+    stayValidity: '',
   });
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
@@ -126,7 +128,7 @@ const CountryScreen: React.FC = () => {
 
             if (visaDetails?.context?.statusCode === 200 && visaDetails?.response?.length > 0) {
               // Find the first item where isPrimary is true, fallback to first item if none
-              const detail = visaDetails.response.find(item => item.isPrimary) || visaDetails.response[0];
+              const detail = visaDetails.response.find((item: any) => item.isPrimary) || visaDetails.response[0];
 
               const formattedVisa = {
                 price: `₹${detail.skuPricing}`,
@@ -138,7 +140,8 @@ const CountryScreen: React.FC = () => {
                 })}`,
                 validity: `${detail.validity}`,
                 stayValidity: detail.stayWindow ?? '',
-                isPrimary: detail.isPrimary
+                isPrimary: detail.isPrimary,
+                purposeCode: detail.purposeCode || ''
               };
 
               setVisaInfo(formattedVisa);
@@ -363,8 +366,20 @@ const CountryScreen: React.FC = () => {
   // }
 
   const handleComparePress = () => {
-    navigation.navigate("CompareVisaScreen")
-
+    // Extract purposeCode from visaType (format: "PURPOSECODE • DURATION • ENTRY")
+    const rawPurposeCode = visaInfo.purposeCode || (visaInfo.visaType ? visaInfo.visaType.split(' • ')[0] : undefined);
+    // Clean purposeCode by removing "visa" suffix if present
+    const cleanedPurposeCode = rawPurposeCode ? rawPurposeCode.replace(/\s+visa$/i, '').trim() : undefined;
+    console.log("##CountryScreen - PurposeCode Values:", {
+      raw: rawPurposeCode,
+      cleaned: cleanedPurposeCode
+    });
+    
+    navigation.navigate("CompareVisaScreen", {
+      entityId: ENTITY_ID,
+      isoCode: selectedCountry?.code || 'DE',
+      purposeCode: cleanedPurposeCode
+    });
   };
 
   const futureDate = new Date();
@@ -515,7 +530,7 @@ const CountryScreen: React.FC = () => {
           <View onLayout={handleSectionLayout('about')}>
             <View style={styles.headerRow}>
               <Text style={styles.aboutText}>{t('about_visa')}</Text>
-              <TouchableOpacity onPress={handleComparePress} style={{ flexDirection: 'row' }}>
+              <TouchableOpacity onPress={handleComparePress} style={{ flexDirection: 'row'}}>
                 <Image
                   source={require('../assets/compare_icon.png')}
                   // style={styles.icon}
@@ -533,7 +548,15 @@ const CountryScreen: React.FC = () => {
                 validity={visaInfo.validity}
                 stayValidity={visaInfo.stayValidity}
                 countryName={selectedCountry?.name || t('country')}
-                onVisaUpdate={(updatedVisa) => setVisaInfo(updatedVisa)}
+                onVisaUpdate={(updatedVisa) => {
+                  // Extract purposeCode from visaType (format: "PURPOSECODE • DURATION • ENTRY") and preserve stayValidity
+                  const extractedPurposeCode = updatedVisa.visaType?.split(' • ')[0] || visaInfo.purposeCode;
+                  setVisaInfo({
+                    ...updatedVisa,
+                    purposeCode: extractedPurposeCode,
+                    stayValidity: updatedVisa.stayValidity || visaInfo.stayValidity
+                  });
+                }}
                 code={selectedCountry?.code || ''}
                 setToastVisible={setToastVisible}
                 setToastMessage={setToastMessage}
@@ -656,6 +679,7 @@ const styles = StyleSheet.create({
     color: '#0080FF',
     fontFamily: Fonts.PoppinsMedium,
     marginStart: ScaleFont(5),
+    marginTop:ScaleFont(2)
   },
   tabsContainer: {
     backgroundColor: '#fff',

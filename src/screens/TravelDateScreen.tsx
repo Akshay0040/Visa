@@ -476,8 +476,8 @@ const styles = StyleSheet.create({
     },
     headerTitle: {
         flex: 1,
-        textAlign: "center",
-        // textAlign: 'right',
+        // textAlign: "center",
+        textAlign: 'right',
         fontSize: ScaleFont(16),
         color: "#000000",
         fontFamily: Fonts.PoppinsMedium,
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "flex-end",
-        width: ScaleFont(120), // adjust width as needed for spacing
+        width: ScaleFont(150), // adjust width as needed for spacing
     },
 
     calendarIcon: {

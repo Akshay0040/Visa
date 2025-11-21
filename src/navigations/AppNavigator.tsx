@@ -65,7 +65,7 @@ export type RootStackParamList = {
   };
   ApplicationScreen: undefined;
   AccountScreen: undefined;
-  CompareVisaScreen: undefined;
+ CompareVisaScreen: { entityId: string; isoCode: string; purposeCode?: string };
   RequestCallbackScreen: { visaAvailable: boolean };
   NationalityFullView: { continentName: string; isoCode: string };
   MyApplication: undefined;

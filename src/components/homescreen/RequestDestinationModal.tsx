@@ -8,8 +8,9 @@ import {
     TextInput,
     KeyboardAvoidingView,
     Platform,
-    Alert,
     Image,
+    TouchableWithoutFeedback,
+    Keyboard,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { ScaleFont } from "../../common/ScaleFonts";
@@ -87,16 +88,29 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
         if (countryError) setCountryError(false); // reset error
     };
 
+    const validateEmailIfNeeded = () => {
+        if (!email) {
+            setEmailError(false);
+            return;
+        }
+
+        setEmailError(!emailRegex.test(email));
+    };
+
     const handleEmailChange = (text: string) => {
         setEmail(text);
-        // Clear error when user types
-        if (emailError) setEmailError(false);
+
+        if (emailError) {
+            setEmailError(false);
+        }
     };
 
     const handleMessageChange = (text: string) => {
         if (text.length <= MAX_MESSAGE_LENGTH) {
             setMessage(text);
         }
+
+        validateEmailIfNeeded();
     };
 
     // Button should be disabled only if country is not selected
@@ -132,7 +146,7 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
     return (
         <Modal
             visible={visible}
-            animationType="slide"
+            animationType="none"
             transparent
             presentationStyle="overFullScreen"
         >
@@ -140,7 +154,13 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                 behavior={Platform.OS === "ios" ? "padding" : undefined}
                 style={{ flex: 1 }}
             >
-                <View style={styles.overlay}>
+                <TouchableWithoutFeedback
+                    onPress={() => {
+                        Keyboard.dismiss();
+                        validateEmailIfNeeded();
+                    }}
+                >
+                    <View style={styles.overlay}>
                     {/* <CustomToast
                         visible={toastVisible}
                         type="success"
@@ -201,6 +221,7 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                                 placeholderTextColor="#7A7A7A"
                                 value={email}
                                 onChangeText={handleEmailChange}
+                                onBlur={validateEmailIfNeeded}
                                 multiline
                             />
                             {emailError && (
@@ -256,6 +277,7 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                         />
                     )}
                 </View>
+                </TouchableWithoutFeedback>
             </KeyboardAvoidingView>
         </Modal>
     );

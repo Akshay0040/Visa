@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,220 +9,261 @@ import {
   Pressable,
   Image,
   I18nManager,
-  Platform
+  Platform,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+  ImageSourcePropType
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-
-// Replace these with your actual imports
-// import { ScaleFont } from '../common/ScaleFonts';
-// import { Fonts } from '../common/Fonts';
-// import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-// import { RootStackParamList } from '../navigations/AppNavigator';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigations/AppNavigator';
 import { Fonts } from '../common/Fonts';
+import { ScaleFont } from '../common/ScaleFonts';
+import ApiService, { ENTITY_ID } from '../services/ApiService';
+import CompareVisaSkeleton from '../components/skeletons/CompareVisaSkeleton';
 
-// Mock functions - replace with your actual imports
-const ScaleFont = (size) => size;
- 
 
-const expressVisaIcon = "https://cdn-icons-png.flaticon.com/512/3388/3388651.png";
+// Types
+interface VisaItem {
+  skuId: string;
+  title: string;
+  tag: string[];
+  stayDuration: string;
+  entryType: string;
+  validity: string;
+  stayWindow: string;
+  getInDays: string;
+  totalCost: number;
+  currency: string;
+  processing: string;
+  processingCode: string;
+  purpose: string;
+  purposeCode: string;
+  icon: ImageSourcePropType | null;
+}
 
-const visaListMockEn = [
-  {
-    title: "Tourist",
-    tag: "Best value",
-    stayDuration: "Up to 14 days",
-    entryType: "Single",
-    validity: "30 days",
-    stayWindow: "",
-    getInDays: "5 days on 11 Oct 2025",
-    totalFees: "₹2100",
-    feeLabel: "Standard",
-    visaType: "Standard visa",
-    icon: null,
-  },
-  {
-    title: "Tourist",
-    tag: "Best price",
-    stayDuration: "Up to 30 days",
-    entryType: "Multiple",
-    validity: "60 days",
-    stayWindow: "90 days within 180 days (rolling)",
-    getInDays: "3 days on 09 Oct 2025",
-    totalFees: "₹2600",
-    feeLabel: "Express visa",
-    visaType: "Express visa",
-    icon: expressVisaIcon,
-  },
-  {
-    title: "Business",
-    tag: "Fastest",
-    stayDuration: "Up to 14 days",
-    entryType: "Single",
-    validity: "30 days",
-    stayWindow: "90 days within 180 days (rolling)",
-    getInDays: "5 days on 11 Oct 2025",
-    totalFees: "₹2100",
-    feeLabel: "Standard",
-    visaType: "Standard visa",
-    icon: null,
-  },
-  {
-    title: "Business",
-    tag: "Popular",
-    stayDuration: "Up to 30 days",
-    entryType: "Multiple",
-    validity: "60 days",
-    stayWindow: "90 days within 180 days (rolling)",
-    getInDays: "3 days on 09 Oct 2025",
-    totalFees: "₹2600",
-    feeLabel: "Express visa",
-    visaType: "Express visa",
-    icon: expressVisaIcon,
-  },
-  {
-    title: "Transit",
-    tag: "Best value",
-    stayDuration: "Up to 90 days",
-    entryType: "Multiple",
-    validity: "60 days",
-    stayWindow: "90 days within 180 days (rolling)",
-    getInDays: "5 days on 11 Oct 2025",
-    totalFees: "₹2100",
-    feeLabel: "Standard",
-    visaType: "Standard visa",
-    icon: null,
-  },
-];
+interface FilterOption {
+  label: string;
+  value: string;
+  icon: ImageSourcePropType | null;
+}
 
-const visaListMockAr = [
-  {
-    title: "سياحة",
-    tag: "أفضل قيمة",
-    stayDuration: "حتى 14 يومًا",
-    entryType: "دخول واحد",
-    validity: "30 يومًا",
-    stayWindow: "",
-    getInDays: "5 أيام بتاريخ 11 أكتوبر 2025",
-    totalFees: "₹2100",
-    feeLabel: "قياسي",
-    visaType: "تأشيرة قياسية",
-    icon: null,
-  },
-  {
-    title: "سياحة",
-    tag: "أفضل سعر",
-    stayDuration: "حتى 30 يومًا",
-    entryType: "دخول متعدد",
-    validity: "60 يومًا",
-    stayWindow: "90 يومًا خلال 180 يومًا (متتابعة)",
-    getInDays: "3 أيام بتاريخ 09 أكتوبر 2025",
-    totalFees: "₹2600",
-    feeLabel: "تأشيرة سريعة",
-    visaType: "تأشيرة سريعة",
-    icon: expressVisaIcon,
-  },
-  {
-    title: "عمل",
-    tag: "الأسرع",
-    stayDuration: "حتى 14 يومًا",
-    entryType: "دخول واحد",
-    validity: "30 يومًا",
-    stayWindow: "90 يومًا خلال 180 يومًا (متتابعة)",
-    getInDays: "5 أيام بتاريخ 11 أكتوبر 2025",
-    totalFees: "₹2100",
-    feeLabel: "قياسي",
-    visaType: "تأشيرة قياسية",
-    icon: null,
-  },
-  {
-    title: "عمل",
-    tag: "الأكثر شيوعًا",
-    stayDuration: "حتى 30 يومًا",
-    entryType: "دخول متعدد",
-    validity: "60 يومًا",
-    stayWindow: "90 يومًا خلال 180 يومًا (متتابعة)",
-    getInDays: "3 أيام بتاريخ 09 أكتوبر 2025",
-    totalFees: "₹2600",
-    feeLabel: "تأشيرة سريعة",
-    visaType: "تأشيرة سريعة",
-    icon: expressVisaIcon,
-  },
-  {
-    title: "ترانزيت",
-    tag: "أفضل قيمة",
-    stayDuration: "حتى 90 يومًا",
-    entryType: "دخول متعدد",
-    validity: "60 يومًا",
-    stayWindow: "90 يومًا خلال 180 يومًا (متتابعة)",
-    getInDays: "5 أيام بتاريخ 11 أكتوبر 2025",
-    totalFees: "₹2100",
-    feeLabel: "قياسي",
-    visaType: "تأشيرة قياسية",
-    icon: null,
-  },
-];
+interface ApiResponse {
+  context: {
+    statusCode: number;
+    message: string;
+  };
+  response: VisaItem[];
+  error: any;
+}
 
-const visaProcessingSpeedMockEn = [
-  { label: "All", value: "All", icon: null },
-  { label: "Standard Visa", value: "Standard visa", icon: null },
-  { label: "Express Visa", value: "Express visa", icon: expressVisaIcon },
-  { label: "Premium visa", value: "Premium visa", icon: null },
-  { label: "VIP visa", value: "VIP visa", icon: null },
-];
-
-const visaProcessingSpeedMockAr = [
-  { label: "الكل", value: "الكل", icon: null },
-  { label: "تأشيرة قياسية", value: "تأشيرة قياسية", icon: null },
-  { label: "تأشيرة سريعة", value: "تأشيرة سريعة", icon: expressVisaIcon },
-  { label: "تأشيرة فاخرة", value: "تأشيرة فاخرة", icon: null },
-  { label: "تأشيرة كبار الشخصيات", value: "تأشيرة كبار الشخصيات", icon: null },
-];
-
-const visaPurposeMockEn = [
-  { label: "All", value: "All" },
-  { label: "Tourist", value: "Tourist" },
-  { label: "Business", value: "Business" },
-  { label: "Transit", value: "Transit" },
-];
-
-const visaPurposeMockAr = [
-  { label: "الكل", value: "الكل" },
-  { label: "سياحة", value: "سياحة" },
-  { label: "عمل", value: "عمل" },
-  { label: "ترانزيت", value: "ترانزيت" },
-];
+interface FiltersResponse {
+  context: {
+    statusCode: number;
+    message: string;
+  };
+  response: {
+    purposes: Array<{ code: string; displayName: string }>;
+    processingSpeeds: Array<{ code: string; displayName: string; icon?: string }>;
+  };
+  error: any;
+}
 
 const CompareVisaScreen = () => {
   const isRTL = I18nManager.isRTL;
-  const [selectedPurpose, setSelectedPurpose] = useState(isRTL ? 'الكل' : 'All');
-  const [selectedSpeed, setSelectedSpeed] = useState(isRTL ? 'الكل' : 'All');
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const route = useRoute();
+  const { t } = useTranslation();
+
+  const { entityId, isoCode, purposeCode } = (route.params as { entityId: string; isoCode: string; purposeCode?: string }) || {
+    entityId: ENTITY_ID,
+    isoCode: 'DE'
+  };
+
+  const allLabel = isRTL ? 'الكل' : 'All';
+
+  // Clean purposeCode by removing "visa" suffix if present
+  const cleanedPurposeCode = purposeCode ? purposeCode.replace(/\s+visa$/i, '').trim() : undefined;
+
+  const [loading, setLoading] = useState(true);
+  const [visaList, setVisaList] = useState<VisaItem[]>([]);
+  const [purposeOptions, setPurposeOptions] = useState<FilterOption[]>([]);
+  const [speedOptions, setSpeedOptions] = useState<FilterOption[]>([]);
+  const [selectedPurpose, setSelectedPurpose] = useState<string>(cleanedPurposeCode || 'All');
+  const [selectedSpeed, setSelectedSpeed] = useState<string>('All');
+  const [selectedPurposeLabel, setSelectedPurposeLabel] = useState<string>(allLabel);
+  const [selectedSpeedLabel, setSelectedSpeedLabel] = useState<string>(allLabel);
+  const [processingCounts, setProcessingCounts] = useState<Record<string, number>>({});
   const [showPurposeModal, setShowPurposeModal] = useState(false);
   const [showSpeedModal, setShowSpeedModal] = useState(false);
   const [viewMode, setViewMode] = useState('table');
-  const navigation = useNavigation();
-  const { t } = useTranslation();
 
-  const purposeOptions = isRTL ? visaPurposeMockAr : visaPurposeMockEn;
-  const speedOptions = isRTL ? visaProcessingSpeedMockAr : visaProcessingSpeedMockEn;
-  const visaList = isRTL ? visaListMockAr : visaListMockEn;
-
-  const scrollViewRef = useRef(null);
-  const fixedColumnRef = useRef(null);
+  const scrollViewRef = useRef<ScrollView | null>(null);
+  const fixedColumnRef = useRef<ScrollView | null>(null);
   const scrollingMainRef = useRef(false);
   const scrollingFixedRef = useRef(false);
 
-  const isAllPurpose = isRTL ? selectedPurpose === 'الكل' : selectedPurpose === 'All';
-  const isAllSpeed = isRTL ? selectedSpeed === 'الكل' : selectedSpeed === 'All';
+  // Fetch visa comparison data and filters
+  useEffect(() => {
+    let isMounted = true;
 
-  const filteredVisas = visaList.filter(visa => {
-    const purposeMatch = isAllPurpose || visa.title === selectedPurpose;
-    const speedMatch = isAllSpeed || visa.visaType === selectedSpeed;
-    return purposeMatch && speedMatch;
-  });
+    const fetchData = async () => {
+      try {
+        setLoading(true);
 
-  const handleScroll = (event) => {
+        // Fetch filters first
+        const filtersEndpoint = `v1/visa/sku/comparison/filters?entityId=${ENTITY_ID}&isoCode=${isoCode}`;
+        const filtersResponse = await ApiService.request<FiltersResponse>(
+          filtersEndpoint,
+          {},
+          'GET'
+        );
+
+        if (isMounted && filtersResponse?.context?.statusCode === 200) {
+          const allOptionPurpose: FilterOption = { label: allLabel, value: 'All', icon: null };
+          const allOptionSpeed: FilterOption = { label: allLabel, value: 'All', icon: null };
+
+          const purposeOpts: FilterOption[] = [
+            allOptionPurpose,
+            ...(filtersResponse.response?.purposes?.map(p => ({
+              label: (p.displayName || p.code).replace(/\s+visa$/i, ''),
+              value: p.code,
+              icon: null
+            })) || [])
+          ];
+
+          const speedOpts: FilterOption[] = [
+            allOptionSpeed,
+            ...(filtersResponse.response?.processingSpeeds?.map(p => ({
+              label: p.displayName || p.code,
+              value: p.code,
+              icon: null
+            })) || [])
+          ];
+
+          setPurposeOptions(purposeOpts);
+          setSpeedOptions(speedOpts);
+
+          // Try to match selectedPurpose with filter options (by code or cleaned label)
+          const matchedPurpose = purposeOpts.find(opt => 
+            opt.value === selectedPurpose || 
+            opt.value.toUpperCase() === selectedPurpose.toUpperCase() ||
+            opt.label.replace(/\s+visa$/i, '').trim().toUpperCase() === selectedPurpose.toUpperCase()
+          );
+          
+          if (matchedPurpose) {
+            // Update selectedPurpose to use the exact code value from options
+            setSelectedPurpose(matchedPurpose.value);
+            setSelectedPurposeLabel(matchedPurpose.label);
+          } else if (selectedPurpose !== 'All' && selectedPurpose !== (isRTL ? 'الكل' : 'All')) {
+            // If selectedPurpose doesn't match any option, try to find by cleaned purposeCode
+            if (cleanedPurposeCode) {
+              const matchedByCleaned = purposeOpts.find(opt => 
+                opt.value.toUpperCase() === cleanedPurposeCode.toUpperCase() ||
+                opt.label.replace(/\s+visa$/i, '').trim().toUpperCase() === cleanedPurposeCode.toUpperCase()
+              );
+              if (matchedByCleaned) {
+                setSelectedPurpose(matchedByCleaned.value);
+                setSelectedPurposeLabel(matchedByCleaned.label);
+              } else {
+                // If still no match, reset to 'All'
+                setSelectedPurpose('All');
+                setSelectedPurposeLabel(allLabel);
+              }
+            } else {
+              // If selectedPurpose doesn't match any option, reset to 'All'
+              setSelectedPurpose('All');
+              setSelectedPurposeLabel(allLabel);
+            }
+          }
+
+          const matchedSpeed = speedOpts.find(opt => opt.value === selectedSpeed);
+          if (matchedSpeed) {
+            setSelectedSpeedLabel(matchedSpeed.label);
+          }
+        }
+
+        // Fetch visa comparison data
+        // Use selectedPurpose for API call (it's already matched to the correct code value)
+        const purposeParam = selectedPurpose === 'All' || (isRTL && selectedPurpose === 'الكل') ? 'All' : selectedPurpose;
+        const processingParam = selectedSpeed === 'All' || (isRTL && selectedSpeed === 'الكل') ? 'All' : selectedSpeed;
+        const comparisonEndpoint = `v1/visa/sku/comparison?entityId=${ENTITY_ID}&isoCode=${isoCode}&purposeCode=${purposeParam}&processing=${processingParam}`;
+        
+        console.log('##CompareVisaScreen API Call:', {
+          purposeParam,
+          processingParam,
+          originalPurposeCode: purposeCode,
+          cleanedPurposeCode,
+          selectedPurpose
+        });
+        const comparisonResponse = await ApiService.request<ApiResponse>(
+          comparisonEndpoint,
+          {},
+          'GET'
+        );
+        console.log("###FilterValues", comparisonResponse)
+
+        if (isMounted && comparisonResponse?.context?.statusCode === 200) {
+          const mappedVisas: VisaItem[] = (comparisonResponse.response || []).map((item: any) => {
+             
+            console.log('##CompareVisa] mapping tagtitle', item);
+            console.log('##CompareVisa] mapping tag',   item.tag);
+            console.log('##CompareVisa] mapping tag123',    Array.isArray(item.tag) ? item.tag : (item.tag ? [item.tag] : []));
+
+
+            return ({
+              skuId: item.skuId || '',
+              title: (item.purpose || '').replace(/\s+visa$/i, ''),
+              tag: Array.isArray(item.tag) ? item.tag : (item.tag ? [item.tag] : []),
+              stayDuration: item.stayDuration || '',
+              entryType: item.entryType || '',
+              validity: item.validity || '',
+              stayWindow: item.stayWindow || '',
+              getInDays: item.getInDays || '',
+              totalCost: item.totalCost || 0,
+              currency: item.currency || '₹',
+              processing: item.processing || '',
+              processingCode: item.processingCode || '',
+              purpose: item.purpose || '',
+              purposeCode: item.purposeCode || '',
+              icon: item.processingCode === 'EXPRS' ? require('../assets/express_iocn.png') : null
+            });
+          });
+
+          setVisaList(mappedVisas);
+          console.log("###FilterValuesmappedVisas", mappedVisas)
+
+          const processingCountMap: Record<string, number> = {};
+
+          mappedVisas.forEach((visa) => {
+            const processingKey = visa.processingCode || visa.processing || 'UNKNOWN';
+            processingCountMap[processingKey] = (processingCountMap[processingKey] || 0) + 1;
+          });
+
+          setProcessingCounts(processingCountMap);
+        }
+      } catch (error) {
+        console.error('Error fetching visa comparison data:', error);
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [entityId, isoCode, isRTL, selectedPurpose, selectedSpeed]);
+
+  // Always show filters; API already filters the data, so we use visaList directly
+  const filteredVisas = visaList;
+
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (scrollingFixedRef.current) return;
     const offsetY = event.nativeEvent.contentOffset.y;
     scrollingMainRef.current = true;
@@ -234,7 +275,7 @@ const CompareVisaScreen = () => {
     });
   };
 
-  const handleFixedScroll = (event) => {
+  const handleFixedScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (scrollingMainRef.current) return;
     const offsetY = event.nativeEvent.contentOffset.y;
     scrollingFixedRef.current = true;
@@ -246,7 +287,7 @@ const CompareVisaScreen = () => {
     });
   };
 
-  const renderDropdown = (label, value, onPress) => (
+  const renderDropdown = (label: string, value: string, onPress: () => void) => (
     <View style={styles.dropdownContainer}>
       <View style={styles.dropdownHeader}>
         <Text style={styles.dropdownLabel}>{label}</Text>
@@ -254,18 +295,52 @@ const CompareVisaScreen = () => {
       </View>
       <TouchableOpacity style={styles.dropdown} onPress={onPress}>
         <Text style={styles.dropdownText}>{value}</Text>
-       <Image
-              source={
-               require('../assets/downArrow.png')
-              }
-              style={styles.downArrow}
-              resizeMode="contain"
-            />
+        <Image
+          source={
+            require('../assets/downArrow.png')
+          }
+          style={styles.downArrow}
+          resizeMode="contain"
+        />
       </TouchableOpacity>
     </View>
   );
 
-  const renderModal = (visible, onClose, title, options, onSelect, selectedValue) => (
+  const handlePurposeSelect = (value: string) => {
+    setSelectedPurpose(value);
+    const matched = purposeOptions.find(opt => opt.value === value);
+    if (matched) {
+      setSelectedPurposeLabel(matched.label);
+    }
+  };
+
+  const handleSpeedSelect = (value: string) => {
+    setSelectedSpeed(value);
+    const matched = speedOptions.find(opt => opt.value === value);
+    if (matched) {
+      setSelectedSpeedLabel(matched.label);
+    }
+  };
+
+  useEffect(() => {
+    if (selectedSpeed !== 'All') {
+      const count = processingCounts[selectedSpeed] || 0;
+      if (count < 2) {
+        setSelectedSpeed('All');
+        setSelectedSpeedLabel(allLabel);
+      }
+    }
+  }, [processingCounts, selectedSpeed, allLabel]);
+
+  const renderModal = (
+    visible: boolean,
+    onClose: () => void,
+    title: string,
+    options: FilterOption[],
+    onSelect: (value: string) => void,
+    selectedValue: string,
+    countMap?: Record<string, number>
+  ) => (
     <Modal
       visible={visible}
       transparent
@@ -284,15 +359,26 @@ const CompareVisaScreen = () => {
           </View>
           <View style={styles.modalOptionsContainer}>
             {options.map((option, index) => {
+              const optionCount = option.value === 'All'
+                ? visaList.length
+                : countMap
+                  ? countMap[option.value] || 0
+                  : visaList.length;
+              const isDisabled = option.value !== 'All' && !!countMap && optionCount < 2;
               const isSelected = selectedValue === option.value;
               return (
                 <TouchableOpacity
                   key={index}
                   style={[
                     styles.modalOption,
-                    isSelected && styles.modalOptionSelected
+                    isSelected && styles.modalOptionSelected,
+                    // isDisabled && styles.modalOptionDisabled
                   ]}
+                  // disabled={isDisabled}
                   onPress={() => {
+                    // if (isDisabled) {
+                    //   return;
+                    // }
                     onSelect(option.value);
                     onClose();
                   }}
@@ -302,8 +388,11 @@ const CompareVisaScreen = () => {
                   )} */}
                   <Text style={[
                     styles.modalOptionText,
-                    isSelected && styles.modalOptionTextSelected
-                  ]}>{option.label}</Text>
+                    isSelected && styles.modalOptionTextSelected,
+                    // isDisabled && styles.modalOptionTextDisabled
+                  ]}>
+                    {option.label}
+                  </Text>
                 </TouchableOpacity>
               );
             })}
@@ -316,24 +405,32 @@ const CompareVisaScreen = () => {
   const renderListView = () => (
     <ScrollView style={styles.listContainer}>
       {filteredVisas.map((visa, index) => (
-        <View key={index} style={styles.card}>
+        <View key={visa.skuId || index} style={styles.card}>
           <View style={styles.cardHeader}>
             <View>
               <Text style={styles.cardTitle}>{visa.title}</Text>
-              {visa.tag && (
+              {/* {visa.tag && visa.tag.length > 0 && (
                 <View style={styles.cardTag}>
-                  <Text style={styles.cardTagText}>{visa.tag}</Text>
+                  <Text style={styles.cardTagText}>{visa.tag[0]}</Text>
                 </View>
+              )} */}
+              {visa.tag && visa.tag.length > 0 && (
+                <>
+                  {console.log("Visa Tag:", visa.tag[0])}
+                  <View style={styles.cardTag}>
+                    <Text style={styles.cardTagText}>{visa.tag[0]}</Text>
+                  </View>
+                </>
               )}
+
             </View>
             <View style={styles.priceContainer}>
-              <Text style={styles.cardPrice}>{visa.totalFees}</Text>
+              <Text style={styles.cardPrice}>{visa.currency}{visa.totalCost.toLocaleString()}</Text>
               <View style={styles.cardFeeLabel}>
                 {visa.icon && (
-                  // <Image source={""} style={styles.cardFeeIcon} />
-                  <Image source={require("../assets/express_iocn.png")} style={styles.cardFeeIcon} />
+                  <Image source={visa.icon} style={styles.cardFeeIcon} />
                 )}
-                <Text style={styles.cardFeeLabelText}>{visa.feeLabel}</Text>
+                <Text style={styles.cardFeeLabelText}>{visa.processing}</Text>
               </View>
             </View>
           </View>
@@ -369,7 +466,7 @@ const CompareVisaScreen = () => {
             </View>
           </View>
 
-          <TouchableOpacity style={styles.cardSelectButton}  onPress={() => navigation.goBack()}>
+          <TouchableOpacity style={styles.cardSelectButton} onPress={() => navigation.goBack()}>
             <Text style={styles.cardSelectButtonText}>{t('select')}</Text>
           </TouchableOpacity>
         </View>
@@ -435,8 +532,8 @@ const CompareVisaScreen = () => {
               {/* Header Row */}
               <View style={styles.tableRow}>
                 {filteredVisas.map((visa, index) => (
-                  <View 
-                    key={index} 
+                  <View
+                    key={visa.skuId || index}
                     style={[
                       styles.tableCell,
                       { height: ROW_HEIGHT },
@@ -446,11 +543,15 @@ const CompareVisaScreen = () => {
                   >
                     <View style={styles.visaHeader}>
                       <Text style={styles.visaTitle}>{visa.title}</Text>
-                      {visa.tag && (
-                        <View style={styles.tagContainer}>
-                          <Text style={styles.tagText}>{visa.tag}</Text>
-                        </View>
+                      {visa.tag && visa.tag.length > 0 && (
+                        <>
+                          {console.log("Visa Tag:", visa.tag)}
+                          <View style={styles.tagContainer}>
+                            <Text style={styles.tagText}>{visa.tag[0]}</Text>
+                          </View>
+                        </>
                       )}
+
                     </View>
                   </View>
                 ))}
@@ -459,8 +560,8 @@ const CompareVisaScreen = () => {
               {/* Stay Duration Row */}
               <View style={styles.tableRow}>
                 {filteredVisas.map((visa, index) => (
-                  <View 
-                    key={index} 
+                  <View
+                    key={visa.skuId || index}
                     style={[
                       styles.tableCell,
                       { height: ROW_HEIGHT },
@@ -475,8 +576,8 @@ const CompareVisaScreen = () => {
               {/* Entry Type Row */}
               <View style={styles.tableRow}>
                 {filteredVisas.map((visa, index) => (
-                  <View 
-                    key={index} 
+                  <View
+                    key={visa.skuId || index}
                     style={[
                       styles.tableCell,
                       { height: ROW_HEIGHT },
@@ -491,8 +592,8 @@ const CompareVisaScreen = () => {
               {/* Validity Period Row */}
               <View style={styles.tableRow}>
                 {filteredVisas.map((visa, index) => (
-                  <View 
-                    key={index} 
+                  <View
+                    key={visa.skuId || index}
                     style={[
                       styles.tableCell,
                       { height: ROW_HEIGHT },
@@ -507,17 +608,17 @@ const CompareVisaScreen = () => {
               {/* Stay Window Row */}
               <View style={styles.tableRow}>
                 {filteredVisas.map((visa, index) => (
-                  <View 
-                    key={index} 
+                  <View
+                    key={visa.skuId || index}
                     style={[
                       styles.tableCell,
                       { height: ROW_HEIGHT },
                       index === filteredVisas.length - 1 && styles.lastCell
                     ]}
                   >
-                  <Text style={styles.cellText}>
-                    {visa.stayWindow || t('subject_to_immigration_approval')}
-                  </Text>
+                    <Text style={styles.cellText}>
+                      {visa.stayWindow || t('subject_to_immigration_approval')}
+                    </Text>
                   </View>
                 ))}
               </View>
@@ -525,8 +626,8 @@ const CompareVisaScreen = () => {
               {/* Get in Days Row */}
               <View style={styles.tableRow}>
                 {filteredVisas.map((visa, index) => (
-                  <View 
-                    key={index} 
+                  <View
+                    key={visa.skuId || index}
                     style={[
                       styles.tableCell,
                       { height: ROW_HEIGHT },
@@ -541,21 +642,19 @@ const CompareVisaScreen = () => {
               {/* Total Fees Row */}
               <View style={styles.tableRow}>
                 {filteredVisas.map((visa, index) => (
-                  <View 
-                    key={index} 
+                  <View
+                    key={visa.skuId || index}
                     style={[
                       styles.tableCell,
                       { height: ROW_HEIGHT },
                       index === filteredVisas.length - 1 && styles.lastCell
                     ]}
                   >
-                    <Text style={styles.priceText}>{visa.totalFees}</Text>
+                    <Text style={styles.priceText}>{visa.currency}{visa.totalCost.toLocaleString()}</Text>
                     <View style={styles.feeLabelContainer}>
-                      
-                      <Text style={styles.feeLabel}>{visa.feeLabel}</Text>
+                      <Text style={styles.feeLabel}>{visa.processing}</Text>
                       {visa.icon && (
-                        // <Image source={{ uri: visa.icon }} style={styles.feeIcon} />
-                          <Image source={require("../assets/express_iocn.png")} style={styles.cardFeeIcon} />
+                        <Image source={visa.icon} style={styles.cardFeeIcon} />
                       )}
                     </View>
                   </View>
@@ -565,16 +664,16 @@ const CompareVisaScreen = () => {
               {/* Select Button Row */}
               <View style={styles.tableRow}>
                 {filteredVisas.map((visa, index) => (
-                  <View 
-                    key={index} 
+                  <View
+                    key={visa.skuId || index}
                     style={[
-                      styles.tableCell, 
+                      styles.tableCell,
                       styles.buttonCell,
                       { height: ROW_HEIGHT },
                       index === filteredVisas.length - 1 && [styles.lastCell, styles.lastCellBottomRight]
                     ]}
                   >
-                    <TouchableOpacity style={styles.tableSelectButton}  onPress={() => navigation.goBack()}>
+                    <TouchableOpacity style={styles.tableSelectButton} onPress={() => navigation.goBack()}>
                       <Text style={styles.tableSelectButtonText}>{t('select')}</Text>
                     </TouchableOpacity>
                   </View>
@@ -587,6 +686,10 @@ const CompareVisaScreen = () => {
     );
   };
 
+  if (loading) {
+    return <CompareVisaSkeleton />;
+  }
+
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -596,7 +699,6 @@ const CompareVisaScreen = () => {
           style={styles.iconButton}>
           <Image
             source={require('../assets/back_arrow_black.png')}
-            // style={styles.icon}
             style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
           />
         </TouchableOpacity>
@@ -639,16 +741,29 @@ const CompareVisaScreen = () => {
         </View>
       </View>
 
-      {/* Filters */}
       <View style={styles.filtersContainer}>
         <View style={styles.filterRow}>
-          {renderDropdown(t('visa_purpose'), selectedPurpose, () => setShowPurposeModal(true))}
-          {renderDropdown(t('processing_speed'), selectedSpeed, () => setShowSpeedModal(true))}
+          {renderDropdown(
+            t('visa_purpose'),
+            selectedPurposeLabel,
+            () => setShowPurposeModal(true)
+          )}
+          {renderDropdown(
+            t('processing_speed'),
+            selectedSpeedLabel,
+            () => setShowSpeedModal(true)
+          )}
         </View>
       </View>
 
       {/* Content */}
-      {viewMode === 'list' ? renderListView() : renderTableView()}
+      {filteredVisas.length > 0 ? (
+        viewMode === 'list' ? renderListView() : renderTableView()
+      ) : (
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyText}>{t('no_visas_found')}</Text>
+        </View>
+      )}
 
       {/* Modals */}
       {renderModal(
@@ -656,7 +771,7 @@ const CompareVisaScreen = () => {
         () => setShowPurposeModal(false),
         t('visa_purpose'),
         purposeOptions,
-        setSelectedPurpose,
+        handlePurposeSelect,
         selectedPurpose
       )}
       {renderModal(
@@ -664,8 +779,9 @@ const CompareVisaScreen = () => {
         () => setShowSpeedModal(false),
         t('processing_speed'),
         speedOptions,
-        setSelectedSpeed,
-        selectedSpeed
+        handleSpeedSelect,
+        selectedSpeed,
+        processingCounts
       )}
     </View>
   );
@@ -723,8 +839,9 @@ const styles = StyleSheet.create({
     color: '#000',
     flex: 1,
     marginLeft: 12,
-    textAlign:'left',
-    fontFamily:Fonts.PoppinsMedium
+    textAlign: 'center',
+    fontFamily: Fonts.PoppinsMedium
+
   },
   viewToggleContainer: {
     flexDirection: 'row',
@@ -847,7 +964,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
     marginBottom: 6,
-    textAlign:'left'
+    textAlign: 'left'
   },
   cardTag: {
     backgroundColor: '#B0D8FF',
@@ -860,7 +977,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
     color: '#007AFF',
-     textAlign:'left'
+    textAlign: 'left'
   },
   priceContainer: {
   },
@@ -876,9 +993,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cardFeeIcon: {
-    width: 14,
-    height: 14,
+    width: 20,
+    height: 20,
     marginRight: 4,
+    marginStart: 10,
   },
   cardFeeLabelText: {
     fontSize: ScaleFont(12),
@@ -914,7 +1032,7 @@ const styles = StyleSheet.create({
     width: "100%",
     paddingVertical: ScaleFont(7),
     borderRadius: ScaleFont(10),
-    backgroundColor: "#0080FF",
+    backgroundColor: "#0087FA",
     borderBottomWidth: ScaleFont(6),
     borderColor: "#0868cf",
     elevation: ScaleFont(3),
@@ -957,7 +1075,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   fixedCell: {
-    width: 120,
+    width: 80,
     paddingHorizontal: 12,
     paddingVertical: 12,
     justifyContent: 'center',
@@ -1018,7 +1136,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
     marginBottom: 4,
-    textAlign:'left'
+    textAlign: 'left'
 
   },
   tagContainer: {
@@ -1042,7 +1160,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
-    textAlign:'left'
+    textAlign: 'left'
 
   },
   priceText: {
@@ -1050,7 +1168,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     color: '#0087FA',
     marginBottom: 4,
-    textAlign:'left'
+    textAlign: 'left'
 
   },
   feeLabelContainer: {
@@ -1065,14 +1183,14 @@ const styles = StyleSheet.create({
   feeLabel: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#0087FA',
+    color: '#00366B',
   },
   tableSelectButton: {
     paddingHorizontal: ScaleFont(20),
     paddingVertical: ScaleFont(8),
     borderRadius: ScaleFont(8),
-    backgroundColor: '#0080FF',
-    borderBottomWidth: ScaleFont(3),
+    backgroundColor: '#0087FA',
+    borderBottomWidth: ScaleFont(5),
     borderColor: '#0868cf',
     elevation: ScaleFont(2),
     alignItems: 'center',
@@ -1130,6 +1248,10 @@ const styles = StyleSheet.create({
     borderColor: '#0080FF',
     backgroundColor: '#E6F3FF',
   },
+  modalOptionDisabled: {
+    borderColor: '#CCCCCC',
+    backgroundColor: '#F5F5F5',
+  },
   optionIcon: {
     width: 16,
     height: 16,
@@ -1139,11 +1261,27 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     color: '#00366B',
     fontFamily: Fonts.PoppinsMedium,
-    
+
   },
   modalOptionTextSelected: {
     color: '#0080FF',
     fontFamily: Fonts.PoppinsMedium,
+  },
+  modalOptionTextDisabled: {
+    color: '#A0A0A0',
+    fontFamily: Fonts.PoppinsRegular,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  emptyText: {
+    fontSize: ScaleFont(16),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#00366B',
+    textAlign: 'center',
   },
 });
 

@@ -22,6 +22,8 @@ import { useTranslation } from 'react-i18next';
 import { Fonts } from '../../common/Fonts';
 import { countryCodes } from 'react-native-country-codes-picker';
 import { getVerifiedRegistration } from '../../utils/registrationStorage';
+import { parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
+import { getUserData } from '../../utils/onBoardStorage';
 
 
 const { width: vWidth, height: vHeight } = Dimensions.get('window');
@@ -146,6 +148,10 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
   const [selectedCountryCodeISO, setSelectedCountryCodeISO] = useState('IN');
   const [showCountryPicker, setShowCountryPicker] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [defaultCountryCode, setDefaultCountryCode] = useState('+971');
+  const [defaultCountryFlag, setDefaultCountryFlag] = useState('🇦🇪');
+  const [activeCountryCode, setActiveCountryCode] = useState<string | null>(null);
+  const [activeCountryFlag, setActiveCountryFlag] = useState<string | null>(null);
 
   // Get flag URL from country code
   const getFlagUrl = (countryCode: string) => {
@@ -153,22 +159,107 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
     return `https://flagcdn.com/w80/${countryCode.toLowerCase()}.png`;
   };
 
+  /**
+   * Helper function to detect if input is email or phone
+   * Uses libphonenumber-js for proper phone number detection
+   */
+  const getInputType = (value: string): 'email' | 'phone' => {
+    if (!value.trim()) return 'phone'; // default to phone
+
+    // Check if it's an email first
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (emailRegex.test(value.trim())) return 'email';
+
+    // If not email, assume it's a phone number
+    return 'phone';
+  };
+
+  /**
+   * Update country badge based on input value
+   * Similar to LoginMainScreen's updateCountryBadge function
+   */
+  const updateCountryBadge = (value: string) => {
+    const trimmedValue = value.trim();
+    const inputType = getInputType(trimmedValue);
+
+    if (inputType === 'email') {
+      setActiveCountryCode(null);
+      setActiveCountryFlag(null);
+      setShowCountryPicker(false);
+      return;
+    }
+
+    const digitsOnly = trimmedValue.replace(/\D/g, '');
+
+    if (digitsOnly.length <= 2) {
+      setActiveCountryCode(null);
+      setActiveCountryFlag(null);
+      setShowCountryPicker(false);
+      return;
+    }
+
+    if (trimmedValue.startsWith('+')) {
+      const match = trimmedValue.match(/^\+\d{1,4}/);
+      if (match) {
+        const countryCode = match[0];
+        // Find the country from countryCodes
+        const matchedCountry = countryCodes.find(
+          (country) => country.dial_code === countryCode
+        );
+        if (matchedCountry) {
+          setActiveCountryCode(countryCode);
+          setActiveCountryFlag(matchedCountry.flag || null);
+          setSelectedCountryCode(countryCode);
+          setSelectedCountryFlag(matchedCountry.flag || '');
+          setSelectedCountryCodeISO(matchedCountry.code || 'IN');
+        } else {
+          setActiveCountryCode(countryCode);
+          setActiveCountryFlag(null);
+        }
+        setShowCountryPicker(false);
+        return;
+      }
+    }
+
+    setActiveCountryCode(defaultCountryCode);
+    setActiveCountryFlag(defaultCountryFlag);
+    setSelectedCountryCode(defaultCountryCode);
+    setSelectedCountryFlag(defaultCountryFlag);
+    // Find ISO code for default country
+    const defaultCountry = countryCodes.find(
+      (country) => country.dial_code === defaultCountryCode
+    );
+    if (defaultCountry) {
+      setSelectedCountryCodeISO(defaultCountry.code || 'IN');
+    }
+  };
+
   // Filter countries based on search query
   const filteredCountries = useMemo(() => {
-    if (!searchQuery.trim()) {
-      return countryCodes;
-    }
-    const query = searchQuery.toLowerCase();
-    return countryCodes.filter(
-      (country) =>
-        country.name?.en.toLowerCase().includes(query) ||
-        country.dial_code.includes(query)
-    );
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return countryCodes;
+
+    return countryCodes.filter((country) => {
+      const nameMatch = country.name?.en?.toLowerCase().includes(query);
+      const dialMatch = country.dial_code?.includes(query);
+      const codeMatch = country.code?.toLowerCase().includes(query);
+      return nameMatch || dialMatch || codeMatch;
+    });
   }, [searchQuery]);
 
   const handleCountrySelect = (item: any) => {
-    setSelectedCountryCode(item.dial_code);
-    setSelectedCountryFlag(item.flag);
+    if (item?.dial_code) {
+      setDefaultCountryCode(item.dial_code);
+      setActiveCountryCode(item.dial_code);
+      setSelectedCountryCode(item.dial_code);
+    }
+    if (item?.flag) {
+      setDefaultCountryFlag(item.flag);
+      setActiveCountryFlag(item.flag);
+      setSelectedCountryFlag(item.flag);
+    } else {
+      setActiveCountryFlag(null);
+    }
     setSelectedCountryCodeISO(item.code || 'IN');
     setShowCountryPicker(false);
     setSearchQuery('');
@@ -192,6 +283,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
     // Remove all spaces from the input
     const trimmedText = text.replace(/\s/g, '');
     setValue(trimmedText);
+    updateCountryBadge(trimmedText);
   };
 
   // Handler for login mode input (can be email or phone)
@@ -203,9 +295,11 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
       // Looks like a phone number, remove spaces
       const trimmedText = text.replace(/\s/g, '');
       setValue(trimmedText);
+      updateCountryBadge(trimmedText);
     } else {
       // Likely email or mixed, allow spaces but don't trim (for email addresses)
       setValue(text);
+      updateCountryBadge(text);
     }
   };
   
@@ -248,8 +342,9 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
       isInputValid = phoneRegex.test(val.replace(/[\s-()]/g, ''));
     }
     
-    // For registration and login modes, also require full name
-    if (mode === 'registration' || mode === 'login') {
+    // For registration and login modes (welcome back flow), also require full name
+    // But skip full name validation when fromApplicationScreen is true
+    if (mode === 'registration' || (mode === 'login' && !fromApplicationScreen)) {
       const isFullNameValid = fullName.trim().length > 0;
       return isInputValid && isFullNameValid;
     }
@@ -266,6 +361,41 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
       ? 'email' // Default to email for login mode
       : (inputType === 'phone' ? 'phone' : 'email');
   const [selectedInputType, setSelectedInputType] = useState<'phone' | 'email'>(initialInputType);
+
+  // Fetch default country code from user data (similar to LoginMainScreen)
+  useEffect(() => {
+    const fetchLocalizedData = async () => {
+      try {
+        const storedData = await getUserData();
+        if (storedData?.residency?.code) {
+          const residencyCode = storedData.residency.code.toUpperCase();
+          const matchedCountry = countryCodes.find(
+            (country) => country.code === residencyCode
+          );
+
+          if (matchedCountry?.dial_code) {
+            setDefaultCountryCode(matchedCountry.dial_code);
+            setDefaultCountryFlag(matchedCountry.flag);
+            setSelectedCountryCode(matchedCountry.dial_code);
+            setSelectedCountryFlag(matchedCountry.flag);
+            setSelectedCountryCodeISO(matchedCountry.code || 'IN');
+          }
+        }
+      } catch (error) {
+        console.warn('Failed to load residency country code', error);
+      }
+    };
+
+    fetchLocalizedData();
+  }, []);
+
+  // Update country badge when value changes or default country changes
+  useEffect(() => {
+    if (value.trim()) {
+      updateCountryBadge(value);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defaultCountryCode, defaultCountryFlag]);
 
   // ✅ Update selectedInputType when mode changes or value changes (for login mode auto-detection)
   useEffect(() => {
@@ -323,7 +453,9 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
     // For phone input, prepend country code
     let finalValue = value;
     if (finalInputType === 'phone' && !value.startsWith('+')) {
-      finalValue = `${selectedCountryCode}${value}`;
+      // Use activeCountryCode if available (detected from input), otherwise use selectedCountryCode
+      const countryCodeToUse = activeCountryCode || selectedCountryCode;
+      finalValue = `${countryCodeToUse}${value}`;
     }
 
     if (propOnSendCode) {
@@ -399,8 +531,8 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
 
           {/* Form Section */}
           <View style={vStyles.formSection}>
-            {/* Full Name Field - Show in registration mode and login mode (welcome back flow) */}
-            {(mode === 'registration' || mode === 'login') && (
+            {/* Full Name Field - Show in registration mode and login mode (welcome back flow), but hide from application flow */}
+            {(mode === 'registration' || (mode === 'login' && !fromApplicationScreen)) && (
               <>
                 <Text style={vStyles.label}>{t('label_full_name')}</Text>
                 <TextInput
@@ -462,16 +594,77 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
             {/* ✅ For login mode: show input based on inputType (email, phone, or phoneOrEmail) */}
             {mode === 'login' && isPhoneOrEmail ? (
               // Login mode with phoneOrEmail - show single input that accepts both
-              <TextInput
-                style={vStyles.input}
-                value={value}
-                onChangeText={handleLoginInputChange}
-                placeholder={placeholder}
-                placeholderTextColor="#A0AEC0"
-                keyboardType={keyboardType}
-                autoCapitalize="none"
-                textAlign={isRTL ? 'right' : 'left'}
-              />
+              <>
+                <View style={vStyles.searchContainer}>
+                  {activeCountryCode && (
+                    <TouchableOpacity
+                      style={vStyles.countryBadgeContainer}
+                      onPress={() => setShowCountryPicker((prev) => !prev)}
+                      activeOpacity={0.8}
+                    >
+                      {activeCountryFlag && (
+                        <Text style={vStyles.countryBadgeFlag}>{activeCountryFlag}</Text>
+                      )}
+                      <Text style={vStyles.countryBadgeText}>{activeCountryCode}</Text>
+                    </TouchableOpacity>
+                  )}
+                  <TextInput
+                    style={[
+                      vStyles.searchInput,
+                      isRTL && vStyles.searchInputRTL
+                    ]}
+                    value={value}
+                    onChangeText={handleLoginInputChange}
+                    placeholder={placeholder}
+                    placeholderTextColor="#A0AEC0"
+                    keyboardType={keyboardType}
+                    autoCapitalize="none"
+                    textAlign={isRTL ? 'right' : 'left'}
+                    textAlignVertical="center"
+                  />
+                </View>
+                {/* Country Picker Dropdown for login mode */}
+                {showCountryPicker && (
+                  <View style={vStyles.pickerContainer}>
+                    <View style={vStyles.pickerSearchRow}>
+                      <TextInput
+                        style={[
+                          vStyles.pickerSearchInput,
+                          isRTL && vStyles.searchInputRTL
+                        ]}
+                        value={searchQuery}
+                        onChangeText={setSearchQuery}
+                        placeholder={t('search_country_or_code')}
+                        placeholderTextColor="#A0AEC0"
+                        autoFocus
+                        textAlign={isRTL ? 'right' : 'left'}
+                      />
+                      <TouchableOpacity
+                        style={vStyles.pickerCloseButton}
+                        onPress={() => {
+                          setShowCountryPicker(false);
+                          setSearchQuery('');
+                        }}
+                      >
+                        <Text style={vStyles.pickerCloseText}>✕</Text>
+                      </TouchableOpacity>
+                    </View>
+                    <FlatList
+                      data={filteredCountries}
+                      renderItem={renderCountryItem}
+                      keyExtractor={(item, index) => `${item.code}-${index}`}
+                      style={vStyles.countryList}
+                      keyboardShouldPersistTaps="handled"
+                      nestedScrollEnabled
+                      ListEmptyComponent={
+                        <Text style={vStyles.emptyText}>
+                          {t('no_countries_found') || 'No countries found'}
+                        </Text>
+                      }
+                    />
+                  </View>
+                )}
+              </>
             ) : isPhone ? (
               <>
                 {!isPhoneOrEmail && (
@@ -481,22 +674,24 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
                 )}
 
                  
-                <View style={vStyles.phoneInputContainer}>
-                  <TouchableOpacity
-                    style={vStyles.countryCodeContainer}
-                    onPress={() => setShowCountryPicker(!showCountryPicker)}
-                  >
-                    <View style={vStyles.flagCircle}>
-                      <Image
-                        source={{ uri: getFlagUrl(selectedCountryCodeISO) }}
-                        style={vStyles.flag}
-                        resizeMode="stretch"
-                      />
-                    </View>
-                    <Text style={vStyles.countryCode}>{selectedCountryCode}</Text>
-                  </TouchableOpacity>
+                <View style={vStyles.searchContainer}>
+                  {activeCountryCode && (
+                    <TouchableOpacity
+                      style={vStyles.countryBadgeContainer}
+                      onPress={() => setShowCountryPicker((prev) => !prev)}
+                      activeOpacity={0.8}
+                    >
+                      {activeCountryFlag && (
+                        <Text style={vStyles.countryBadgeFlag}>{activeCountryFlag}</Text>
+                      )}
+                      <Text style={vStyles.countryBadgeText}>{activeCountryCode}</Text>
+                    </TouchableOpacity>
+                  )}
                   <TextInput
-                    style={vStyles.phoneInput}
+                    style={[
+                      vStyles.searchInput,
+                      isRTL && vStyles.searchInputRTL
+                    ]}
                     value={value}
                     onChangeText={handlePhoneNumberChange}
                     placeholder={placeholder}
@@ -504,30 +699,34 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
                     keyboardType="phone-pad"
                     maxLength={15}
                     textAlign={isRTL ? 'right' : 'left'}
+                    textAlignVertical="center"
                   />
                 </View>
 
                 {/* Country Picker Dropdown */}
                 {showCountryPicker && (
                   <View style={vStyles.pickerContainer}>
-                    <View style={vStyles.searchContainer}>
+                    <View style={vStyles.pickerSearchRow}>
                       <TextInput
-                        style={vStyles.searchInput}
+                        style={[
+                          vStyles.pickerSearchInput,
+                          isRTL && vStyles.searchInputRTL
+                        ]}
                         value={searchQuery}
                         onChangeText={setSearchQuery}
-                      placeholder={t('search_country_or_code')}
+                        placeholder={t('search_country_or_code')}
                         placeholderTextColor="#A0AEC0"
-                        autoFocus={true}
+                        autoFocus
                         textAlign={isRTL ? 'right' : 'left'}
                       />
                       <TouchableOpacity
-                        style={vStyles.closeButton}
+                        style={vStyles.pickerCloseButton}
                         onPress={() => {
                           setShowCountryPicker(false);
                           setSearchQuery('');
                         }}
                       >
-                        <Text style={vStyles.closeButtonText}>✕</Text>
+                        <Text style={vStyles.pickerCloseText}>✕</Text>
                       </TouchableOpacity>
                     </View>
                     <FlatList
@@ -535,12 +734,11 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
                       renderItem={renderCountryItem}
                       keyExtractor={(item, index) => `${item.code}-${index}`}
                       style={vStyles.countryList}
-                      showsVerticalScrollIndicator={true}
                       keyboardShouldPersistTaps="handled"
-                      nestedScrollEnabled={true}
+                      nestedScrollEnabled
                       ListEmptyComponent={
                         <Text style={vStyles.emptyText}>
-                          No countries found
+                          {t('no_countries_found') || 'No countries found'}
                         </Text>
                       }
                     />
@@ -755,48 +953,42 @@ const vStyles = VS_StyleSheet.create({
     color: '#0A2E52',
     fontFamily: Fonts.PoppinsRegular,
   },
-  phoneInputContainer: {
+  searchContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: ScaleFont(2),
+    borderColor: "#F2F2F8",
+    borderRadius: ScaleFont(14),
+    paddingHorizontal: ScaleFont(12),
+    marginBottom: ScaleFont(10),
+    height: ScaleFont(46),
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: ScaleFont(14),
+    color: "#3F6B96",
+    fontFamily: Fonts.PoppinsRegular,
+    paddingVertical: 0,
+    margin: 0,
+  },
+  searchInputRTL: {
+    textAlign: 'right',
+  },
+  countryBadgeContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#F2F2F8',
-    borderRadius: ScaleFont(16),
-    overflow: 'hidden',
-  },
-  countryCodeContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: ScaleFont(12),
-    paddingVertical: ScaleFont(10),
-  },
-  flagCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    // backgroundColor: '#F0F0F0',
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
+    paddingVertical: ScaleFont(4),
+    borderRadius: ScaleFont(10),
     marginRight: ScaleFont(8),
   },
-  flag: {
-    width: ScaleFont(24),
-    height: ScaleFont(24),
-    borderRadius: ScaleFont(12),
+  countryBadgeFlag: {
+    fontSize: ScaleFont(14),
+    marginRight: ScaleFont(6),
   },
-  countryCode: {
-    fontSize: ScaleFont(15),
-    fontFamily: Fonts.PoppinsRegular,
-    color: '#0A2E52',
-  },
-  phoneInput: {
-    flex: 1,
-    paddingHorizontal: ScaleFont(5),
-    paddingVertical: ScaleFont(14),
-    fontSize: ScaleFont(15),
-    color: '#0A2E52',
-    fontFamily: Fonts.PoppinsRegular,
+  countryBadgeText: {
+    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#00366B',
   },
   // Country Picker Styles
   pickerContainer: {
@@ -812,26 +1004,25 @@ const vStyles = VS_StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
   },
-  searchContainer: {
+  pickerSearchRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: ScaleFont(12),
-    paddingVertical: ScaleFont(8),
     borderBottomWidth: 1,
     borderBottomColor: '#E2E8F0',
   },
-  searchInput: {
+  pickerSearchInput: {
     flex: 1,
     fontSize: ScaleFont(14),
-    color: '#0A2E52',
-    paddingVertical: ScaleFont(8),
-    paddingHorizontal: ScaleFont(8),
+    color: '#00366B',
+    paddingVertical: ScaleFont(10),
+    paddingHorizontal: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
   },
-  closeButton: {
-    padding: ScaleFont(8),
+  pickerCloseButton: {
+    paddingHorizontal: ScaleFont(12),
+    paddingVertical: ScaleFont(8),
   },
-  closeButtonText: {
+  pickerCloseText: {
     fontSize: ScaleFont(18),
     color: '#718096',
     fontWeight: 'bold',
