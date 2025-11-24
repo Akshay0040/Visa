@@ -122,6 +122,7 @@ const CountryScreen: React.FC = () => {
 
         if (mounted && res?.Context?.StatusCode === 200) {
           if (res?.Response?.VisaSkuDetail?.length > 0) {
+          setHeaderData(res.Response.CountryDetails);
             const skuCode = res.Response.VisaSkuDetail[0].VisaSKU_Code;
             const visaUrl = `v1/visa/sku/selectbycode?skucode=${skuCode}`;
             const visaDetails: any = await ApiService.request(visaUrl, '', 'GET');
@@ -149,7 +150,6 @@ const CountryScreen: React.FC = () => {
 
           }
 
-          setHeaderData(res.Response.CountryDetails);
         }
       } catch (error) {
         console.error('Error fetching visa info:', error);

@@ -1,17 +1,18 @@
 import {
-  Image,
-  StyleSheet,
-  View,
-  TouchableOpacity,
   Animated,
   Easing,
+  Image,
+  LayoutChangeEvent,
   Platform,
+  StyleSheet,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { Text } from 'react-native-paper';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import type { FaqItem } from '../../services/visaInfoService';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ApiService from '../../services/ApiService';
 import LinearGradient from 'react-native-linear-gradient';
@@ -22,8 +23,9 @@ import { RootStackParamList } from '../../navigations/AppNavigator';
 import { Text as RNText } from 'react-native';
 import Svg, {
   Defs,
-  Stop,
   LinearGradient as SvgLinearGradient,
+  Rect,
+  Stop,
   Text as SvgText,
 } from 'react-native-svg';
 
@@ -38,6 +40,8 @@ type NavigationProp = NativeStackNavigationProp<
 
 const FaqSectionCountry: React.FC<Props> = ({ items }) => {
   const { t } = useTranslation();
+  const BORDER_RADIUS = ScaleFont(30);
+  const BORDER_STROKE = ScaleFont(2);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   const toggleItem = (index: number) => {
@@ -49,7 +53,20 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
   const [textWidth, setTextWidth] = useState(0);
+  const [buttonLayout, setButtonLayout] = useState({ width: 0, height: 0 });
   const gradientText = t('ask_anything_about_german_visa');
+  const handleButtonLayout = useCallback(
+    ({ nativeEvent }: LayoutChangeEvent) => {
+      const { width, height } = nativeEvent.layout;
+      setButtonLayout(prev =>
+        prev.width === width && prev.height === height
+          ? prev
+          : { width, height },
+      );
+    },
+    [],
+  );
+
 
   useEffect(() => {
     async function fetchFaqs() {
@@ -124,13 +141,53 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
               />
 
               {/* Gradient Border Button */}
-              <LinearGradient
-                colors={['#D536F6', '#75ECF3']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.gradientBorderRow}
+              <View
+                style={[styles.gradientBorderRow, { borderRadius: BORDER_RADIUS }]}
+                onLayout={handleButtonLayout}
               >
-                <View style={styles.innerRow}>
+                {buttonLayout.width > 0 && buttonLayout.height > 0 && (
+                  <Svg
+                    pointerEvents="none"
+                    style={styles.svgBorder}
+                    width={buttonLayout.width}
+                    height={buttonLayout.height}
+                  >
+                    <Defs>
+                      <SvgLinearGradient
+                        id="buttonBorderGradient"
+                        x1="0"
+                        y1="0"
+                        x2="1"
+                        y2="1"
+                      >
+                        <Stop offset="0" stopColor="#D536F6" stopOpacity="1" />
+                        <Stop offset="1" stopColor="#75ECF3" stopOpacity="1" />
+                      </SvgLinearGradient>
+                    </Defs>
+                      <Rect
+                        x={BORDER_STROKE / 2}
+                        y={BORDER_STROKE / 2}
+                        width={buttonLayout.width - BORDER_STROKE}
+                        height={buttonLayout.height - BORDER_STROKE}
+                        rx={BORDER_RADIUS}
+                        ry={BORDER_RADIUS}
+                        stroke="url(#buttonBorderGradient)"
+                        strokeWidth={BORDER_STROKE}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        fill="transparent"
+                      />
+                  </Svg>
+                )}
+                <View
+                  style={[
+                    styles.innerRow,
+                    {
+                      borderRadius: BORDER_RADIUS - ScaleFont(2),
+                      margin: BORDER_STROKE,
+                    },
+                  ]}
+                >
                   <FastImage
                     style={styles.rowIcon}
                     source={require('../../assets/inspireme.gif')}
@@ -192,7 +249,7 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
                     )}
                   </View>
                 </View>
-              </LinearGradient>
+              </View>
             </View>
           </Animated.View>
         </TouchableOpacity>
@@ -332,18 +389,25 @@ const styles = StyleSheet.create({
   },
   gradientBorderRow: {
     borderRadius: ScaleFont(30),
-    padding: ScaleFont(1), // 👈 thinner gradient border
+    padding: ScaleFont(1),
+    position: 'relative',
     ...Platform.select({
       ios: {
         shadowColor: '#D536F6',
         shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.08, // 👈 very subtle shadow
+        shadowOpacity: 0.08,
         shadowRadius: 2,
       },
       android: {
-        elevation: 0, // 👈 no harsh Android shadow
+        elevation: 0,
       },
     }),
+  },
+  svgBorder: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    zIndex: -1,
   },
   innerRow: {
     flexDirection: 'row',
@@ -353,7 +417,10 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(30),
     paddingVertical: ScaleFont(2),
     paddingHorizontal: ScaleFont(5),
+    // backgroundColor:"red"
+
   },
+
   rowIcon: {
     width: ScaleFont(35),
     height: ScaleFont(35),

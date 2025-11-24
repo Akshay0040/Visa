@@ -4,6 +4,8 @@ import {
   ActivityIndicator,
   AppState,
   AppStateStatus,
+  BackHandler,
+  I18nManager,
   Image,
   SafeAreaView,
   StatusBar,
@@ -29,11 +31,12 @@ import {
   requestNotificationPermission,
   NotificationPermissionStatus,
 } from '../../utils/permissions';
+import NotificationSettingsSkeleton from '../skeletons/NotificationSettingsSkeleton';
 
-type NotificationsNavProp = NativeStackNavigationProp<
-  RootStackParamList,
-  'NotificationSettingsScreen'
->;
+// type NotificationsNavProp = NativeStackNavigationProp<
+//   RootStackParamList,
+//   'NotificationSettingsScreen'
+// >;
 
 const isPermissionGranted = (status: NotificationPermissionStatus | null): boolean => {
   return status === RESULTS.GRANTED || status === RESULTS.LIMITED;
@@ -45,7 +48,9 @@ const isPermissionBlocked = (status: NotificationPermissionStatus | null): boole
 
 const NotificationSettingsScreen: React.FC = () => {
   const { t } = useTranslation();
-  const navigation = useNavigation<NotificationsNavProp>();
+  // const navigation = useNavigation<NotificationsNavProp>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const [isLoading, setIsLoading] = useState(true);
   const [permissionStatus, setPermissionStatus] =
@@ -110,11 +115,11 @@ const NotificationSettingsScreen: React.FC = () => {
     try {
       // Check permission status on load
       const status = await refreshPermissionStatus();
-      
+
       // On initial load, if permission is not granted and not blocked, request it (shows popup)
       if (!hasRequestedInitialPermission.current) {
         hasRequestedInitialPermission.current = true;
-        
+
         if (!isPermissionGranted(status) && !isPermissionBlocked(status)) {
           // Request permission which will show the popup (iOS and Android)
           await requestInitialPermission();
@@ -123,7 +128,7 @@ const NotificationSettingsScreen: React.FC = () => {
           return;
         }
       }
-      
+
       // If permission is granted, sync preference to server
       if (isPermissionGranted(status)) {
         try {
@@ -146,6 +151,21 @@ const NotificationSettingsScreen: React.FC = () => {
     }, [loadState]),
   );
 
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     const handleHardwareBack = () => {
+  //       if (navigation.canGoBack()) {
+  //         navigation.goBack();
+  //         return true;
+  //       }
+  //       return false;
+  //     };
+
+  //     BackHandler.addEventListener('hardwareBackPress', handleHardwareBack);
+  //     return () => BackHandler.removeEventListener('hardwareBackPress', handleHardwareBack);
+  //   }, [navigation]),
+  // );
+
   // Handle app state changes to refresh permission status when returning from settings
   useEffect(() => {
     const handleAppState = async (nextState: AppStateStatus) => {
@@ -153,7 +173,7 @@ const NotificationSettingsScreen: React.FC = () => {
         try {
           // Re-check permission status when app becomes active (user returned from settings)
           const status = await refreshPermissionStatus();
-        const systemGranted = isPermissionGranted(status);
+          const systemGranted = isPermissionGranted(status);
 
           // If permission is now granted, sync preference to server
           if (systemGranted) {
@@ -187,7 +207,7 @@ const NotificationSettingsScreen: React.FC = () => {
         const status = await requestNotificationPermission();
         setPermissionStatus(status);
         const granted = isPermissionGranted(status);
-        
+
         if (granted) {
           await syncPreferenceToServer(true);
         } else if (isPermissionBlocked(status)) {
@@ -204,11 +224,7 @@ const NotificationSettingsScreen: React.FC = () => {
     }
   }, [isSystemGranted, permissionStatus, syncPreferenceToServer]);
 
-  const renderLoader = () => (
-    <View style={styles.loaderContainer}>
-      <ActivityIndicator size="large" color="#1C6DD0" />
-    </View>
-  );
+  const renderLoader = () => <NotificationSettingsSkeleton />;
 
   const renderContent = () => (
     <View style={styles.content}>
@@ -270,7 +286,7 @@ const NotificationSettingsScreen: React.FC = () => {
         </View>
       )} */}
 
-       
+
     </View>
   );
 
@@ -283,15 +299,18 @@ const NotificationSettingsScreen: React.FC = () => {
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity onPress={() =>
+          navigation.goBack()
+        }>
           <Image
             source={require('../../assets/back_arrow.png')}
             style={styles.backIcon}
           />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('notifications_title')}</Text>
+        <View style={styles.headerTitleContainer}>
+          <Text style={styles.headerTitle}>{t('notifications_title')}</Text>
+        </View>
       </View>
-
       {isLoading ? renderLoader() : renderContent()}
     </SafeAreaView>
   );
@@ -303,6 +322,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',
+  },
+  headerTitleContainer: {
+    flex: 1,
+    alignItems: 'center',
   },
   topShadow: {
     position: 'absolute',
@@ -340,6 +363,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     textAlign: 'center',
+    marginTop:ScaleFont(-10)
   },
   loaderContainer: {
     flex: 1,
@@ -378,7 +402,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     color: '#9D9FA3',
     fontFamily: Fonts.PoppinsRegular,
-    width:"70%"
+    width: "70%"
   },
   statusContainer: {
     marginTop: ScaleFont(16),
