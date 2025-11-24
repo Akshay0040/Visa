@@ -41,6 +41,7 @@ interface Props {
   visaProcessed?: number;
   getVisaDays?: number;
   appliedBefore?: string;
+  showHeaderBar?: boolean;
 }
 
 const CountryHeader: React.FC<Props> = ({
@@ -55,6 +56,7 @@ const CountryHeader: React.FC<Props> = ({
   visaProcessed,
   getVisaDays,
   appliedBefore,
+  showHeaderBar = true,
 }) => {
   const [isFavorite, setIsFavorite] = useState(false);
   const navigation =
@@ -204,14 +206,17 @@ const CountryHeader: React.FC<Props> = ({
           },
         ]}
       >
-        {showSubHeaderTitle && (
+        <View>
+        {showSubHeaderTitle && showHeaderBar && (
           <CountryHeaderBar
             countryName={countryName}
             onBack={() => navigation.goBack()}
             onLike={handleFavoritePress}
             onShare={handleSharePress}
           />
+          
         )}
+        </View>
       </Animated.View>
 
       {/* Image and overlay views container - Hide when hideImageBackground is true */}
@@ -356,6 +361,7 @@ const styles = StyleSheet.create({
   headerContainer: {
     backgroundColor: '#000', // fallback background while image loads
     position: 'relative',
+
   },
   imageWrapper: {
     position: 'relative',
@@ -393,8 +399,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: ScaleFont(20),
     paddingVertical: ScaleFont(10),
-    marginTop: Platform.OS === 'ios' ? 50 : 0,
-    backgroundColor: '#fff',
+    marginTop: Platform.OS === 'ios' ? 40 : 0,
+    backgroundColor: '#ffffff',
   },
   leftContainer: {
     flexDirection: 'row',

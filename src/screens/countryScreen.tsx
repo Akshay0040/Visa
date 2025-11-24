@@ -70,6 +70,8 @@ const CountryScreen: React.FC = () => {
   });
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const [isNearAboutSection, setIsNearAboutSection] = useState(true);
+  const [isNearBottom, setIsNearBottom] = useState(false);
 
   const handleToastHide = () => {
     setToastVisible(false);
@@ -209,6 +211,16 @@ const CountryScreen: React.FC = () => {
           console.log("####SCROLL123", scrollYValue)
           setActiveTab(0)
         }
+        const aboutTop = sectionYPositions.current['about'] ?? 0;
+        const aboutHeight = sectionHeights.current['about'] || ScaleFont(200);
+        const aboutBottom = aboutTop + aboutHeight;
+        const aboutBufferTop = Math.max(0, aboutTop - ScaleFont(80));
+        const aboutBufferBottom = aboutBottom + ScaleFont(120);
+        setIsNearAboutSection(prev => {
+          const next =
+            scrollYValue >= aboutBufferTop && scrollYValue <= aboutBufferBottom;
+          return prev === next ? prev : next;
+        });
         console.log("####SCROLL", scrollYValue)
 
         setShowHeaderTitle(scrollYValue > 150);
@@ -219,13 +231,20 @@ const CountryScreen: React.FC = () => {
         const hideThresholdDown = headerHeight * 2.5;
 
         const isScrollingDown = scrollYValue > lastScrollY.current;
+        console.log("@@#showThreshold",showThreshold)
+        console.log("@@#hideThresholdUp",hideThresholdUp)
+        console.log("@@#hideThresholdDown",hideThresholdDown)
+
+
 
         if (showSubHeaderTitle) {
           if (scrollYValue <= hideThresholdUp || scrollYValue >= hideThresholdDown) {
+            console.log("@@#Values",false)
             setShowSubHeaderTitle(false);
           }
         } else {
           if (scrollYValue >= showThreshold && scrollYValue < hideThresholdDown) {
+            console.log("@@#Values",true)
             setShowSubHeaderTitle(true);
           }
         }
@@ -237,12 +256,13 @@ const CountryScreen: React.FC = () => {
           let activeIndex = 0;
           let bestMatch = { index: 0, distance: Infinity };
 
-          const viewportThreshold = 150;
-          const { contentSize, layoutMeasurement } = event.nativeEvent;
-          const isNearBottom = contentSize.height - layoutMeasurement.height - scrollYValue < 100;
+        const viewportThreshold = 150;
+        const { contentSize, layoutMeasurement } = event.nativeEvent;
+        const nearBottom = contentSize.height - layoutMeasurement.height - scrollYValue < 100;
+        setIsNearBottom(prev => (prev === nearBottom ? prev : nearBottom));
 
           // Check if we're at or near the bottom - automatically select FAQ (last section)
-          if (isNearBottom) {
+          if (nearBottom) {
             const lastSectionIndex = SECTIONS.length - 1;
             const lastSectionKey = SECTIONS[lastSectionIndex].key;
             const lastSectionY = sectionYPositions.current[lastSectionKey];
@@ -332,6 +352,17 @@ const CountryScreen: React.FC = () => {
   });
   // const subtitleText = `If applied before ${dateString}, 09:00 pm GST`;
   const subtitleText = t('subtitle', { date: dateString });
+  const showSubHeaderBar =
+    showSubHeaderTitle && activeTab === 0 && isNearAboutSection && !isNearBottom;
+  const defaultSubHeaderHeight = Platform.OS === 'ios' ? ScaleFont(80) : ScaleFont(60);
+  const defaultTabsHeight = ScaleFont(50);
+  const subHeaderHeight = subHeaderHeightRef.current || defaultSubHeaderHeight;
+  const tabsHeight = tabsHeightRef.current || defaultTabsHeight;
+  const stickyTabsVisible =
+    showSubHeaderBar || (showSubHeaderTitle && showTabs && !isNearBottom);
+  const stickyPaddingTop = stickyTabsVisible
+    ? (showSubHeaderBar ? subHeaderHeight : 0) + tabsHeight
+    : 0;
 
 
 
@@ -340,10 +371,10 @@ const CountryScreen: React.FC = () => {
     const y = sectionYPositions.current[key];
     if (y !== undefined && y !== null && scrollViewRef.current) {
       let offset = y;
-      if (showSubHeaderTitle && showTabs) {
-        offset = y - (subHeaderHeightRef.current || ScaleFont(80)) - (tabsHeightRef.current || ScaleFont(50));
+      if (stickyTabsVisible) {
+        offset = y - (showSubHeaderBar ? subHeaderHeight : 0) - tabsHeight;
       } else if (showTabs) {
-        offset = y - (tabsHeightRef.current || ScaleFont(50));
+        offset = y - tabsHeight;
       }
       offset = Math.max(0, offset - 20);
       scrollViewRef.current.scrollTo({ y: offset, animated: true });
@@ -406,7 +437,10 @@ const CountryScreen: React.FC = () => {
       horizontal
       showsHorizontalScrollIndicator={false}
       bounces={false}
-      contentContainerStyle={styles.tabsScrollContent}
+      contentContainerStyle={[
+        styles.tabsScrollContent,
+        Platform.OS === 'ios' && !showSubHeaderBar && { marginTop: ScaleFont(20) }
+      ]}
     >
       {SECTIONS.map((section, index) => (
         <TouchableOpacity
@@ -436,7 +470,7 @@ const CountryScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       {/* Fixed Sub-Header Bar */}
-      {showSubHeaderTitle && (
+      {showSubHeaderBar && (
         <View
           style={styles.stickySubHeader}
           onLayout={(event) => {
@@ -452,7 +486,8 @@ const CountryScreen: React.FC = () => {
               badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + " " + t('days')}
               bannerText={headerData?.Label}
               showHeaderTitle={showHeaderTitle}
-              showSubHeaderTitle={true}
+              showSubHeaderTitle={showSubHeaderTitle}
+              showHeaderBar={showSubHeaderBar}
               hideImageBackground={showTabs}
               visaProcessed={headerData?.VisaProcessed}
               getVisaDays={headerData?.GetVisaDays}
@@ -465,11 +500,15 @@ const CountryScreen: React.FC = () => {
       )}
 
       {/* Fixed Tabs */}
-      {showSubHeaderTitle && showTabs && (
+      {stickyTabsVisible && (
         <View
           style={[
             styles.stickyTabsContainer,
-            { top: subHeaderHeightRef.current || (Platform.OS === 'ios' ? ScaleFont(80) : ScaleFont(60)) }
+            {
+              top: showSubHeaderBar
+                ? subHeaderHeight
+                : 0,
+            },
           ]}
           onLayout={(event) => {
             tabsHeightRef.current = event.nativeEvent.layout.height;
@@ -484,8 +523,8 @@ const CountryScreen: React.FC = () => {
         ref={scrollViewRef}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={
-          showSubHeaderTitle && showTabs
-            ? { ...styles.scrollContent, paddingTop: (subHeaderHeightRef.current || ScaleFont(80)) + tabsHeightRef.current }
+          stickyPaddingTop > 0
+            ? { ...styles.scrollContent, paddingTop: stickyPaddingTop }
             : styles.scrollContent
         }
         onScroll={handleScroll}
@@ -649,15 +688,13 @@ const styles = StyleSheet.create({
     zIndex: 100,
     // elevation: 100,
     // backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
   },
   stickyTabsContainer: {
     position: 'absolute',
     left: 0,
     right: 0,
     backgroundColor: 'white',
-    paddingTop: ScaleFont(15),
+    paddingTop: ScaleFont(5),
     paddingBottom: ScaleFont(8),
     zIndex: 99,
     elevation: 100,
@@ -699,7 +736,6 @@ const styles = StyleSheet.create({
   tabsScrollContent: {
     paddingHorizontal: ScaleFont(14),
     flexGrow: 1,
-    marginTop: Platform.OS === "ios" ? ScaleFont(10) : 0,
   },
   tabItem: {
     paddingHorizontal: ScaleFont(16),
