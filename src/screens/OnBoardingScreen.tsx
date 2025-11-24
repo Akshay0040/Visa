@@ -28,6 +28,7 @@ const OnBoardingScreen: React.FC = () => {
     const [modalVisible, setModalVisible] = useState(false);
     const [selecting, setSelecting] = useState<"nationality" | "residency" | null>(null);
     const [loadingResidency, setLoadingResidency] = useState<boolean>(true);
+    const [authorizing, setAuthorizing] = useState<boolean>(true);
 
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
     const { t, i18n } = useTranslation();
@@ -35,6 +36,24 @@ const OnBoardingScreen: React.FC = () => {
     const getTextAlign = () => {
         return isRTL ? 'right' : 'left';
     };
+
+    // ✅ Authorize and get OAuth tokens first
+    useEffect(() => {
+        const authorize = async () => {
+            try {
+                setAuthorizing(true);
+                await ApiService.authorize();
+                console.log("✅ Authorization successful");
+            } catch (error) {
+                console.error("❌ Authorization failed:", error);
+                // Continue anyway - API calls will try to authorize if needed
+            } finally {
+                setAuthorizing(false);
+            }
+        };
+        authorize();
+    }, []);
+
     // ✅ Fetch countries for manual selection
     useEffect(() => {
         const fetchCountries = async () => {

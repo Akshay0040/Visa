@@ -205,6 +205,11 @@ const CountryScreen: React.FC = () => {
           setActiveTab(0);
           return;
         }
+        if (scrollYValue < 400) {
+          console.log("####SCROLL123", scrollYValue)
+          setActiveTab(0)
+        }
+        console.log("####SCROLL", scrollYValue)
 
         setShowHeaderTitle(scrollYValue > 150);
 
@@ -305,6 +310,9 @@ const CountryScreen: React.FC = () => {
 
           // 👇 Update active tab and auto-scroll
           setActiveTab(prevActiveTab => {
+            if (scrollYValue < 400) {
+              return 0;
+            }
             if (prevActiveTab !== activeIndex) {
               scrollTabIntoView(activeIndex); // 👈 Auto-scroll tabs
               return activeIndex;
@@ -374,7 +382,7 @@ const CountryScreen: React.FC = () => {
       raw: rawPurposeCode,
       cleaned: cleanedPurposeCode
     });
-    
+
     navigation.navigate("CompareVisaScreen", {
       entityId: ENTITY_ID,
       isoCode: selectedCountry?.code || 'DE',
@@ -530,7 +538,7 @@ const CountryScreen: React.FC = () => {
           <View onLayout={handleSectionLayout('about')}>
             <View style={styles.headerRow}>
               <Text style={styles.aboutText}>{t('about_visa')}</Text>
-              <TouchableOpacity onPress={handleComparePress} style={{ flexDirection: 'row'}}>
+              <TouchableOpacity onPress={handleComparePress} style={{ flexDirection: 'row' }}>
                 <Image
                   source={require('../assets/compare_icon.png')}
                   // style={styles.icon}
@@ -679,7 +687,7 @@ const styles = StyleSheet.create({
     color: '#0080FF',
     fontFamily: Fonts.PoppinsMedium,
     marginStart: ScaleFont(5),
-    marginTop:ScaleFont(2)
+    marginTop: ScaleFont(2)
   },
   tabsContainer: {
     backgroundColor: '#fff',
@@ -691,7 +699,7 @@ const styles = StyleSheet.create({
   tabsScrollContent: {
     paddingHorizontal: ScaleFont(14),
     flexGrow: 1,
-    marginTop: Platform.OS === "ios" ? ScaleFont(20) : 0,
+    marginTop: Platform.OS === "ios" ? ScaleFont(10) : 0,
   },
   tabItem: {
     paddingHorizontal: ScaleFont(16),
