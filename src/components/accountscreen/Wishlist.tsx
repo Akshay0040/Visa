@@ -22,30 +22,56 @@ const mockWishlist = [
   {
     id: '1',
     image:
-      'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cGFyaXN8ZW58MHx8MHx8fDA%3D',
-    name: 'Paris, France',
-    price: '₹45,999',
-    time: '5',
+      'https://images.unsplash.com/photo-1622214366189-72b19cc61597?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8Z2VybWFueXxlbnwwfHwwfHx8MA%3D%3D',
+    name: 'Germany',
+    price: '₹2100',
+    time: 'In 3',
     module: 'visa',
   },
   {
     id: '2',
     image:
-      'https://images.unsplash.com/photo-1554797589-7241bb691973?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8dG9reW98ZW58MHx8MHx8fDA%3D',
-    name: 'Tokyo, Japan',
-    price: '₹62,500',
-    time: '7',
+      'https://images.unsplash.com/photo-1524562865630-b991c6c2f261?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTV8fEF1c3RyYWxpYXxlbnwwfHwwfHx8MA%3D%3D',
+    name: 'Australia',
+    price: '₹2100',
+    time: 'In 3',
     module: 'visa',
   },
   {
     id: '3',
     image:
-      'https://images.unsplash.com/photo-1518684079-3c830dcef090?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZHViYWl8ZW58MHx8MHx8fDA%3D',
-    name: 'Dubai, UAE',
-    price: '₹38,200',
-    time: '3',
+      'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8SXRhbHl8ZW58MHx8MHx8fDA%3D',
+    name: 'Italy',
+    price: '₹2100',
+    time: 'In 3',
     module: 'visa',
-    isEarliest: true,
+  },
+  {
+    id: '4',
+    image:
+      'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cGFyaXN8ZW58MHx8MHx8fDA%3D',
+    name: 'France',
+    price: '₹2100',
+    time: 'In 3',
+    module: 'visa',
+  },
+  {
+    id: '5',
+    image:
+      'https://images.unsplash.com/photo-1518684079-3c830dcef090?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZHViYWl8ZW58MHx8MHx8fDA%3D',
+    name: 'United kingdom',
+    price: '₹2100',
+    time: 'In 3',
+    module: 'visa',
+  },
+  {
+    id: '6',
+    image:
+      'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGphcGFufGVufDB8fDB8fHww',
+    name: 'Japan',
+    price: '₹2100',
+    time: 'In 3',
+    module: 'visa',
   },
 ];
 
@@ -153,8 +179,43 @@ const Wishlist = (props: WishlistProps) => {
           module="NationalityWidget"
           nationality={null}
           residency={null}
+          onCardPress={(item) => {
+            // Navigate to CountryScreen for Germany with ISO code DE
+            if (item.name.toLowerCase() === 'germany') {
+              navigation.navigate('CountryScreen', {
+                selectedCountry: {
+                  name: item.name,
+                  code: 'DE',
+                  flag: '',
+                  currency: '',
+                  continent: '',
+                  nationality: '',
+                  residency: item.name,
+                  popularCities: [],
+                  acronyms: [],
+                },
+              });
+            }
+          }}
         />
       )}
+
+      <TouchableOpacity
+        style={styles.toggleButton}
+        onPress={() => {
+          if (wishlistItems.length === 0) {
+            setWishlistItems(resolvedItems);
+          } else {
+            setWishlistItems([]);
+          }
+        }}
+      >
+        <Text style={styles.toggleButtonText}>
+          {wishlistItems.length === 0
+            ? 'Show non empty state'
+            : 'Show empty state'}
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -250,5 +311,19 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
     color: '#FFFFFF',
+  },
+  // Toggle Button (for testing - remove in production)
+  toggleButton: {
+    marginHorizontal: ScaleFont(20),
+    marginVertical: ScaleFont(20),
+    paddingVertical: ScaleFont(12),
+    backgroundColor: '#F0F0F0',
+    borderRadius: ScaleFont(8),
+    alignItems: 'center',
+  },
+  toggleButtonText: {
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#0080FF',
   },
 });
