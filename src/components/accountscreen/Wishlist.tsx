@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     paddingTop: getWishlistHeaderPaddingTop(),
     backgroundColor: 'transparent',
     zIndex: 2, // header on top of shadow
-    paddingHorizontal: ScaleFont(28),
+    paddingHorizontal: ScaleFont(20),
   },
   headerTitleContainer: {
     flex: 1,
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     paddingBottom: ScaleFont(60),
-    paddingHorizontal: ScaleFont(28),
+    paddingHorizontal: ScaleFont(20),
   },
   heartIconContainer: {
     width: ScaleFont(100),
@@ -276,8 +276,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   heartIcon: {
-    width: ScaleFont(32),
-    height: ScaleFont(32),
+    width: ScaleFont(40),
+    height: ScaleFont(40),
     tintColor: '#0080FF',
   },
   emptyTitle: {
@@ -292,12 +292,11 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
     color: '#00366B',
     textAlign: 'center',
-    marginBottom: ScaleFont(30),
+    marginBottom: ScaleFont(25),
     lineHeight: ScaleFont(20),
   },
   startExploringButton: {
     backgroundColor: '#0087FA',
-    paddingHorizontal: ScaleFont(32),
     paddingVertical: ScaleFont(12),
     borderRadius: ScaleFont(10),
     borderStartEndRadius: ScaleFont(10),
@@ -305,7 +304,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: ScaleFont(6),
     borderBottomColor: '#0868cfff',
     alignItems: 'center',
-    justifyContent: 'center',
   },
   startExploringButtonText: {
     fontSize: ScaleFont(14),

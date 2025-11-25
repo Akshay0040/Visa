@@ -126,8 +126,8 @@ const MyApplication = () => {
         totalSteps: 4,
         progressLabelText: 'Documents required',
         progressLabelPosition: 'start',
-        rightDateLabel: undefined,
-        rightDateValue: 'Provide details to get the date',
+        rightDateLabel: 'Get it on:',
+        rightDateValue: '28 Oct 2025',
         highlightMessage:
           'Please complete the pending items to avoid delay in processing',
         messageVariant: 'danger',

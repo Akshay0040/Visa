@@ -698,10 +698,15 @@ const ApplicationProgressScreen = () => {
             iconSource = require('../assets/hour_glass.png');
           }
 
-          // Determine connector image: use completed_lines.png for line after completed step
-          const connectorImage = isCompleted
-            ? require('../assets/completed_lines.png')
-            : require('../assets/pending_lines.png');
+          // Determine connector image: use pending_lines.png when next step uses hour_glass.png, otherwise completed_lines.png
+          const nextStep =
+            index < details.timeline.length - 1
+              ? details.timeline[index + 1]
+              : null;
+          const isNextStepPending = nextStep?.status === 'pending';
+          const connectorImage = isNextStepPending
+            ? require('../assets/pending_lines.png')
+            : require('../assets/completed_lines.png');
 
           // Determine timeline title color based on step status
           let titleColor = '#00366B'; // Default
@@ -710,7 +715,25 @@ const ApplicationProgressScreen = () => {
           // Check if date contains "Get it on" - should be #07A654
           const hasGetItOnDate = step.date?.includes('Get it on');
 
-          if (isPending) {
+          // For visa_issued state, use #00366B for all step labels except last one
+          if (details.status === 'visa_issued') {
+            if (isPending) {
+              titleColor = isLast ? '#707478' : '#00366B';
+              dateColor = '#9D9FA3';
+            } else if (isCompleted) {
+              titleColor = isLast ? '#707478' : '#00366B';
+              // Keep last date text color as is, otherwise match visa_rejected
+              if (isLast) {
+                dateColor = '#07A654'; // Keep last date text color unchanged
+              } else {
+                dateColor = '#54595E'; // Match visa_rejected color
+              }
+            } else {
+              // For other statuses in visa_issued, use #00366B except last
+              titleColor = isLast ? '#707478' : '#00366B';
+              dateColor = '#54595E';
+            }
+          } else if (isPending) {
             // Special colors for pending steps
             titleColor = '#707478';
             dateColor = '#9D9FA3';
@@ -719,13 +742,12 @@ const ApplicationProgressScreen = () => {
               dateColor = '#07A654';
             }
           } else if (isCompleted) {
-            // For completed steps, keep default colors
             // Only change date color to #07A654 when status is visa_issued or has "Get it on"
-            if (details.status === 'visa_issued' || hasGetItOnDate) {
+            if (hasGetItOnDate) {
               dateColor = '#07A654';
             }
             // titleColor stays #00366B (default)
-            // dateColor is #07A654 for visa_issued or "Get it on", otherwise #54595E (default)
+            // dateColor is #07A654 for "Get it on", otherwise #54595E (default)
           } else if (isCurrent && details.status === 'processing') {
             const processingStyle = getStatusChipStyle('processing');
             titleColor = processingStyle.color; // #E86C30
@@ -795,7 +817,7 @@ const ApplicationProgressScreen = () => {
                   <Image
                     source={connectorImage}
                     style={styles.timelineConnector}
-                    resizeMode="contain"
+                    resizeMode="stretch"
                   />
                 )}
               </View>
@@ -835,7 +857,7 @@ const ApplicationProgressScreen = () => {
           <Image
             source={require('../assets/congratulations_banner.png')}
             style={styles.congratulationsBanner}
-            resizeMode="cover"
+            resizeMode="contain"
           />
           <View style={styles.congratulationsContent}>
             <Image
@@ -901,91 +923,89 @@ const ApplicationProgressScreen = () => {
       return (
         <>
           {/* Visa Details Card - with shadow */}
-          <LinearGradient colors={['#E9F2F6', '#FFFFFF']} style={styles.card}>
-            <View style={styles.cardHeader}>
-              <View style={styles.headerContent}>
-                <View style={styles.flagTitleRow}>
-                  <Image
-                    source={{
-                      uri: `https://flagcdn.com/w80/${details.countryCode}.png`,
-                    }}
-                    style={styles.flagImage}
-                  />
-                  <Text style={styles.destinationText}>
-                    {details.destination}
-                  </Text>
-                </View>
-                <Text style={styles.visaMetaText}>
-                  {details.visaInfo.split('\n')[0]}
-                </Text>
-                {details.visaInfo.split('\n')[1] && (
-                  <Text style={styles.visaMetaText}>
-                    {details.visaInfo.split('\n')[1]}
-                  </Text>
-                )}
-                <View style={styles.validityPill}>
-                  <Text style={styles.validityText}>
-                    {details.validityLabel}
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Visa Details Section */}
-            {details.documents && details.documents.items && (
-              <>
-                <View
-                  style={[
-                    styles.cardDivider,
-                    { marginHorizontal: ScaleFont(18) },
-                  ]}
-                />
-                <View style={styles.visaDetailsSection}>
-                  {details.documents.items.map((item: any) => (
-                    <View key={item.id} style={styles.visaDetailRow}>
-                      <Text style={styles.visaDetailLabel}>{item.name}</Text>
-                      <Text style={styles.visaDetailValue}>{item.detail}</Text>
-                    </View>
-                  ))}
-                  <View style={styles.visaDetailRow}>
-                    <Text style={styles.visaDetailLabel}>Validity</Text>
-                    <Text style={styles.visaDetailValue}>
-                      60 days from issue
+          <View style={styles.shadowCard}>
+            <LinearGradient
+              colors={['#E9F2F6', '#FFFFFF']}
+              style={styles.headerGradient}
+            >
+              <View style={styles.cardHeader}>
+                <View style={styles.headerContent}>
+                  <View style={styles.flagTitleRow}>
+                    <Image
+                      source={{
+                        uri: `https://flagcdn.com/w80/${details.countryCode}.png`,
+                      }}
+                      style={styles.flagImage}
+                    />
+                    <Text style={styles.destinationText}>
+                      {details.destination}
                     </Text>
                   </View>
-                  <Text style={styles.issuerText}>
-                    Issued by: GDRFA, {details.destination}
-                  </Text>
                 </View>
-              </>
-            )}
-          </LinearGradient>
+              </View>
+            </LinearGradient>
+            <View style={styles.cardBody}>
+              <View style={styles.cardHeader}>
+                <View style={styles.headerContent}>
+                  <Text style={styles.visaMetaText}>
+                    {details.visaInfo.split('\n')[0]}
+                  </Text>
+                  {details.visaInfo.split('\n')[1] && (
+                    <Text style={styles.visaMetaText}>
+                      {details.visaInfo.split('\n')[1]}
+                    </Text>
+                  )}
+                  <View style={styles.validityPill}>
+                    <Text style={styles.validityText}>
+                      {details.validityLabel}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* Visa Details Section */}
+              {details.documents && details.documents.items && (
+                <>
+                  <View style={styles.cardDivider} />
+                  <View>
+                    {details.documents.items.map((item: any) => (
+                      <View key={item.id} style={styles.visaDetailRow}>
+                        <Text style={styles.visaDetailLabel}>{item.name}</Text>
+                        <Text style={styles.visaDetailValue}>
+                          {item.detail}
+                        </Text>
+                      </View>
+                    ))}
+                    <View style={styles.visaDetailRow}>
+                      <Text style={styles.visaDetailLabel}>Validity</Text>
+                      <Text style={styles.visaDetailValue}>
+                        60 days from issue
+                      </Text>
+                    </View>
+                    <Text style={styles.issuerText}>
+                      Issued by: GDRFA, {details.destination}
+                    </Text>
+                  </View>
+                </>
+              )}
+            </View>
+          </View>
 
           {/* Timeline/Steps Card - no shadow */}
           <View style={styles.card}>
             {renderTimeline()}
             {details.infoBanner && (
-              <View style={styles.processingInfoBanner}>
+              <View style={styles.rejectedRefundBanner}>
                 <Image
-                  source={require('../assets/info_icon.png')}
-                  style={styles.processingInfoIcon}
+                  source={require('../assets/blue_option_error.png')}
+                  style={styles.optionError}
                 />
                 <View style={styles.flexFill}>
-                  <Text
-                    style={[
-                      styles.processingInfoTitle,
-                      styles.processingInfoTitleSuccess,
-                    ]}
-                  >
+                  <Text style={styles.rejectedRefundTitle}>
                     {details.infoBanner.title}
                   </Text>
                   {details.infoBanner.subtitle && (
-                    <Text
-                      style={[
-                        styles.processingInfoSubtitle,
-                        styles.processingInfoSubtitleSuccess,
-                      ]}
-                    >
+                    <Text style={styles.rejectedRefundSubtitle}>
                       {details.infoBanner.subtitle}
                     </Text>
                   )}
@@ -1003,36 +1023,47 @@ const ApplicationProgressScreen = () => {
         <>
           {/* Visa Details Card - separate */}
           <View style={styles.rejectedCardWrapper}>
-            <LinearGradient colors={['#E9F2F6', '#FFFFFF']} style={styles.card}>
-              <View style={styles.cardHeader}>
-                <View style={styles.headerContent}>
-                  <View style={styles.flagTitleRow}>
-                    <Image
-                      source={{
-                        uri: `https://flagcdn.com/w80/${details.countryCode}.png`,
-                      }}
-                      style={styles.flagImage}
-                    />
-                    <Text style={styles.destinationText}>
-                      {details.destination}
-                    </Text>
+            <View style={styles.shadowCard}>
+              <LinearGradient
+                colors={['#E9F2F6', '#FFFFFF']}
+                style={styles.headerGradient}
+              >
+                <View style={styles.cardHeader}>
+                  <View style={styles.headerContent}>
+                    <View style={styles.flagTitleRow}>
+                      <Image
+                        source={{
+                          uri: `https://flagcdn.com/w80/${details.countryCode}.png`,
+                        }}
+                        style={styles.flagImage}
+                      />
+                      <Text style={styles.destinationText}>
+                        {details.destination}
+                      </Text>
+                    </View>
                   </View>
-                  <Text style={styles.visaMetaText}>
-                    {details.visaInfo.split('\n')[0]}
-                  </Text>
-                  {details.visaInfo.split('\n')[1] && (
+                </View>
+              </LinearGradient>
+              <View style={styles.cardBody}>
+                <View style={styles.cardHeader}>
+                  <View style={styles.headerContent}>
                     <Text style={styles.visaMetaText}>
-                      {details.visaInfo.split('\n')[1]}
+                      {details.visaInfo.split('\n')[0]}
                     </Text>
-                  )}
-                  <View style={styles.validityPill}>
-                    <Text style={styles.validityText}>
-                      {details.validityLabel}
-                    </Text>
+                    {details.visaInfo.split('\n')[1] && (
+                      <Text style={styles.visaMetaText}>
+                        {details.visaInfo.split('\n')[1]}
+                      </Text>
+                    )}
+                    <View style={styles.validityPill}>
+                      <Text style={styles.validityText}>
+                        {details.validityLabel}
+                      </Text>
+                    </View>
                   </View>
                 </View>
               </View>
-            </LinearGradient>
+            </View>
 
             {/* Reason Card Section - actionFooter style attached to card */}
             {details.reasonCard && (
@@ -1083,19 +1114,22 @@ const ApplicationProgressScreen = () => {
       );
     }
 
-    const content = (
-      <>
-        <View style={styles.cardHeaderRow}>
-          <View style={styles.flagTitleRow}>
-            <Image
-              source={{
-                uri: `https://flagcdn.com/w80/${details.countryCode}.png`,
-              }}
-              style={styles.flagImage}
-            />
-            <Text style={styles.destinationText}>{details.destination}</Text>
-          </View>
+    const headerContent = (
+      <View style={styles.cardHeaderRow}>
+        <View style={styles.flagTitleRow}>
+          <Image
+            source={{
+              uri: `https://flagcdn.com/w80/${details.countryCode}.png`,
+            }}
+            style={styles.flagImage}
+          />
+          <Text style={styles.destinationText}>{details.destination}</Text>
         </View>
+      </View>
+    );
+
+    const bodyContent = (
+      <>
         <Text style={styles.visaInfoText}>{details.visaInfo}</Text>
         <View style={styles.validityPill}>
           <Text style={styles.validityText}>{details.validityLabel}</Text>
@@ -1108,38 +1142,46 @@ const ApplicationProgressScreen = () => {
     if (isProcessing) {
       const gradientColors = ['#F5FBFF', '#FFFFFF'];
       return (
-        <LinearGradient
-          colors={gradientColors}
-          style={[styles.card, styles.processingCard]}
-        >
-          {content}
-          {details.infoBanner && (
-            <View style={styles.processingInfoBanner}>
-              <Image
-                source={require('../assets/info_icon.png')}
-                style={styles.processingInfoIcon}
-              />
-              <View style={styles.flexFill}>
-                <Text style={[styles.processingInfoTitle]}>
-                  {details.infoBanner.title}
-                </Text>
-                {details.infoBanner.subtitle && (
-                  <Text style={[styles.processingInfoSubtitle]}>
-                    {details.infoBanner.subtitle}
+        <View style={[styles.shadowCard, styles.processingCard]}>
+          <LinearGradient colors={gradientColors} style={styles.headerGradient}>
+            <View style={styles.cardHeader}>{headerContent}</View>
+          </LinearGradient>
+          <View style={[styles.cardBody, styles.processingCardBody]}>
+            {bodyContent}
+            {details.infoBanner && (
+              <View style={styles.processingInfoBanner}>
+                <Image
+                  source={require('../assets/info_icon.png')}
+                  style={styles.processingInfoIcon}
+                />
+                <View style={styles.flexFill}>
+                  <Text style={[styles.processingInfoTitle]}>
+                    {details.infoBanner.title}
                   </Text>
-                )}
+                  {details.infoBanner.subtitle && (
+                    <Text style={[styles.processingInfoSubtitle]}>
+                      {details.infoBanner.subtitle}
+                    </Text>
+                  )}
+                </View>
               </View>
-            </View>
-          )}
-        </LinearGradient>
+            )}
+          </View>
+        </View>
       );
     }
 
     // Use same gradient as ApplicationCard for all cards
     return (
-      <LinearGradient colors={['#E9F2F6', '#FFFFFF']} style={styles.card}>
-        {content}
-      </LinearGradient>
+      <View style={styles.shadowCard}>
+        <LinearGradient
+          colors={['#E9F2F6', '#FFFFFF']}
+          style={styles.headerGradient}
+        >
+          <View style={styles.cardHeader}>{headerContent}</View>
+        </LinearGradient>
+        <View style={styles.cardBody}>{bodyContent}</View>
+      </View>
     );
   };
 
@@ -1519,10 +1561,13 @@ const ApplicationProgressScreen = () => {
           </View>
         )}
 
-        {/* Hide documents card for visa_rejected state */}
-        {details.status !== 'visa_rejected' && renderDocuments()}
+        {/* Hide documents card for visa_rejected and visa_issued states */}
+        {details.status !== 'visa_rejected' &&
+          details.status !== 'visa_issued' &&
+          renderDocuments()}
         {renderApplicantInfo()}
-        {renderPaymentSummary()}
+        {/* Hide payment summary card for visa_issued state */}
+        {details.status !== 'visa_issued' && renderPaymentSummary()}
         {renderHelp()}
 
         {/* Refund info is now inside overview card for rejected state */}
@@ -1652,7 +1697,7 @@ const styles = StyleSheet.create({
   optionError: {
     width: ScaleFont(14),
     height: ScaleFont(14),
-    resizeMode: 'contain'
+    resizeMode: 'contain',
   },
   alertBannerTitle: {
     fontFamily: Fonts.PoppinsMedium,
@@ -1670,25 +1715,49 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(28),
     paddingBottom: ScaleFont(20),
   },
-  card: {
+  shadowCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: ScaleFont(20),
-    padding: ScaleFont(18),
     marginBottom: ScaleFont(18),
     borderWidth: ScaleFont(2),
     borderColor: '#F2F2F8',
     zIndex: 1,
+    overflow: 'hidden',
+    paddingBottom: ScaleFont(18),
+  },
+  card: {
+    paddingHorizontal: ScaleFont(18),
+    paddingVertical: ScaleFont(15),
+    backgroundColor: '#FFFFFF',
+    borderRadius: ScaleFont(20),
+    marginBottom: ScaleFont(18),
+    borderWidth: ScaleFont(2),
+    borderColor: '#F2F2F8',
+    zIndex: 1,
+    overflow: 'hidden',
+  },
+  headerGradient: {
+    borderTopLeftRadius: ScaleFont(20),
+    borderTopRightRadius: ScaleFont(20),
   },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: ScaleFont(12),
   },
+  cardBody: {
+    backgroundColor: '#FFFFFF',
+    paddingTop: ScaleFont(5),
+    paddingHorizontal: ScaleFont(18),
+  },
+  processingCardBody: {
+    paddingHorizontal: ScaleFont(18),
+  },
   headerContent: {
     flex: 1,
   },
   processingCard: {
-    padding: ScaleFont(20),
+    // Padding handled by cardBody
   },
   cardHeaderRow: {
     flexDirection: 'row',
@@ -1699,13 +1768,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: ScaleFont(10),
-    marginBottom: ScaleFont(14),
+    paddingHorizontal: ScaleFont(18),
+    paddingTop: ScaleFont(18),
   },
   destinationText: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
-    lineHeight: ScaleFont(18),
   },
   cardTitle: {
     fontFamily: Fonts.PoppinsMedium,
@@ -1748,12 +1817,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.6,
     borderColor: '#E4E4F3',
     borderStyle: 'dashed',
-    marginVertical: ScaleFont(14),
-  },
-  visaDetailsSection: {
-    paddingHorizontal: ScaleFont(18),
-    paddingTop: ScaleFont(10),
-    paddingBottom: ScaleFont(18),
+    marginVertical: ScaleFont(18),
   },
   visaDetailRow: {
     flexDirection: 'row',
@@ -1762,26 +1826,25 @@ const styles = StyleSheet.create({
   },
   visaDetailLabel: {
     fontFamily: Fonts.PoppinsRegular,
-    fontSize: ScaleFont(14),
+    fontSize: ScaleFont(12),
     color: '#707478',
     flex: 1,
   },
   visaDetailValue: {
-    fontFamily: Fonts.PoppinsMedium,
-    fontSize: ScaleFont(14),
+    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(12),
     color: '#00366B',
     flex: 1,
     textAlign: 'right',
   },
   issuerText: {
-    fontFamily: Fonts.PoppinsRegular,
-    fontSize: ScaleFont(12),
-    color: '#707478',
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(10),
+    color: '#BDBFC1',
     marginTop: ScaleFont(8),
-    paddingTop: ScaleFont(8),
   },
   timelineContainer: {
-    gap: ScaleFont(4),
+    gap: 0,
   },
   timelineRow: {
     flexDirection: 'row',
@@ -1789,6 +1852,7 @@ const styles = StyleSheet.create({
   },
   timelineIndicatorWrapper: {
     alignItems: 'center',
+    justifyContent: 'flex-start',
   },
   timelineIndicator: {
     width: ScaleFont(35),
@@ -1799,6 +1863,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     overflow: 'hidden',
     position: 'relative',
+    marginBottom: 0,
   },
   timelineIndicatorBorder: {
     position: 'absolute',
@@ -1821,8 +1886,10 @@ const styles = StyleSheet.create({
     height: ScaleFont(16),
   },
   timelineConnector: {
-    minHeight: ScaleFont(6),
     width: ScaleFont(3),
+    height: ScaleFont(20),
+    marginTop: ScaleFont(5),
+    marginBottom: ScaleFont(5),
   },
   timelineContent: {
     flex: 1,
@@ -2187,46 +2254,42 @@ const styles = StyleSheet.create({
   },
   // Congratulations hero card styles for visa_issued
   congratulationsHeroCard: {
-    marginHorizontal: ScaleFont(28),
-    marginBottom: ScaleFont(16),
-    borderRadius: ScaleFont(20),
-    overflow: 'hidden',
     position: 'relative',
+    width: '100%',
+    height: ScaleFont(200), 
   },
   congratulationsBanner: {
     width: '100%',
     height: '100%',
+    resizeMode: 'cover', // or 'contain' if you prefer no crop
+  },
+  congratulationsContent: {
     position: 'absolute',
-    top: 0,
+    top: 20,
     left: 0,
     right: 0,
     bottom: 0,
-  },
-  congratulationsContent: {
-    paddingVertical: ScaleFont(24),
+    zIndex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
-    zIndex: 1,
   },
   congratsIcon: {
-    width: ScaleFont(48),
-    height: ScaleFont(48),
+    width: ScaleFont(65),
+    height: ScaleFont(65),
     resizeMode: 'contain',
     marginBottom: ScaleFont(12),
   },
   congratulationsTitle: {
-    fontFamily: Fonts.PoppinsSemiBold,
-    fontSize: ScaleFont(18),
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(16),
     color: '#07A654',
     marginBottom: ScaleFont(6),
   },
   congratulationsSubtitle: {
     fontFamily: Fonts.PoppinsRegular,
-    fontSize: ScaleFont(14),
+    fontSize: ScaleFont(12),
     color: '#07A654',
     textAlign: 'center',
-    paddingHorizontal: ScaleFont(30),
   },
   // Rejected card wrapper
   rejectedCardWrapper: {
