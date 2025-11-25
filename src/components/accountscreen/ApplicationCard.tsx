@@ -771,6 +771,7 @@ const styles = StyleSheet.create({
   optionError: {
     width: ScaleFont(15),
     height: ScaleFont(15),
+    resizeMode: 'contain'
   },
   actionMessage: {
     flexDirection: 'row',

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { View, Text, ImageBackground, StyleSheet, Animated } from "react-native";
+import { View, Text, ImageBackground, StyleSheet, Animated, TouchableOpacity } from "react-native";
 import { Fonts } from "../../common/Fonts";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { useTranslation } from "react-i18next";
@@ -13,9 +13,10 @@ interface Props {
     width: number;
     module: string;
     isEarliest?: boolean;
+    onPress?: () => void;
 }
 
-const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, module, isEarliest }) => {
+const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, module, isEarliest, onPress }) => {
     const { t } = useTranslation();
 
     const [loaded, setLoaded] = useState(false);
@@ -35,7 +36,7 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, mod
         reveal(); // still show image and hide skeleton
     };
 
-    return (
+    const CardContent = (
         <View style={styles.card}>
             {!loaded && (
                 <View style={StyleSheet.absoluteFill} testID="destination-card-skeleton">
@@ -77,6 +78,16 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, mod
             </Animated.View>
         </View>
     );
+
+    if (onPress) {
+        return (
+            <TouchableOpacity activeOpacity={0.8} onPress={onPress}>
+                {CardContent}
+            </TouchableOpacity>
+        );
+    }
+
+    return CardContent;
 };
 
 export default DestinationCard;

@@ -36,6 +36,7 @@ interface Props {
     residency: Country | null;
     onEditPress?: () => void; // 👈 optional callback for pencil icon
     module: string | null;
+    onCardPress?: (item: Destination) => void; // 👈 callback for card press
 }
 
 const CARD_MARGIN = 8;
@@ -46,7 +47,8 @@ const DestinationGrid: React.FC<Props> = ({
     nationality,
     residency,
     onEditPress,
-    module
+    module,
+    onCardPress
 }) => {
     const { t } = useTranslation();
 
@@ -125,7 +127,8 @@ const DestinationGrid: React.FC<Props> = ({
                             time={item.time}
                             width={CARD_WIDTH}
                             module={module}
-                            isEarliest={item.isEarliest} //
+                            isEarliest={item.isEarliest}
+                            onPress={onCardPress ? () => onCardPress(item) : undefined}
                         />
                     </View>
                 )}

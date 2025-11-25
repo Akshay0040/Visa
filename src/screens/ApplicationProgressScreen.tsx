@@ -58,6 +58,7 @@ interface HelpChannel {
   subtitle: string;
   icon: any;
   backgroundColor: string;
+  iconwrapperColor: string;
 }
 
 interface CTAButton {
@@ -224,14 +225,16 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         title: 'WhatsApp',
         subtitle: 'Get instant help',
         icon: require('../assets/whatsapp.png'),
-        backgroundColor: '#E7F7EE',
+        backgroundColor: '#E6F6EE',
+        iconwrapperColor: '#F0FFF1',
       },
       {
-        id: 'email',
-        title: 'Email',
-        subtitle: 'support@musafir.com',
-        icon: require('../assets/email.png'),
+        id: 'live_chat',
+        title: 'Live chat',
+        subtitle: 'Chat with our virtual assistant',
+        icon: require('../assets/live_chat.png'),
         backgroundColor: '#FEECEC',
+        iconwrapperColor: '#F5F7FF',
       },
       {
         id: 'call',
@@ -239,6 +242,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         subtitle: '+91 8000-123-456',
         icon: require('../assets/phone.png'),
         backgroundColor: '#EAF4FF',
+        iconwrapperColor: '#EFF8FF',
       },
     ],
     footerLinks: ['Terms & Conditions', 'Refund Policy', 'Privacy Notice'],
@@ -345,14 +349,16 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         title: 'WhatsApp',
         subtitle: 'Get instant help',
         icon: require('../assets/whatsapp.png'),
-        backgroundColor: '#E7F7EE',
+        backgroundColor: '#E6F6EE',
+        iconwrapperColor: '#F0FFF1',
       },
       {
-        id: 'email',
-        title: 'Email',
-        subtitle: 'support@musafir.com',
-        icon: require('../assets/email.png'),
+        id: 'live_chat',
+        title: 'Live chat',
+        subtitle: 'Chat with our virtual assistant',
+        icon: require('../assets/live_chat.png'),
         backgroundColor: '#FEECEC',
+        iconwrapperColor: '#F5F7FF',
       },
       {
         id: 'call',
@@ -360,6 +366,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         subtitle: '+91 8000-123-456',
         icon: require('../assets/phone.png'),
         backgroundColor: '#EAF4FF',
+        iconwrapperColor: '#EFF8FF',
       },
     ],
     footerLinks: ['Terms & Conditions', 'Refund Policy', 'Privacy Notice'],
@@ -469,14 +476,16 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         title: 'WhatsApp',
         subtitle: 'Get instant help',
         icon: require('../assets/whatsapp.png'),
-        backgroundColor: '#E7F7EE',
+        backgroundColor: '#E6F6EE',
+        iconwrapperColor: '#F0FFF1',
       },
       {
-        id: 'email',
-        title: 'Email',
-        subtitle: 'support@musafir.com',
-        icon: require('../assets/email.png'),
+        id: 'live_chat',
+        title: 'Live chat',
+        subtitle: 'Chat with our virtual assistant',
+        icon: require('../assets/live_chat.png'),
         backgroundColor: '#FEECEC',
+        iconwrapperColor: '#F5F7FF',
       },
       {
         id: 'call',
@@ -484,6 +493,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         subtitle: '+91 8000-123-456',
         icon: require('../assets/phone.png'),
         backgroundColor: '#EAF4FF',
+        iconwrapperColor: '#EFF8FF',
       },
     ],
     footerLinks: ['Terms & Conditions', 'Refund Policy', 'Privacy Notice'],
@@ -586,14 +596,16 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         title: 'WhatsApp',
         subtitle: 'Get instant help',
         icon: require('../assets/whatsapp.png'),
-        backgroundColor: '#E7F7EE',
+        backgroundColor: '#E6F6EE',
+        iconwrapperColor: '#F0FFF1',
       },
       {
-        id: 'email',
-        title: 'Email',
-        subtitle: 'support@musafir.com',
-        icon: require('../assets/email.png'),
+        id: 'live_chat',
+        title: 'Live chat',
+        subtitle: 'Chat with our virtual assistant',
+        icon: require('../assets/live_chat.png'),
         backgroundColor: '#FEECEC',
+        iconwrapperColor: '#F5F7FF',
       },
       {
         id: 'call',
@@ -601,6 +613,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         subtitle: '+91 8000-123-456',
         icon: require('../assets/phone.png'),
         backgroundColor: '#EAF4FF',
+        iconwrapperColor: '#EFF8FF',
       },
     ],
     footerLinks: ['Terms & Conditions', 'Refund Policy', 'Privacy Notice'],
@@ -610,12 +623,6 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         label: 'Apply again',
         variant: 'primary',
         type: 'applyAgain',
-      },
-      {
-        id: 'contact-support',
-        label: 'Contact support',
-        variant: 'secondary',
-        type: 'contactSupport',
       },
     ],
   },
@@ -635,11 +642,6 @@ const ApplicationProgressScreen = () => {
   }, [applicationId]);
 
   const renderTimeline = () => {
-    // Get status style for background colors
-    const statusStyle = getStatusChipStyle(
-      mapProgressStatusToApplicationStatus(details.status),
-    );
-
     // Determine if step is action required based on status
     const isActionRequired = details.status === 'action_required';
 
@@ -764,11 +766,18 @@ const ApplicationProgressScreen = () => {
                     styles.timelineIndicator,
                     {
                       backgroundColor: indicatorBgColor,
-                      borderColor: borderColor,
-                      borderWidth: ScaleFont(2),
                     },
                   ]}
                 >
+                  <View
+                    style={[
+                      styles.timelineIndicatorBorder,
+                      {
+                        borderRightColor: borderColor,
+                        borderTopColor: borderColor,
+                      },
+                    ]}
+                  />
                   {iconSource && (
                     <Image
                       source={iconSource}
@@ -819,6 +828,51 @@ const ApplicationProgressScreen = () => {
     if (!details.hero) {
       return null;
     }
+    // Special layout for visa_issued state - congratulations banner
+    if (details.status === 'visa_issued') {
+      return (
+        <View style={styles.congratulationsHeroCard}>
+          <Image
+            source={require('../assets/congratulations_banner.png')}
+            style={styles.congratulationsBanner}
+            resizeMode="cover"
+          />
+          <View style={styles.congratulationsContent}>
+            <Image
+              source={require('../assets/congrats_icon.png')}
+              style={styles.congratsIcon}
+            />
+            <Text style={styles.congratulationsTitle}>
+              {details.hero.title}
+            </Text>
+            <Text style={styles.congratulationsSubtitle}>
+              {details.hero.description}
+            </Text>
+          </View>
+        </View>
+      );
+    }
+    // Special layout for visa_rejected state
+    if (details.status === 'visa_rejected') {
+      return (
+        <View style={styles.rejectedHeroCard}>
+          <View style={styles.rejectedHeroIconWrapper}>
+            <View style={styles.rejectedHeroIconShadow}>
+              <Image
+                source={require('../assets/sad_face_emoji.png')}
+                style={styles.rejectedHeroIcon}
+              />
+            </View>
+          </View>
+          <View style={styles.rejectedHeroTextContainer}>
+            <Text style={styles.rejectedHeroTitle}>{details.hero.title}</Text>
+            <Text style={styles.rejectedHeroSubtitle}>
+              {details.hero.description}
+            </Text>
+          </View>
+        </View>
+      );
+    }
     return (
       <LinearGradient colors={details.hero.gradient} style={styles.heroCard}>
         <View style={styles.heroIconWrapper}>
@@ -840,9 +894,194 @@ const ApplicationProgressScreen = () => {
   const renderOverviewCard = () => {
     const isProcessing = details.status === 'processing';
     const isIssued = details.status === 'visa_issued';
-    const statusStyle = getStatusChipStyle(
-      mapProgressStatusToApplicationStatus(details.status),
-    );
+    const isRejected = details.status === 'visa_rejected';
+
+    // Special layout for visa_issued: show visa details card and timeline/steps card (separate cards)
+    if (isIssued) {
+      return (
+        <>
+          {/* Visa Details Card - with shadow */}
+          <LinearGradient colors={['#E9F2F6', '#FFFFFF']} style={styles.card}>
+            <View style={styles.cardHeader}>
+              <View style={styles.headerContent}>
+                <View style={styles.flagTitleRow}>
+                  <Image
+                    source={{
+                      uri: `https://flagcdn.com/w80/${details.countryCode}.png`,
+                    }}
+                    style={styles.flagImage}
+                  />
+                  <Text style={styles.destinationText}>
+                    {details.destination}
+                  </Text>
+                </View>
+                <Text style={styles.visaMetaText}>
+                  {details.visaInfo.split('\n')[0]}
+                </Text>
+                {details.visaInfo.split('\n')[1] && (
+                  <Text style={styles.visaMetaText}>
+                    {details.visaInfo.split('\n')[1]}
+                  </Text>
+                )}
+                <View style={styles.validityPill}>
+                  <Text style={styles.validityText}>
+                    {details.validityLabel}
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            {/* Visa Details Section */}
+            {details.documents && details.documents.items && (
+              <>
+                <View
+                  style={[
+                    styles.cardDivider,
+                    { marginHorizontal: ScaleFont(18) },
+                  ]}
+                />
+                <View style={styles.visaDetailsSection}>
+                  {details.documents.items.map((item: any) => (
+                    <View key={item.id} style={styles.visaDetailRow}>
+                      <Text style={styles.visaDetailLabel}>{item.name}</Text>
+                      <Text style={styles.visaDetailValue}>{item.detail}</Text>
+                    </View>
+                  ))}
+                  <View style={styles.visaDetailRow}>
+                    <Text style={styles.visaDetailLabel}>Validity</Text>
+                    <Text style={styles.visaDetailValue}>
+                      60 days from issue
+                    </Text>
+                  </View>
+                  <Text style={styles.issuerText}>
+                    Issued by: GDRFA, {details.destination}
+                  </Text>
+                </View>
+              </>
+            )}
+          </LinearGradient>
+
+          {/* Timeline/Steps Card - no shadow */}
+          <View style={styles.card}>
+            {renderTimeline()}
+            {details.infoBanner && (
+              <View style={styles.processingInfoBanner}>
+                <Image
+                  source={require('../assets/info_icon.png')}
+                  style={styles.processingInfoIcon}
+                />
+                <View style={styles.flexFill}>
+                  <Text
+                    style={[
+                      styles.processingInfoTitle,
+                      styles.processingInfoTitleSuccess,
+                    ]}
+                  >
+                    {details.infoBanner.title}
+                  </Text>
+                  {details.infoBanner.subtitle && (
+                    <Text
+                      style={[
+                        styles.processingInfoSubtitle,
+                        styles.processingInfoSubtitleSuccess,
+                      ]}
+                    >
+                      {details.infoBanner.subtitle}
+                    </Text>
+                  )}
+                </View>
+              </View>
+            )}
+          </View>
+        </>
+      );
+    }
+
+    // Special layout for visa_rejected state - separate cards
+    if (isRejected) {
+      return (
+        <>
+          {/* Visa Details Card - separate */}
+          <View style={styles.rejectedCardWrapper}>
+            <LinearGradient colors={['#E9F2F6', '#FFFFFF']} style={styles.card}>
+              <View style={styles.cardHeader}>
+                <View style={styles.headerContent}>
+                  <View style={styles.flagTitleRow}>
+                    <Image
+                      source={{
+                        uri: `https://flagcdn.com/w80/${details.countryCode}.png`,
+                      }}
+                      style={styles.flagImage}
+                    />
+                    <Text style={styles.destinationText}>
+                      {details.destination}
+                    </Text>
+                  </View>
+                  <Text style={styles.visaMetaText}>
+                    {details.visaInfo.split('\n')[0]}
+                  </Text>
+                  {details.visaInfo.split('\n')[1] && (
+                    <Text style={styles.visaMetaText}>
+                      {details.visaInfo.split('\n')[1]}
+                    </Text>
+                  )}
+                  <View style={styles.validityPill}>
+                    <Text style={styles.validityText}>
+                      {details.validityLabel}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </LinearGradient>
+
+            {/* Reason Card Section - actionFooter style attached to card */}
+            {details.reasonCard && (
+              <View style={styles.rejectedActionFooter}>
+                <View style={styles.rejectedActionMessage}>
+                  <Image
+                    source={require('../assets/option_error.png')}
+                    style={styles.optionError}
+                  />
+                  <View style={styles.flexFill}>
+                    <Text style={styles.rejectedActionReasonTitle}>
+                      {details.reasonCard.title}
+                    </Text>
+                    <Text style={styles.rejectedActionReasonText}>
+                      {details.reasonCard.description}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            )}
+          </View>
+
+          {/* Timeline/Steps Card - separate, no shadow */}
+          <View style={styles.card}>
+            {renderTimeline()}
+
+            {/* Refund Information Section */}
+            {details.infoBanner && (
+              <View style={styles.rejectedRefundBanner}>
+                <Image
+                  source={require('../assets/blue_option_error.png')}
+                  style={styles.optionError}
+                />
+                <View style={styles.flexFill}>
+                  <Text style={styles.rejectedRefundTitle}>
+                    {details.infoBanner.title}
+                  </Text>
+                  {details.infoBanner.subtitle && (
+                    <Text style={styles.rejectedRefundSubtitle}>
+                      {details.infoBanner.subtitle}
+                    </Text>
+                  )}
+                </View>
+              </View>
+            )}
+          </View>
+        </>
+      );
+    }
 
     const content = (
       <>
@@ -866,10 +1105,8 @@ const ApplicationProgressScreen = () => {
       </>
     );
 
-    if (isProcessing || isIssued) {
-      const gradientColors = isIssued
-        ? ['#F1FBF4', '#FFFFFF']
-        : ['#F5FBFF', '#FFFFFF'];
+    if (isProcessing) {
+      const gradientColors = ['#F5FBFF', '#FFFFFF'];
       return (
         <LinearGradient
           colors={gradientColors}
@@ -878,37 +1115,16 @@ const ApplicationProgressScreen = () => {
           {content}
           {details.infoBanner && (
             <View style={styles.processingInfoBanner}>
-              <Icon
-                name={
-                  details.infoBanner.type === 'visa_issued'
-                    ? 'checkmark-circle'
-                    : 'information-circle'
-                }
-                size={18}
-                color={
-                  details.infoBanner.type === 'visa_issued'
-                    ? '#07A654'
-                    : '#0F5EA8'
-                }
+              <Image
+                source={require('../assets/info_icon.png')}
+                style={styles.processingInfoIcon}
               />
               <View style={styles.flexFill}>
-                <Text
-                  style={[
-                    styles.processingInfoTitle,
-                    details.infoBanner.type === 'visa_issued' &&
-                      styles.processingInfoTitleSuccess,
-                  ]}
-                >
+                <Text style={[styles.processingInfoTitle]}>
                   {details.infoBanner.title}
                 </Text>
                 {details.infoBanner.subtitle && (
-                  <Text
-                    style={[
-                      styles.processingInfoSubtitle,
-                      details.infoBanner.type === 'visa_issued' &&
-                        styles.processingInfoSubtitleSuccess,
-                    ]}
-                  >
+                  <Text style={[styles.processingInfoSubtitle]}>
                     {details.infoBanner.subtitle}
                   </Text>
                 )}
@@ -950,38 +1166,44 @@ const ApplicationProgressScreen = () => {
             </View>
           )}
         </View>
-        {details.documents.items.map(item => (
-          <View key={item.id} style={styles.documentRow}>
-            <View style={styles.documentThumb}>
-              {item.thumbnail ? (
-                <Image source={item.thumbnail} style={styles.documentImage} />
-              ) : (
-                <Icon name="document-text-outline" color="#3B4A65" size={16} />
-              )}
-            </View>
+        <View style={styles.infoGrid}>
+          {details.documents.items.map(item => (
+            <View key={item.id} style={styles.documentRow}>
+              <View style={styles.documentThumb}>
+                {item.thumbnail ? (
+                  <Image source={item.thumbnail} style={styles.documentImage} />
+                ) : (
+                  <Icon
+                    name="document-text-outline"
+                    color="#3B4A65"
+                    size={16}
+                  />
+                )}
+              </View>
               <View style={styles.documentInfo}>
-              <Text style={styles.documentName}>{item.name}</Text>
-              <View style={styles.documentStatus}>
-                <Image
-                  source={
-                    details.status === 'processing'
-                      ? require('../assets/successToast.png')
-                      : require('../assets/option_error.png')
-                  }
-                  style={styles.documentStatusImg}
-                />
-                <Text
-                  style={[
-                    styles.documentDetail,
-                    item.status === 'missing' && styles.documentDetailDanger,
-                  ]}
-                >
-                  {item.detail}
-                </Text>
+                <Text style={styles.documentName}>{item.name}</Text>
+                <View style={styles.documentStatus}>
+                  <Image
+                    source={
+                      details.status === 'processing'
+                        ? require('../assets/successToast.png')
+                        : require('../assets/option_error.png')
+                    }
+                    style={styles.documentStatusImg}
+                  />
+                  <Text
+                    style={[
+                      styles.documentDetail,
+                      item.status === 'missing' && styles.documentDetailDanger,
+                    ]}
+                  >
+                    {item.detail}
+                  </Text>
+                </View>
               </View>
             </View>
-          </View>
-        ))}
+          ))}
+        </View>
       </View>
     );
   };
@@ -1023,12 +1245,14 @@ const ApplicationProgressScreen = () => {
   const renderPaymentSummary = () => (
     <View style={styles.card}>
       <Text style={styles.cardTitle}>Payment summary</Text>
-      {details.paymentSummary.map(item => (
-        <View key={item.label} style={styles.paymentRow}>
-          <Text style={styles.paymentLabel}>{item.label}</Text>
-          <Text style={styles.paymentValue}>{item.value}</Text>
-        </View>
-      ))}
+      <View style={styles.infoGrid}>
+        {details.paymentSummary.map(item => (
+          <View key={item.label} style={styles.paymentRow}>
+            <Text style={styles.paymentLabel}>{item.label}</Text>
+            <Text style={styles.paymentValue}>{item.value}</Text>
+          </View>
+        ))}
+      </View>
     </View>
   );
 
@@ -1044,7 +1268,12 @@ const ApplicationProgressScreen = () => {
               { backgroundColor: channel.backgroundColor },
             ]}
           >
-            <View style={styles.helpIconWrapper}>
+            <View
+              style={[
+                styles.helpIconWrapper,
+                { backgroundColor: channel.iconwrapperColor },
+              ]}
+            >
               <Image source={channel.icon} style={styles.helpIcon} />
             </View>
             <View style={styles.flexFill}>
@@ -1062,16 +1291,12 @@ const ApplicationProgressScreen = () => {
   };
 
   // Separate proceed button from other CTAs
-  const proceedCTA = details.ctas?.find(
-    cta =>
-      cta.type === 'proceed' || cta.label === 'Proceed to complete application',
+  const stickyCTATypes: CTAButton['type'][] = ['proceed', 'applyAgain'];
+  const stickyCTA = details.ctas?.find(cta =>
+    stickyCTATypes.includes(cta.type),
   );
   const otherCTAs =
-    details.ctas?.filter(
-      cta =>
-        cta.type !== 'proceed' &&
-        cta.label !== 'Proceed to complete application',
-    ) || [];
+    details.ctas?.filter(cta => !stickyCTATypes.includes(cta.type)) || [];
 
   const renderCTAs = () => {
     if (!otherCTAs.length) return null;
@@ -1146,15 +1371,77 @@ const ApplicationProgressScreen = () => {
   };
 
   const renderStickyProceedButton = () => {
-    if (!proceedCTA) return null;
+    // Special layout for visa_issued: show Email Visa and Download Visa buttons sticky
+    if (details.status === 'visa_issued') {
+      const emailCTA = details.ctas?.find(cta => cta.type === 'email');
+      const downloadCTA = details.ctas?.find(cta => cta.type === 'download');
+
+      if (emailCTA && downloadCTA) {
+        return (
+          <View style={styles.stickyButtonContainer}>
+            <View style={styles.rejectedButtonsRow}>
+              <TouchableOpacity
+                activeOpacity={0.9}
+                onPress={() => handleCTA(emailCTA)}
+                style={styles.rejectedApplyAgainButton}
+              >
+                <Text style={styles.rejectedApplyAgainButtonText}>
+                  {emailCTA.label}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                activeOpacity={0.9}
+                onPress={() => handleCTA(downloadCTA)}
+                style={styles.rejectedGetHelpButton}
+              >
+                <Text style={styles.rejectedGetHelpButtonText}>
+                  {downloadCTA.label}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        );
+      }
+    }
+
+    if (!stickyCTA) return null;
+
+    // Special layout for visa_rejected: show both Apply again and Get help buttons
+    if (details.status === 'visa_rejected') {
+      return (
+        <View style={styles.stickyButtonContainer}>
+          <View style={styles.rejectedButtonsRow}>
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={() => handleCTA(stickyCTA)}
+              style={styles.rejectedApplyAgainButton}
+            >
+              <Text style={styles.rejectedApplyAgainButtonText}>
+                {stickyCTA.label}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={() => {
+                // Handle get help action
+              }}
+              style={styles.rejectedGetHelpButton}
+            >
+              <Text style={styles.rejectedGetHelpButtonText}>Get help</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      );
+    }
+
     return (
       <View style={styles.stickyButtonContainer}>
         <TouchableOpacity
           activeOpacity={0.9}
-          onPress={() => handleCTA(proceedCTA)}
+          onPress={() => handleCTA(stickyCTA)}
           style={styles.stickyProceedButton}
         >
-          <Text style={styles.stickyProceedButtonText}>{proceedCTA.label}</Text>
+          <Text style={styles.stickyProceedButtonText}>{stickyCTA.label}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -1184,10 +1471,7 @@ const ApplicationProgressScreen = () => {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.scrollContent,
-          proceedCTA && styles.scrollContentWithStickyButton,
-        ]}
+        contentContainerStyle={styles.scrollContent}
       >
         {details.alertBanner && (
           <View
@@ -1220,7 +1504,8 @@ const ApplicationProgressScreen = () => {
         {renderHeroCard()}
         {renderOverviewCard()}
 
-        {details.reasonCard && (
+        {/* Reason card is now inside overview card for rejected state */}
+        {details.reasonCard && details.status !== 'visa_rejected' && (
           <View style={styles.reasonCard}>
             <View style={styles.reasonCardHeader}>
               <Icon name="alert-circle" size={16} color="#BB0F0C" />
@@ -1234,14 +1519,17 @@ const ApplicationProgressScreen = () => {
           </View>
         )}
 
-        {renderDocuments()}
+        {/* Hide documents card for visa_rejected state */}
+        {details.status !== 'visa_rejected' && renderDocuments()}
         {renderApplicantInfo()}
         {renderPaymentSummary()}
         {renderHelp()}
 
+        {/* Refund info is now inside overview card for rejected state */}
         {details.infoBanner &&
           details.status !== 'processing' &&
-          details.status !== 'visa_issued' && (
+          details.status !== 'visa_issued' &&
+          details.status !== 'visa_rejected' && (
             <View
               style={[
                 styles.infoBanner,
@@ -1262,16 +1550,19 @@ const ApplicationProgressScreen = () => {
               </View>
             </View>
           )}
-        <View style={styles.bottomSafeArea}>
-          <View style={styles.footerLinksRow}>
-            {details.footerLinks.map(link => (
-              <TouchableOpacity key={link} style={styles.footerLink}>
-                <Text style={styles.footerLinkText}>{link}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          {renderCTAs()}
+
+        <View style={styles.footerLinksRow}>
+          {details.footerLinks.map(link => (
+            <TouchableOpacity key={link} style={styles.footerLink}>
+              <Text style={styles.footerLinkText}>{link}</Text>
+            </TouchableOpacity>
+          ))}
         </View>
+
+        {/* Hide CTAs for visa_rejected and visa_issued (they're now sticky) */}
+        {details.status !== 'visa_rejected' &&
+          details.status !== 'visa_issued' &&
+          renderCTAs()}
       </ScrollView>
       {renderStickyProceedButton()}
     </View>
@@ -1295,7 +1586,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: ScaleFont(28),
-    paddingTop: ScaleFont(Platform.OS === 'ios' ? 50 : 40),
+    paddingTop: Platform.OS === 'ios' ? ScaleFont(25) : ScaleFont(35),
     paddingBottom: ScaleFont(16),
     backgroundColor: 'transparent',
     zIndex: 2,
@@ -1359,8 +1650,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8E7E7',
   },
   optionError: {
-    width: ScaleFont(16),
-    height: ScaleFont(16),
+    width: ScaleFont(14),
+    height: ScaleFont(14),
+    resizeMode: 'contain'
   },
   alertBannerTitle: {
     fontFamily: Fonts.PoppinsMedium,
@@ -1378,9 +1670,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(28),
     paddingBottom: ScaleFont(20),
   },
-  scrollContentWithStickyButton: {
-    paddingBottom: ScaleFont(Platform.OS === 'ios' ? 110 : 90),
-  },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: ScaleFont(20),
@@ -1388,6 +1677,15 @@ const styles = StyleSheet.create({
     marginBottom: ScaleFont(18),
     borderWidth: ScaleFont(2),
     borderColor: '#F2F2F8',
+    zIndex: 1,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ScaleFont(12),
+  },
+  headerContent: {
+    flex: 1,
   },
   processingCard: {
     padding: ScaleFont(20),
@@ -1396,12 +1694,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: ScaleFont(14),
   },
   flagTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: ScaleFont(10),
+    marginBottom: ScaleFont(14),
   },
   destinationText: {
     fontSize: ScaleFont(16),
@@ -1425,6 +1723,12 @@ const styles = StyleSheet.create({
     color: '#00366B',
     lineHeight: ScaleFont(18),
   },
+  visaMetaText: {
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#00366B',
+    lineHeight: ScaleFont(22),
+  },
   validityPill: {
     alignSelf: 'flex-start',
     backgroundColor: '#E6F2FF',
@@ -1446,6 +1750,36 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     marginVertical: ScaleFont(14),
   },
+  visaDetailsSection: {
+    paddingHorizontal: ScaleFont(18),
+    paddingTop: ScaleFont(10),
+    paddingBottom: ScaleFont(18),
+  },
+  visaDetailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: ScaleFont(12),
+  },
+  visaDetailLabel: {
+    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(14),
+    color: '#707478',
+    flex: 1,
+  },
+  visaDetailValue: {
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(14),
+    color: '#00366B',
+    flex: 1,
+    textAlign: 'right',
+  },
+  issuerText: {
+    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(12),
+    color: '#707478',
+    marginTop: ScaleFont(8),
+    paddingTop: ScaleFont(8),
+  },
   timelineContainer: {
     gap: ScaleFont(4),
   },
@@ -1460,12 +1794,22 @@ const styles = StyleSheet.create({
     width: ScaleFont(35),
     height: ScaleFont(35),
     borderRadius: ScaleFont(18),
-    borderWidth: ScaleFont(2),
-    borderColor: '#E0E6EF',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFFFFF',
     overflow: 'hidden',
+    position: 'relative',
+  },
+  timelineIndicatorBorder: {
+    position: 'absolute',
+    width: ScaleFont(35),
+    height: ScaleFont(35),
+    borderRadius: ScaleFont(18),
+    borderWidth: ScaleFont(2),
+    borderColor: 'transparent',
+    borderRightColor: '#E0E6EF',
+    borderTopColor: '#E0E6EF',
+    transform: [{ rotate: '-45deg' }],
   },
   timelineIcon: {
     width: ScaleFont(10),
@@ -1477,11 +1821,8 @@ const styles = StyleSheet.create({
     height: ScaleFont(16),
   },
   timelineConnector: {
-    flex: 1,
-    minHeight: ScaleFont(20),
+    minHeight: ScaleFont(6),
     width: ScaleFont(3),
-    marginTop: ScaleFont(1),
-    marginBottom: ScaleFont(1),
   },
   timelineContent: {
     flex: 1,
@@ -1512,7 +1853,7 @@ const styles = StyleSheet.create({
   documentRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: ScaleFont(10),
+    paddingBottom: ScaleFont(15),
   },
   documentThumb: {
     width: ScaleFont(44),
@@ -1541,12 +1882,12 @@ const styles = StyleSheet.create({
   documentStatus: {
     flexDirection: 'row',
     columnGap: ScaleFont(5),
-    alignItems: 'flex-start'
+    alignItems: 'flex-start',
   },
   documentStatusImg: {
     width: ScaleFont(12),
     height: ScaleFont(12),
-    resizeMode: 'contain'
+    resizeMode: 'contain',
   },
   documentDetail: {
     fontFamily: Fonts.PoppinsRegular,
@@ -1566,23 +1907,23 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(11),
   },
   infoGrid: {
-    paddingTop: ScaleFont(10),
+    paddingTop: ScaleFont(15),
   },
   infoRow: {
-    marginBottom: ScaleFont(10),
+    marginBottom: ScaleFont(5),
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   infoLabel: {
     fontFamily: Fonts.PoppinsRegular,
-    color: '#7B8794',
-    fontSize: ScaleFont(11),
+    color: '#707478',
+    fontSize: ScaleFont(14),
     flex: 1,
   },
   infoValue: {
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
-    fontSize: ScaleFont(12),
+    fontSize: ScaleFont(14),
     flex: 1,
     textAlign: 'right',
   },
@@ -1591,7 +1932,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.6,
     borderColor: '#E4E4F3',
     borderStyle: 'dashed',
-    marginVertical: ScaleFont(10),
+    marginTop: ScaleFont(10),
+    marginBottom: ScaleFont(20),
   },
   paymentRow: {
     marginBottom: ScaleFont(10),
@@ -1601,30 +1943,30 @@ const styles = StyleSheet.create({
   },
   paymentLabel: {
     fontFamily: Fonts.PoppinsRegular,
-    color: '#7B8794',
-    fontSize: ScaleFont(11),
+    color: '#707478',
+    fontSize: ScaleFont(14),
   },
   paymentValue: {
-    fontFamily: Fonts.PoppinsRegular,
+    fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
-    fontSize: ScaleFont(11),
+    fontSize: ScaleFont(14),
     textAlign: 'right',
   },
   helpList: {
     gap: ScaleFont(12),
+    marginTop: ScaleFont(15),
   },
   helpCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: ScaleFont(12),
-    borderRadius: ScaleFont(14),
+    borderRadius: ScaleFont(10),
     padding: ScaleFont(14),
   },
   helpIconWrapper: {
     width: ScaleFont(32),
     height: ScaleFont(32),
-    borderRadius: ScaleFont(16),
-    backgroundColor: '#FFFFFF',
+    borderRadius: ScaleFont(6),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1634,14 +1976,14 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   helpTitle: {
-    fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
-    fontSize: ScaleFont(13),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#262626',
+    fontSize: ScaleFont(14),
   },
   helpSubtitle: {
     fontFamily: Fonts.PoppinsRegular,
-    color: '#5A6A81',
-    fontSize: ScaleFont(11),
+    color: '#737373',
+    fontSize: ScaleFont(12),
   },
   infoBanner: {
     flexDirection: 'row',
@@ -1656,22 +1998,27 @@ const styles = StyleSheet.create({
   },
   processingInfoBanner: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: ScaleFont(10),
-    backgroundColor: '#EAF4FF',
+    backgroundColor: '#E6F2FF',
     borderRadius: ScaleFont(14),
     padding: ScaleFont(12),
     marginTop: ScaleFont(16),
   },
+  processingInfoIcon: {
+    width: ScaleFont(18),
+    height: ScaleFont(18),
+    resizeMode: 'contain',
+  },
   processingInfoTitle: {
-    fontFamily: Fonts.PoppinsMedium,
+    fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: '#0087FA',
   },
   processingInfoSubtitle: {
     fontFamily: Fonts.PoppinsRegular,
-    fontSize: ScaleFont(11),
-    color: '#536070',
+    fontSize: ScaleFont(12),
+    color: '#0087FA',
   },
   processingInfoTitleSuccess: {
     fontFamily: Fonts.PoppinsMedium,
@@ -1757,42 +2104,31 @@ const styles = StyleSheet.create({
   },
   footerLinksRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: ScaleFont(12),
-    marginBottom: ScaleFont(12),
   },
   footerLink: {
     paddingVertical: ScaleFont(6),
   },
   footerLinkText: {
     fontFamily: Fonts.PoppinsRegular,
-    fontSize: ScaleFont(11),
-    color: '#0F5EA8',
+    fontSize: ScaleFont(12),
+    color: '#0087FA',
+    textDecorationLine: 'underline',
   },
   flexFill: {
     flex: 1,
   },
-  bottomSafeArea: {
-    paddingTop: ScaleFont(8),
-    paddingBottom: ScaleFont(12),
-    paddingHorizontal: ScaleFont(28),
-  },
   stickyProceedButton: {
     backgroundColor: '#0080FF',
-    paddingHorizontal: ScaleFont(32),
     paddingVertical: ScaleFont(12),
     borderRadius: ScaleFont(10),
-    marginTop: ScaleFont(8),
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
     borderBottomColor: '#0868cfff',
-    paddingBottom: ScaleFont(Platform.OS === 'ios' ? 34 : 12),
     alignItems: 'center',
     justifyContent: 'center',
-    marginHorizontal: ScaleFont(28),
-    marginBottom: ScaleFont(25),
   },
   stickyProceedButtonText: {
     fontFamily: Fonts.PoppinsMedium,
@@ -1802,11 +2138,195 @@ const styles = StyleSheet.create({
   },
   stickyButtonContainer: {
     backgroundColor: '#fff',
+    borderTopWidth: ScaleFont(1),
+    borderTopColor: '#E6F2FF',
+    paddingHorizontal: ScaleFont(28),
+    paddingTop: ScaleFont(15),
+    paddingBottom: ScaleFont(25),
   },
   arrowIcon: {
     width: ScaleFont(25),
-    height: ScaleFont(25)
-  }
+    height: ScaleFont(25),
+  },
+  // Rejected state hero card styles
+  rejectedHeroCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingBottom: ScaleFont(16),
+  },
+  rejectedHeroIconWrapper: {
+    marginRight: ScaleFont(15),
+  },
+  rejectedHeroIconShadow: {
+    width: ScaleFont(84),
+    height: ScaleFont(84),
+    borderRadius: ScaleFont(40),
+    backgroundColor: '#F8E7E7',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rejectedHeroIcon: {
+    width: ScaleFont(60),
+    height: ScaleFont(60),
+    resizeMode: 'contain',
+  },
+  rejectedHeroTextContainer: {
+    flex: 1,
+  },
+  rejectedHeroTitle: {
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(16),
+    color: '#BB0F0C',
+    marginBottom: ScaleFont(4),
+  },
+  rejectedHeroSubtitle: {
+    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(12),
+    color: '#BB0F0C',
+    lineHeight: ScaleFont(20),
+  },
+  // Congratulations hero card styles for visa_issued
+  congratulationsHeroCard: {
+    marginHorizontal: ScaleFont(28),
+    marginBottom: ScaleFont(16),
+    borderRadius: ScaleFont(20),
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  congratulationsBanner: {
+    width: '100%',
+    height: '100%',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  congratulationsContent: {
+    paddingVertical: ScaleFont(24),
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    zIndex: 1,
+  },
+  congratsIcon: {
+    width: ScaleFont(48),
+    height: ScaleFont(48),
+    resizeMode: 'contain',
+    marginBottom: ScaleFont(12),
+  },
+  congratulationsTitle: {
+    fontFamily: Fonts.PoppinsSemiBold,
+    fontSize: ScaleFont(18),
+    color: '#07A654',
+    marginBottom: ScaleFont(6),
+  },
+  congratulationsSubtitle: {
+    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(14),
+    color: '#07A654',
+    textAlign: 'center',
+    paddingHorizontal: ScaleFont(30),
+  },
+  // Rejected card wrapper
+  rejectedCardWrapper: {
+    marginBottom: ScaleFont(18),
+  },
+  // Rejected action footer (reason card) - same style as ApplicationCard actionFooter
+  rejectedActionFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F8E7E7',
+    borderBottomLeftRadius: ScaleFont(20),
+    borderBottomRightRadius: ScaleFont(20),
+    borderWidth: 1,
+    borderTopWidth: 0,
+    borderColor: '#F8E7E7',
+    paddingTop: ScaleFont(30),
+    paddingBottom: ScaleFont(12),
+    paddingHorizontal: ScaleFont(16),
+    marginTop: -ScaleFont(35),
+    gap: ScaleFont(25),
+  },
+  rejectedActionMessage: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    flex: 1,
+    gap: ScaleFont(6),
+  },
+  rejectedActionReasonTitle: {
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#BB0F0C',
+    fontSize: ScaleFont(10),
+    marginBottom: ScaleFont(2),
+  },
+  rejectedActionReasonText: {
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#BB0F0C',
+    fontSize: ScaleFont(10),
+    lineHeight: ScaleFont(18),
+  },
+  // Rejected refund banner styles (within overview card)
+  rejectedRefundBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: ScaleFont(10),
+    backgroundColor: '#EAF4FF',
+    borderRadius: ScaleFont(12),
+    padding: ScaleFont(14),
+    marginTop: ScaleFont(16),
+  },
+  rejectedRefundTitle: {
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(12),
+    color: '#00366B',
+    marginBottom: ScaleFont(2),
+  },
+  rejectedRefundSubtitle: {
+    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(12),
+    color: '#00366B',
+  },
+  // Rejected buttons row styles
+  rejectedButtonsRow: {
+    flexDirection: 'row',
+    gap: ScaleFont(12),
+  },
+  rejectedApplyAgainButton: {
+    flex: 1,
+    paddingVertical: ScaleFont(12),
+    borderRadius: ScaleFont(10),
+    borderWidth: ScaleFont(1),
+    borderColor: '#BDBFC1',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderStartEndRadius: ScaleFont(10),
+    borderEndEndRadius: ScaleFont(10),
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: '#BDBFC1',
+  },
+  rejectedApplyAgainButtonText: {
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(14),
+    color: '#00366B',
+  },
+  rejectedGetHelpButton: {
+    flex: 1,
+    backgroundColor: '#0080FF',
+    borderRadius: ScaleFont(10),
+    paddingVertical: ScaleFont(12),
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: '#0868cfff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rejectedGetHelpButtonText: {
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(14),
+    color: '#FFFFFF',
+  },
 });
 
 export default ApplicationProgressScreen;

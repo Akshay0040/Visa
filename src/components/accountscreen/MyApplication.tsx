@@ -24,10 +24,6 @@ import ApplicationCard, {
 } from './ApplicationCard';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 
-export const getApplicationHeaderPaddingTop = (
-  platformOS: typeof Platform.OS = Platform.OS,
-) => (platformOS === 'ios' ? ScaleFont(30) : ScaleFont(40));
-
 type MyApplicationNavigation = NativeStackNavigationProp<
   RootStackParamList,
   'MyApplication'
@@ -341,6 +337,8 @@ const MyApplication = () => {
     setToastVisible(true);
   };
 
+  const issuedCount = appliedApplications.filter(app => app.status === 'visa_issued').length;
+
   return (
     <View style={styles.container}>
       {/* Top Shadow */}
@@ -411,7 +409,7 @@ const MyApplication = () => {
               ]}
             >
               {tab === 'applied'
-                ? `Applied (${appliedApplications.length})`
+                ? `Applied (${issuedCount})`
                 : `Draft (${draftApplications.length})`}
             </Text>
             <View
@@ -468,16 +466,16 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    paddingVertical: ScaleFont(10),
+    paddingBottom: ScaleFont(10),
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: getApplicationHeaderPaddingTop(),
     paddingBottom: ScaleFont(16),
     backgroundColor: 'transparent',
     zIndex: 2,
     paddingHorizontal: ScaleFont(28),
+    paddingTop: Platform.OS === 'ios' ? ScaleFont(25) : ScaleFont(35),
   },
   headerTitleContainer: {
     flex: 1,
