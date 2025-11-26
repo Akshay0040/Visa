@@ -98,6 +98,8 @@ const AccountScreen: React.FC = () => {
       navigation.navigate('Language');
     } else if (item.id === 'notifications') {
       navigation.navigate('NotificationSettingsScreen');
+    }else if (item.id === 'contact-us') {
+      navigation.navigate('GetHelpScreen');
     }
   };
 

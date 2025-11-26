@@ -28,6 +28,7 @@ import NotificationSettingsScreen from '../components/accountscreen/Notification
 import MyApplication from '../components/accountscreen/MyApplication';
 import History from '../components/accountscreen/History';
 import ApplicationProgressScreen from '../screens/ApplicationProgressScreen';
+import GetHelpScreen from '../screens/GetHelpScreen';
 
 export type RootStackParamList = {
   OnBoarding: undefined;
@@ -66,7 +67,7 @@ export type RootStackParamList = {
   ApplicationScreen: undefined;
   AccountScreen: undefined;
  CompareVisaScreen: { entityId: string; isoCode: string; purposeCode?: string };
-  RequestCallbackScreen: { visaAvailable: boolean };
+  RequestCallbackScreen: { visaAvailable: boolean; headerTitle?: string };
   NationalityFullView: { continentName: string; isoCode: string };
   MyApplication: undefined;
   History: undefined;
@@ -75,6 +76,7 @@ export type RootStackParamList = {
   Language: undefined;
   NotificationSettingsScreen: undefined;
   ApplicationProgress: { applicationId: string };
+  GetHelpScreen: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -161,6 +163,7 @@ const AppNavigator = () => {
           name="ApplicationProgress"
           component={ApplicationProgressScreen}
         />
+        <Stack.Screen name="GetHelpScreen" component={GetHelpScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

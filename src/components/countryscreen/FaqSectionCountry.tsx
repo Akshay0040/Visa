@@ -73,7 +73,7 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
       try {
         // Replace with your actual props/params
         const res: any = await ApiService.request(
-          'v1/visa/countries/faqs?SKUId=690a0f99c3599f253833c8eb&CountryCode=' +
+          'v1/visa/countries/faqs?skuid=690a0f99c3599f253833c8eb&countryCode=' +
             items.code,
           '',
           'GET',

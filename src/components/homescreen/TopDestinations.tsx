@@ -62,7 +62,7 @@ const TopDestinationCard = ({ dest }: { dest: DestinationItem }) => {
 
       {/* Gradient overlay at the bottom */}
       <LinearGradient
-        colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.5)', 'rgba(0,0,0,0.7)']}
+        colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.9)', 'rgba(0,0,0,0.8)']}
         locations={[0, 0.4878, 1]}
         style={styles.gradientOverlay}
       >

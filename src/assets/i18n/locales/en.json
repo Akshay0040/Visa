@@ -140,6 +140,21 @@
   "others": "Others",
   "starts": "Starts",
   "documents": "Documents",
+  "get_help": {
+    "title": "Get help",
+    "quick_assistance": "Quick assistance",
+    "whatsapp_title": "WhatsApp",
+    "whatsapp_subtitle": "Get instant help",
+    "live_chat_title": "Live chat",
+    "live_chat_subtitle": "Chat with our virtual assistant",
+    "call_title": "Call",
+    "call_subtitle": "Talk to our visa experts",
+    "other_ways": "Other ways to reach us",
+    "contact_form_title": "Contact form",
+    "contact_form_subtitle": "Submit a request or complaint",
+    "email_title": "Email",
+    "email_meta": "Response within 24 hrs"
+  },
   "why_us": "Why us?",
   "sample_visa": "Sample visa",
   "detecting_residency": "Detecting your residency...",
@@ -556,5 +571,6 @@
 "no_visas_found":"No visas found",
 "my_applications": "My applications",
 "search_by_country_or_applicant_name": "Search by country or applicant name",
-"history": "History"
+"history": "History",
+"Choose processing speed": "Choose processing speed",
 }

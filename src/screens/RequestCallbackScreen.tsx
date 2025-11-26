@@ -51,7 +51,7 @@ const RequestCallbackScreen: React.FC = () => {
   const [toastType, setToastType] = useState<'success' | 'error' | 'info'>('success');
   const [toastMessage, setToastMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
+const headerTitle = route.params?.headerTitle || t('Request a call back');
   const handleToastHide = () => {
     setToastVisible(false);
   };
@@ -312,7 +312,8 @@ const RequestCallbackScreen: React.FC = () => {
           />
         </TouchableOpacity>
 
-        <Text style={styles.screenTitle}>{t('Request a call back')}</Text>
+        {/* <Text style={styles.screenTitle}>{t('Request a call back')}</Text> */}
+        <Text style={styles.screenTitle}>{headerTitle}</Text>
       </View>
 
       {/* Scroll Content */}

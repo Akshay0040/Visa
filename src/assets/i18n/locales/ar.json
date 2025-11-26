@@ -140,6 +140,21 @@
   "request_for_new_destination": "طلب وجهة جديدة",
   "others": "أخرى",
   "starts": "يبدأ من",
+  "get_help": {
+    "title": "احصل على المساعدة",
+    "quick_assistance": "مساعدة سريعة",
+    "whatsapp_title": "واتساب",
+    "whatsapp_subtitle": "احصل على مساعدة فورية",
+    "live_chat_title": "الدردشة المباشرة",
+    "live_chat_subtitle": "تحدث مع مساعدنا الافتراضي",
+    "call_title": "اتصل بنا",
+    "call_subtitle": "تحدث مع خبراء التأشيرات لدينا",
+    "other_ways": "طرق أخرى للتواصل معنا",
+    "contact_form_title": "نموذج التواصل",
+    "contact_form_subtitle": "أرسل طلبًا أو شكوى",
+    "email_title": "البريد الإلكتروني",
+    "email_meta": "رد خلال 24 ساعة"
+  },
   "why_us": "لماذا نحن؟",
   "sample_visa": "نموذج التأشيرة",
   "detecting_residency": "جارٍ اكتشاف مكان إقامتك...",
@@ -570,5 +585,7 @@
 "no_visas_found":"لم يتم العثور على تأشيرات",
 "my_applications": "تطبيقاتي",
 "search_by_country_or_applicant_name": "البحث حسب البلد أو اسم المتقدم",
-"history": "تاريخ"
+"history": "تاريخ",
+"Choose processing speed": "اختر سرعة المعالجة",
+
 }

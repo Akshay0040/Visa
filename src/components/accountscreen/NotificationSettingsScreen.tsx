@@ -58,17 +58,28 @@ const NotificationSettingsScreen: React.FC = () => {
   const [isSyncing, setIsSyncing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const hasRequestedInitialPermission = useRef(false);
+  const isMounted = useRef(true);
+
+  useEffect(() => {
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   // Platform-agnostic permission check
   const refreshPermissionStatus = useCallback(async () => {
     try {
       const status = await checkNotificationPermission();
-      setPermissionStatus(status);
+      if (isMounted.current) {
+        setPermissionStatus(status);
+      }
       return status;
     } catch (error) {
       // Set status to null to indicate permission check failed
       // This prevents crashes on Android when permission is revoked
-      setPermissionStatus(null);
+      if (isMounted.current) {
+        setPermissionStatus(null);
+      }
       return null;
     }
   }, []);
@@ -82,12 +93,16 @@ const NotificationSettingsScreen: React.FC = () => {
           return;
         }
 
-        setIsSyncing(true);
+        if (isMounted.current) {
+          setIsSyncing(true);
+        }
         await setNotificationPreference(value);
         await syncNotificationPreference(value);
       } catch (error) {
       } finally {
-        setIsSyncing(false);
+        if (isMounted.current) {
+          setIsSyncing(false);
+        }
       }
     },
     [],
@@ -97,7 +112,9 @@ const NotificationSettingsScreen: React.FC = () => {
   const requestInitialPermission = useCallback(async () => {
     try {
       const status = await requestNotificationPermission();
-      setPermissionStatus(status);
+      if (isMounted.current) {
+        setPermissionStatus(status);
+      }
       const granted = isPermissionGranted(status);
 
       if (granted) {
@@ -110,8 +127,10 @@ const NotificationSettingsScreen: React.FC = () => {
   }, [syncPreferenceToServer]);
 
   const loadState = useCallback(async () => {
-    setIsLoading(true);
-    setErrorMessage(null);
+    if (isMounted.current) {
+      setIsLoading(true);
+      setErrorMessage(null);
+    }
     try {
       // Check permission status on load
       const status = await refreshPermissionStatus();
@@ -124,7 +143,9 @@ const NotificationSettingsScreen: React.FC = () => {
           // Request permission which will show the popup (iOS and Android)
           await requestInitialPermission();
           // Exit early as requestInitialPermission will handle the state
-          setIsLoading(false);
+          if (isMounted.current) {
+            setIsLoading(false);
+          }
           return;
         }
       }
@@ -139,9 +160,13 @@ const NotificationSettingsScreen: React.FC = () => {
       }
     } catch (error) {
       // Don't show error message to user, just set status to null
-      setPermissionStatus(null);
+      if (isMounted.current) {
+        setPermissionStatus(null);
+      }
     } finally {
-      setIsLoading(false);
+      if (isMounted.current) {
+        setIsLoading(false);
+      }
     }
   }, [refreshPermissionStatus, syncPreferenceToServer, requestInitialPermission]);
 
@@ -183,7 +208,9 @@ const NotificationSettingsScreen: React.FC = () => {
           // Silently handle errors when checking permission status
           // This prevents crashes when permission is revoked on Android
           // Still update the status to null to reflect that we don't know the current state
-          setPermissionStatus(null);
+          if (isMounted.current) {
+            setPermissionStatus(null);
+          }
         }
       }
     };
@@ -205,7 +232,9 @@ const NotificationSettingsScreen: React.FC = () => {
     if (!isSystemGranted && !isPermissionBlocked(permissionStatus)) {
       try {
         const status = await requestNotificationPermission();
-        setPermissionStatus(status);
+        if (isMounted.current) {
+          setPermissionStatus(status);
+        }
         const granted = isPermissionGranted(status);
 
         if (granted) {
