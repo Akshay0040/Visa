@@ -214,6 +214,14 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
 
   const renderTwoOptions1 = () => (
     <View style={styles.twoOptionsContainer}>
+      <View style={styles.headerRow}>
+        <Text style={styles.headerLeftText}>{t('Choose processing speed')}</Text>
+        {options.length > 2 && (
+          <TouchableOpacity onPress={openModal}>
+            <Text style={styles.headerRightText}>{t('view_all')}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
       <View style={styles.optionsRow}>
         {visibleOptions.map(option => (
           <TouchableOpacity
@@ -292,12 +300,6 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
         ))}
       </View>
 
-      {options.length > 2 && (
-        <TouchableOpacity style={styles.seeMoreButton} onPress={openModal}>
-          <Text style={styles.seeMoreButtonText}>{t('see_more_options')}</Text>
-        </TouchableOpacity>
-      )}
-
       {/* Show "Request a call back" button if no visa data or not primary, regardless of selection */}
       {(!hasVisaData || !isPrimary) && (
         <TouchableOpacity
@@ -346,6 +348,14 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
 
   const renderTwoOptions = () => (
     <View style={styles.twoOptionsContainer}>
+      <View style={styles.headerRow}>
+        <Text style={styles.headerLeftText}>{t('Choose processing speed')}</Text>
+        {options.length > 2 && (
+          <TouchableOpacity onPress={openModal}>
+            <Text style={styles.headerRightText}>{t('view_all')}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
       <View style={styles.optionsRow}>
         {visibleOptions.map(option => (
           <TouchableOpacity
@@ -482,12 +492,6 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
           </TouchableOpacity>
         ))}
       </View>
-
-      {options.length > 2 && (
-        <TouchableOpacity style={styles.seeMoreButton} onPress={openModal}>
-          <Text style={styles.seeMoreButtonText}>{t('see_more_options')}</Text>
-        </TouchableOpacity>
-      )}
 
       {/* Show "Request a call back" button if no visa data or not primary, regardless of selection */}
       {(!hasVisaData || !isPrimary) && (
@@ -934,6 +938,23 @@ const styles = StyleSheet.create({
   },
   twoOptionsContainer: {
     alignItems: 'center',
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '100%',
+    marginBottom: ScaleFont(12),
+  },
+  headerLeftText: {
+    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(12),
+    color: '#00366B',
+  },
+  headerRightText: {
+    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(12),
+    color: '#0087FA',
   },
   optionsRow: {
     flexDirection: 'row',
