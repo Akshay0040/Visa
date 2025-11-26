@@ -347,27 +347,7 @@ export default function TabSelector() {
             onClose={() => setShowDestinationModal(false)}
             onSelect={(country) => {
               setShowDestinationModal(false);
-              
-              // ✅ Check if country is China or Afghanistan
-              const countryName = (country.name || '').toLowerCase().trim();
-              const countryCode = (country.code || '').toLowerCase().trim();
-              
-              const isAfghanistan = countryName.includes('afghanistan') || countryCode === 'af' || countryCode === 'afg';
-              const isChina = countryName.includes('china') || countryCode === 'cn' || countryCode === 'chn';
-              
-              // ✅ Only navigate to RequestCallbackScreen for China and Afghanistan
-              if (isAfghanistan || isChina) {
-                // Determine visaAvailable based on country
-                // Afghanistan: visaAvailable = true
-                // China: visaAvailable = false
-                const visaAvailable = isAfghanistan ? true : false;
-                
-                // Navigate to RequestCallbackScreen with visaAvailable prop
-                navigation.navigate("RequestCallbackScreen", { visaAvailable });
-              } else {
-                // ✅ For all other countries, navigate to CountryScreen as usual
-                navigation.navigate("CountryScreen", { selectedCountry: country });
-              }
+              navigation.navigate("CountryScreen", { selectedCountry: country });
             }}
             isRequestDestination={false}
           />

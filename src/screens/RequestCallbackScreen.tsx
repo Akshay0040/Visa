@@ -8,7 +8,7 @@ import {
   ScrollView,
   Image,
   I18nManager,
-  FlatList,
+  ActivityIndicator,
 } from 'react-native';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
@@ -18,6 +18,7 @@ import type { RootStackParamList } from '../navigations/AppNavigator';
 import { countryCodes } from 'react-native-country-codes-picker';
 import { getUserData } from '../utils/onBoardStorage';
 import CommonToast from '../common/CommonToast';
+import ApiService from '../services/ApiService';
 
 type RequestCallbackScreenRouteProp = RouteProp<
   RootStackParamList,
@@ -47,9 +48,143 @@ const RequestCallbackScreen: React.FC = () => {
     agreeTerms: '',
   });
   const [toastVisible, setToastVisible] = useState(false);
+  const [toastType, setToastType] = useState<'success' | 'error' | 'info'>('success');
+  const [toastMessage, setToastMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleToastHide = () => {
     setToastVisible(false);
+  };
+
+  // Get numeric country code from dial code
+  const getNumericCountryCode = (dialCode: string): number => {
+    // Remove + sign and convert to number
+    const numericCode = parseInt(dialCode.replace('+', ''), 10);
+    return numericCode || 91; // Default to 91 (India) if invalid
+  };
+
+  const handleSubmit = async () => {
+    if (!formIsValid || isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      // Clean and validate phone number
+      const phoneDigits = phone.replace(/\D/g, '');
+      const phoneNumber = parseInt(phoneDigits, 10);
+      
+      // Validate phone number is a valid positive integer
+      if (isNaN(phoneNumber) || phoneNumber <= 0) {
+        setErrors({ ...errors, phone: t('Enter a valid phone number') });
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Get country code
+      const countryCode = getNumericCountryCode(selectedCountryCode);
+      if (countryCode <= 0) {
+        setErrors({ ...errors, phone: t('Invalid country code') });
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Prepare request payload - ensure all fields are properly formatted
+      const trimmedFullName = fullName.trim();
+      const trimmedEmail = email.trim().toLowerCase();
+      const trimmedQuery = message.trim();
+      
+      // Validate required fields are not empty
+      if (!trimmedFullName || !trimmedEmail || !trimmedQuery) {
+        setErrors({
+          ...errors,
+          fullName: !trimmedFullName ? t('Full name is required') : '',
+          email: !trimmedEmail ? t('Email ID is required') : '',
+          message: !trimmedQuery ? t('This field is required') : '',
+        });
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Generate TrackingId and TransactionId
+      const trackingId = "de2ade5e6a0b4c75b44ab079f4f0b0c";
+      const transactionId = "de2ade5e6a0b4c75b44ab079f4f0b1b";
+
+      // Structure request payload with Context and CreateTicketRequest
+      const requestPayload = {
+        Context: {
+          UserAgent: 'Mozilla/5.0',
+          TrackingId: trackingId,
+          TransactionId: transactionId,
+          IpAddress: '192.168.1.1',
+          CountryCode: selectedCountryCodeISO || 'IN',
+        },
+        CreateTicketRequest: {
+          FullName: trimmedFullName,
+          PhoneNumber: phoneNumber,
+          CountryCode: countryCode,
+          EmailId: trimmedEmail,
+          Query: trimmedQuery,
+          TicketType: 'Question',
+          RegisterUser: true,
+          UserPrivacyAccepted: agreeTerms,
+          UserMarketingConsent: subscribe,
+        },
+      };
+
+      console.log('📤 Create Ticket Request Payload:', JSON.stringify(requestPayload, null, 2));
+
+      // Call API
+      const response = await ApiService.request(
+        'v1/visa/tickets/create-ticket',
+        requestPayload,
+        'POST',
+      );
+
+      console.log('✅ Create Ticket API Response:', JSON.stringify(response, null, 2));
+
+      // Navigate back to previous screen with toast message
+      const state = navigation.getState();
+      if (state && state.index > 0) {
+        const previousRoute = state.routes[state.index - 1];
+        // Navigate back to previous screen with toast params
+        navigation.navigate(previousRoute.name as keyof RootStackParamList, {
+          ...previousRoute.params,
+          showToast: true,
+          toastMessage: "Thank you! We've received your request. Our team will contact you soon.",
+          toastType: 'success',
+        } as any);
+      } else {
+        // Fallback: go back normally
+        navigation.goBack();
+      }
+      
+      // Don't clear form fields - keep the data as requested
+    } catch (error: any) {
+      console.error('❌ Error creating ticket:', error);
+      console.error('❌ Error details:', JSON.stringify(error, null, 2));
+      
+      // Extract error message from API response
+      let errorMessage = "Failed to submit your request. Please try again.";
+      if (error?.errors) {
+        const errorMessages: string[] = [];
+        Object.keys(error.errors).forEach(key => {
+          if (Array.isArray(error.errors[key])) {
+            errorMessages.push(...error.errors[key]);
+          }
+        });
+        if (errorMessages.length > 0) {
+          errorMessage = errorMessages[0];
+        }
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
+      // Show error toast on current screen (don't navigate back on error)
+      setToastType('error');
+      setToastMessage(errorMessage);
+      setToastVisible(true);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Fetch residency data on mount
@@ -157,7 +292,7 @@ const RequestCallbackScreen: React.FC = () => {
     fullName.trim().length > 0 &&
     isValidPhone(phone) &&
     isValidEmail(email) &&
-    message.trim().length > 0 &&
+    message.trim().length >= 10 &&
     agreeTerms;
 
   return (
@@ -338,14 +473,18 @@ const RequestCallbackScreen: React.FC = () => {
           placeholder={t('Eg: Need help applying for schengen visa')}
           placeholderTextColor="#B5B5B5"
           value={message}
-          onChangeText={value => {
-            setMessage(value);
-            if (errors.message) setErrors({ ...errors, message: '' });
-          }}
+            onChangeText={value => {
+              setMessage(value);
+              if (errors.message) {
+                setErrors({ ...errors, message: '' });
+              }
+            }}
           multiline
           onBlur={() => {
             if (!message.trim()) {
               setErrors({ ...errors, message: t('This field is required') });
+            } else if (message.trim().length < 10) {
+              setErrors({ ...errors, message: t('Query must be at least 10 characters long') });
             }
           }}
         />
@@ -422,21 +561,24 @@ const RequestCallbackScreen: React.FC = () => {
 
         {/* Submit */}
         <TouchableOpacity
-          style={[styles.button, !formIsValid && styles.buttonDisabled]}
-          disabled={!formIsValid}
-          onPress={() => {
-            // Handle submission
-            setToastVisible(true);
-          }}
+          style={[styles.button, (!formIsValid || isSubmitting) && styles.buttonDisabled]}
+          disabled={!formIsValid || isSubmitting}
+          onPress={handleSubmit}
         >
-          <Text style={styles.buttonText}>{t('Request a call back')}</Text>
+          {isSubmitting ? (
+            <ActivityIndicator size="small" color="#FFFFFF" />
+          ) : (
+            <Text style={styles.buttonText}>
+              {t('Request a call back')}
+            </Text>
+          )}
         </TouchableOpacity>
       </ScrollView>
 
       <CommonToast
         visible={toastVisible}
-        type="success"
-        message="Thank you! We've received your request. Our ream will contact you soon."
+        type={toastType}
+        message={toastMessage}
         onHide={handleToastHide}
       />
     </View>
@@ -451,7 +593,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(10),
-    marginVertical: ScaleFont(10),
   },
   header: {
     flexDirection: 'row',

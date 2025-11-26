@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -11,7 +11,7 @@ import {
   ScrollView,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -23,6 +23,7 @@ import ApplicationCard, {
   type CTAConfig,
 } from './ApplicationCard';
 import { RootStackParamList } from '../../navigations/AppNavigator';
+import MyApplicationSkeleton from '../skeletons/MyApplicationSkeleton';
 
 type MyApplicationNavigation = NativeStackNavigationProp<
   RootStackParamList,
@@ -37,6 +38,18 @@ const MyApplication = () => {
   const [selectedTab, setSelectedTab] = useState<JourneyStage>('applied');
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  useFocusEffect(
+    useCallback(() => {
+      // Simulate loading for 3 seconds to show shimmer effect
+      setLoading(true);
+      const timer = setTimeout(() => {
+        setLoading(false);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }, [])
+  );
 
   const handleToastHide = () => {
     setToastVisible(false);
@@ -338,6 +351,10 @@ const MyApplication = () => {
   };
 
   const issuedCount = appliedApplications.filter(app => app.status === 'visa_issued').length;
+
+  if (loading) {
+    return <MyApplicationSkeleton />;
+  }
 
   return (
     <View style={styles.container}>

@@ -4,15 +4,7 @@ import '@testing-library/jest-native/extend-expect';
 import { jest } from '@jest/globals';
 // jest.mock('react-native/Libraries/Animated/NativeAnimatedHelper');
 
-// Optional: mock navigation
-jest.mock('@react-navigation/native', () => {
-  return {
-    useNavigation: () => ({
-      navigate: jest.fn(),
-      goBack: jest.fn(),
-    }),
-  };
-});
+// Note: Navigation mocks should be done in individual test files to allow proper testing
 
 // Optional: mock DocumentPicker
 jest.mock('@react-native-documents/picker', () => ({
