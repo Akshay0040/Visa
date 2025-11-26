@@ -4,6 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
+import ApplicationCardSkeleton from '../skeletons/ApplicationCardSkeleton';
 
 export type JourneyStage = 'applied' | 'draft' | 'history';
 export type ApplicationStatus =
@@ -96,6 +97,7 @@ interface ApplicationCardProps {
     name: string;
     more: string | null;
   };
+  loading?: boolean;
 }
 
 const ApplicationCard: React.FC<ApplicationCardProps> = ({
@@ -103,7 +105,11 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
   onCtaPress,
   onDelete,
   getApplicantLabel,
+  loading = false,
 }) => {
+  if (loading) {
+    return <ApplicationCardSkeleton />;
+  }
   const gradient = ['#E9F2F6', '#FFFFFF'];
   const isDraft = application.journeyStage === 'draft';
   const viewDetailsCTA =
@@ -132,16 +138,6 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
   };
 
   const applicantLabel = getLabel();
-
-  const getProgressRatio = () => {
-    if (!application.totalSteps) {
-      return 0;
-    }
-    return Math.min(
-      1,
-      Math.max(0, (application.stepsCompleted || 0) / application.totalSteps),
-    );
-  };
 
   const renderApplicantChip = (
     label: string | { name: string; more: string | null; singleName: string },
@@ -394,7 +390,10 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
                 {isDraft && onDelete && (
                   <>
                     <View style={{ flex: 1 }} />
-                    <TouchableOpacity onPress={() => onDelete(application)}>
+                    <TouchableOpacity 
+                      testID="delete-button"
+                      onPress={() => onDelete(application)}
+                    >
                       <Image
                         source={require('../../assets/trash.png')}
                         style={styles.deleteImg}
@@ -579,7 +578,7 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
         </View>
       </View>
       {!isDraft && application.status === 'action_required' && proceedCTA && (
-        <View style={styles.actionFooter}>
+        <View style={styles.actionFooter} testID="action-footer">
           <View style={styles.actionMessage}>
             <Image
               source={require('../../assets/option_error.png')}
@@ -591,6 +590,7 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
             </Text>
           </View>
           <TouchableOpacity
+            testID="proceed-action-button"
             style={styles.actionCTA}
             onPress={() => onCtaPress(proceedCTA, application)}
           >

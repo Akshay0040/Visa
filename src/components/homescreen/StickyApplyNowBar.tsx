@@ -20,6 +20,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import ChatbotLauncher from './ChatbotLauncher';
+import StickyApplyNowBarSkeleton from '../skeletons/StickyApplyNowBarSkeleton';
 import Svg, {
   Text as SvgText,
   Defs,
@@ -44,18 +45,24 @@ interface StickyApplyNowBarProps {
   onOptionSelect?: (option: ProcessingOption) => void;
   onApplyNow?: () => void;
   hideChatbotLauncher?: boolean;
+  isPrimary?: boolean;
+  hasVisaData?: boolean;
+  loading?: boolean;
 }
 
 type StickyApplyNowBarNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
-  'ApplicationScreen'
+  'ApplicationScreen' | 'RequestCallbackScreen'
 >;
 
 const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
   optionsCount = 2,
   onOptionSelect,
   onApplyNow,
-  hideChatbotLauncher
+  hideChatbotLauncher,
+  isPrimary = false,
+  hasVisaData = false,
+  loading = false,
 }) => {
   const navigation = useNavigation<StickyApplyNowBarNavigationProp>();
 
@@ -74,6 +81,24 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
   const { t } = useTranslation();
 
   const visibleOptions = options.slice(0, optionsCount);
+
+  // Set express visa as selected by default
+  useEffect(() => {
+    if (options.length > 0) {
+      const expressVisa = options.find(
+        option => option.id === 'express' || option.type.toLowerCase().includes('express')
+      );
+      // Select express visa if no option is selected, or if selected option doesn't exist in current options
+      if (expressVisa) {
+        const currentSelectedExists = selectedOption && options.find(opt => opt.id === selectedOption);
+        if (!currentSelectedExists) {
+          setSelectedOption(expressVisa.id);
+          // Also trigger the onOptionSelect callback if provided
+          onOptionSelect?.(expressVisa);
+        }
+      }
+    }
+  }, [options, currentLanguage]);
 
   const handleOptionSelect = (option: ProcessingOption) => {
     setSelectedOption(option.id);
@@ -117,20 +142,72 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
 
   const renderSingleOption = () => {
     const option = visibleOptions[0];
+    
+    // If no visa data, show only "Request a call back" button
+    if (!hasVisaData) {
+      return (
+        <View>
+          <TouchableOpacity
+            style={styles.applyNowButton}
+            onPress={() => {
+              navigation.navigate('RequestCallbackScreen', { visaAvailable: false });
+            }}
+          >
+            <Text style={styles.applyNowButtonText}>
+              {t('Request a call back')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+    
+    // If has data but not primary, show only "Request a call back" button
+    if (!isPrimary) {
+      return (
+        <View>
+          <TouchableOpacity
+            style={styles.applyNowButton}
+            onPress={() => {
+              navigation.navigate('RequestCallbackScreen', { visaAvailable: false });
+            }}
+          >
+            <Text style={styles.applyNowButtonText}>
+              {t('Request a call back')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+    
+    // If isPrimary is true, show both buttons
     return (
       <View>
         <Text style={styles.optionDeliveryTime}>{option.deliveryTime}</Text>
-        <TouchableOpacity
-          style={styles.applyNowButton}
-          onPress={() => {
-            handleApplyNow();
-            navigation.navigate('ApplicationScreen');
-          }}
-        >
-          <Text style={styles.applyNowButtonText}>
-            {t('apply_now_with')} {option.price}
-          </Text>
-        </TouchableOpacity>
+        <View style={styles.buttonsRow}>
+          <TouchableOpacity
+            style={[styles.applyNowButton, styles.applyNowButtonInRow]}
+            onPress={() => {
+              handleApplyNow();
+              navigation.navigate('ApplicationScreen');
+            }}
+          >
+            <Text style={styles.applyNowButtonText}>
+              {t('apply_now_with')} {option.price}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.requestButton}
+            onPress={() => {
+              navigation.navigate('RequestCallbackScreen', { visaAvailable: true });
+            }}
+          >
+            <Image
+              source={require('../../assets/request.png')}
+              style={styles.requestButtonIcon}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+        </View>
       </View>
     );
   };
@@ -221,19 +298,48 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
         </TouchableOpacity>
       )}
 
-      {selectedOption && (
+      {/* Show "Request a call back" button if no visa data or not primary, regardless of selection */}
+      {(!hasVisaData || !isPrimary) && (
         <TouchableOpacity
           style={styles.proceedButton}
           onPress={() => {
-            handleApplyNow();
-            navigation.navigate('ApplicationScreen');
+            navigation.navigate('RequestCallbackScreen', { visaAvailable: false });
           }}
         >
           <Text style={styles.proceedButtonText}>
-            {t('apply_now_with')}{' '}
-            {options.find(opt => opt.id === selectedOption)?.price}
+            {t('Request a call back')}
           </Text>
         </TouchableOpacity>
+      )}
+
+      {/* Show both buttons only if isPrimary is true AND an option is selected */}
+      {selectedOption && hasVisaData && isPrimary && (
+        <View style={styles.buttonsRow}>
+          <TouchableOpacity
+            style={styles.requestButton}
+            onPress={() => {
+              navigation.navigate('RequestCallbackScreen', { visaAvailable: true });
+            }}
+          >
+            <Image
+              source={require('../../assets/request.png')}
+              style={styles.requestButtonIcon}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.proceedButton, styles.proceedButtonInRow]}
+            onPress={() => {
+              handleApplyNow();
+              navigation.navigate('ApplicationScreen');
+            }}
+          >
+            <Text style={styles.proceedButtonText}>
+              {t('apply_now_with')}{' '}
+              {options.find(opt => opt.id === selectedOption)?.price}
+            </Text>
+          </TouchableOpacity>
+        </View>
       )}
     </View>
   );
@@ -258,11 +364,23 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                   preserveAspectRatio="none"
                 >
                   <Defs>
-                    <SvgLinearGradient id={`borderGradient-${option.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                    <SvgLinearGradient
+                      id={`borderGradient-${option.id}`}
+                      x1="0%"
+                      y1="0%"
+                      x2="100%"
+                      y2="0%"
+                    >
                       <Stop offset="0%" stopColor="#B794F6" />
                       <Stop offset="100%" stopColor="#7DD3FC" />
                     </SvgLinearGradient>
-                    <SvgLinearGradient id={`bgGradient-${option.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                    <SvgLinearGradient
+                      id={`bgGradient-${option.id}`}
+                      x1="0%"
+                      y1="0%"
+                      x2="100%"
+                      y2="100%"
+                    >
                       <Stop offset="0%" stopColor="#F5F3FF" />
                       <Stop offset="50%" stopColor="#F0F9FF" />
                       <Stop offset="100%" stopColor="#F5F3FF" />
@@ -287,14 +405,25 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                     fill={`url(#bgGradient-${option.id})`}
                   />
                 </Svg>
-                <View style={[styles.optionCardInner, styles.optionCardInnerPadding]}>
+                <View
+                  style={[
+                    styles.optionCardInner,
+                    styles.optionCardInnerPadding,
+                  ]}
+                >
                   <View style={{ flex: 1 }}>
                     <View style={styles.optionHeader}>
                       {/* Check icon with SVG gradient border */}
                       <View style={styles.checkIconWrapper}>
                         <Svg width={ScaleFont(16)} height={ScaleFont(16)}>
                           <Defs>
-                            <SvgLinearGradient id={`checkBorderGradient-${option.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                            <SvgLinearGradient
+                              id={`checkBorderGradient-${option.id}`}
+                              x1="0%"
+                              y1="0%"
+                              x2="100%"
+                              y2="0%"
+                            >
                               <Stop offset="0%" stopColor="#B794F6" />
                               <Stop offset="100%" stopColor="#7DD3FC" />
                             </SvgLinearGradient>
@@ -330,7 +459,12 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
               </View>
             ) : (
               <View style={[styles.optionCard, styles.optionCardUnselected]}>
-                <View style={[styles.optionCardInner, styles.optionCardInnerPadding]}>
+                <View
+                  style={[
+                    styles.optionCardInner,
+                    styles.optionCardInnerPadding,
+                  ]}
+                >
                   <View style={styles.optionHeader}>
                     {renderRadioButton(false)}
                     <Text style={styles.optionType}>{option.type}</Text>
@@ -355,19 +489,48 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
         </TouchableOpacity>
       )}
 
-      {selectedOption && (
+      {/* Show "Request a call back" button if no visa data or not primary, regardless of selection */}
+      {(!hasVisaData || !isPrimary) && (
         <TouchableOpacity
           style={styles.proceedButton}
           onPress={() => {
-            handleApplyNow();
-            navigation.navigate('ApplicationScreen');
+            navigation.navigate('RequestCallbackScreen', { visaAvailable: false });
           }}
         >
           <Text style={styles.proceedButtonText}>
-            {t('apply_now_with')}{' '}
-            {options.find(opt => opt.id === selectedOption)?.price}
+            {t('Request a call back')}
           </Text>
         </TouchableOpacity>
+      )}
+
+      {/* Show both buttons only if isPrimary is true AND an option is selected */}
+      {selectedOption && hasVisaData && isPrimary && (
+        <View style={styles.buttonsRow}>
+          <TouchableOpacity
+            style={[styles.proceedButton, styles.proceedButtonInRow]}
+            onPress={() => {
+              handleApplyNow();
+              navigation.navigate('ApplicationScreen');
+            }}
+          >
+            <Text style={styles.proceedButtonText}>
+              {t('apply_now_with')}{' '}
+              {options.find(opt => opt.id === selectedOption)?.price}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.requestButton}
+            onPress={() => {
+              navigation.navigate('RequestCallbackScreen', { visaAvailable: true });
+            }}
+          >
+            <Image
+              source={require('../../assets/request.png')}
+              style={styles.requestButtonIcon}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+        </View>
       )}
     </View>
   );
@@ -607,13 +770,20 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                         <Rect
                           x={ScaleFont(1)}
                           y={ScaleFont(1)}
-                          width={(screenWidth - ScaleFont(75)) / 2 - ScaleFont(2)}
+                          width={
+                            (screenWidth - ScaleFont(75)) / 2 - ScaleFont(2)
+                          }
                           height={80 - ScaleFont(2)}
                           rx={ScaleFont(7)}
                           fill={`url(#modalBgGradient-${option.id})`}
                         />
                       </Svg>
-                      <View style={[styles.optionCardInner, styles.optionCardInnerPadding]}>
+                      <View
+                        style={[
+                          styles.optionCardInner,
+                          styles.optionCardInnerPadding,
+                        ]}
+                      >
                         <View style={{ flex: 1 }}>
                           <View style={styles.optionHeader}>
                             {/* Check icon with SVG gradient border */}
@@ -663,8 +833,18 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                       </View>
                     </View>
                   ) : (
-                    <View style={[styles.optionCardModal, styles.optionCardUnselected]}>
-                      <View style={[styles.optionCardInner, styles.optionCardInnerPadding]}>
+                    <View
+                      style={[
+                        styles.optionCardModal,
+                        styles.optionCardUnselected,
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.optionCardInner,
+                          styles.optionCardInnerPadding,
+                        ]}
+                      >
                         <View style={styles.optionHeader}>
                           {renderRadioButton(false)}
                           <Text style={styles.optionType}>{option.type}</Text>
@@ -694,20 +874,40 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
     else return renderMultipleOptions();
   };
 
+  // Show skeleton while loading
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        {hideChatbotLauncher === false && (
+          <View
+            style={[
+              styles.chatbotWrapper,
+              { bottom: ScaleFont(120) },
+            ]}
+          >
+            <ChatbotLauncher fromLauncher={true} />
+          </View>
+        )}
+        <StickyApplyNowBarSkeleton />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
-      {hideChatbotLauncher === false &&
-      <View
-        style={[
-          styles.chatbotWrapper,
-          { bottom: applyContainerHeight + ScaleFont(45) }
-        ]}
-      >
-        <ChatbotLauncher fromLauncher={true} />
-      </View>}
+      {hideChatbotLauncher === false && (
+        <View
+          style={[
+            styles.chatbotWrapper,
+            { bottom: applyContainerHeight + ScaleFont(45) },
+          ]}
+        >
+          <ChatbotLauncher fromLauncher={true} />
+        </View>
+      )}
       <View
         style={styles.applyContainer}
-        onLayout={(event) => {
+        onLayout={event => {
           const { height } = event.nativeEvent.layout;
           setApplyContainerHeight(height);
         }}
@@ -733,7 +933,7 @@ const styles = StyleSheet.create({
     paddingBottom: ScaleFont(20),
   },
   twoOptionsContainer: {
-    alignItems: 'center'
+    alignItems: 'center',
   },
   optionsRow: {
     flexDirection: 'row',
@@ -804,12 +1004,39 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   seeMoreButton: {
-    paddingTop: ScaleFont(10)
+    paddingTop: ScaleFont(10),
   },
   seeMoreButtonText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
     color: '#0080FF',
+  },
+  buttonsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: ScaleFont(10),
+    marginTop: ScaleFont(8),
+    marginBottom: ScaleFont(10),
+  },
+  requestButton: {
+    flex: 0,
+    paddingVertical: ScaleFont(12),
+    borderRadius: ScaleFont(10),
+    borderWidth: ScaleFont(1),
+    borderColor: '#BDBFC1',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderStartEndRadius: ScaleFont(10),
+    borderEndEndRadius: ScaleFont(10),
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: '#BDBFC1',
+    paddingHorizontal: ScaleFont(16),
+    minWidth: ScaleFont(60),
+  },
+  requestButtonIcon: {
+    width: ScaleFont(25),
+    height: ScaleFont(25),
   },
   proceedButton: {
     width: '100%',
@@ -823,6 +1050,11 @@ const styles = StyleSheet.create({
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
     borderBottomColor: '#0868cfff',
+  },
+  proceedButtonInRow: {
+    flex: 1,
+    marginTop: 0,
+    marginBottom: 0,
   },
   proceedButtonText: {
     fontFamily: Fonts.PoppinsMedium,
@@ -861,6 +1093,10 @@ const styles = StyleSheet.create({
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
     borderBottomColor: '#0868cfff',
+  },
+  applyNowButtonInRow: {
+    flex: 1,
+    marginTop: 0,
   },
   applyNowButtonText: {
     fontFamily: Fonts.PoppinsMedium,
@@ -985,7 +1221,6 @@ const styles = StyleSheet.create({
     maxHeight: '80%',
     paddingTop: ScaleFont(30),
     paddingBottom: ScaleFont(25),
-   
   },
   closeButton: {
     alignSelf: 'center',
@@ -1008,7 +1243,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     rowGap: ScaleFont(20),
-    marginStart:Platform.OS==="ios" && I18nManager.isRTL ? 10:0
+    marginStart: Platform.OS === 'ios' && I18nManager.isRTL ? 10 : 0,
   },
   optionIconImage: {
     width: ScaleFont(18),

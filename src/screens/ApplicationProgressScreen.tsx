@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
   ScrollView,
   Platform,
 } from 'react-native';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -19,6 +19,7 @@ import {
   getStatusChipStyle,
   type ApplicationStatus,
 } from '../components/accountscreen/ApplicationCard';
+import ApplicationProgressScreenSkeleton from '../components/skeletons/ApplicationProgressScreenSkeleton';
 
 type NavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -633,6 +634,18 @@ const ApplicationProgressScreen = () => {
   const route = useRoute<ProgressRouteProp>();
   const applicationId = route.params?.applicationId ?? 'applied-processing';
   const [isApplicantInfoExpanded, setIsApplicantInfoExpanded] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useFocusEffect(
+    useCallback(() => {
+      // Simulate loading for 3 seconds to show shimmer effect
+      setLoading(true);
+      const timer = setTimeout(() => {
+        setLoading(false);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }, [applicationId])
+  );
 
   const details = useMemo(() => {
     return (
@@ -640,6 +653,10 @@ const ApplicationProgressScreen = () => {
       mockProgressDetails[0]
     );
   }, [applicationId]);
+
+  if (loading) {
+    return <ApplicationProgressScreenSkeleton />;
+  }
 
   const renderTimeline = () => {
     // Determine if step is action required based on status
