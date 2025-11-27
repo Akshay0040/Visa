@@ -4,7 +4,7 @@ import ApplicationCard, {
   ApplicationCardData,
   getStatusChipStyle,
   STATUS_COLOR_MAP,
-} from '../ApplicationCard';
+} from '../src/components/accountscreen/ApplicationCard';
 
 const mockOnCtaPress = jest.fn();
 const mockOnDelete = jest.fn();

@@ -142,16 +142,30 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
       console.log('✅ Create Ticket API Response:', JSON.stringify(response, null, 2));
 
       // Navigate back to previous screen with toast message
+      // Use reset to properly remove RequestCallbackScreen from navigation stack
       const state = navigation.getState();
       if (state && state.index > 0) {
         const previousRoute = state.routes[state.index - 1];
-        // Navigate back to previous screen with toast params
-        navigation.navigate(previousRoute.name as keyof RootStackParamList, {
-          ...previousRoute.params,
-          showToast: true,
-          toastMessage: "Thank you! We've received your request. Our team will contact you soon.",
-          toastType: 'success',
-        } as any);
+        // Reset navigation stack to remove RequestCallbackScreen
+        // Keep all routes up to and including the previous route, update its params
+        navigation.reset({
+          index: state.index - 1,
+          routes: state.routes.slice(0, state.index).map((route, idx) => {
+            if (idx === state.index - 1) {
+              // Update params for the previous route
+              return {
+                ...route,
+                params: {
+                  ...route.params,
+                  showToast: true,
+                  toastMessage: "Thank you! We've received your request. Our team will contact you soon.",
+                  toastType: 'success',
+                },
+              };
+            }
+            return route;
+          }),
+        });
       } else {
         // Fallback: go back normally
         navigation.goBack();

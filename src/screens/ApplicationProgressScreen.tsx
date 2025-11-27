@@ -627,6 +627,298 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
       },
     ],
   },
+  // Additional mock data for test coverage
+  {
+    id: 'action-current',
+    applicationId: 'applied-action-current',
+    status: 'action_required',
+    countryCode: 'ae',
+    destination: 'United Arab Emirates',
+    visaInfo: 'Tourist e-Visa  •  30 days stay  •  Single entry',
+    validityLabel: 'Validity: 60 days',
+    alertBanner: {
+      type: 'action_required',
+      title: 'Action Required',
+      message: 'Please complete the pending items',
+    },
+    documents: {
+      title: 'Documents & actions',
+      items: [
+        {
+          id: 'passport',
+          name: 'Passport copy.pdf',
+          status: 'missing',
+          detail: 'Missing info',
+        },
+      ],
+    },
+    timeline: [
+      {
+        id: 'created',
+        title: 'Application created',
+        date: '20 Oct 2025',
+        status: 'completed',
+      },
+      {
+        id: 'documents',
+        title: 'Documents submitted',
+        date: 'Get it on 28 Oct 2025',
+        status: 'current',
+      },
+    ],
+    applicantInfo: [],
+    paymentSummary: [],
+    helpChannels: [],
+    footerLinks: [],
+  },
+  {
+    id: 'visa-issued-pending',
+    applicationId: 'applied-issued-pending',
+    status: 'visa_issued',
+    countryCode: 'ae',
+    destination: 'United Arab Emirates',
+    visaInfo: 'Tourist e-Visa  •  30 days stay  •  Single entry',
+    validityLabel: 'Validity: 60 days',
+    hero: {
+      icon: 'success',
+      title: 'Congratulations!',
+      description: 'Your visa is approved.',
+      gradient: ['#E3F9EF', '#FFFFFF'],
+    },
+    documents: {
+      title: 'Visa details',
+      items: [],
+    },
+    timeline: [
+      {
+        id: 'created',
+        title: 'Application created',
+        date: '20 Oct 2025',
+        status: 'completed',
+      },
+      {
+        id: 'pending',
+        title: 'Pending Step',
+        date: 'Upcoming',
+        status: 'pending',
+      },
+      {
+        id: 'issued',
+        title: 'Visa Issued',
+        date: 'Sent mail on 28 Oct 2025',
+        status: 'completed',
+      },
+    ],
+    applicantInfo: [],
+    paymentSummary: [],
+    helpChannels: [],
+    footerLinks: [],
+    ctas: [
+      { id: 'email', label: 'Email Visa', variant: 'secondary', type: 'email' },
+      { id: 'download', label: 'Download Visa', variant: 'primary', type: 'download' },
+    ],
+  },
+  {
+    id: 'processing-getit-current',
+    applicationId: 'applied-processing-getit-current',
+    status: 'processing',
+    countryCode: 'ae',
+    destination: 'United Arab Emirates',
+    visaInfo: 'Tourist e-Visa  •  30 days stay  •  Single entry',
+    validityLabel: 'Validity: 60 days',
+    documents: {
+      title: 'Documents & actions',
+      items: [],
+    },
+    timeline: [
+      {
+        id: 'processing',
+        title: 'Processing',
+        date: 'Get it on 28 Oct 2025',
+        status: 'current',
+      },
+    ],
+    applicantInfo: [],
+    paymentSummary: [],
+    helpChannels: [],
+    footerLinks: [],
+  },
+  {
+    id: 'action-getit-issue',
+    applicationId: 'applied-action-getit-issue',
+    status: 'action_required',
+    countryCode: 'ae',
+    destination: 'United Arab Emirates',
+    visaInfo: 'Tourist e-Visa  •  30 days stay  •  Single entry',
+    validityLabel: 'Validity: 60 days',
+    documents: {
+      title: 'Documents & actions',
+      items: [],
+    },
+    timeline: [
+      {
+        id: 'issue',
+        title: 'Documents submitted',
+        date: 'Get it on 28 Oct 2025',
+        status: 'issue',
+      },
+    ],
+    applicantInfo: [],
+    paymentSummary: [],
+    helpChannels: [],
+    footerLinks: [],
+  },
+  {
+    id: 'hero-fallback',
+    applicationId: 'applied-hero-fallback',
+    status: 'processing',
+    countryCode: 'ae',
+    destination: 'United Arab Emirates',
+    visaInfo: 'Tourist e-Visa  •  30 days stay  •  Single entry',
+    validityLabel: 'Validity: 60 days',
+    hero: {
+      icon: 'success',
+      title: 'Test Hero',
+      description: 'Test description',
+      gradient: ['#E3F9EF', '#FFFFFF'],
+    },
+    documents: {
+      title: 'Documents & actions',
+      items: [],
+    },
+    timeline: [],
+    applicantInfo: [],
+    paymentSummary: [],
+    helpChannels: [],
+    footerLinks: [],
+    ctas: [
+      { id: 'single', label: 'Single CTA', variant: 'secondary', type: 'contactSupport' },
+    ],
+  },
+  {
+    id: 'cta-dual',
+    applicationId: 'applied-cta-dual',
+    status: 'processing',
+    countryCode: 'ae',
+    destination: 'United Arab Emirates',
+    visaInfo: 'Tourist e-Visa  •  30 days stay  •  Single entry',
+    validityLabel: 'Validity: 60 days',
+    documents: {
+      title: 'Documents & actions',
+      items: [],
+    },
+    timeline: [],
+    applicantInfo: [],
+    paymentSummary: [],
+    helpChannels: [],
+    footerLinks: [],
+    ctas: [
+      { id: 'cta1', label: 'CTA 1', variant: 'secondary', type: 'contactSupport' },
+      { id: 'cta2', label: 'CTA 2', variant: 'primary', type: 'contactSupport' },
+    ],
+  },
+  {
+    id: 'completed-getit',
+    applicationId: 'applied-completed-getit',
+    status: 'processing',
+    countryCode: 'ae',
+    destination: 'United Arab Emirates',
+    visaInfo: 'Tourist e-Visa  •  30 days stay  •  Single entry',
+    validityLabel: 'Validity: 60 days',
+    documents: {
+      title: 'Documents & actions',
+      items: [],
+    },
+    timeline: [
+      {
+        id: 'completed',
+        title: 'Completed Step',
+        date: 'Get it on 28 Oct 2025',
+        status: 'completed',
+      },
+    ],
+    applicantInfo: [],
+    paymentSummary: [],
+    helpChannels: [],
+    footerLinks: [],
+  },
+  {
+    id: 'visa-issued-other',
+    applicationId: 'applied-issued-other',
+    status: 'visa_issued',
+    countryCode: 'ae',
+    destination: 'United Arab Emirates',
+    visaInfo: 'Tourist e-Visa  •  30 days stay  •  Single entry',
+    validityLabel: 'Validity: 60 days',
+    hero: {
+      icon: 'success',
+      title: 'Congratulations!',
+      description: 'Your visa is approved.',
+      gradient: ['#E3F9EF', '#FFFFFF'],
+    },
+    documents: {
+      title: 'Visa details',
+      items: [],
+    },
+    timeline: [
+      {
+        id: 'other',
+        title: 'Other Step',
+        date: '20 Oct 2025',
+        status: 'current',
+      },
+      {
+        id: 'issued',
+        title: 'Visa Issued',
+        date: 'Sent mail on 28 Oct 2025',
+        status: 'completed',
+      },
+    ],
+    applicantInfo: [],
+    paymentSummary: [],
+    helpChannels: [],
+    footerLinks: [],
+    ctas: [
+      { id: 'email', label: 'Email Visa', variant: 'secondary', type: 'email' },
+      { id: 'download', label: 'Download Visa', variant: 'primary', type: 'download' },
+    ],
+  },
+  {
+    id: 'rejected-secondary-only',
+    applicationId: 'applied-rejected-secondary-only',
+    status: 'visa_rejected',
+    countryCode: 'ae',
+    destination: 'United Arab Emirates',
+    visaInfo: 'Tourist e-Visa  •  30 days stay  •  Single entry',
+    validityLabel: 'Validity: 60 days',
+    hero: {
+      icon: 'error',
+      title: 'Application not approved',
+      description: 'Unfortunately, your visa application was not approved.',
+      gradient: ['#FFECEF', '#FFFFFF'],
+    },
+    reasonCard: {
+      title: 'Reason',
+      description: 'Travel history not sufficient.',
+    },
+    documents: {
+      title: 'Visa status',
+      items: [],
+    },
+    timeline: [],
+    applicantInfo: [],
+    paymentSummary: [],
+    helpChannels: [],
+    footerLinks: [],
+    ctas: [
+      {
+        id: 'apply-again',
+        label: 'Apply again',
+        variant: 'secondary',
+        type: 'applyAgain',
+      },
+    ],
+  },
 ];
 
 const ApplicationProgressScreen = () => {
@@ -1359,22 +1651,7 @@ const ApplicationProgressScreen = () => {
 
   const renderCTAs = () => {
     if (!otherCTAs.length) return null;
-    // For rejected state, show only the primary "Apply again" button
-    if (details.status === 'visa_rejected') {
-      const primaryCTA =
-        otherCTAs.find(cta => cta.variant === 'primary') || otherCTAs[0];
-      return (
-        <TouchableOpacity
-          activeOpacity={0.9}
-          onPress={() => handleCTA(primaryCTA)}
-          style={[styles.fullWidthCTA, styles.primaryCTA]}
-        >
-          <Text style={[styles.fullWidthCTAText, styles.primaryCTAText]}>
-            {primaryCTA.label}
-          </Text>
-        </TouchableOpacity>
-      );
-    }
+    // Note: visa_rejected and visa_issued CTAs are handled by renderStickyProceedButton
     if (otherCTAs.length === 1) {
       const [cta] = otherCTAs;
       return (
