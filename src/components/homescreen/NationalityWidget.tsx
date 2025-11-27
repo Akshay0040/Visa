@@ -55,6 +55,7 @@ import SearchBarSkeleton from '../skeletons/SearchBarSkeleton';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
+import type { Destination } from './RequestDestinationModal';
 
 const NationalityWidget: React.FC = () => {
   const panResponder = useRef(
@@ -82,7 +83,6 @@ const NationalityWidget: React.FC = () => {
   const [selectedContinentIndex, setSelectedContinentIndex] =
     useState<number>(0);
   const [isDropdownVisible, setIsDropdownVisible] = useState<boolean>(false);
-  const scrollViewRef = useRef<any>(null);
   const [showAllCountries, setShowAllCountries] = useState(false);
   const [dropdownCountries, setDropdownCountries] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -219,7 +219,33 @@ const NationalityWidget: React.FC = () => {
     }
   };
 
-  const handleCountrySelect = (country: Country) => { };
+  const handleCountrySelect = async (country: ApiCountry) => {
+    try {
+      const stored = await getUserData();
+      const nationality = stored?.nationality || null;
+      const residency = stored?.residency || null;
+
+      const selectedCountry: Destination = {
+        popularCities: country.id ? [] : [],
+        residency,
+        nationality,
+        acronyms: [],
+        continent: country.continent || '',
+        currency: country.currencyCode || '',
+        name: country.name,
+        code: country.id,
+        flag:
+          (country.images &&
+            country.images.length > 0 &&
+            country.images[0]?.filename) ||
+          getFlagUrl(country.id),
+      };
+
+      navigation.navigate('CountryScreen', { selectedCountry });
+    } catch {
+      // no-op on navigation/build error
+    }
+  };
   const handleViewAll = () => {
     navigation.navigate("NationalityFullView", {
       continentName: continentName,
@@ -397,11 +423,19 @@ const NationalityWidget: React.FC = () => {
     };
   }, [dropdownCountries, selectedNationality]);
 
+  // Always reset the card list position when continent changes
   useEffect(() => {
-    try {
-      flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
-    } catch (e) { }
-  }, [selectedContinentIndex]);
+    // reset animation value
+    scrollX.setValue(0);
+    // wait for FlatList to render with new data, then jump to start
+    const timeout = setTimeout(() => {
+      try {
+        flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+      } catch (e) { }
+    }, 0);
+
+    return () => clearTimeout(timeout);
+  }, [selectedContinentIndex, apiCountries.length]);
 
   useEffect(() => {
     if (selectedContinent?.englishName && selectedNationality?.id) {
@@ -577,6 +611,7 @@ const NationalityWidget: React.FC = () => {
           ref={flatListRef}
           data={countriesToShow}
           keyExtractor={item => item.id}
+          initialScrollIndex={0}
           horizontal
           showsHorizontalScrollIndicator={false}
           snapToInterval={ITEM_SIZE}
@@ -634,7 +669,7 @@ const NationalityWidget: React.FC = () => {
                     },
                   ]}
                 >
-                  <TouchableOpacity onPress={() => handleCountrySelect(item)}>
+                          <TouchableOpacity onPress={() => handleCountrySelect(item as ApiCountry)}>
                     <View style={styles.countryImageWrapper}>
                       {/* ✅ Single image source used */}
                       <Image source={imageSource} style={styles.countryImage} />
@@ -724,14 +759,6 @@ const NationalityWidget: React.FC = () => {
       </View>
     );
   };
-
-  useEffect(() => {
-    try {
-      if (scrollViewRef?.current?.scrollToOffset) {
-        scrollViewRef.current.scrollToOffset({ offset: 0, animated: false });
-      }
-    } catch { }
-  }, [selectedContinentIndex]);
 
   return (
     <View style={styles.container}>

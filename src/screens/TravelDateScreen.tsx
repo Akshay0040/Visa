@@ -86,6 +86,7 @@ const TravelDateScreen = () => {
 
     useEffect(() => {
         const fetchDestinations = async () => {
+            setLoading(true);
             console.log("✅ Visa Modes Tab", selectedTab.toLowerCase());
             try {
                 // const result1: any = await ApiService.request(
@@ -108,6 +109,8 @@ const TravelDateScreen = () => {
                         price: `₹${item.price}`, // ✅ correct
                         // time: `${item.time} ${item.days}`, // ✅ correct
                         time: `${item.time}`, // ✅ correct
+                        // Try to capture ISO country code if API provides it
+                        code: item.isoCode2 || item.IsoCode2 || item.isoCode || item.code || item.id,
 
                     }));
                     setTravelDateValue(mapped);
@@ -301,6 +304,24 @@ const TravelDateScreen = () => {
         }
     }, [selectedDateFromHome, route.params?.fromDatePicker]);
 
+    // 🔗 Navigate to country screen when a card is pressed
+    const handleCardPress = (item: any) => {
+        const selectedCountry = {
+            name: item.name,
+            code: item.code || item.id,
+            flag: item.image,
+            nationality: nationality?.name || nationality?.nationality || '',
+            residency: residency?.name || residency?.residency || '',
+            popularCities: [],
+            acronyms: [],
+            continent: item.continent || '',
+            currency: item.currency || '',
+        };
+
+        // @ts-ignore navigation is untyped here; runtime route name is valid
+        navigation.navigate("CountryScreen", { selectedCountry });
+    };
+
     return (
         <View style={styles.container}>
             {/* ==== Header ==== */}
@@ -355,13 +376,19 @@ const TravelDateScreen = () => {
             {/* ==== Grid ==== */}
             <ScrollView showsVerticalScrollIndicator={false}>
                 {loading ? (
-                    <View style={styles.loadingContainer}>
-                        <Text style={styles.loadingText}>{t('loading')}...</Text>
-                        <View style={StyleSheet.absoluteFill}>
-                            <SkeletonPlaceholder borderRadius={16}>
-                                <View style={styles.skeleton} />
-                            </SkeletonPlaceholder>
-                        </View>
+                    <View style={styles.gridSkeletonContainer}>
+                        <SkeletonPlaceholder>
+                            <View style={styles.gridSkeletonInner}>
+                                <View style={styles.gridSkeletonRow}>
+                                    <View style={styles.cardSkeleton} />
+                                    <View style={styles.cardSkeleton} />
+                                </View>
+                                <View style={styles.gridSkeletonRow}>
+                                    <View style={styles.cardSkeleton} />
+                                    <View style={styles.cardSkeleton} />
+                                </View>
+                            </View>
+                        </SkeletonPlaceholder>
                     </View>
                 ) : travelDateValue && travelDateValue.length > 0 ? (
                     <DestinationGrid
@@ -369,6 +396,7 @@ const TravelDateScreen = () => {
                         nationality={nationality}
                         residency={residency}
                         module="TravelDate"
+                        onCardPress={handleCardPress}
                     />
                 ) : (
                     <View style={styles.noDataContainer}>
@@ -468,6 +496,24 @@ const styles = StyleSheet.create({
         fontSize: ScaleFont(14),
         color: "#707478",
         fontFamily: Fonts.PoppinsRegular,
+    },
+    gridSkeletonContainer: {
+        paddingHorizontal: ScaleFont(16),
+        paddingTop: ScaleFont(15),
+        paddingBottom: ScaleFont(40),
+    },
+    gridSkeletonInner: {
+        width: "100%",
+    },
+    gridSkeletonRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        marginBottom: ScaleFont(15),
+    },
+    cardSkeleton: {
+        width: "48%",
+        height: ScaleFont(230),
+        borderRadius: ScaleFont(20),
     },
     backIcon: {
         width: ScaleFont(24),

@@ -15,9 +15,14 @@ import TopDestinationsSkeleton from '../skeletons/TopDestinationsSkeleton';
 import { useTranslation } from 'react-i18next';
 import TopDestinationCardSkeleton from '../skeletons/TopDestinationCardSkeleton';
 import LinearGradient from 'react-native-linear-gradient';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../navigations/AppNavigator';
+import { useLocalizedUserData } from '../../hooks/useLocalizedUserData';
 
 interface DestinationItem {
   id: string;
+  code: string;
   image: string;
   visaType?: string;
   country: string;
@@ -33,11 +38,17 @@ const chunkArray = (arr: DestinationItem[], size: number) => {
   }
   return result;
 };
-const TopDestinationCard = ({ dest }: { dest: DestinationItem }) => {
+const TopDestinationCard = ({
+  dest,
+  onPress,
+}: {
+  dest: DestinationItem;
+  onPress?: () => void;
+}) => {
   const [imgLoaded, setImgLoaded] = React.useState(false);
   const { t } = useTranslation();
   return (
-    <TouchableOpacity key={dest.id} style={styles.card}>
+    <TouchableOpacity key={dest.id} style={styles.card} activeOpacity={0.8} onPress={onPress}>
       {!imgLoaded && <TopDestinationCardSkeleton />}
 
       <Image
@@ -95,6 +106,9 @@ const TopDestinations = () => {
   const { t } = useTranslation();
   const [destinations, setDestinations] = useState<DestinationItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { nationality, residency } = useLocalizedUserData();
 
   useEffect(() => {
     // 1️⃣ Show static fallback
@@ -109,7 +123,7 @@ const TopDestinations = () => {
     try {
       setLoading(true);
       const topdestinations: any = await ApiService.request(
-        `v1/visa/destination/topdestinations?entityId=${ENTITY_ID}&count=10`,
+        `v1/visa/destination/topdestinations?count=10`,
         '',
         'GET',
       );
@@ -121,6 +135,7 @@ const TopDestinations = () => {
         const apiMapped: DestinationItem[] = topdestinations.Response.map(
           (item: any, index: number) => ({
             id: item.IsoCode2 || index.toString(),
+            code: item.IsoCode2 || item.isoCode2 || item.isoCode || item.Code || item.code || item.IsoCode || index.toString(),
             country: item.Name,
             image: item.Images[0].Filename,
             // image: destinations1[index % destinations1.length]?.image, // ✅ fallback to static image
@@ -144,10 +159,30 @@ const TopDestinations = () => {
 
   const chunks = chunkArray(destinations, 2); // 2 cards per column
 
+  const handleCardPress = (dest: DestinationItem) => {
+    const selectedCountry = {
+      name: dest.country,
+      code: dest.code || dest.id,
+      flag: dest.image,
+      nationality: nationality?.name || nationality?.nationality || '',
+      residency: residency?.name || residency?.residency || '',
+      popularCities: [],
+      acronyms: [],
+      continent: '',
+      currency: '',
+    };
+
+    navigation.navigate('CountryScreen', { selectedCountry });
+  };
+
   const renderColumn = ({ item }: { item: DestinationItem[] }) => (
     <View style={styles.column}>
       {item.map(dest => (
-        <TopDestinationCard key={dest.id} dest={dest} />
+        <TopDestinationCard
+          key={dest.id}
+          dest={dest}
+          onPress={() => handleCardPress(dest)}
+        />
       ))}
     </View>
   );

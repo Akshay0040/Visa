@@ -53,6 +53,8 @@ const NationalityFullView = () => {
                         price: `₹${item.startingPrice}`, // ✅ correct
                         // time: `${item.time} ${item.days}`, // ✅ correct
                         time: `${item.getVisaDays}`, // ✅ correct
+                        // Try to capture ISO country code if API provides it
+                        code: item.isoCode2 || item.IsoCode2 || item.isoCode || item.code || item.id,
 
                     }));
                     setNationlityValue(mapped);
@@ -66,6 +68,24 @@ const NationalityFullView = () => {
 
         fetchDestinations();
     }, [i18n.language]);
+
+    // 🔗 Navigate to country screen when a card is pressed
+    const handleCardPress = (item: any) => {
+        const selectedCountry = {
+            name: item.name,
+            code: item.code || item.id,
+            flag: item.image,
+            nationality: nationality?.name || nationality?.nationality || '',
+            residency: residency?.name || residency?.residency || '',
+            popularCities: [],
+            acronyms: [],
+            continent: item.continent || '',
+            currency: item.currency || '',
+        };
+
+        // @ts-ignore navigation is untyped here; runtime route name is valid
+        navigation.navigate("CountryScreen", { selectedCountry });
+    };
 
 
     return (
@@ -93,6 +113,7 @@ const NationalityFullView = () => {
                         nationality={nationality}
                         residency={residency}
                         module="NationalityWidget"
+                        onCardPress={handleCardPress}
                     />
                 ) : (
                     <View style={styles.noDataContainer}>

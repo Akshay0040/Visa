@@ -42,7 +42,7 @@ if (!API_BASE_URL.startsWith('https://')) {
     );
 }
 
-const MAX_RETRIES = 3;
+const MAX_RETRIES = 1;
 
 class ApiService {
     /**

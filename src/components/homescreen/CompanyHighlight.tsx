@@ -33,7 +33,7 @@ const CompanyHighlight = () => {
       // Get current API language from AsyncStorage
       const apiLanguage = await AsyncStorage.getItem('apiLanguage') || 'en-US';
       const response = await ApiService.request<any>(
-        'v1/visa/meta/companyhighlights?EntityId='+ENTITY_ID,
+        'v1/visa/meta/companyhighlights',
         {},
         'GET',
       );

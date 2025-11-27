@@ -41,10 +41,10 @@ export type Destination = {
   acronyms: string[];      // <-- Also fine
 };
 interface VisaMode {
-  Code: string;
-  Name: string;
-  Description?: string;
-  Url?: string;
+  code: string;
+  name: string;
+  description?: string;
+  url?: string;
 
 }
 
@@ -114,13 +114,15 @@ export default function TabSelector() {
 
       try {
         const result: any = await ApiService.request("v1/visa/modes", "", 'GET');
-        if (result?.Response) {
-          const formattedVisaModes = result.Response.map((item: VisaMode) => ({
-            Code: item.Code,   // uppercase key to match your UI
-            Name: item.Name,
-            Description: item.Description,
-            Url: item.Url,
+        console.log("@@APIResponse", result)
+        if (result?.response) {
+          const formattedVisaModes = result.response.map((item: VisaMode) => ({
+            Code: item.code,   // uppercase key to match your UI
+            Name: item.name,
+            Description: item.description,
+            Url: item.url,
           }));
+        console.log("@@APIResponse123", formattedVisaModes)
           setVisaModes(formattedVisaModes);
         }
       } catch (error) {
@@ -320,14 +322,14 @@ export default function TabSelector() {
       {active === 'destination' && (
         <>
           <Card style={styles.dateFieldCard}>
-             <TouchableOpacity
-                style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}
-                onPress={() => setShowDestinationModal(true)}
-                activeOpacity={0.8}
-              >
-            <View style={styles.dateFieldRow}>
-              {/* <Text style={styles.dateFieldPlaceholder}> */}
-             
+            <TouchableOpacity
+              style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}
+              onPress={() => setShowDestinationModal(true)}
+              activeOpacity={0.8}
+            >
+              <View style={styles.dateFieldRow}>
+                {/* <Text style={styles.dateFieldPlaceholder}> */}
+
                 <Text style={styles.dateFieldPlaceholder} numberOfLines={1}>
                   {t('search_by_country_or_city')}
                 </Text>
@@ -335,8 +337,8 @@ export default function TabSelector() {
                   source={require('../../assets/search.png')}
                   style={styles.searchIcon}
                 />
-            </View>
-              </TouchableOpacity>
+              </View>
+            </TouchableOpacity>
           </Card>
 
           {/* ✅ Integrated with countries.response */}
@@ -659,7 +661,7 @@ const styles = StyleSheet.create({
     borderColor: '#F2F2F8',
   },
   dateFieldRow: {
-    flex:1,
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

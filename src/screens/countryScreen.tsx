@@ -126,7 +126,7 @@ const CountryScreen: React.FC = () => {
 
     const fetchData = async () => {
       try {
-        const url = `v1/visa/destination/headerSection?isoCode2=${selectedCountry.code}&entityId=${ENTITY_ID}`;
+        const url = `v1/visa/destination/headerSection?isoCode2=${selectedCountry.code}`;
         const res: any = await ApiService.request(url, '', 'GET');
 
         if (mounted && res?.Context?.StatusCode === 200) {
