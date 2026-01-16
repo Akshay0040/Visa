@@ -349,7 +349,29 @@ const InspireScreen = () => {
               resizeMode="contain"
             />
             {(!showOptions || fromLauncher) && (
-              <InspireMeLogo style={styles.inspireMeLogo} />
+              <Svg
+                height="22"
+                width={i18n.language === 'ar' ? '35' : "65"}
+                style={styles.inspireMeTxt}
+              >
+                <Defs>
+                  <SvgLinearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
+                    <Stop offset="0" stopColor="#D536F6" stopOpacity="1" />
+                    <Stop offset="1" stopColor="#0AB1BA" stopOpacity="1" />
+                  </SvgLinearGradient>
+                </Defs>
+                <SvgText
+                  fill="url(#grad)"
+                  fontSize={12}
+                  fontWeight="600"
+                  x="0"
+                  y="50%"
+                  alignmentBaseline="middle"
+                  fontFamily="Poppins-SemiBold"
+                >
+                  {`${t('inspire_me')}`}
+                </SvgText>
+              </Svg>
             )}
           </View>
 
@@ -664,6 +686,9 @@ const styles = StyleSheet.create({
   },
   inspireMeLogo: {
     marginTop: 5
+  },
+  inspireMeTxt: {
+    alignSelf: 'flex-end'
   },
   innerCircle: {
     flex: 1,
