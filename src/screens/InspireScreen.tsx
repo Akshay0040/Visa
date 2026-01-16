@@ -597,9 +597,20 @@ const InspireScreen = () => {
           >
             {/* SVG Gradient Background */}
             <Svg
-              height={ScaleFont(60)} // same as input container height
+              height={ScaleFont(68)} // same as input container height
               width="100%"
-              style={{ borderRadius: ScaleFont(16) }}
+              style={{
+                borderRadius: ScaleFont(16),
+                shadowColor: "#c28fff",
+                shadowOffset: {
+                  width: -5,
+                  height: -5,
+                },
+                shadowOpacity: 0.25,
+                shadowRadius: 3.84,
+
+                elevation: 5,
+              }}
             >
               <Defs>
                 <SvgLinearGradient id="inputGradient" x1="0" y1="0" x2="1" y2="1">
@@ -612,7 +623,7 @@ const InspireScreen = () => {
                 x="0"
                 y="0"
                 width="100%"
-                height={ScaleFont(60)}
+                height={ScaleFont(68)}
                 rx={ScaleFont(16)} // border radius
                 fill="url(#inputGradient)"
               />
@@ -621,6 +632,7 @@ const InspireScreen = () => {
             {/* Input & Button overlay */}
             <View
               style={{
+                zIndex: 1,
                 position: 'absolute',
                 top: ScaleFont(2),
                 left: ScaleFont(2),
@@ -629,13 +641,14 @@ const InspireScreen = () => {
                 flexDirection: 'row',
                 alignItems: 'center',
                 backgroundColor: '#fff',
+                height: ScaleFont(64),
                 borderRadius: ScaleFont(14),
                 paddingHorizontal: ScaleFont(6),
                 paddingVertical: ScaleFont(5),
               }}
             >
               <TextInput
-                style={{ flex: 1, fontSize: ScaleFont(14) }}
+                style={{ flex: 1, fontSize: ScaleFont(14), paddingStart: 12, paddingEnd: 12 }}
                 value={input}
                 onChangeText={setInput}
                 cursorColor="#000000"
@@ -800,8 +813,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   buttonSearch: {
-    height: ScaleFont(50),
-    width: ScaleFont(50),
+    height: ScaleFont(46),
+    width: ScaleFont(46),
     backgroundColor: '#0087FA',
     borderRadius: ScaleFont(8),
     borderBottomWidth: ScaleFont(4),
@@ -833,8 +846,8 @@ const styles = StyleSheet.create({
     height: ScaleFont(24),
   },
   searcharrow: {
-    width: ScaleFont(20),
-    height: ScaleFont(20),
+    width: ScaleFont(24),
+    height: ScaleFont(24),
   },
   horizontalLine: {
     borderBottomWidth: ScaleFont(1),
