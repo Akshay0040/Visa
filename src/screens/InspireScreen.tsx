@@ -32,7 +32,6 @@ import type { RouteProp } from '@react-navigation/native';
 import { KeyboardAvoidingView, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import InspireMeLogo from '../assets/svg/ic_Inspire_me.svg'
 
 const { width } = Dimensions.get('window');
 
@@ -367,7 +366,7 @@ const InspireScreen = () => {
                   x="0"
                   y="50%"
                   alignmentBaseline="middle"
-                  fontFamily="Poppins-SemiBold"
+                  fontFamily={Fonts.PoppinsSemiBold}
                 >
                   {`${t('inspire_me')}`}
                 </SvgText>
@@ -378,53 +377,32 @@ const InspireScreen = () => {
           {/* Circular Icon */}
           {showOptions && !fromLauncher && (
             <View style={styles.iconContainer}>
-              {/* <LinearGradient
-                colors={['#D536F6', '#0AB1BA']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.gradientCircle}
-              >
-                <View style={styles.innerCircle}>
-                  <FastImage
-                    style={styles.inspirelogo}
-                    source={require('../assets/inspire_me.gif')}
-                  />
-                </View>
-              </LinearGradient> */}
               <View style={styles.gradientCircle}>
                 <Svg
-                  height={ScaleFont(47)}
-                  width={ScaleFont(47)}
-                  style={{ position: 'absolute' }}
+                  height={ScaleFont(60)} // same as input container height
+                  width={ScaleFont(60)}
+                  style={{
+                    ...StyleSheet.absoluteFillObject,
+                    zIndex: -1,
+                  }}
                 >
                   <Defs>
-                    {/* <RadialGradient
+                    <RadialGradient
                       id="circleGradient"
-                      cx="50%"
-                      cy="50%"
-                      r="50%"
+                      cx="100%"
+                      cy="80%"
+                      r="100%" // 👈 extend to full radius
                       fx="50%"
                       fy="50%"
                     >
-                      <Stop offset="50%" stopColor="#D536F6" />
-                      <Stop offset="50%" stopColor="#0AB1BA" />
-                    </RadialGradient> */}
-                    <RadialGradient
-                      id="circleGradient"
-                      cx="75%"
-                      cy="50%"
-                      r="100%" // 👈 extend to full radius
-                      fx="25%"
-                      fy="50%"
-                    >
-                      <Stop offset="100%" stopColor="#D536F6" />
-                      <Stop offset="0%" stopColor="#0AB1BA" />
+                      <Stop offset="80%" stopColor="#D536F6" />
+                      <Stop offset="20%" stopColor="#75ECF3" />
                     </RadialGradient>
                   </Defs>
                   <Circle
-                    cx={ScaleFont(47) / 2}
-                    cy={ScaleFont(47) / 2}
-                    r={ScaleFont(47) / 2}
+                    cx={ScaleFont(30)}
+                    cy={ScaleFont(30)}
+                    r={ScaleFont(30)}
                     fill="url(#circleGradient)"
                   />
                 </Svg>
@@ -450,7 +428,8 @@ const InspireScreen = () => {
                   y="50%"
                   textAnchor="middle"
                   alignmentBaseline="middle"
-                  fontFamily="Poppins-SemiBold"
+                  fontWeight={'600'}
+                  fontFamily={Fonts.PoppinsSemiBold}
                 >
                   {t('inspire_me')}
                 </SvgText>
@@ -648,11 +627,40 @@ const InspireScreen = () => {
               }}
             >
               <TextInput
-                style={{ flex: 1, fontSize: ScaleFont(14), paddingStart: 12, paddingEnd: 12 }}
+                style={{
+                  flex: 1,
+                  fontSize: ScaleFont(14),
+                  paddingStart: 12,
+                  paddingEnd: 12,
+                  textAlign: i18n.language === 'ar' ? 'right' : 'left'
+                }}
                 value={input}
                 onChangeText={setInput}
                 cursorColor="#000000"
               />
+              {
+                chatMessages.length === 0
+                  ? (
+                      <TouchableOpacity
+                        style={{
+                          height: ScaleFont(28),
+                          width: ScaleFont(28),
+                          marginEnd: ScaleFont(15)
+                        }}
+                        activeOpacity={0.7}
+                        onPress={() => {}}
+                      >
+                        <Image
+                          source={require('../assets/mic_image.png')}
+                          style={{
+                            height: ScaleFont(28),
+                            width: ScaleFont(28),
+                          }}
+                        />
+                      </TouchableOpacity>
+                    )
+                  : null
+              }
               <TouchableOpacity
                 style={[
                   styles.buttonSearch,
@@ -685,30 +693,35 @@ const styles = StyleSheet.create({
     // padding: ScaleFont(10),
   },
   gradientCircle: {
-    width: ScaleFont(47),
-    height: ScaleFont(47),
-    borderRadius: ScaleFont(35),
+    width: ScaleFont(60),
+    height: ScaleFont(60),
+    borderRadius: ScaleFont(30),
     alignItems: 'center',
     justifyContent: 'center',
-    padding: ScaleFont(3),
+    overflow: 'hidden',
   },
   inspirelogo: {
-    width: ScaleFont(45),
-    height: ScaleFont(45),
-    borderRadius: ScaleFont(30),
-  },
-  inspireMeLogo: {
-    marginTop: 5
+    width: ScaleFont(56),
+    height: ScaleFont(56),
+    borderRadius: ScaleFont(28),
   },
   inspireMeTxt: {
-    alignSelf: 'flex-end'
+    marginTop: 5
   },
   innerCircle: {
-    flex: 1,
-    borderRadius: ScaleFont(50),
+    // flex: 1,
+    height: ScaleFont(56),
+    width: ScaleFont(56),
     backgroundColor: '#fff',
+    borderRadius: ScaleFont(28),
+    // backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+    // top: ScaleFont(2),
+    // bottom: ScaleFont(2),
+    // left: ScaleFont(2),
+    // right: ScaleFont(2),
   },
   gradientBorder: {
     marginVertical: ScaleFont(20),
@@ -776,6 +789,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    height: ScaleFont(60),
     paddingHorizontal: ScaleFont(30),
     gap: ScaleFont(16),
   },
