@@ -135,7 +135,7 @@ const NationalityWidget: React.FC = () => {
       }
 
       const result: any = await ApiService.request(
-        `v1/visa/countries/destinations?entityId=${ENTITY_ID}&continent=${apiContinentName}&isoCode2=${isoCode}`,
+        `v1/visa/countries/destinations?continent=${apiContinentName}&isoCode2=${isoCode}`,
         '',
         'GET',
       );
@@ -634,19 +634,13 @@ const NationalityWidget: React.FC = () => {
 
             const scale = scrollX.interpolate({
               inputRange,
-              outputRange: [0.8, 1, 0.8],
-              extrapolate: 'clamp',
-            });
-
-            const translateY = scrollX.interpolate({
-              inputRange,
-              outputRange: [20, 0, 20],
+              outputRange: [0.7, 1, 0.7],
               extrapolate: 'clamp',
             });
 
             // Determine if card is centered (scale === 1)
             const isCentered = scale.interpolate({
-              inputRange: [0.8, 1, 1.2],
+              inputRange: [0.7, 1, 1.3],
               outputRange: [0, 1, 0],
               extrapolate: 'clamp',
             });
@@ -665,11 +659,11 @@ const NationalityWidget: React.FC = () => {
                   style={[
                     styles.countryCard,
                     {
-                      transform: [{ scale }, { translateY }],
+                      transform: [{ scale }],
                     },
                   ]}
                 >
-                          <TouchableOpacity onPress={() => handleCountrySelect(item as ApiCountry)}>
+                  <TouchableOpacity onPress={() => handleCountrySelect(item as ApiCountry)}>
                     <View style={styles.countryImageWrapper}>
                       {/* ✅ Single image source used */}
                       <Image source={imageSource} style={styles.countryImage} />
@@ -951,7 +945,7 @@ const styles = StyleSheet.create({
   },
   countryImageWrapper: {
     width: ScaleFont(146),
-    height: ScaleFont(180),
+    height: ScaleFont(212),
     borderRadius: ScaleFont(20),
     overflow: 'hidden',
     borderWidth: ScaleFont(2),
