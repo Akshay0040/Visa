@@ -485,7 +485,7 @@ const NationalityWidget: React.FC = () => {
     if (!availableContinents.length) return null;
     return (
       <View style={styles.continentOuter}>
-        <View style={styles.continentStage} {...panResponder.panHandlers}>
+        <View style={[styles.continentStage, { height: apiCountries.length <= 5 ? ScaleFont(310) : ScaleFont(350) }]} {...panResponder.panHandlers}>
           <ImageBackground
             source={require('../../assets/ellipsetwo.png')}
             style={styles.fullSize}
@@ -879,7 +879,7 @@ const styles = StyleSheet.create({
   },
   showAllButtonAbsolute: {
     position: 'absolute',
-    top: ScaleFont(260),
+    top: ScaleFont(300),
     left: 0,
     right: 0,
     alignItems: 'center',
@@ -1052,7 +1052,7 @@ const styles = StyleSheet.create({
 
   },
   showAllText: {
-    color: '#003669',
+    color: '#0087FA',
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsSemiBold,
   },
