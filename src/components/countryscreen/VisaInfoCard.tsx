@@ -150,7 +150,26 @@ const VisaInfoCard: React.FC<Props> = ({
 
           {/* Visa type + Stay Validity */}
           <View style={styles.visaTypeWrapper}>
-            <Text style={styles.visaTypeText}>{currentVisa.visaType}</Text>
+            {
+              currentVisa.visaType && currentVisa.visaType.includes('•') && (
+                <View style={styles.visaTypeTextContainer}>
+                  {
+                    currentVisa.visaType.split('•').map(val => val.trim()).map((visaTypeItem, index, arr) => {
+                      return (
+                        <>
+                          <Text style={styles.visaTypeText}>{visaTypeItem}</Text>
+                          {
+                            arr.length - 1 !== index ? (
+                              <Text style={styles.visaTypeText}>{'•'}</Text>
+                            ) : null
+                          }
+                        </>
+                      )
+                    })
+                  }
+                </View>
+              )
+            }
             {currentVisa.stayValidity ? (
               <Text style={styles.subVisaInfoText}>
                 {currentVisa.stayValidity}
@@ -255,16 +274,21 @@ const styles = StyleSheet.create({
   visaTypeWrapper: {
     marginTop: ScaleFont(4),
   },
+  visaTypeTextContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   visaTypeText: {
     fontSize: ScaleFont(12),
     color: '#00366B',
     fontFamily: Fonts.PoppinsRegular,
+    fontWeight: '400',
   },
   subVisaInfoText: {
     fontSize: ScaleFont(12),
     color: '#00366B',
     fontFamily: Fonts.PoppinsRegular,
-    marginTop: ScaleFont(2),
   },
   dottedDivider: {
     borderBottomColor: '#C7D7E6',
