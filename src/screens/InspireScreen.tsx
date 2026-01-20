@@ -320,13 +320,13 @@ const InspireScreen = () => {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: '#D7F0FF' }}
-      behavior="padding"
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
-    >
-      <LinearGradient colors={['#F3E8FF', '#D7F0FF']} style={styles.container}>
-        <SafeAreaView style={styles.container}>
+    <LinearGradient colors={['#F3E8FF', '#D7F0FF']} style={styles.container}>
+      <SafeAreaView style={styles.container}>
+        <KeyboardAvoidingView
+          style={styles.container}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+        >
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity
@@ -681,9 +681,9 @@ const InspireScreen = () => {
               </TouchableOpacity>
             </View>
           </View>
-        </SafeAreaView>
-      </LinearGradient>
-    </KeyboardAvoidingView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </LinearGradient>
   );
 };
 
