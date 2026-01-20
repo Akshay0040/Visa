@@ -849,6 +849,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(16),
     borderRadius: ScaleFont(14),
     marginBottom: ScaleFont(20),
+
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 0.1,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 0.5,
   },
   nationalityText: {
     flex: 1,
