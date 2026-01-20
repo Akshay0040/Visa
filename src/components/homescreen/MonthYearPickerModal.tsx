@@ -9,6 +9,7 @@ import {
     FlatList,
     Image,
     I18nManager,
+    TouchableWithoutFeedback,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { Fonts } from "../../common/Fonts";
@@ -204,132 +205,134 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
     const years = getYearRange();
 
     return (
-        <Modal visible={isVisible} transparent animationType="slide">
-            <View style={styles.overlay}>
-                <View style={styles.modalContent}>
-                    {/* Floating Close Button */}
-                    <View style={styles.closeWrapper}>
-                        <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
-                            <Icon name="close" size={24} color="#000000" />
-                        </TouchableOpacity>
-                    </View>
-
-                    {/* Header Title */}
-                    <Text style={styles.headerMainTitle}>{t('select_travel_date')}</Text>
-
-                    {/* Year Header */}
-                    <View style={styles.header}>
-                        <TouchableOpacity 
-                            onPress={handleArrowLeft}
-                            disabled={isLeftArrowDisabled()}
-                            style={{ opacity: isLeftArrowDisabled() ? 0.3 : 1 }}
-                        >
-                            <Image
-                                source={require('../../assets/date_left_arrow.png')}
-                                style={[
-                                    styles.arrowIcon,
-                                    isRTL && { transform: [{ scaleX: -1 }] }
-                                ]}
-                                resizeMode="contain"
-                            />
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                            onPress={() =>
-                                setMode(mode === "month" ? "year" : "month")
-                            }
-                        >
-                            <Text style={styles.headerTitle}>
-                                {mode === "month"
-                                    ? `${selectedYear}`
-                                    : `${yearRangeStart} – ${yearRangeStart + 9}`}
-                            </Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity 
-                            onPress={handleArrowRight}
-                            disabled={isRightArrowDisabled()}
-                            style={{ opacity: isRightArrowDisabled() ? 0.3 : 1 }}
-                        >
-                            <Image
-                                source={require('../../assets/date_right_arrow.png')}
-                                style={[
-                                    styles.arrowIcon,
-                                    isRTL && { transform: [{ scaleX: -1 }] }
-                                ]}
-                                resizeMode="contain"
-                            />
-                        </TouchableOpacity>
-                    </View>
-
-                    {/* Month / Year Grid */}
-                    {mode === "month" ? (
-                        <View style={styles.monthGrid}>
-                            {months.map((month, i) => {
-                                const isDisabled =
-                                    selectedYear === currentYear && i < currentMonth;
-                                return (
-                                    <TouchableOpacity
-                                        key={`${month}-${i}`}
-                                        disabled={isDisabled}
-                                        onPress={() => handleMonthPress(i)}
-                                        style={[
-                                            styles.monthItem,
-                                            isDisabled && styles.monthItemDisabled,
-                                        ]}
-                                    >
-                                        <Text
-                                            style={[
-                                                styles.monthText,
-                                                {
-                                                    color: isDisabled ? "#A0A5B6" : "#494E50",
-                                                },
-                                            ]}
-                                        >
-                                            {month}
-                                        </Text>
-                                    </TouchableOpacity>
-                                );
-                            })}
+        <Modal visible={isVisible} transparent animationType="none">
+            <TouchableWithoutFeedback onPress={onClose}>
+                <View style={styles.overlay}>
+                    <View style={styles.modalContent}>
+                        {/* Floating Close Button */}
+                        <View style={styles.closeWrapper}>
+                            <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
+                                <Icon name="close" size={24} color="#000000" />
+                            </TouchableOpacity>
                         </View>
-                    ) : (
-                        <FlatList
-                            data={years}
-                            keyExtractor={(item) => item.toString()}
-                            numColumns={3}
-                            scrollEnabled={false}
-                            contentContainerStyle={styles.yearListContainer}
-                            renderItem={({ item }) => {
-                                // Disable year if it's outside the allowed range
-                                const isDisabled = 
-                                    item < effectiveMinYear || 
-                                    item > effectiveMaxYear ||
-                                    (!allowPastYears && item < currentYear) ||
-                                    (!allowFutureYears && item > currentYear);
-                                return (
-                                    <TouchableOpacity
-                                        disabled={isDisabled}
-                                        onPress={() => handleYearPress(item)}
-                                        style={[
-                                            styles.yearItem,
-                                            isDisabled && styles.yearItemDisabled,
-                                        ]}
-                                    >
-                                        <Text
+
+                        {/* Header Title */}
+                        <Text style={styles.headerMainTitle}>{t('select_travel_date')}</Text>
+
+                        {/* Year Header */}
+                        <View style={styles.header}>
+                            <TouchableOpacity 
+                                onPress={handleArrowLeft}
+                                disabled={isLeftArrowDisabled()}
+                                style={{ opacity: isLeftArrowDisabled() ? 0.3 : 1 }}
+                            >
+                                <Image
+                                    source={require('../../assets/date_left_arrow.png')}
+                                    style={[
+                                        styles.arrowIcon,
+                                        isRTL && { transform: [{ scaleX: -1 }] }
+                                    ]}
+                                    resizeMode="contain"
+                                />
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                onPress={() =>
+                                    setMode(mode === "month" ? "year" : "month")
+                                }
+                            >
+                                <Text style={styles.headerTitle}>
+                                    {mode === "month"
+                                        ? `${selectedYear}`
+                                        : `${yearRangeStart} – ${yearRangeStart + 9}`}
+                                </Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity 
+                                onPress={handleArrowRight}
+                                disabled={isRightArrowDisabled()}
+                                style={{ opacity: isRightArrowDisabled() ? 0.3 : 1 }}
+                            >
+                                <Image
+                                    source={require('../../assets/date_right_arrow.png')}
+                                    style={[
+                                        styles.arrowIcon,
+                                        isRTL && { transform: [{ scaleX: -1 }] }
+                                    ]}
+                                    resizeMode="contain"
+                                />
+                            </TouchableOpacity>
+                        </View>
+
+                        {/* Month / Year Grid */}
+                        {mode === "month" ? (
+                            <View style={styles.monthGrid}>
+                                {months.map((month, i) => {
+                                    const isDisabled =
+                                        selectedYear === currentYear && i < currentMonth;
+                                    return (
+                                        <TouchableOpacity
+                                            key={`${month}-${i}`}
+                                            disabled={isDisabled}
+                                            onPress={() => handleMonthPress(i)}
                                             style={[
-                                                styles.yearText,
-                                                { color: isDisabled ? "#A0A5B6" : "#494E50" },
+                                                styles.monthItem,
+                                                isDisabled && styles.monthItemDisabled,
                                             ]}
                                         >
-                                            {item}
-                                        </Text>
-                                    </TouchableOpacity>
-                                );
-                            }}
-                        />
-                    )}
-                </View>
-            </View> 
+                                            <Text
+                                                style={[
+                                                    styles.monthText,
+                                                    {
+                                                        color: isDisabled ? "#A0A5B6" : "#494E50",
+                                                    },
+                                                ]}
+                                            >
+                                                {month}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    );
+                                })}
+                            </View>
+                        ) : (
+                            <FlatList
+                                data={years}
+                                keyExtractor={(item) => item.toString()}
+                                numColumns={3}
+                                scrollEnabled={false}
+                                contentContainerStyle={styles.yearListContainer}
+                                renderItem={({ item }) => {
+                                    // Disable year if it's outside the allowed range
+                                    const isDisabled = 
+                                        item < effectiveMinYear || 
+                                        item > effectiveMaxYear ||
+                                        (!allowPastYears && item < currentYear) ||
+                                        (!allowFutureYears && item > currentYear);
+                                    return (
+                                        <TouchableOpacity
+                                            disabled={isDisabled}
+                                            onPress={() => handleYearPress(item)}
+                                            style={[
+                                                styles.yearItem,
+                                                isDisabled && styles.yearItemDisabled,
+                                            ]}
+                                        >
+                                            <Text
+                                                style={[
+                                                    styles.yearText,
+                                                    { color: isDisabled ? "#A0A5B6" : "#494E50" },
+                                                ]}
+                                            >
+                                                {item}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    );
+                                }}
+                            />
+                        )}
+                    </View>
+                </View> 
+            </TouchableWithoutFeedback>
         </Modal>
     );
 };

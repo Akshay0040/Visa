@@ -150,135 +150,137 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
             transparent
             presentationStyle="overFullScreen"
         >
-            <KeyboardAvoidingView
-                behavior={Platform.OS === "ios" ? "padding" : undefined}
-                style={{ flex: 1 }}
-            >
-                <TouchableWithoutFeedback
-                    onPress={() => {
-                        Keyboard.dismiss();
-                        validateEmailIfNeeded();
-                    }}
+            <TouchableWithoutFeedback onPress={onClose}>
+                <KeyboardAvoidingView
+                    behavior={Platform.OS === "ios" ? "padding" : undefined}
+                    style={{ flex: 1 }}
                 >
-                    <View style={styles.overlay}>
-                    {/* <CustomToast
-                        visible={toastVisible}
-                        type="success"
-                        message="Thank you. We’ve recorded your request. We’ll notify you if this destination becomes available."
-                        onHide={handleToastHide} // hide toast and close modal
-                    /> */}
+                    <TouchableWithoutFeedback
+                        onPress={() => {
+                            Keyboard.dismiss();
+                            validateEmailIfNeeded();
+                        }}
+                    >
+                        <View style={styles.overlay}>
+                        {/* <CustomToast
+                            visible={toastVisible}
+                            type="success"
+                            message="Thank you. We’ve recorded your request. We’ll notify you if this destination becomes available."
+                            onHide={handleToastHide} // hide toast and close modal
+                        /> */}
 
-                    <View style={styles.sheet}>
-                        {/* Back Button */}
-                        <View style={styles.closeWrapper}>
+                        <View style={styles.sheet}>
+                            {/* Back Button */}
+                            <View style={styles.closeWrapper}>
+                                <TouchableOpacity
+                                    style={styles.closeCircle}
+                                    onPress={onClose}
+                                >
+                                    <Icon name="close" size={24} color="#000000" />
+                                </TouchableOpacity>
+                            </View>
+
+                            {/* Header */}
+                            <View style={styles.header}>
+                                <Text style={styles.title}>{t('request_for_new_destination')}</Text>
+                            </View>
+
+                            {/* Country Dropdown */}
+                            <Text style={{ fontFamily: Fonts.PoppinsRegular,  color: "#00366B", }}>{t('destination')}</Text>
                             <TouchableOpacity
-                                style={styles.closeCircle}
-                                onPress={onClose}
+                                style={styles.inputBox}
+                                onPress={() => {
+                                    setShowDestinationModal(!showDestinationModal)
+                                }}>
+                                <View style={styles.inputLeft}>
+                                    {selectedNationality && (
+                                        <Image
+                                            source={{ uri: selectedNationality.flag }}
+                                            style={styles.flagSmall}
+                                        />
+                                    )}
+                                    <Text style={styles.inputText} numberOfLines={1}>
+                                        
+                                        {country || t('select_country')}
+                                    </Text>
+                                </View>
+                                <Image
+                                    source={require("../../assets/search.png")}
+                                    style={styles.searchImage}
+                                />
+                            </TouchableOpacity>
+
+                            {/* Email Input */}
+                            <View style={{ marginVertical: ScaleFont(1) }}>
+                                <Text style={{ fontFamily: Fonts.PoppinsRegular,  color: "#00366B", }}>{t('email_optional')}</Text>
+                                <TextInput
+                                    style={[
+                                        styles.searchInput,
+                                        { borderColor: emailError ? "red" : "#E0E0E0" },
+                                    ]}
+                                    placeholder={t("enter_your_email_to_be_notified")}
+                                    placeholderTextColor="#7A7A7A"
+                                    value={email}
+                                    onChangeText={handleEmailChange}
+                                    onBlur={validateEmailIfNeeded}
+                                    multiline
+                                />
+                                {emailError && (
+                                    <Text style={styles.errorText}>{t('please_enter_valid_email')}</Text>
+                                )}
+                            </View>
+
+                            {/* Message Input */}
+                            <View style={{ marginVertical: ScaleFont(10) }}>
+                                <Text style={{ fontFamily: Fonts.PoppinsRegular, color: "#00366B", }}>{t('message_optional')}</Text>
+                            
+                                <Text style={styles.characterCount}>
+                                    {message.length}/{MAX_MESSAGE_LENGTH}
+                                </Text>
+                                <TextInput
+                                    style={styles.searchMessageInput}
+                                    placeholder={t('tell_us_more')}
+                                    placeholderTextColor="#7A7A7A"
+                                    value={message}
+                                    onChangeText={handleMessageChange}
+                                    maxLength={MAX_MESSAGE_LENGTH}
+                                    multiline={true}
+                                />
+                            
+                            </View>
+
+                            {/* Submit Button */}
+                            <TouchableOpacity
+                                style={[
+                                    styles.saveButton,
+                                    {
+                                        backgroundColor: !isButtonDisabled ? "#0084FF" : "#B5B5B5",
+                                        borderBottomColor: !isButtonDisabled ? '#0868cfff' : '#7a7878',
+                                    },
+                                ]}
+                                onPress={handleSubmit}
+                                disabled={isButtonDisabled}
                             >
-                                <Icon name="close" size={24} color="#000000" />
+                                <Text style={styles.submitButtonText}>{t('send_request')}</Text>
                             </TouchableOpacity>
                         </View>
 
-                        {/* Header */}
-                        <View style={styles.header}>
-                            <Text style={styles.title}>{t('request_for_new_destination')}</Text>
-                        </View>
-
-                        {/* Country Dropdown */}
-                        <Text style={{ fontFamily: Fonts.PoppinsRegular,  color: "#00366B", }}>{t('destination')}</Text>
-                        <TouchableOpacity
-                            style={styles.inputBox}
-                            onPress={() => {
-                                setShowDestinationModal(!showDestinationModal)
-                            }}>
-                            <View style={styles.inputLeft}>
-                                {selectedNationality && (
-                                    <Image
-                                        source={{ uri: selectedNationality.flag }}
-                                        style={styles.flagSmall}
-                                    />
-                                )}
-                                <Text style={styles.inputText} numberOfLines={1}>
-                                    
-                                    {country || t('select_country')}
-                                </Text>
-                            </View>
-                            <Image
-                                source={require("../../assets/search.png")}
-                                style={styles.searchImage}
+                        {showDestinationModal && (
+                            <SearchDestinationModal
+                                visible={showDestinationModal}
+                                destinations={destinations}
+                                onClose={() => setShowDestinationModal(false)}
+                                onSelect={(country) => {
+                                    handleCountryChange(country.name, country);
+                                    setShowDestinationModal(false); // 👈 close modal after selection
+                                }}
+                                isRequestDestination={true}
                             />
-                        </TouchableOpacity>
-
-                        {/* Email Input */}
-                        <View style={{ marginVertical: ScaleFont(1) }}>
-                            <Text style={{ fontFamily: Fonts.PoppinsRegular,  color: "#00366B", }}>{t('email_optional')}</Text>
-                            <TextInput
-                                style={[
-                                    styles.searchInput,
-                                    { borderColor: emailError ? "red" : "#E0E0E0" },
-                                ]}
-                                placeholder={t("enter_your_email_to_be_notified")}
-                                placeholderTextColor="#7A7A7A"
-                                value={email}
-                                onChangeText={handleEmailChange}
-                                onBlur={validateEmailIfNeeded}
-                                multiline
-                            />
-                            {emailError && (
-                                <Text style={styles.errorText}>{t('please_enter_valid_email')}</Text>
-                            )}
-                        </View>
-
-                        {/* Message Input */}
-                        <View style={{ marginVertical: ScaleFont(10) }}>
-                            <Text style={{ fontFamily: Fonts.PoppinsRegular, color: "#00366B", }}>{t('message_optional')}</Text>
-                           
-                            <Text style={styles.characterCount}>
-                                {message.length}/{MAX_MESSAGE_LENGTH}
-                            </Text>
-                            <TextInput
-                                style={styles.searchMessageInput}
-                                placeholder={t('tell_us_more')}
-                                placeholderTextColor="#7A7A7A"
-                                value={message}
-                                onChangeText={handleMessageChange}
-                                maxLength={MAX_MESSAGE_LENGTH}
-                                multiline={true}
-                            />
-                           
-                        </View>
-
-                        {/* Submit Button */}
-                        <TouchableOpacity
-                            style={[
-                                styles.saveButton,
-                                {
-                                    backgroundColor: !isButtonDisabled ? "#0084FF" : "#B5B5B5",
-                                    borderBottomColor: !isButtonDisabled ? '#0868cfff' : '#7a7878',
-                                },
-                            ]}
-                            onPress={handleSubmit}
-                            disabled={isButtonDisabled}
-                        >
-                            <Text style={styles.submitButtonText}>{t('send_request')}</Text>
-                        </TouchableOpacity>
+                        )}
                     </View>
-
-                    {showDestinationModal && (
-                        <SearchDestinationModal
-                            visible={showDestinationModal}
-                            destinations={destinations}
-                            onClose={() => setShowDestinationModal(false)}
-                            onSelect={(country) => {
-                                handleCountryChange(country.name, country);
-                                setShowDestinationModal(false); // 👈 close modal after selection
-                            }}
-                            isRequestDestination={true}
-                        />
-                    )}
-                </View>
-                </TouchableWithoutFeedback>
-            </KeyboardAvoidingView>
+                    </TouchableWithoutFeedback>
+                </KeyboardAvoidingView>
+            </TouchableWithoutFeedback>
         </Modal>
     );
 };

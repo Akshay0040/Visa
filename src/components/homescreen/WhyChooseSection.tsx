@@ -48,16 +48,16 @@ const InteractiveCard: React.FC<{ item: WhyChooseItem }> = ({ item }) => {
 function resolveIcon(path: string) {
   const map: Record<string, any> = {
     // Legacy paths
-    '../assets/tap.png': require('../../assets/tap.png'),
-    '../assets/hour_clock.png': require('../../assets/hour_clock.png'),
-    '../assets/mobile_app.png': require('../../assets/mobile_app.png'),
-    '../assets/clear_pricing.png': require('../../assets/clear_pricing.png'),
+    '../assets/tap.webp': require('../../assets/tap.png'),
+    '../assets/hour_clock.webp': require('../../assets/hour_clock.png'),
+    '../assets/mobile_app.webp': require('../../assets/mobile_app.png'),
+    '../assets/clear_pricing.webp': require('../../assets/clear_pricing.png'),
     // API icon names
-    'icon-visa-discovery.png': require('../../assets/tap.png'),
-    'icon-quick-trusted.png': require('../../assets/hour_clock.png'),
-    'icon-online-guided.png': require('../../assets/mobile_app.png'),
-    'icon-transparent-pricing.png': require('../../assets/clear_pricing.png'),
-    'icon-encryption.png': require('../../assets/clear_pricing.png'),
+    'icon-visa-discovery.webp': require('../../assets/tap.png'),
+    'icon-quick-trusted.webp': require('../../assets/hour_clock.png'),
+    'icon-online-guided.webp': require('../../assets/mobile_app.png'),
+    'icon-transparent-pricing.webp': require('../../assets/clear_pricing.png'),
+    'icon-encryption.webp': require('../../assets/clear_pricing.png'),
   };
   return map[path] ?? require('../../assets/tap.png');
 }

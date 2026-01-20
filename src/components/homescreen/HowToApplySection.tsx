@@ -32,17 +32,18 @@ const HowToApplySection: React.FC<Props> = ({ items }) => {
 };
 
 function resolveIcon(path: string) {
+  console.log("path", path);
   const map: Record<string, any> = {
     // Legacy paths
-    '../assets/favorite_location.png': require('../../assets/favorite_location.png'),
-    '../assets/bookmark.png': require('../../assets/bookmark.png'),
-    '../assets/pencil.png': require('../../assets/pencil.png'),
-    '../assets/option_done.png': require('../../assets/option_done.png'),
+    '../assets/favorite_location.webp': require('../../assets/favorite_location.png'),
+    '../assets/bookmark.webp': require('../../assets/bookmark.png'),
+    '../assets/pencil.webp': require('../../assets/pencil.png'),
+    '../assets/option_done.webp': require('../../assets/option_done.png'),
     // API icon names
-    'step1.png': require('../../assets/favorite_location.png'),
-    'step2.png': require('../../assets/bookmark.png'),
-    'step3.png': require('../../assets/pencil.png'),
-    'step4.png': require('../../assets/option_done.png'),
+    'step1.webp': require('../../assets/favorite_location.png'),
+    'step2.webp': require('../../assets/bookmark.png'),
+    'step3.webp': require('../../assets/pencil.png'),
+    'step4.webp': require('../../assets/option_done.png'),
   };
   return map[path] ?? require('../../assets/favorite_location.png');
 }

@@ -10,6 +10,7 @@ import {
   Dimensions,
   Image,
   I18nManager,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -101,355 +102,357 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
 
 
   return (
-    <Modal visible={isVisible} transparent={true} animationType="slide" >
-      <View style={styles.overlay}>
-        <View style={styles.modalContent}>
-          <Text style={styles.headerTitle}>{t('select_travel_date')}</Text>
-          {/* Header */}
-          <View style={styles.closeWrapper}>
-            <TouchableOpacity
-              style={styles.closeCircle}
-              onPress={onClose} // ✅ Add this
-            >
-              <Icon name="close" size={24} color="#000000" />
-            </TouchableOpacity>
-          </View>
-          <View style={styles.calendarView}>
-            <Calendar
-              key={calendarKey}
-              current={currentMonth}
-              style={{ height: 6 * 70 }}
-              minDate={new Date().toISOString().split('T')[0]}
-              onDayPress={(day) => setTempSelectedDate(day.dateString)}
-              renderHeader={(date) => {
-                const month = new Date(date.toString());
-                const monthIndex = month.getMonth();
-                const year = month.getFullYear();
-                
-                let monthDisplay = '';
-                if (currentLanguage === 'ar') {
-                  const arabicMonths = [
-                    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-                    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
-                  ];
-                  monthDisplay = `${arabicMonths[monthIndex]} ${year}`;
-                } else {
-                  monthDisplay = date.toString('MMMM  yyyy');
-                }
+    <Modal visible={isVisible} transparent={true} animationType="none" >
+      <TouchableWithoutFeedback onPress={onClose}>
+        <View style={styles.overlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.headerTitle}>{t('select_travel_date')}</Text>
+            {/* Header */}
+            <View style={styles.closeWrapper}>
+              <TouchableOpacity
+                style={styles.closeCircle}
+                onPress={onClose} // ✅ Add this
+              >
+                <Icon name="close" size={24} color="#000000" />
+              </TouchableOpacity>
+            </View>
+            <View style={styles.calendarView}>
+              <Calendar
+                key={calendarKey}
+                current={currentMonth}
+                style={{ height: 6 * 70 }}
+                minDate={new Date().toISOString().split('T')[0]}
+                onDayPress={(day) => setTempSelectedDate(day.dateString)}
+                renderHeader={(date) => {
+                  const month = new Date(date.toString());
+                  const monthIndex = month.getMonth();
+                  const year = month.getFullYear();
+                  
+                  let monthDisplay = '';
+                  if (currentLanguage === 'ar') {
+                    const arabicMonths = [
+                      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+                      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+                    ];
+                    monthDisplay = `${arabicMonths[monthIndex]} ${year}`;
+                  } else {
+                    monthDisplay = date.toString('MMMM  yyyy');
+                  }
 
-                return (
-                  <TouchableOpacity onPress={() => setShowMonthYearModal(true)}>
-                    <Text style={styles.headerTitle1}>
-                      {monthDisplay}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              }}
-
-              hideExtraDays={false}
-              showSixWeeks={true}
-              renderArrow={(direction) => {
-                const today = new Date();
-                const isCurrentMonth =
-                  today.getFullYear() === new Date(currentMonth).getFullYear() &&
-                  today.getMonth() === new Date(currentMonth).getMonth();
-
-                // In RTL: left arrow goes forward (next month), right arrow goes back (prev month)
-                // In LTR: left arrow goes back (prev month), right arrow goes forward (next month)
-                const effectiveDirection = isRTL 
-                  ? (direction === 'left' ? 'right' : 'left')
-                  : direction;
-
-                const arrowColor =
-                  effectiveDirection === 'left'
-                    ? isCurrentMonth
-                      ? 'gray' // 👈 gray if current month
-                      : 'black' // 👈 black if not current month
-                    : 'black';
-
-                return (
-                  <Image
-                    source={
-                      direction === 'left'
-                        ? require('../../assets/date_left_arrow.png')
-                        : require('../../assets/date_right_arrow.png')
-                    }
-                    style={{
-                      width: 30,
-                      height: 30,
-                      tintColor: arrowColor,
-                      transform: isRTL ? [{ scaleX: -1 }] : [], // Flip arrow horizontally in RTL
-                      marginLeft: direction === 'left' ? -15 : 0,
-                      marginRight: direction === 'right' ? -15 : 0,
-                    }}
-                  />
-                );
-              }}
-
-              // onPressArrowLeft={(subtractMonth) => {
-              //   const newMonth = new Date(currentMonth);
-              //   newMonth.setMonth(newMonth.getMonth() - 1);
-
-              //   const today = new Date();
-              //   today.setDate(1); // first day of this month
-
-              //   // Prevent going to past months
-              //   if (newMonth >= today) {
-              //     subtractMonth();
-              //     setCurrentMonth(newMonth.toISOString().slice(0, 10));
-              //   }
-              // }}
-              onPressArrowLeft={isRTL ? (subtractMonth) => {
-                // RTL: left arrow = next month (forward)
-                const newMonth = new Date(currentMonth);
-                newMonth.setMonth(newMonth.getMonth() + 1);
-                setCurrentMonth(newMonth.toISOString().slice(0, 10));
-                // Manually trigger calendar update by incrementing key
-                setCalendarKey((prev) => prev + 1);
-              } : (subtractMonth) => {
-                // LTR: left arrow = previous month (backward)
-                const newMonth = new Date(currentMonth);
-                newMonth.setMonth(newMonth.getMonth() - 1);
-
-                const minDate = new Date(); // today
-                minDate.setDate(1); // only compare months, not days
-
-                // Allow going back until current month (but not before)
-                if (
-                  newMonth.getFullYear() > minDate.getFullYear() ||
-                  (newMonth.getFullYear() === minDate.getFullYear() &&
-                    newMonth.getMonth() >= minDate.getMonth())
-                ) {
-                  subtractMonth();
-                  setCurrentMonth(newMonth.toISOString().slice(0, 10));
-                }
-              }}
-
-
-              onPressArrowRight={isRTL ? (addMonth) => {
-                // RTL: right arrow = previous month (backward)
-                const newMonth = new Date(currentMonth);
-                newMonth.setMonth(newMonth.getMonth() - 1);
-
-                const minDate = new Date(); // today
-                minDate.setDate(1); // only compare months, not days
-
-                // Allow going back until current month (but not before)
-                if (
-                  newMonth.getFullYear() > minDate.getFullYear() ||
-                  (newMonth.getFullYear() === minDate.getFullYear() &&
-                    newMonth.getMonth() >= minDate.getMonth())
-                ) {
-                  // Manually update state since we can't call subtractMonth here
-                  setCurrentMonth(newMonth.toISOString().slice(0, 10));
-                  setCalendarKey((prev) => prev + 1);
-                }
-              } : (addMonth) => {
-                // LTR: right arrow = next month (forward)
-                const newMonth = new Date(currentMonth);
-                newMonth.setMonth(newMonth.getMonth() + 1);
-                addMonth();
-                setCurrentMonth(newMonth.toISOString().slice(0, 10));
-              }}
-
-              // theme={{
-              //   textSectionTitleColor: '#424242',
-              //   todayTextColor: '#007AFF',
-              //   textDayFontFamily: Fonts.PoppinsRegular,
-              //   textMonthFontFamily: Fonts.PoppinsMedium,
-              //   textDayHeaderFontFamily: Fonts.PoppinsMedium,
-              //   monthTextColor: '#003669',
-              // }}
-
-              theme={{
-                textSectionTitleColor: '#424242', // weekday letters color
-                textSectionTitleDisabledColor: '#ccc',
-                todayTextColor: '#007AFF',
-                monthTextColor: '#003669',
-                textDayFontFamily: Fonts.PoppinsRegular,
-                textMonthFontFamily: Fonts.PoppinsMedium,
-                textDayHeaderFontFamily: Fonts.PoppinsMedium,
-                arrowColor: '#003669',
-                'stylesheet.calendar.header': {
-                  week: {
-                    marginTop: 0,
-                    flexDirection: 'row',
-                    justifyContent: 'space-around',
-                    backgroundColor: '#F5F7FA', // background color for header row
-                    paddingVertical: 8,
-                    borderRadius: 6,
-                  },
-                  dayHeader: {
-                    flex: 1,                // make each weekday take equal space
-                    textAlign: 'center',    // center the text horizontally
-                    color: '#424242',          // text color
-                    fontFamily: Fonts.PoppinsMedium,
-                  },
-                },
-              }}
-              // dayComponent={({ date, state }) => {
-              //   if (!date) return null;
-              //   const isSelected = tempSelectedDate === date.dateString;
-              //   const isToday =
-              //     new Date().toISOString().split('T')[0] === date.dateString;
-              //   let textColor = '#000'; // default color
-              //   if (isToday) {
-              //     textColor = '#0087FA'; // ✅ White text
-              //   }
-              //   if (isSelected) {
-              //     textColor = 'white';
-              //   } else if (state === 'disabled') {
-              //     textColor = '#d9d9d9';
-              //   }
-              //   return (
-              //     <TouchableOpacity
-              //       disabled={state === 'disabled'}
-              //       style={{
-              //         alignItems: 'center',
-              //         justifyContent: 'center',
-              //         margin: 2,
-              //       }}
-              //       onPress={() => setTempSelectedDate(date.dateString)}
-              //     >
-              //       <View
-              //         style={{
-              //           width: 36,
-              //           height: 36,
-              //           backgroundColor: isSelected ? '#007AFF' : 'transparent',
-              //           justifyContent: 'center',
-              //           alignItems: 'center',
-              //           borderRadius: 4, // square highlight
-              //         }}
-              //       >
-
-
-              //         <Text
-              //           style={{
-              //             color: textColor,
-              //             fontFamily: Fonts.PoppinsRegular,
-              //           }}
-              //         >
-              //           {date.day}
-              //         </Text>
-
-              //       </View>
-
-              //       {/* small dot for today */}
-              //       {isToday && !isSelected && (
-              //         <View
-              //           style={{
-              //             width: 5,
-              //             height: 5,
-              //             borderRadius: 2.5,
-              //             backgroundColor: '#007AFF',
-              //             marginTop: -5,
-              //           }}
-              //         />
-              //       )}
-              //     </TouchableOpacity>
-              //   );
-              // }}
-              dayComponent={({ date }) => {
-                if (!date) return null;
-
-                const isSelected = tempSelectedDate === date.dateString;
-                const todayStr = new Date().toISOString().split("T")[0];
-                const isToday = todayStr === date.dateString;
-
-                const today = new Date(todayStr);
-                const current = new Date(date.dateString);
-
-                const isPast = current < today;
-
-                // ✅ Check if this day belongs to a different month
-                const isInCurrentMonth =
-                  new Date(currentMonth).getMonth() === current.getMonth();
-
-                // ✅ default color logic
-                let textColor = "#000";
-                if (!isInCurrentMonth) textColor = "#d9d9d9"; // next or prev month dates gray
-                if (isToday) textColor = "#0087FA";
-                if (isSelected) textColor = "white";
-                if (isPast) textColor = "#d9d9d9";
-
-                return (
-                  <TouchableOpacity
-                    disabled={isPast}
-                    onPress={() => {
-                      setTempSelectedDate(date.dateString);
-
-                      // ✅ if selected date belongs to next month, jump to next month
-                      if (!isInCurrentMonth && current > today) {
-                        const jumpMonth = `${current.getFullYear()}-${String(
-                          current.getMonth() + 1
-                        ).padStart(2, "0")}-01`;
-
-                        setCurrentMonth(jumpMonth);
-                        setCalendarKey((prev) => prev + 1);
-                      }
-                    }}
-                    style={{ alignItems: "center", justifyContent: "center", margin: 2 }}
-                  >
-                    <View
-                      style={{
-                        width: 36,
-                        height: 36,
-                        backgroundColor: isSelected ? "#007AFF" : "transparent",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        borderRadius: 4,
-                      }}
-                    >
-                      <Text style={{ color: textColor, fontFamily: Fonts.PoppinsRegular }}>
-                        {date.day}
+                  return (
+                    <TouchableOpacity onPress={() => setShowMonthYearModal(true)}>
+                      <Text style={styles.headerTitle1}>
+                        {monthDisplay}
                       </Text>
-                    </View>
+                    </TouchableOpacity>
+                  );
+                }}
 
-                    {isToday && !isSelected && (
+                hideExtraDays={false}
+                showSixWeeks={true}
+                renderArrow={(direction) => {
+                  const today = new Date();
+                  const isCurrentMonth =
+                    today.getFullYear() === new Date(currentMonth).getFullYear() &&
+                    today.getMonth() === new Date(currentMonth).getMonth();
+
+                  // In RTL: left arrow goes forward (next month), right arrow goes back (prev month)
+                  // In LTR: left arrow goes back (prev month), right arrow goes forward (next month)
+                  const effectiveDirection = isRTL 
+                    ? (direction === 'left' ? 'right' : 'left')
+                    : direction;
+
+                  const arrowColor =
+                    effectiveDirection === 'left'
+                      ? isCurrentMonth
+                        ? 'gray' // 👈 gray if current month
+                        : 'black' // 👈 black if not current month
+                      : 'black';
+
+                  return (
+                    <Image
+                      source={
+                        direction === 'left'
+                          ? require('../../assets/date_left_arrow.png')
+                          : require('../../assets/date_right_arrow.png')
+                      }
+                      style={{
+                        width: 30,
+                        height: 30,
+                        tintColor: arrowColor,
+                        transform: isRTL ? [{ scaleX: -1 }] : [], // Flip arrow horizontally in RTL
+                        marginLeft: direction === 'left' ? -15 : 0,
+                        marginRight: direction === 'right' ? -15 : 0,
+                      }}
+                    />
+                  );
+                }}
+
+                // onPressArrowLeft={(subtractMonth) => {
+                //   const newMonth = new Date(currentMonth);
+                //   newMonth.setMonth(newMonth.getMonth() - 1);
+
+                //   const today = new Date();
+                //   today.setDate(1); // first day of this month
+
+                //   // Prevent going to past months
+                //   if (newMonth >= today) {
+                //     subtractMonth();
+                //     setCurrentMonth(newMonth.toISOString().slice(0, 10));
+                //   }
+                // }}
+                onPressArrowLeft={isRTL ? (subtractMonth) => {
+                  // RTL: left arrow = next month (forward)
+                  const newMonth = new Date(currentMonth);
+                  newMonth.setMonth(newMonth.getMonth() + 1);
+                  setCurrentMonth(newMonth.toISOString().slice(0, 10));
+                  // Manually trigger calendar update by incrementing key
+                  setCalendarKey((prev) => prev + 1);
+                } : (subtractMonth) => {
+                  // LTR: left arrow = previous month (backward)
+                  const newMonth = new Date(currentMonth);
+                  newMonth.setMonth(newMonth.getMonth() - 1);
+
+                  const minDate = new Date(); // today
+                  minDate.setDate(1); // only compare months, not days
+
+                  // Allow going back until current month (but not before)
+                  if (
+                    newMonth.getFullYear() > minDate.getFullYear() ||
+                    (newMonth.getFullYear() === minDate.getFullYear() &&
+                      newMonth.getMonth() >= minDate.getMonth())
+                  ) {
+                    subtractMonth();
+                    setCurrentMonth(newMonth.toISOString().slice(0, 10));
+                  }
+                }}
+
+
+                onPressArrowRight={isRTL ? (addMonth) => {
+                  // RTL: right arrow = previous month (backward)
+                  const newMonth = new Date(currentMonth);
+                  newMonth.setMonth(newMonth.getMonth() - 1);
+
+                  const minDate = new Date(); // today
+                  minDate.setDate(1); // only compare months, not days
+
+                  // Allow going back until current month (but not before)
+                  if (
+                    newMonth.getFullYear() > minDate.getFullYear() ||
+                    (newMonth.getFullYear() === minDate.getFullYear() &&
+                      newMonth.getMonth() >= minDate.getMonth())
+                  ) {
+                    // Manually update state since we can't call subtractMonth here
+                    setCurrentMonth(newMonth.toISOString().slice(0, 10));
+                    setCalendarKey((prev) => prev + 1);
+                  }
+                } : (addMonth) => {
+                  // LTR: right arrow = next month (forward)
+                  const newMonth = new Date(currentMonth);
+                  newMonth.setMonth(newMonth.getMonth() + 1);
+                  addMonth();
+                  setCurrentMonth(newMonth.toISOString().slice(0, 10));
+                }}
+
+                // theme={{
+                //   textSectionTitleColor: '#424242',
+                //   todayTextColor: '#007AFF',
+                //   textDayFontFamily: Fonts.PoppinsRegular,
+                //   textMonthFontFamily: Fonts.PoppinsMedium,
+                //   textDayHeaderFontFamily: Fonts.PoppinsMedium,
+                //   monthTextColor: '#003669',
+                // }}
+
+                theme={{
+                  textSectionTitleColor: '#424242', // weekday letters color
+                  textSectionTitleDisabledColor: '#ccc',
+                  todayTextColor: '#007AFF',
+                  monthTextColor: '#003669',
+                  textDayFontFamily: Fonts.PoppinsRegular,
+                  textMonthFontFamily: Fonts.PoppinsMedium,
+                  textDayHeaderFontFamily: Fonts.PoppinsMedium,
+                  arrowColor: '#003669',
+                  'stylesheet.calendar.header': {
+                    week: {
+                      marginTop: 0,
+                      flexDirection: 'row',
+                      justifyContent: 'space-around',
+                      backgroundColor: '#F5F7FA', // background color for header row
+                      paddingVertical: 8,
+                      borderRadius: 6,
+                    },
+                    dayHeader: {
+                      flex: 1,                // make each weekday take equal space
+                      textAlign: 'center',    // center the text horizontally
+                      color: '#424242',          // text color
+                      fontFamily: Fonts.PoppinsMedium,
+                    },
+                  },
+                }}
+                // dayComponent={({ date, state }) => {
+                //   if (!date) return null;
+                //   const isSelected = tempSelectedDate === date.dateString;
+                //   const isToday =
+                //     new Date().toISOString().split('T')[0] === date.dateString;
+                //   let textColor = '#000'; // default color
+                //   if (isToday) {
+                //     textColor = '#0087FA'; // ✅ White text
+                //   }
+                //   if (isSelected) {
+                //     textColor = 'white';
+                //   } else if (state === 'disabled') {
+                //     textColor = '#d9d9d9';
+                //   }
+                //   return (
+                //     <TouchableOpacity
+                //       disabled={state === 'disabled'}
+                //       style={{
+                //         alignItems: 'center',
+                //         justifyContent: 'center',
+                //         margin: 2,
+                //       }}
+                //       onPress={() => setTempSelectedDate(date.dateString)}
+                //     >
+                //       <View
+                //         style={{
+                //           width: 36,
+                //           height: 36,
+                //           backgroundColor: isSelected ? '#007AFF' : 'transparent',
+                //           justifyContent: 'center',
+                //           alignItems: 'center',
+                //           borderRadius: 4, // square highlight
+                //         }}
+                //       >
+
+
+                //         <Text
+                //           style={{
+                //             color: textColor,
+                //             fontFamily: Fonts.PoppinsRegular,
+                //           }}
+                //         >
+                //           {date.day}
+                //         </Text>
+
+                //       </View>
+
+                //       {/* small dot for today */}
+                //       {isToday && !isSelected && (
+                //         <View
+                //           style={{
+                //             width: 5,
+                //             height: 5,
+                //             borderRadius: 2.5,
+                //             backgroundColor: '#007AFF',
+                //             marginTop: -5,
+                //           }}
+                //         />
+                //       )}
+                //     </TouchableOpacity>
+                //   );
+                // }}
+                dayComponent={({ date }) => {
+                  if (!date) return null;
+
+                  const isSelected = tempSelectedDate === date.dateString;
+                  const todayStr = new Date().toISOString().split("T")[0];
+                  const isToday = todayStr === date.dateString;
+
+                  const today = new Date(todayStr);
+                  const current = new Date(date.dateString);
+
+                  const isPast = current < today;
+
+                  // ✅ Check if this day belongs to a different month
+                  const isInCurrentMonth =
+                    new Date(currentMonth).getMonth() === current.getMonth();
+
+                  // ✅ default color logic
+                  let textColor = "#000";
+                  if (!isInCurrentMonth) textColor = "#d9d9d9"; // next or prev month dates gray
+                  if (isToday) textColor = "#0087FA";
+                  if (isSelected) textColor = "white";
+                  if (isPast) textColor = "#d9d9d9";
+
+                  return (
+                    <TouchableOpacity
+                      disabled={isPast}
+                      onPress={() => {
+                        setTempSelectedDate(date.dateString);
+
+                        // ✅ if selected date belongs to next month, jump to next month
+                        if (!isInCurrentMonth && current > today) {
+                          const jumpMonth = `${current.getFullYear()}-${String(
+                            current.getMonth() + 1
+                          ).padStart(2, "0")}-01`;
+
+                          setCurrentMonth(jumpMonth);
+                          setCalendarKey((prev) => prev + 1);
+                        }
+                      }}
+                      style={{ alignItems: "center", justifyContent: "center", margin: 2 }}
+                    >
                       <View
                         style={{
-                          width: 5,
-                          height: 5,
-                          borderRadius: 2.5,
-                          backgroundColor: "#007AFF",
-                          marginTop: -5,
+                          width: 36,
+                          height: 36,
+                          backgroundColor: isSelected ? "#007AFF" : "transparent",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          borderRadius: 4,
                         }}
-                      />
-                    )}
-                  </TouchableOpacity>
-                );
+                      >
+                        <Text style={{ color: textColor, fontFamily: Fonts.PoppinsRegular }}>
+                          {date.day}
+                        </Text>
+                      </View>
+
+                      {isToday && !isSelected && (
+                        <View
+                          style={{
+                            width: 5,
+                            height: 5,
+                            borderRadius: 2.5,
+                            backgroundColor: "#007AFF",
+                            marginTop: -5,
+                          }}
+                        />
+                      )}
+                    </TouchableOpacity>
+                  );
+                }}
+
+
+              />
+
+            </View>
+
+
+
+            {/* Confirm Button */}
+            <TouchableOpacity
+              style={[
+                styles.confirmButton,
+                {
+                  backgroundColor: tempSelectedDate ? "#0080FF" : "#BDBFC1",
+                  borderColor: tempSelectedDate ? "#0868cf" : "#7e7e7e",
+                },
+              ]}
+              onPress={() => {
+                if (tempSelectedDate) {
+                  setSelectedDate(tempSelectedDate); // ✅ update actual selected date
+                  onConfirm(tempSelectedDate); // ✅ send to parent
+                }
               }}
+              disabled={!tempSelectedDate}
 
-
-            />
+            >
+              <Text style={styles.confirmButtonText}>{t('continue')}</Text>
+            </TouchableOpacity>
 
           </View>
-
-
-
-          {/* Confirm Button */}
-          <TouchableOpacity
-            style={[
-              styles.confirmButton,
-              {
-                backgroundColor: tempSelectedDate ? "#0080FF" : "#BDBFC1",
-                borderColor: tempSelectedDate ? "#0868cf" : "#7e7e7e",
-              },
-            ]}
-            onPress={() => {
-              if (tempSelectedDate) {
-                setSelectedDate(tempSelectedDate); // ✅ update actual selected date
-                onConfirm(tempSelectedDate); // ✅ send to parent
-              }
-            }}
-            disabled={!tempSelectedDate}
-
-          >
-            <Text style={styles.confirmButtonText}>{t('continue')}</Text>
-          </TouchableOpacity>
-
         </View>
-      </View>
+      </TouchableWithoutFeedback>
       <MonthYearPickerModal
         isVisible={showMonthYearModal}
         initialMonth={new Date(currentMonth).getMonth()}

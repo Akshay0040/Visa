@@ -135,7 +135,7 @@ const NationalityWidget: React.FC = () => {
       }
 
       const result: any = await ApiService.request(
-        `v1/visa/countries/destinations?entityId=${ENTITY_ID}&continent=${apiContinentName}&isoCode2=${isoCode}`,
+        `v1/visa/countries/destinations?continent=${apiContinentName}&isoCode2=${isoCode}`,
         '',
         'GET',
       );
