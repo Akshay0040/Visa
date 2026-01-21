@@ -24,6 +24,7 @@ import NationalityResidencyModal from "../components/homescreen/NationalityResid
 import type { Country } from "../common/CountrySelectorModal";
 import { getUserData } from "../utils/onBoardStorage";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 interface VisaMode {
     code: string;
@@ -87,7 +88,7 @@ const VisaModeScreen = () => {
                 // );
                 setVisaModeValue([]);
                 const result: any = await ApiService.request(
-                    `v1/visa/sku/selectbymode?visaMode=${selectedTab.toUpperCase()}&entityId=${ENTITY_ID}`,
+                    `v1/visa/sku/selectbymode?visaMode=${selectedTab.toUpperCase()}`,
                     {},
                     "GET"
                 );
@@ -208,7 +209,7 @@ const VisaModeScreen = () => {
     };
 
     return (
-        <View style={styles.container}>
+        <SafeAreaView style={styles.container}>
             {/* ==== Nationality & Residency Modal ==== */}
             <NationalityResidencyModal
                 visible={natResModalVisible}
@@ -282,8 +283,7 @@ const VisaModeScreen = () => {
                     </View>
                 )}
             </ScrollView>
-
-        </View>
+        </SafeAreaView>
     );
 };
 
@@ -293,7 +293,6 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: "#FFFFFF",
-        paddingTop: ScaleFont(25)
     },
     headerContainer: {
         flexDirection: "row",
