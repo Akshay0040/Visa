@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -19,6 +19,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import { useLocalizedUserData } from '../../hooks/useLocalizedUserData';
+import FastImage from 'react-native-fast-image';
 
 interface DestinationItem {
   id: string;
@@ -41,26 +42,27 @@ const chunkArray = (arr: DestinationItem[], size: number) => {
 const TopDestinationCard = ({
   dest,
   onPress,
+  imageLoaded,
 }: {
   dest: DestinationItem;
   onPress?: () => void;
+  imageLoaded?: boolean;
 }) => {
-  const [imgLoaded, setImgLoaded] = React.useState(false);
   const { t } = useTranslation();
+
   return (
     <TouchableOpacity key={dest.id} style={styles.card} activeOpacity={0.8} onPress={onPress}>
-      {!imgLoaded && <TopDestinationCardSkeleton />}
+      {!imageLoaded && <TopDestinationCardSkeleton />}
 
-      <Image
+      <FastImage
         source={{ uri: dest.image }}
         style={[
           styles.image,
           {
-            position: imgLoaded ? 'relative' : 'absolute',
-            opacity: imgLoaded ? 1 : 0,
+            position: imageLoaded ? 'relative' : 'absolute',
+            opacity: imageLoaded ? 1 : 0,
           },
         ]}
-        onLoad={() => setImgLoaded(true)}
       />
 
       {dest.visaType && (
@@ -106,22 +108,73 @@ const TopDestinations = () => {
   const { t } = useTranslation();
   const [destinations, setDestinations] = useState<DestinationItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [imagesLoaded, setImagesLoaded] = useState<boolean>(false);
+  const isLoadingImagesRef = useRef<boolean>(false);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { nationality, residency } = useLocalizedUserData();
 
   useEffect(() => {
-    // 1️⃣ Show static fallback
-    // setDestinations(destinations1);
-    setLoading(false);
-
-    // 2️⃣ Fetch API and replace
+    // Fetch API data
     fetchTopDestinations();
   }, []);
+
+  // Preload all images when destinations change
+  useEffect(() => {
+    // Prevent multiple simultaneous loads
+    if (isLoadingImagesRef.current) return;
+    
+    if (destinations.length > 0 && !imagesLoaded) {
+      isLoadingImagesRef.current = true;
+      
+      // Filter out invalid image URLs
+      const validDestinations = destinations.filter(dest => dest.image && dest.image.trim() !== '');
+      
+      if (validDestinations.length === 0) {
+        // No valid images, show UI immediately
+        setImagesLoaded(true);
+        isLoadingImagesRef.current = false;
+        return;
+      }
+      
+      // Use Image.prefetch for all images - more reliable than hidden components
+      const loadPromises = validDestinations.map(dest => {
+        const imageUri = dest.image;
+        return Image.prefetch(imageUri)
+          .then(() => {
+            return imageUri;
+          })
+          .catch(() => {
+            // Still count as loaded to prevent infinite skeleton
+            return imageUri;
+          });
+      });
+      
+      // Wait for all images to load
+      Promise.all(loadPromises)
+        .then(() => {
+          setImagesLoaded(true);
+          isLoadingImagesRef.current = false;
+        })
+        .catch(() => {
+          // Show UI anyway if there's an error
+          setImagesLoaded(true);
+          isLoadingImagesRef.current = false;
+        });
+      
+      // Also preload with FastImage for caching (non-blocking)
+      const imageUris = validDestinations.map(dest => ({ uri: dest.image }));
+      FastImage.preload(imageUris);
+    } else if (destinations.length === 0) {
+      // If no destinations, allow UI to render
+      setImagesLoaded(true);
+    }
+  }, [destinations]);
 
   const fetchTopDestinations = async () => {
     try {
       setLoading(true);
+      
       const topdestinations: any = await ApiService.request(
         `v1/visa/destination/topdestinations?count=10`,
         '',
@@ -149,9 +202,17 @@ const TopDestinations = () => {
             }`,
           }),
         );
+        // Reset images loaded state only when new destinations are set
+        setImagesLoaded(false);
+        isLoadingImagesRef.current = false;
         setDestinations(apiMapped);
+      } else {
+        setDestinations([]);
+        setImagesLoaded(true);
       }
     } catch (err) {
+      setDestinations([]);
+      setImagesLoaded(true);
     } finally {
       setLoading(false);
     }
@@ -182,6 +243,7 @@ const TopDestinations = () => {
           key={dest.id}
           dest={dest}
           onPress={() => handleCardPress(dest)}
+          imageLoaded={imagesLoaded}
         />
       ))}
     </View>
@@ -189,7 +251,7 @@ const TopDestinations = () => {
 
   return (
     <View style={styles.container}>
-      {loading ? (
+      {loading || !imagesLoaded ? (
         <TopDestinationsSkeleton />
       ) : (
         <View>

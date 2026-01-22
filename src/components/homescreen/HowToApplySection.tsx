@@ -32,7 +32,6 @@ const HowToApplySection: React.FC<Props> = ({ items }) => {
 };
 
 function resolveIcon(path: string) {
-  console.log("path", path);
   const map: Record<string, any> = {
     // Legacy paths
     '../assets/favorite_location.webp': require('../../assets/favorite_location.png'),
