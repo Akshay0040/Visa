@@ -539,6 +539,13 @@ const VisaSelectionModal: React.FC<Props> = ({
     setShowInfo(showInfo === categoryId ? null : categoryId);
   };
 
+  const handleDismissTooltip = () => {
+    if (showInfo !== null) {
+      setShowInfo(null);
+    }
+    return false;
+  };
+
   const handleContinue = () => {
     onVisaUpdate(previewVisa);
     onClose();
@@ -688,7 +695,10 @@ const VisaSelectionModal: React.FC<Props> = ({
       animationType="none"
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.modalOverlay}>
+      <SafeAreaView
+        style={styles.modalOverlay}
+        onStartShouldSetResponderCapture={handleDismissTooltip}
+      >
         <TouchableOpacity style={styles.closeButton} onPress={onClose}>
           <Icon name="close" size={24} color="#000000" />
         </TouchableOpacity>
