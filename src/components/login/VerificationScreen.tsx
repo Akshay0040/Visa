@@ -24,6 +24,7 @@ import { countryCodes } from 'react-native-country-codes-picker';
 import { getVerifiedRegistration } from '../../utils/registrationStorage';
 import { parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
 import { getUserData } from '../../utils/onBoardStorage';
+import { Images } from '../../assets/images';
 
 
 const { width: vWidth, height: vHeight } = Dimensions.get('window');
@@ -49,7 +50,7 @@ const VerificationHeader: React.FC<VerificationHeaderProps> = ({ onBack }) => {
       <TouchableOpacity style={vStyles.backButton} onPress={handleBack}>
         {/* <Text style={vStyles.backArrow}>←</Text> */}
         <Image
-          source={require("../../assets/back_arrow_black.png")}
+          source={Images.backArrowBlackIcon}
           // style={vStyles.backarrowImage}
           style={[vStyles.backarrowImage, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
           resizeMode="contain"

@@ -20,6 +20,7 @@ import {
   type ApplicationStatus,
 } from '../components/accountscreen/ApplicationCard';
 import ApplicationProgressScreenSkeleton from '../components/skeletons/ApplicationProgressScreenSkeleton';
+import { Images } from '../assets/images';
 
 type NavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -992,9 +993,9 @@ const ApplicationProgressScreen = () => {
           // Get icon based on step status
           let iconSource = null;
           if (isCompleted) {
-            iconSource = require('../assets/application_check.png');
+            iconSource = Images.applicationCheckIcon;
           } else if (isCurrent && details.status === 'processing') {
-            iconSource = require('../assets/application_clock.png');
+            iconSource = Images.applicationClockIcon;
           } else if (isIssue) {
             if (details.status === 'visa_rejected') {
               iconSource = require('../assets/cancel.png');
@@ -1115,7 +1116,7 @@ const ApplicationProgressScreen = () => {
                       style={[
                         styles.timelineIcon,
                         iconSource !==
-                          require('../assets/application_check.png') &&
+                          Images.applicationCheck &&
                           styles.timelineIconLarge,
                       ]}
                       resizeMode="contain"
@@ -1795,7 +1796,7 @@ const ApplicationProgressScreen = () => {
           onPress={() => navigation.goBack()}
         >
           <Image
-            source={require('../assets/arrow_left.png')}
+            source={Images.arrowLeftIcon}
             style={styles.backIcon}
           />
         </TouchableOpacity>

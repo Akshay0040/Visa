@@ -1341,6 +1341,7 @@ import { Fonts } from '../common/Fonts';
 import { ScaleFont } from '../common/ScaleFonts';
 import ApiService, { ENTITY_ID } from '../services/ApiService';
 import CompareVisaSkeleton from '../components/skeletons/CompareVisaSkeleton';
+import { Images } from '../assets/images';
 
 
 // Types
@@ -2043,7 +2044,7 @@ const CompareVisaScreen = () => {
           onPress={() => navigation.goBack()}
           style={styles.iconButton}>
           <Image
-            source={require('../assets/back_arrow_black.png')}
+            source={Images.backArrowBlackIcon}
             style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
           />
         </TouchableOpacity>

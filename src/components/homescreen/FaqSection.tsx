@@ -12,6 +12,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import type { FaqItem } from '../../services/visaInfoService';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Images } from '../../assets/images';
 
 
 type Props = { items: FaqItem[] };
@@ -76,31 +77,13 @@ const FaqItem: React.FC<{
           ]}
         >
           <Image
-            source={require('../../assets/FAQDropdownIcon.png')}
+            source={Images.faqDropdownIcon}
             style={styles.downArrowIcon}
           />
         </Animated.View>
       </TouchableOpacity>
 
-      {/* Fade Animated container */}
-      {/* <Animated.View
-        style={[
-          styles.animatedContainer,
-          {
-            opacity: opacityAnim,
-            transform: [
-              {
-                translateY: opacityAnim.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [-5, 0], // small slide with fade
-                }),
-              },
-            ],
-          },
-        ]}
-      > */}
         {isOpen && <Text style={styles.answer}>{item.answer}</Text>}
-      {/* </Animated.View> */}
 
       <View style={styles.bottomBorder} />
     </View>

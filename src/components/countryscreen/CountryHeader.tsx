@@ -580,6 +580,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigations/AppNavigator';
 import { useTranslation } from 'react-i18next';
 import CommonToast from '../../common/CommonToast';
+import { Images } from '../../assets/images';
 
 interface SubHeaderBarProps {
   countryName: string;
@@ -617,7 +618,7 @@ const CountryHeaderBar: React.FC<SubHeaderBarProps> = ({
       <View style={styles.leftContainer}>
         <TouchableOpacity onPress={onBack} style={styles.iconButton}>
           <Image
-            source={require('../../assets/back_arrow_black.png')}
+            source={Images.backArrowBlackIcon}
             style={[
               styles.backIcon,
               I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
@@ -678,7 +679,6 @@ const CountryHeader: React.FC<CountryHeaderProps> = ({
 
   const headerFadeAnim = useRef(new Animated.Value(showSubHeaderTitle ? 1 : 0)).current;
   const headerTranslateAnim = useRef(new Animated.Value(showSubHeaderTitle ? 0 : -10)).current;
-    console.log("####headerTranslateAnim", headerTranslateAnim)
 
   const handleToastHide = () => {
     setToastVisible(false);
@@ -744,31 +744,6 @@ const CountryHeader: React.FC<CountryHeaderProps> = ({
 
   return (
     <View style={styles.headerContainer}>
-      {/* Animated Sub-Header Bar */}
-      {/* {showSubHeaderTitle && showHeaderBar && (
-        <Animated.View
-          pointerEvents="auto"
-          style={[
-            styles.subHeaderWrapper,
-            {
-              opacity: headerFadeAnim.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0, 1],
-                extrapolate: 'clamp',
-              }),
-              transform: [{ translateY: headerTranslateAnim }],
-            },
-          ]}
-        >
-          <CountryHeaderBar
-            countryName={countryName}
-            isFavorite={isFavorite}
-            onBack={handleBackPress}
-            onLike={handleFavoritePress}
-            onShare={handleSharePress}
-          />
-        </Animated.View>
-      )} */}
 
       {/* Main Header Image Section - Only show when sub-header is NOT visible */}
       {!showSubHeaderTitle && (
@@ -792,7 +767,7 @@ const CountryHeader: React.FC<CountryHeaderProps> = ({
             <View style={styles.leftGroup}>
               <TouchableOpacity onPress={handleBackPress}>
                 <Image
-                  source={require('../../assets/arrow_left_white.png')}
+                  source={Images.arrowLeftWhiteIcon}
                   style={[
                     styles.arrowLeftIcon,
                     I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
@@ -913,7 +888,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: ScaleFont(20),
     paddingVertical: ScaleFont(10),
-    // marginTop: Platform.OS === 'ios' ? 40 : 0,
     backgroundColor: '#ffffff',
     borderBottomWidth: 1,
     borderBottomColor: '#E5E5E5',

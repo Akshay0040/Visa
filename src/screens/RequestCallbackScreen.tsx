@@ -19,6 +19,7 @@ import { countryCodes } from 'react-native-country-codes-picker';
 import { getUserData } from '../utils/onBoardStorage';
 import CommonToast from '../common/CommonToast';
 import ApiService from '../services/ApiService';
+import { Images } from '../assets/images';
 
 type RequestCallbackScreenRouteProp = RouteProp<
   RootStackParamList,
@@ -318,7 +319,7 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
           style={styles.backBtn}
         >
           <Image
-            source={require('../assets/arrow_left.png')}
+            source={Images.arrowLeftIcon}
             style={[
               styles.icon,
               I18nManager.isRTL && { transform: [{ scaleX: -1 }] },

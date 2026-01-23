@@ -21,6 +21,7 @@ import ApplicationCard, {
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { RootStackParamList } from '../../navigations/AppNavigator';
+import { Images } from '../../assets/images';
 
 export const getHistoryHeaderPaddingTop = (
   platformOS: typeof Platform.OS = Platform.OS,
@@ -149,7 +150,7 @@ const History = () => {
         >
           <Image
             testID="language-back-icon"
-            source={require('../../assets/arrow_left.png')}
+            source={Images.arrowLeftIcon}
             style={[
               styles.icon,
               I18nManager.isRTL && { transform: [{ scaleX: -1 }] },

@@ -23,6 +23,7 @@ import {
 import RequestDestinationModal from "./RequestDestinationModal";
 import CustomToast from "../../common/CommonToast";
 import { useTranslation } from "react-i18next";
+import { Images } from "../../assets/images";
 
 export type Destination = {
     popularCities: never[];
@@ -152,7 +153,7 @@ const SearchDestinationModal: React.FC<Props> = ({
                     <Text style={styles.optionText}>{displayName}</Text>
                 </View>
                 <Image
-                    source={require("../../assets/arrow_top_right_icon.png")}
+                    source={Images.arrowTopRightIcon}
                     style={[styles.arrowTopRightIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
                     resizeMode="contain"
                 />

@@ -17,6 +17,7 @@ import DestinationGrid from '../searchResultsScreen/DestinationGrid';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import WishlistSkeleton from '../skeletons/WishlistSkeleton';
+import { Images } from '../../assets/images';
 
 const mockWishlist = [
   {
@@ -136,7 +137,7 @@ const Wishlist = (props: WishlistProps) => {
         >
           <Image
             testID="wishlist-back-icon"
-            source={require('../../assets/arrow_left.png')}
+            source={Images.arrowLeftIcon}
             style={[
               styles.icon,
               I18nManager.isRTL && { transform: [{ scaleX: -1 }] },

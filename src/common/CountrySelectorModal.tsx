@@ -17,6 +17,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
 import { useTranslation } from 'react-i18next';
+import { Images } from '../assets/images';
 
 export type Country = {
   id?: string;
@@ -114,7 +115,7 @@ const CountrySelectorModal: React.FC<Props> = ({
             <View style={styles.header}>
               <TouchableOpacity onPress={handleClose}>
                 <Image
-                  source={require('../assets/arrow_left.png')}
+                  source={Images.arrowLeftIcon}
                   style={[styles.arrowIcon,
     I18nManager.isRTL && { transform: [{ scaleX: -1 }]}]}
                   resizeMode="contain"
@@ -181,7 +182,7 @@ const CountrySelectorModal: React.FC<Props> = ({
                       </Text>
                     </View>
                     <Image
-                      source={require('../assets/arrow_top_right_icon.png')}
+                      source={Images.arrowTopRightIcon}
                       style={[
                         styles.arrowTopRightIcon,
                         I18nManager.isRTL && { transform: [{ scaleX: -1 }] },

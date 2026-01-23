@@ -17,6 +17,7 @@ import ApiService, { ENTITY_ID } from "../../services/ApiService";
 import DestinationGrid from "../searchResultsScreen/DestinationGrid";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
+import { Images } from "../../assets/images";
 
 const NationalityFullView = () => {
     const navigation = useNavigation();
@@ -94,7 +95,7 @@ const NationalityFullView = () => {
             <View style={styles.headerContainer}>
                 <TouchableOpacity onPress={() => navigation.goBack()}>
                     <Image
-                        source={require("../../assets/back_arrow_black.png")}
+                        source={Images.backArrowBlackIcon}
                         // style={styles.backIcon}
                         style={[styles.backIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
                     />

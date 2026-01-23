@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import { countryCodes } from 'react-native-country-codes-picker';
 import { getUserData } from '../../utils/onBoardStorage';
+import { Images } from '../../assets/images';
 
 type LoginDetailsRouteProp = RouteProp<RootStackParamList, 'LoginDetails'>;
 type LoginDetailsNavigationProp = NativeStackNavigationProp<RootStackParamList, 'LoginDetails'>;
@@ -287,7 +288,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
         <View style={styles.header}>
           <TouchableOpacity onPress={handleBack} style={styles.backButton}>
             <Image
-              source={require("../../assets/back_arrow_black.png")}
+              source={Images.backArrowBlackIcon}
               // style={styles.backarrowImage}
               style={[styles.backarrowImage, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
               resizeMode="contain"

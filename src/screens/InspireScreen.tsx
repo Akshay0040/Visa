@@ -32,6 +32,7 @@ import type { RouteProp } from '@react-navigation/native';
 import { KeyboardAvoidingView, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Images } from '../assets/images';
 
 const { width } = Dimensions.get('window');
 
