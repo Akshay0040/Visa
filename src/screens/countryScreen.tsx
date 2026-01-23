@@ -11,6 +11,7 @@ import {
   Platform,
   Image,
   I18nManager,
+  Share,
 } from 'react-native';
 import CountryHeader from '../components/countryscreen/CountryHeader';
 import VisaInfoCard from '../components/countryscreen/VisaInfoCard';
@@ -33,6 +34,8 @@ import FaqSectionCountry from '../components/countryscreen/FaqSectionCountry';
 import VisaInfoCardSkeleton from '../components/skeletons/VisaInfoCardSkeleton';
 import CountryHeaderSkeleton from '../components/skeletons/CountryHeaderSkeleton';
 import CommonToast from '../common/CommonToast'
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { CountryHeaderBar } from '../components/countryscreen/CountryHeader';
 
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -44,6 +47,7 @@ const CountryScreen: React.FC = () => {
   const [data, setData] = useState<VisaInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [showTabs, setShowTabs] = useState(false);
+  console.log("####showTabs",showTabs)
   const [activeTab, setActiveTab] = useState(0);
   const [showHeaderTitle, setShowHeaderTitle] = useState(false);
   const route = useRoute();
@@ -60,6 +64,7 @@ const CountryScreen: React.FC = () => {
   const [headerData, setHeaderData] = useState<any>(null);
   const [headerLoading, setHeaderLoading] = useState(true);
   const [visaSKUCode, setVisaSKUCode] = useState("");
+  const [isFavorite, setIsFavorite] = useState(false);
   const [hideChatbotLauncher, setHideChatbotLauncher] = useState(false);
   const [visaInfo, setVisaInfo] = useState({
     price: '',
@@ -94,6 +99,13 @@ const CountryScreen: React.FC = () => {
   ];
 
   const scrollY = useRef(new Animated.Value(0)).current;
+  
+  // Animated values for smooth transitions
+  const tabsOpacity = useRef(new Animated.Value(0)).current;
+  const tabsTranslateY = useRef(new Animated.Value(-10)).current;
+  const headerTitleOpacity = useRef(new Animated.Value(0)).current;
+  const headerBarOpacity = useRef(new Animated.Value(0)).current;
+  const headerBarTranslateY = useRef(new Animated.Value(-10)).current;
 
   const borderRadius = scrollY.interpolate({
     inputRange: [0, 300],
@@ -112,8 +124,7 @@ const CountryScreen: React.FC = () => {
 
       // Center the active tab
       const centerOffset = (SCREEN_WIDTH / 2) - ((tabWidthsRef.current[index] || ScaleFont(100)) / 2);
-      scrollPosition = Math.max(0, scrollPosition - centerOffset + ScaleFont(14)); // +14 for left padding
-
+      scrollPosition = Math.max(0, scrollPosition - centerOffset + ScaleFont(14));
       tabScrollViewRef.current.scrollTo({
         x: scrollPosition,
         animated: true,
@@ -188,6 +199,69 @@ const CountryScreen: React.FC = () => {
    useEffect(() => {
     }, [showSubHeaderTitle]);
 
+  // Animate tabs visibility
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(tabsOpacity, {
+        toValue: showTabs ? 1 : 0,
+        duration: 350,
+        useNativeDriver: true,
+      }),
+      Animated.timing(tabsTranslateY, {
+        toValue: showTabs ? 0 : -10,
+        duration: 350,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [showTabs]);
+
+  // Animate header title visibility
+  useEffect(() => {
+    Animated.timing(headerTitleOpacity, {
+      toValue: showHeaderTitle ? 1 : 0,
+      duration: 350,
+      useNativeDriver: true,
+    }).start();
+  }, [showHeaderTitle]);
+
+  const today = new Date();
+  const dateString = today.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: '2-digit',
+  });
+
+  // const subtitleText = `If applied before ${dateString}, 09:00 pm GST`;
+  const subtitleText = t('subtitle', { date: dateString });
+  const showSubHeaderBar =
+    showSubHeaderTitle && activeTab === 0 && isNearAboutSection && !isNearBottom;
+  const defaultSubHeaderHeight = Platform.OS === 'ios' ? ScaleFont(55) : ScaleFont(55);
+  const defaultTabsHeight = ScaleFont(50);
+  const subHeaderHeight = subHeaderHeightRef.current || defaultSubHeaderHeight;
+  const tabsHeight = tabsHeightRef.current || defaultTabsHeight;
+  // Show tabs when showTabs is true (simplified condition)
+  const stickyTabsVisible = showTabs;
+  const stickyPaddingTop = stickyTabsVisible
+    ? (showSubHeaderBar ? subHeaderHeight : 0) + tabsHeight
+    : 0;
+
+
+  // Animate CountryHeaderBar visibility (same pattern as tabs)
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(headerBarOpacity, {
+        toValue: showSubHeaderTitle && showSubHeaderBar ? 1 : 0,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+      Animated.timing(headerBarTranslateY, {
+        toValue: showSubHeaderTitle && showSubHeaderBar ? 0 : -10,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [showSubHeaderTitle, showSubHeaderBar]);
+
   const handleSectionLayout = (key: string) => (event: any) => {
     const { y, height } = event.nativeEvent.layout;
     sectionYPositions.current[key] = y;
@@ -200,26 +274,28 @@ const CountryScreen: React.FC = () => {
       useNativeDriver: true,
       listener: (event: any) => {
         const scrollYValue = event.nativeEvent.contentOffset.y;
-
-        if (!showTabs && scrollYValue > 250) {
+        
+        if (!showTabs && scrollYValue > 150) {
           setShowTabs(true);
+        } else if (showTabs && scrollYValue < 150) {
+          setShowTabs(false);
         }
-
+        
         // 👇 place chatbot visibility logic **here** (inside listener)
         const sampleVisaY = sectionYPositions.current['sampleVisa'];
         const sampleVisaHeight = sectionHeights.current['sampleVisa'] || 0;
-
+        
         if (sampleVisaY !== undefined) {
-          const sectionTop = sampleVisaY - 150; // buffer
+          const sectionTop = sampleVisaY + 300; // buffer
           const sectionBottom = sampleVisaY + sampleVisaHeight + 150;
-
+          
           if (scrollYValue >= sectionTop && scrollYValue <= sectionBottom) {
             if (!hideChatbotLauncher) setHideChatbotLauncher(true);
           } else {
             if (hideChatbotLauncher) setHideChatbotLauncher(false);
           }
         }
-
+        
         if (showTabs && scrollYValue <= 50) {
           setShowTabs(false);
           setActiveTab(0);
@@ -236,19 +312,19 @@ const CountryScreen: React.FC = () => {
         const aboutBufferBottom = aboutBottom + ScaleFont(120);
         setIsNearAboutSection(prev => {
           const next =
-            scrollYValue >= aboutBufferTop && scrollYValue <= aboutBufferBottom;
+          scrollYValue >= aboutBufferTop && scrollYValue <= aboutBufferBottom;
           return prev === next ? prev : next;
         });
         // console.error("####SCROLL", scrollYValue)
         if(scrollYValue<10){
-        console.error("####SCROLL124", scrollYValue)
-
-           setShowHeaderTitle(false);
+          console.error("####SCROLL124", scrollYValue)
+          
+          setShowHeaderTitle(false);
         }
 
         setShowHeaderTitle(scrollYValue > 150);
 
-        const headerHeight = Platform.OS === 'android' ? ScaleFont(359) : ScaleFont(380);
+        const headerHeight = Platform.OS === 'android' ? ScaleFont(159) : ScaleFont(180);
         const showThreshold = headerHeight * 0.7;
         const hideThresholdUp = headerHeight * 0.5;
         const hideThresholdDown = headerHeight * 2.5;
@@ -367,27 +443,6 @@ const CountryScreen: React.FC = () => {
     }
   );
 
-  const today = new Date();
-  const dateString = today.toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: '2-digit',
-  });
-  // const subtitleText = `If applied before ${dateString}, 09:00 pm GST`;
-  const subtitleText = t('subtitle', { date: dateString });
-  const showSubHeaderBar =
-    showSubHeaderTitle && activeTab === 0 && isNearAboutSection && !isNearBottom;
-  const defaultSubHeaderHeight = Platform.OS === 'ios' ? ScaleFont(80) : ScaleFont(60);
-  const defaultTabsHeight = ScaleFont(50);
-  const subHeaderHeight = subHeaderHeightRef.current || defaultSubHeaderHeight;
-  const tabsHeight = tabsHeightRef.current || defaultTabsHeight;
-  const stickyTabsVisible =
-    showSubHeaderBar || (showSubHeaderTitle && showTabs && !isNearBottom);
-  const stickyPaddingTop = stickyTabsVisible
-    ? (showSubHeaderBar ? subHeaderHeight : 0) + tabsHeight
-    : 0;
-
-
 
   const scrollToSection = (index: number) => {
     const key = SECTIONS[index].key;
@@ -399,8 +454,8 @@ const CountryScreen: React.FC = () => {
       } else if (showTabs) {
         offset = y - tabsHeight;
       }
-      offset = Math.max(0, offset - 20);
-      scrollViewRef.current.scrollTo({ y: offset, animated: true });
+      offset = Math.max(0, offset - 20) + ScaleFont(showSubHeaderBar ? 330 : 280);
+      scrollViewRef?.current?.scrollTo({ y: offset, animated: true });
       setActiveTab(index);
       scrollTabIntoView(index); // 👈 Auto-scroll tabs when manually clicking
     }
@@ -436,6 +491,31 @@ const CountryScreen: React.FC = () => {
       }
     }, [route.params, navigation])
   );
+
+  // Handlers for CountryHeaderBar
+  const handleBackPress = () => {
+    navigation.goBack();
+  };
+
+  const handleFavoritePress = () => {
+    setIsFavorite(prev => !prev);
+    // TODO: Add favorite logic (API call, toast, etc.)
+  };
+
+  const handleSharePress = async () => {
+    try {
+      const shareUrl = `https://example.com/${headerData?.Name?.replace(/\s+/g, '-').toLowerCase()}`;
+      const message = `Check out this amazing destination: ${headerData?.Name}! 🌍\n${subtitleText}\n\nLearn more here:\n${shareUrl}`;
+      
+      await Share.share({
+        title: `Explore ${headerData?.Name}`,
+        message,
+        url: shareUrl,
+      });
+    } catch (error: any) {
+      console.error('Share error:', error);
+    }
+  };
 
   // if (loading || !data) {
   //   return (
@@ -480,7 +560,8 @@ const CountryScreen: React.FC = () => {
       bounces={false}
       contentContainerStyle={[
         styles.tabsScrollContent,
-        Platform.OS === 'ios' && !showSubHeaderBar && { marginTop: ScaleFont(20) }
+        Platform.OS === 'ios' && !showSubHeaderBar && { marginTop: ScaleFont(0) },
+        {flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row'},
       ]}
     >
       {SECTIONS.map((section, index) => (
@@ -509,14 +590,93 @@ const CountryScreen: React.FC = () => {
   );
 
   return (
-    <View style={styles.container}>
-      {/* Fixed Sub-Header Bar */}
-      {showSubHeaderBar && (
-        <View
-          style={styles.stickySubHeader}
-          onLayout={(event) => {
-            subHeaderHeightRef.current = event.nativeEvent.layout.height;
-          }}
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
+      <View style={styles.container}>
+        {/* Fixed Sub-Header Bar */}
+        {showSubHeaderBar && (
+          <View
+            style={styles.stickySubHeader}
+            onLayout={(event) => {
+              subHeaderHeightRef.current = event.nativeEvent.layout.height;
+            }}
+          >
+            {!headerLoading ? (
+              <CountryHeader
+                countryName={headerData?.Name}
+                backgroundImage={headerData?.Images?.[0]?.Filename}
+                subtitle={subtitleText}
+                // badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + t('days')}
+                badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + " " + t('days')}
+                bannerText={headerData?.Label}
+                showHeaderTitle={showHeaderTitle}
+                showSubHeaderTitle={showSubHeaderTitle}
+                showHeaderBar={showSubHeaderBar}
+                hideImageBackground={showTabs}
+                visaProcessed={headerData?.VisaProcessed}
+                getVisaDays={headerData?.GetVisaDays}
+                appliedBefore={headerData?.appliedBefore}
+              />
+            ) : (
+              <CountryHeaderSkeleton />
+            )}
+          </View>
+        )}
+
+        {/* Fixed CountryHeaderBar - Same pattern as tabs */}
+        {showSubHeaderTitle && showSubHeaderBar && (
+          <Animated.View
+            style={[
+              styles.stickyHeaderBarContainer,
+              {
+                top: 0,
+                opacity: headerBarOpacity,
+                transform: [{ translateY: headerBarTranslateY }],
+              },
+            ]}
+            onLayout={(event) => {
+              // Optional: track height if needed
+            }}
+          >
+            <CountryHeaderBar
+              countryName={headerData?.Name || ''}
+              isFavorite={isFavorite}
+              onBack={handleBackPress}
+              onLike={handleFavoritePress}
+              onShare={handleSharePress}
+            />
+          </Animated.View>
+        )}
+
+        {/* Fixed Tabs */}
+        {stickyTabsVisible && (
+          <Animated.View
+            style={[
+              styles.stickyTabsContainer,
+              {
+                top: showSubHeaderBar
+                  ? subHeaderHeight
+                  : 0,
+                opacity: tabsOpacity,
+                transform: [{ translateY: tabsTranslateY }],
+              },
+            ]}
+            onLayout={(event) => {
+              tabsHeightRef.current = event.nativeEvent.layout.height;
+            }}
+          >
+            {renderTabs()}
+          </Animated.View>
+        )}
+
+        {/* Scrollable Content */}
+        <Animated.ScrollView
+          ref={scrollViewRef}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent
+          }
+          onScroll={handleScroll}
+          scrollEventThrottle={8}
+          // stickyHeaderIndices={showTabs && !showSubHeaderTitle ? [1] : []}
         >
           {!headerLoading ? (
             <CountryHeader
@@ -527,8 +687,7 @@ const CountryScreen: React.FC = () => {
               badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + " " + t('days')}
               bannerText={headerData?.Label}
               showHeaderTitle={showHeaderTitle}
-              showSubHeaderTitle={showSubHeaderTitle}
-              showHeaderBar={showSubHeaderBar}
+              showSubHeaderTitle={false}
               hideImageBackground={showTabs}
               visaProcessed={headerData?.VisaProcessed}
               getVisaDays={headerData?.GetVisaDays}
@@ -537,175 +696,123 @@ const CountryScreen: React.FC = () => {
           ) : (
             <CountryHeaderSkeleton />
           )}
-        </View>
-      )}
 
-      {/* Fixed Tabs */}
-      {stickyTabsVisible && (
-        <View
-          style={[
-            styles.stickyTabsContainer,
-            {
-              top: showSubHeaderBar
-                ? subHeaderHeight
-                : 0,
-            },
-          ]}
-          onLayout={(event) => {
-            tabsHeightRef.current = event.nativeEvent.layout.height;
-          }}
-        >
-          {renderTabs()}
-        </View>
-      )}
+          {/* Jump-to Tabs */}
+          {/* {showTabs && !showSubHeaderTitle && (
+            <View style={styles.tabsContainer}>
+              {renderTabs()}
+            </View>
+          )} */}
 
-      {/* Scrollable Content */}
-      <Animated.ScrollView
-        ref={scrollViewRef}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={
-          stickyPaddingTop > 0
-            ? { ...styles.scrollContent, paddingTop: stickyPaddingTop }
-            : styles.scrollContent
-        }
-        onScroll={handleScroll}
-        scrollEventThrottle={8}
-        stickyHeaderIndices={showTabs && !showSubHeaderTitle ? [1] : []}
-      >
-        {!headerLoading ? (
-          <CountryHeader
-            countryName={headerData?.Name}
-            backgroundImage={headerData?.Images?.[0]?.Filename}
-            subtitle={subtitleText}
-            // badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + t('days')}
-            badgeText={t('visa_badge') + " " + headerData?.GetVisaDays + " " + t('days')}
-            bannerText={headerData?.Label}
-            showHeaderTitle={showHeaderTitle}
-            showSubHeaderTitle={false}
-            hideImageBackground={showTabs}
-            visaProcessed={headerData?.VisaProcessed}
-            getVisaDays={headerData?.GetVisaDays}
-            appliedBefore={headerData?.appliedBefore}
-          />
-        ) : (
-          <CountryHeaderSkeleton />
-        )}
+          {/* SECTIONS */}
+          <Animated.View
+            style={[
+              styles.contentSectionsWrapper,
+              {
+                borderTopLeftRadius: borderRadius,
+                borderTopRightRadius: borderRadius,
+                backgroundColor: '#fff',
+                overflow: 'hidden',
+                marginTop: -ScaleFont(30),
+                borderTopWidth: 1,
+                borderTopColor: '#E5E5E5',
+                zIndex: 10,
+              }
+            ]}
+          >
+            {/* About Visa */}
+            <View onLayout={handleSectionLayout('about')}>
+              <View style={styles.headerRow}>
+                <Text style={styles.aboutText}>{t('about_visa')}</Text>
+                <TouchableOpacity onPress={handleComparePress} style={{ flexDirection: 'row' }}>
+                  <Image
+                    source={require('../assets/compare_icon.png')}
+                    // style={styles.icon}
+                    style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+                  />
+                  <Text style={styles.compareText}>{t('Compare')}</Text>
+                </TouchableOpacity>
+              </View>
 
-
-        {/* Jump-to Tabs */}
-        {showTabs && !showSubHeaderTitle && (
-          <View style={styles.tabsContainer}>
-            {renderTabs()}
-          </View>
-        )}
-
-        {/* SECTIONS */}
-        <Animated.View
-          style={[
-            styles.contentSectionsWrapper,
-            {
-              borderTopLeftRadius: borderRadius,
-              borderTopRightRadius: borderRadius,
-              backgroundColor: '#fff',
-              overflow: 'hidden',
-              marginTop: Platform.OS === 'android' ? -ScaleFont(30) : -ScaleFont(30),
-              borderTopWidth: 1,
-              borderTopColor: '#E5E5E5',
-            }
-          ]}
-        >
-          {/* About Visa */}
-          <View onLayout={handleSectionLayout('about')}>
-            <View style={styles.headerRow}>
-              <Text style={styles.aboutText}>{t('about_visa')}</Text>
-              <TouchableOpacity onPress={handleComparePress} style={{ flexDirection: 'row' }}>
-                <Image
-                  source={require('../assets/compare_icon.png')}
-                  // style={styles.icon}
-                  style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
+              {visaInfo.price ? (
+                <VisaInfoCard
+                  price={visaInfo.price}
+                  visaType={visaInfo.visaType}
+                  getDate={visaInfo.getDate}
+                  validity={visaInfo.validity}
+                  stayValidity={visaInfo.stayValidity}
+                  countryName={selectedCountry?.name || t('country')}
+                  onVisaUpdate={(updatedVisa) => {
+                    // Extract purposeCode from visaType (format: "PURPOSECODE • DURATION • ENTRY") and preserve stayValidity
+                    const extractedPurposeCode = updatedVisa.visaType?.split(' • ')[0] || visaInfo.purposeCode;
+                    setVisaInfo({
+                      ...updatedVisa,
+                      purposeCode: extractedPurposeCode,
+                      stayValidity: updatedVisa.stayValidity || visaInfo.stayValidity
+                    });
+                  }}
+                  code={selectedCountry?.code || ''}
+                  setToastVisible={setToastVisible}
+                  setToastMessage={setToastMessage}
                 />
-                <Text style={styles.compareText}>{t('Compare')}</Text>
-              </TouchableOpacity>
+              ) : (
+                <VisaInfoCardSkeleton />
+              )}
             </View>
 
-            {visaInfo.price ? (
-              <VisaInfoCard
-                price={visaInfo.price}
-                visaType={visaInfo.visaType}
-                getDate={visaInfo.getDate}
-                validity={visaInfo.validity}
-                stayValidity={visaInfo.stayValidity}
+            {/* Documents Required */}
+            <View onLayout={handleSectionLayout('documents')}>
+              <DocumentsRequiredCard />
+            </View>
+
+            <SecurityNote />
+
+            {/* How to Get */}
+            <View onLayout={handleSectionLayout('howToGet')}>
+              <HowToGetVisaSection
                 countryName={selectedCountry?.name || t('country')}
-                onVisaUpdate={(updatedVisa) => {
-                  // Extract purposeCode from visaType (format: "PURPOSECODE • DURATION • ENTRY") and preserve stayValidity
-                  const extractedPurposeCode = updatedVisa.visaType?.split(' • ')[0] || visaInfo.purposeCode;
-                  setVisaInfo({
-                    ...updatedVisa,
-                    purposeCode: extractedPurposeCode,
-                    stayValidity: updatedVisa.stayValidity || visaInfo.stayValidity
-                  });
-                }}
                 code={selectedCountry?.code || ''}
-                setToastVisible={setToastVisible}
-                setToastMessage={setToastMessage}
+                nationality={selectedCountry?.nationality || t('country')} />
+            </View>
+
+            {/* Company Highlight */}
+            <View onLayout={handleSectionLayout('companyHighlights')}>
+              <CompanyHighlight />
+            </View>
+
+            {/* Sample Visa */}
+            <View onLayout={handleSectionLayout('sampleVisa')}>
+              <WhatWillYouGetSection
+                code={selectedCountry?.code || ''}
               />
-            ) : (
-              <VisaInfoCardSkeleton />
-            )}
-          </View>
+            </View>
 
-          {/* Documents Required */}
-          <View onLayout={handleSectionLayout('documents')}>
-            <DocumentsRequiredCard />
-          </View>
+            {/* FAQs */}
+            <View onLayout={handleSectionLayout('faq')}>
+              <FaqSectionCountry items={selectedCountry} />
+            </View>
+          </Animated.View>
+        </Animated.ScrollView>
 
-          <SecurityNote />
+        {/* Sticky Elements */}
+        <View style={styles.stickyBarContainer}>
+          <StickyApplyNowBar
+            hideChatbotLauncher={hideChatbotLauncher}
+            isPrimary={visaInfo.isPrimary}
+            hasVisaData={hasVisaData}
+            loading={headerLoading}
+          />
+        </View>
 
-          {/* How to Get */}
-          <View onLayout={handleSectionLayout('howToGet')}>
-            <HowToGetVisaSection
-              countryName={selectedCountry?.name || t('country')}
-              code={selectedCountry?.code || ''}
-              nationality={selectedCountry?.nationality || t('country')} />
-          </View>
-
-          {/* Company Highlight */}
-          <View onLayout={handleSectionLayout('companyHighlights')}>
-            <CompanyHighlight />
-          </View>
-
-          {/* Sample Visa */}
-          <View onLayout={handleSectionLayout('sampleVisa')}>
-            <WhatWillYouGetSection
-              code={selectedCountry?.code || ''}
-            />
-          </View>
-
-          {/* FAQs */}
-          <View onLayout={handleSectionLayout('faq')}>
-            <FaqSectionCountry items={selectedCountry} />
-          </View>
-        </Animated.View>
-      </Animated.ScrollView>
-
-      {/* Sticky Elements */}
-      <View style={styles.stickyBarContainer}>
-       <StickyApplyNowBar 
-          hideChatbotLauncher={hideChatbotLauncher}
-          isPrimary={visaInfo.isPrimary}
-          hasVisaData={hasVisaData}
-          loading={headerLoading}
+        {/* Toast Notification */}
+        <CommonToast
+          visible={toastVisible}
+          message={toastMessage}
+          onHide={handleToastHide}
+          type={toastType}
         />
       </View>
-
-      {/* Toast Notification */}
-      <CommonToast
-        visible={toastVisible}
-        message={toastMessage}
-        onHide={handleToastHide}
-        type={toastType}
-      />
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -714,7 +821,7 @@ export default CountryScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: 'transparent',
   },
   icon: {
     width: ScaleFont(20),
@@ -736,6 +843,18 @@ const styles = StyleSheet.create({
     // elevation: 100,
     // backgroundColor: '#fff',
   },
+  stickyHeaderBarContainer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    backgroundColor: '#ffffff',
+    zIndex: 1000,
+    elevation: Platform.OS === 'android' ? 4 : 0,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
   stickyTabsContainer: {
     position: 'absolute',
     left: 0,
@@ -751,10 +870,17 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: ScaleFont(100),
+    borderTopLeftRadius: ScaleFont(30),
+    borderTopRightRadius: ScaleFont(30),
+    // backgroundColor: 'red',
+    
   },
   contentSectionsWrapper: {
     paddingHorizontal: ScaleFont(2),
     paddingTop: ScaleFont(30),
+    borderTopLeftRadius: ScaleFont(30),
+    borderTopRightRadius: ScaleFont(30),
+    overflow: 'hidden',
   },
   headerRow: {
     flexDirection: 'row',
@@ -785,7 +911,7 @@ const styles = StyleSheet.create({
   },
   tabsScrollContent: {
     paddingHorizontal: ScaleFont(14),
-    flexGrow: 1,
+    // flexGrow: 1,
   },
   tabItem: {
     paddingHorizontal: ScaleFont(16),

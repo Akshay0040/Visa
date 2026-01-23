@@ -9,6 +9,7 @@ import {
     Image,
     Platform,
     KeyboardAvoidingView,
+    TouchableWithoutFeedback,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { ScaleFont } from "../../common/ScaleFonts";
@@ -44,55 +45,57 @@ const DocumentsModal: React.FC<Props> = ({
     return (
         <Modal
             visible={visible}
-            animationType="slide"
+            animationType="none"
             transparent
             presentationStyle="overFullScreen"
         >
-            <KeyboardAvoidingView
-                behavior={Platform.OS === "ios" ? "padding" : undefined}
-                style={{ flex: 1 }}
-            >
-                <View style={styles.overlay}>
-                    <View style={styles.sheet}>
-                        {/* Floating Close Button */}
-                        <View style={styles.closeWrapper}>
-                            <TouchableOpacity style={styles.closeCircle} onPress={handleClose}>
-                                <Icon name="close" size={24} color="#000000" />
-                            </TouchableOpacity>
-                        </View>
+            <TouchableWithoutFeedback onPress={onClose}>
+                <KeyboardAvoidingView
+                    behavior={Platform.OS === "ios" ? "padding" : undefined}
+                    style={{ flex: 1 }}
+                >
+                    <View style={styles.overlay}>
+                        <View style={styles.sheet}>
+                            {/* Floating Close Button */}
+                            <View style={styles.closeWrapper}>
+                                <TouchableOpacity style={styles.closeCircle} onPress={handleClose}>
+                                    <Icon name="close" size={24} color="#000000" />
+                                </TouchableOpacity>
+                            </View>
 
-                        {/* Header */}
-                        <View style={styles.header}>
-                            {/* <Text style={styles.title}>{`${t('documents_required_for')} ${nationality} ${t('visa')}`}</Text> */}
-                           <Text style={styles.title}>{`${t('documents_required_for')} ${nationality} ${t('visa')}`}</Text>
-                            {/* <TouchableOpacity>
+                            {/* Header */}
+                            <View style={styles.header}>
+                                {/* <Text style={styles.title}>{`${t('documents_required_for')} ${nationality} ${t('visa')}`}</Text> */}
+                                <Text style={styles.title}>{`${t('documents_required_for')} ${nationality} ${t('visa')}`}</Text>
+                                {/* <TouchableOpacity>
                                 <Text style={styles.resetText}>Reset</Text>
                             </TouchableOpacity> */}
-                        </View>
+                            </View>
 
-                        {/* Scrollable Documents List */}
-                        <ScrollView
-                            showsVerticalScrollIndicator={false}
-                            contentContainerStyle={styles.scrollContent}
-                        >
-                            {documents.map((item) => (
-                                <View key={item.id} style={styles.docRow}>
-                                    <Image source={item.icon} style={styles.docIcon} />
-                                    <View>
-                                        <Text style={styles.docName}>{item.name}</Text>
-                                        <Text style={styles.docDesc}>{item.desc}</Text>
+                            {/* Scrollable Documents List */}
+                            <ScrollView
+                                showsVerticalScrollIndicator={false}
+                                contentContainerStyle={styles.scrollContent}
+                            >
+                                {documents.map((item) => (
+                                    <View key={item.id} style={styles.docRow}>
+                                        <Image source={item.icon} style={styles.docIcon} />
+                                        <View>
+                                            <Text style={styles.docName}>{item.name}</Text>
+                                            <Text style={styles.docDesc}>{item.desc}</Text>
+                                        </View>
                                     </View>
-                                </View>
-                            ))}
-                        </ScrollView>
+                                ))}
+                            </ScrollView>
 
-                        {/* Footer Button */}
-                        <TouchableOpacity style={styles.gotItButton} onPress={onClose}>
-                            <Text style={styles.gotItText}>{t('got_it')}</Text>
-                        </TouchableOpacity>
+                            {/* Footer Button */}
+                            <TouchableOpacity style={styles.gotItButton} onPress={onClose}>
+                                <Text style={styles.gotItText}>{t('got_it')}</Text>
+                            </TouchableOpacity>
+                        </View>
                     </View>
-                </View>
-            </KeyboardAvoidingView>
+                </KeyboardAvoidingView>
+            </TouchableWithoutFeedback>
         </Modal>
     );
 };

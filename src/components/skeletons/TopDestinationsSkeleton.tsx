@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
         paddingTop: ScaleFont(10),
         paddingBottom: 0,
         height: ScaleFont(550),
-        marginTop: ScaleFont(120),
+        // marginTop: ScaleFont(120),
     },
     header: {
         width: ScaleFont(140),

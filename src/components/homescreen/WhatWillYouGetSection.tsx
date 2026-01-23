@@ -248,8 +248,8 @@ const styles = StyleSheet.create({
   },
   stampContainer: {
     position: 'absolute',
-    bottom: ScaleFont(40),
-    right: ScaleFont(-38),
+    bottom: ScaleFont(80),
+    right: ScaleFont(-45),
     zIndex: 1,
   },
   stampImage: {

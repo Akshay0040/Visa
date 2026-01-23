@@ -227,9 +227,9 @@ const VisaInfoSection: React.FC = () => {
           </View>
         </ScrollView>
         {/* ✅ Sticky Chatbot Launcher */}
-        <View style={styles.chatbotLauncherFixed}>
+        {isScrolled && <View style={styles.chatbotLauncherFixed}>
           <ChatbotLauncher fromLauncher={false} />
-        </View>
+        </View>}
       </View>
     </SafeAreaProvider>
   );
