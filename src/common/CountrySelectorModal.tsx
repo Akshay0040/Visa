@@ -11,6 +11,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   I18nManager,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { ScaleFont } from '../common/ScaleFonts';
@@ -92,6 +93,7 @@ const CountrySelectorModal: React.FC<Props> = ({
       transparent
       presentationStyle="overFullScreen"
     >
+      <TouchableWithoutFeedback onPress={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
@@ -151,6 +153,7 @@ const CountrySelectorModal: React.FC<Props> = ({
 
             {/* Country List */}
             <FlatList
+              style={{ height: '65%' }}
               data={filteredCountries}
               keyExtractor={item => item.code}
               showsVerticalScrollIndicator={false}
@@ -192,6 +195,7 @@ const CountrySelectorModal: React.FC<Props> = ({
           </View>
         </View>
       </KeyboardAvoidingView>
+      </TouchableWithoutFeedback>
     </Modal>
   );
 };

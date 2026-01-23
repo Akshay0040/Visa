@@ -7,6 +7,7 @@ import {
     TouchableOpacity,
     Image,
     ScrollView,
+    TouchableWithoutFeedback,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { ScaleFont } from "../../common/ScaleFonts";
@@ -139,97 +140,99 @@ console.log("##APIURLresult",result)
 
     return (
         <Modal visible={visible} animationType="slide" transparent>
-            <View style={styles.overlay}>
-                <View style={styles.sheet}>
-                    {/* Floating Close Button */}
-                    <View style={styles.closeWrapper}>
-                        <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
-                            <Icon name="close" size={ScaleFont(22)} color="#000" />
-                        </TouchableOpacity>
-                    </View>
-
-                    <View >
-                        {/* Header */}
-                        <View style={styles.headerContainer}>
-                            <Image
-                                source={require("../../assets/countries.png")}
-                                style={styles.flagIcon}
-                                resizeMode="cover"
-                            />
-                            <Text style={styles.title}>{t('update_nationality_residency')}</Text>
-                            <Text style={styles.subtitle}>
-                                {t('update_nationality_residency_subtext')}
-                            </Text>
+            <TouchableWithoutFeedback onPress={onClose}>
+                <View style={styles.overlay}>
+                    <View style={styles.sheet}>
+                        {/* Floating Close Button */}
+                        <View style={styles.closeWrapper}>
+                            <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
+                                <Icon name="close" size={ScaleFont(22)} color="#000" />
+                            </TouchableOpacity>
                         </View>
 
-                        {/* Nationality Field */}
-                        <Text style={styles.label}>{t('select_your_nationality')}</Text>
-                        <TouchableOpacity
-                            style={styles.inputBox}
-                            onPress={() => {
-                                setCountryModalType("nationality");
-                                setCountryModalVisible(true);
-                            }}
-                        >
-                            <View style={styles.inputLeft}>
-                                {selectedNationality && (
-                                    <Image source={{ uri: selectedNationality.flag }} style={styles.flagSmall} />
-                                )}
-                                <Text style={styles.inputText} numberOfLines={1}>
-                                    {selectedNationality
-                                        ? selectedNationality.name || selectedNationality.nationality
-                                        : loading
-                                            ? "Loading..."
-                                            : t("select_nationality")}
+                        <View >
+                            {/* Header */}
+                            <View style={styles.headerContainer}>
+                                <Image
+                                    source={require("../../assets/countries.png")}
+                                    style={styles.flagIcon}
+                                    resizeMode="cover"
+                                />
+                                <Text style={styles.title}>{t('update_nationality_residency')}</Text>
+                                <Text style={styles.subtitle}>
+                                    {t('update_nationality_residency_subtext')}
                                 </Text>
                             </View>
-                            <Image
-                                source={require("../../assets/search.png")}
-                                style={styles.searchImage}
-                            />
-                        </TouchableOpacity>
 
-                        {/* Residency Field */}
-                        <Text style={[styles.label, { marginTop: ScaleFont(16) }]}>{t('select_your_residency')}</Text>
-                        <TouchableOpacity
-                            style={styles.inputBox}
-                            onPress={() => {
-                                setCountryModalType("residency");
-                                setCountryModalVisible(true);
-                            }}
-                        >
-                            <View style={styles.inputLeft}>
-                                {selectedResidency && (
-                                    <Image source={{ uri: selectedResidency.flag }} style={styles.flagSmall} />
-                                )}
-                                <Text style={styles.inputText} numberOfLines={1}>
-                                    {selectedResidency
-                                        ? selectedResidency.name || selectedResidency.residency
-                                        : loading
-                                            ? "Loading..."
-                                            : t("select_residency")}
-                                </Text>
-                            </View>
-                            {/* <Icon name="search" size={ScaleFont(18)} color="#8C8C8C" /> */}<Image
-                                source={require("../../assets/search.png")}
-                                style={styles.searchImage}
-                            />
-                        </TouchableOpacity>
+                            {/* Nationality Field */}
+                            <Text style={styles.label}>{t('select_your_nationality')}</Text>
+                            <TouchableOpacity
+                                style={styles.inputBox}
+                                onPress={() => {
+                                    setCountryModalType("nationality");
+                                    setCountryModalVisible(true);
+                                }}
+                            >
+                                <View style={styles.inputLeft}>
+                                    {selectedNationality && (
+                                        <Image source={{ uri: selectedNationality.flag }} style={styles.flagSmall} />
+                                    )}
+                                    <Text style={styles.inputText} numberOfLines={1}>
+                                        {selectedNationality
+                                            ? selectedNationality.name || selectedNationality.nationality
+                                            : loading
+                                                ? "Loading..."
+                                                : t("select_nationality")}
+                                    </Text>
+                                </View>
+                                <Image
+                                    source={require("../../assets/search.png")}
+                                    style={styles.searchImage}
+                                />
+                            </TouchableOpacity>
 
-                        {/* Continue Button */}
-                        <TouchableOpacity
-                            style={[
-                                styles.saveButton,
-                                !(selectedNationality && selectedResidency) && { opacity: 0.6 },
-                            ]}
-                            disabled={!selectedNationality || !selectedResidency}
-                            onPress={handleContinue}
-                        >
-                            <Text style={styles.saveText}>{t('save')}</Text>
-                        </TouchableOpacity>
+                            {/* Residency Field */}
+                            <Text style={[styles.label, { marginTop: ScaleFont(16) }]}>{t('select_your_residency')}</Text>
+                            <TouchableOpacity
+                                style={styles.inputBox}
+                                onPress={() => {
+                                    setCountryModalType("residency");
+                                    setCountryModalVisible(true);
+                                }}
+                            >
+                                <View style={styles.inputLeft}>
+                                    {selectedResidency && (
+                                        <Image source={{ uri: selectedResidency.flag }} style={styles.flagSmall} />
+                                    )}
+                                    <Text style={styles.inputText} numberOfLines={1}>
+                                        {selectedResidency
+                                            ? selectedResidency.name || selectedResidency.residency
+                                            : loading
+                                                ? "Loading..."
+                                                : t("select_residency")}
+                                    </Text>
+                                </View>
+                                {/* <Icon name="search" size={ScaleFont(18)} color="#8C8C8C" /> */}<Image
+                                    source={require("../../assets/search.png")}
+                                    style={styles.searchImage}
+                                />
+                            </TouchableOpacity>
+
+                            {/* Continue Button */}
+                            <TouchableOpacity
+                                style={[
+                                    styles.saveButton,
+                                    !(selectedNationality && selectedResidency) && { opacity: 0.6 },
+                                ]}
+                                disabled={!selectedNationality || !selectedResidency}
+                                onPress={handleContinue}
+                            >
+                                <Text style={styles.saveText}>{t('save')}</Text>
+                            </TouchableOpacity>
+                        </View>
                     </View>
                 </View>
-            </View>
+            </TouchableWithoutFeedback>
 
             {/* ✅ Country Selector Modal */}
             <CountrySelectorModal

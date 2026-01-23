@@ -121,11 +121,11 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
           resizeMode="contain"
         />
         <View style={styles.rightGroup}>
-          {isScrolled ? (
+          {/* {isScrolled ? (
             // Search icon and language icon when scrolled
             <>
               
-              {/* Globe/Language icon */}
+              Globe/Language icon
               <View>
                 <TouchableOpacity
                   style={styles.flagContainer}
@@ -206,7 +206,7 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
                 </>
               )}
             </View>
-          )}
+          )} */}
 
           <TouchableOpacity
             style={styles.flagContainer}

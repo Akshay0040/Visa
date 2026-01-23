@@ -9,6 +9,7 @@ import {
   FlatList,
   Modal,
   I18nManager,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import { Card } from 'react-native-paper';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -186,35 +187,37 @@ export default function TabSelector() {
 
   const VisaModal: React.FC<VisaModalProps> = ({ visible, visas, onClose }) => {
     return (
-      <Modal visible={visible} animationType="slide" transparent>
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            justifyContent: 'flex-end', // bottom sheet
-          }}
-        >
+      <Modal visible={visible} animationType="none" transparent presentationStyle="overFullScreen" onRequestClose={onClose}>
+        <TouchableWithoutFeedback onPress={onClose}>
           <View
             style={{
-              backgroundColor: 'white',
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
-              // maxHeight: '80%',
-              paddingTop: 30, // leave space for close button
-              paddingHorizontal: 20,
-              paddingBottom: 20,
+              flex: 1,
+              backgroundColor: 'rgba(0,0,0,0.5)',
+              justifyContent: 'flex-end', // bottom sheet
             }}
           >
-            {/* Floating Close Button */}
+            <TouchableWithoutFeedback>
+              <View
+                style={{
+                  backgroundColor: 'white',
+                  borderTopLeftRadius: 16,
+                  borderTopRightRadius: 16,
+                  // maxHeight: '80%',
+                  paddingTop: 30, // leave space for close button
+                  paddingHorizontal: 20,
+                  paddingBottom: 20,
+                }}
+              >
+                {/* Floating Close Button */}
 
-            <View style={styles.closeWrapper}>
-              <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
-                <Icon name="close" size={ScaleFont(22)} color="#000" />
-              </TouchableOpacity>
-            </View>
+                <View style={styles.closeWrapper}>
+                  <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
+                    <Icon name="close" size={ScaleFont(22)} color="#000" />
+                  </TouchableOpacity>
+                </View>
 
-            {/* Visa Chips List */}
-            {/* <FlatList
+                {/* Visa Chips List */}
+                {/* <FlatList
               data={visas}
               keyExtractor={(item) => item.Code}
               numColumns={2} // two items per row
@@ -242,50 +245,52 @@ export default function TabSelector() {
               )}
               contentContainerStyle={{ paddingVertical: 10 }}
             /> */}
-            <FlatList
-              data={visas}
-              keyExtractor={(item) => item.Code}
-              numColumns={2}
-              columnWrapperStyle={
-                visas.length < 2
-                  ? { justifyContent: 'center' } // center single item
-                  : { justifyContent: 'flex-start' } // normal spacing for 2+
-              }
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  style={[
-                    styles.visaChip,
-                    { margin: 5 },
-                  ]}
-                  // onPress={() => {
-                  //   setShowVisaModal(false);
-                  //   navigation.navigate("VisaModeScreen", { initialTab: item.Name });
-                  // }}
-                  onPress={() => {
-                    // ✅ Pass the Code from API to match mockVisaData.json code field
-                    setShowVisaModal(false);
-                    navigation.navigate("VisaModeScreen", { initialTab: item.Code });
-                  }}
+                <FlatList
+                  data={visas}
+                  keyExtractor={(item) => item.Code}
+                  numColumns={2}
+                  columnWrapperStyle={
+                    visas.length < 2
+                      ? { justifyContent: 'center' } // center single item
+                      : { justifyContent: 'flex-start' } // normal spacing for 2+
+                  }
+                  renderItem={({ item }) => (
+                    <TouchableOpacity
+                      style={[
+                        styles.visaChip,
+                        { margin: 5 },
+                      ]}
+                      // onPress={() => {
+                      //   setShowVisaModal(false);
+                      //   navigation.navigate("VisaModeScreen", { initialTab: item.Name });
+                      // }}
+                      onPress={() => {
+                        // ✅ Pass the Code from API to match mockVisaData.json code field
+                        setShowVisaModal(false);
+                        navigation.navigate("VisaModeScreen", { initialTab: item.Code });
+                      }}
 
-                >
-                  <View style={styles.visaChipLeft}>
-                    <Image
-                      source={{ uri: item.Url }}
-                      style={styles.visaChipIcon}
-                    />
-                    <Text style={styles.visaChipText} numberOfLines={2}>
-                      {item.Name}
-                    </Text>
-                    <MaterialIcons style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }}
-                      name="chevron-right" size={18} color="#003669" />
-                  </View>
-                </TouchableOpacity>
-              )}
-              contentContainerStyle={{ paddingVertical: 10 }}
-            />
+                    >
+                      <View style={styles.visaChipLeft}>
+                        <Image
+                          source={{ uri: item.Url }}
+                          style={styles.visaChipIcon}
+                        />
+                        <Text style={styles.visaChipText} numberOfLines={2}>
+                          {item.Name}
+                        </Text>
+                        <MaterialIcons style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }}
+                          name="chevron-right" size={18} color="#003669" />
+                      </View>
+                    </TouchableOpacity>
+                  )}
+                  contentContainerStyle={{ paddingVertical: 10 }}
+                />
 
+              </View>
+            </TouchableWithoutFeedback>
           </View>
-        </View>
+        </TouchableWithoutFeedback>
       </Modal>
     );
   };
@@ -321,15 +326,14 @@ export default function TabSelector() {
       {/* -------- Destination Tab -------- */}
       {active === 'destination' && (
         <>
-          <Card style={styles.dateFieldCard}>
-            <TouchableOpacity
-              style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}
-              onPress={() => setShowDestinationModal(true)}
-              activeOpacity={0.8}
-            >
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => {
+              setShowDestinationModal(true)
+            }}
+          >
+            <Card style={styles.dateFieldCard}>
               <View style={styles.dateFieldRow}>
-                {/* <Text style={styles.dateFieldPlaceholder}> */}
-
                 <Text style={styles.dateFieldPlaceholder} numberOfLines={1}>
                   {t('search_by_country_or_city')}
                 </Text>
@@ -338,8 +342,8 @@ export default function TabSelector() {
                   style={styles.searchIcon}
                 />
               </View>
-            </TouchableOpacity>
-          </Card>
+            </Card>
+          </TouchableOpacity>
 
           {/* ✅ Integrated with countries.response */}
           <SearchDestinationModal

@@ -678,6 +678,7 @@ const CountryHeader: React.FC<CountryHeaderProps> = ({
 
   const headerFadeAnim = useRef(new Animated.Value(showSubHeaderTitle ? 1 : 0)).current;
   const headerTranslateAnim = useRef(new Animated.Value(showSubHeaderTitle ? 0 : -10)).current;
+    console.log("####headerTranslateAnim", headerTranslateAnim)
 
   const handleToastHide = () => {
     setToastVisible(false);
@@ -744,7 +745,7 @@ const CountryHeader: React.FC<CountryHeaderProps> = ({
   return (
     <View style={styles.headerContainer}>
       {/* Animated Sub-Header Bar */}
-      {showSubHeaderTitle && showHeaderBar && (
+      {/* {showSubHeaderTitle && showHeaderBar && (
         <Animated.View
           pointerEvents="auto"
           style={[
@@ -767,7 +768,7 @@ const CountryHeader: React.FC<CountryHeaderProps> = ({
             onShare={handleSharePress}
           />
         </Animated.View>
-      )}
+      )} */}
 
       {/* Main Header Image Section - Only show when sub-header is NOT visible */}
       {!showSubHeaderTitle && (
@@ -887,6 +888,7 @@ const CountryHeader: React.FC<CountryHeaderProps> = ({
   );
 };
 
+export { CountryHeaderBar };
 export default CountryHeader;
 
 const styles = StyleSheet.create({
@@ -911,7 +913,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: ScaleFont(20),
     paddingVertical: ScaleFont(10),
-    marginTop: Platform.OS === 'ios' ? 40 : 0,
+    // marginTop: Platform.OS === 'ios' ? 40 : 0,
     backgroundColor: '#ffffff',
     borderBottomWidth: 1,
     borderBottomColor: '#E5E5E5',
@@ -959,7 +961,7 @@ const styles = StyleSheet.create({
   },
   headerTop: {
     position: 'absolute',
-    top: Platform.OS === 'android' ? ScaleFont(30) : ScaleFont(40),
+    top: Platform.OS === 'android' ? ScaleFont(15) : ScaleFont(15),
     left: 0,
     right: 0,
     paddingHorizontal: ScaleFont(20),
@@ -1023,9 +1025,9 @@ const styles = StyleSheet.create({
   },
   bannerWrapper: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'baseline',
     justifyContent: 'center',
-    marginTop: Platform.OS === 'ios' ? ScaleFont(30) : ScaleFont(17),
+    marginTop: Platform.OS === 'ios' ? ScaleFont(-10) : ScaleFont(-20),
   },
   visaBadgeContainer: {
     position: 'absolute',

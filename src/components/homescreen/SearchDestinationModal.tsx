@@ -11,6 +11,7 @@ import {
     KeyboardAvoidingView,
     Platform,
     I18nManager,
+    TouchableWithoutFeedback,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { ScaleFont } from "../../common/ScaleFonts";
@@ -171,106 +172,109 @@ const SearchDestinationModal: React.FC<Props> = ({
             presentationStyle="overFullScreen"
 
         >
-            <KeyboardAvoidingView
-                behavior={Platform.OS === "ios" ? "padding" : undefined}
-                style={{ flex: 1 }}
-            >
-                <View style={styles.overlay}>
-                    <CustomToast
-                        visible={toastVisible}
-                        type="success"
-                        message={t('request_recorded_thank_you')}
-                        onHide={handleToastHide} // hide toast and close modal
-                    />
-                    <View style={styles.sheet}>
-                        {/* Floating Close Button */}
-                        <View style={styles.closeWrapper}>
-                            <TouchableOpacity style={styles.closeCircle} onPress={handleClose}>
-                                <Icon name="close" size={24} color="#000000" />
-                            </TouchableOpacity>
-                        </View>
-
-                        {/* Header */}
-                        <View style={styles.header}>
-                            <Text style={[styles.title]}>
-                               {displayTitle}
-                            </Text>
-
-                        </View>
-
-                        {/* Search Field */}
-                        <View style={[styles.searchContainer, I18nManager.isRTL && styles.searchContainerRTL]}>
-                            {I18nManager.isRTL && (
-                                <Image
-                                    source={require("../../assets/search_icon.png")}
-                                    style={styles.searchIcon}
-                                    resizeMode="contain"
-                                />
-                            )}
-                            <TextInput
-                                style={styles.searchInput}
-                                placeholder={t("search_by_country_or_city")}
-                                placeholderTextColor="#B5B5B5"
-                                value={searchQuery}
-                                onChangeText={setSearchQuery}
-                                textAlign={I18nManager.isRTL ? 'right' : 'left'}
-                            />
-                            {!I18nManager.isRTL && (
-                                <Image
-                                    source={require("../../assets/search_icon.png")}
-                                    style={styles.searchIcon}
-                                    resizeMode="contain"
-                                />
-                            )}
-                        </View>
-
-                        {/* Conditional Rendering */}
-                        <FlatList
-                            ListHeaderComponent={
-                                <>
-                                    {recentSearches.length > 0 && searchQuery.trim().length === 0 && (
-                                        <>
-                                            <Text style={[styles.sectionTitle]}>{t("recent_searches")}</Text>
-                                            {recentSearches.map((item) => (
-                                                <View key={item.code}>{renderItem(item)}</View>
-                                            ))}
-                                        </>
-                                    )}
-
-                                    {/* ✅ Only show "All destinations" if there are matches */}
-                                    {filteredDestinations.length > 0 && (
-                                        <Text style={[styles.sectionTitle, { marginTop: ScaleFont(15), textAlign:'left' }]}>
-                                            {t("all_destinations")}
-                                        </Text>
-                                    )}
-                                </>
-                            }
-                            data={filteredDestinations}
-                            keyExtractor={(item) => item.code}
-                            showsVerticalScrollIndicator={false}
-                            keyboardShouldPersistTaps="handled"
-                            renderItem={({ item }) => renderItem(item)}
-
-                            // ✅ Show “No destination found” when list is empty
-                            ListEmptyComponent={() => (
-                                !isRequestDestination ? (
-                                    <View style={{flexDirection:'column'}}>
-                                         {/* <Text style={styles.noDestiationText}>No destination found</Text> */}
-                                    <TouchableOpacity onPress={handleNoDestinationClick} activeOpacity={0.7}>
-                                        <Text style={styles.noResultsText}>{t('cant_find_your_destination')}</Text>
-                                    </TouchableOpacity>
-                                    </View>
-                                ) : (
-                                    <View /> // 👈 Empty view when isRequestDestination = false
-                                )
-                            )}
+            <TouchableWithoutFeedback onPress={onClose}>
+                <KeyboardAvoidingView
+                    behavior={Platform.OS === "ios" ? "padding" : undefined}
+                    style={{ flex: 1 }}
+                >
+                    <View style={styles.overlay}>
+                        <CustomToast
+                            visible={toastVisible}
+                            type="success"
+                            message={t('request_recorded_thank_you')}
+                            onHide={handleToastHide} // hide toast and close modal
                         />
+                        <View style={styles.sheet}>
+                            {/* Floating Close Button */}
+                            <View style={styles.closeWrapper}>
+                                <TouchableOpacity style={styles.closeCircle} onPress={handleClose}>
+                                    <Icon name="close" size={24} color="#000000" />
+                                </TouchableOpacity>
+                            </View>
+
+                            {/* Header */}
+                            <View style={styles.header}>
+                                <Text style={[styles.title]}>
+                                {displayTitle}
+                                </Text>
+
+                            </View>
+
+                            {/* Search Field */}
+                            <View style={[styles.searchContainer, I18nManager.isRTL && styles.searchContainerRTL]}>
+                                {I18nManager.isRTL && (
+                                    <Image
+                                        source={require("../../assets/search_icon.png")}
+                                        style={styles.searchIcon}
+                                        resizeMode="contain"
+                                    />
+                                )}
+                                <TextInput
+                                    style={styles.searchInput}
+                                    placeholder={t("search_by_country_or_city")}
+                                    placeholderTextColor="#B5B5B5"
+                                    value={searchQuery}
+                                    onChangeText={setSearchQuery}
+                                    textAlign={I18nManager.isRTL ? 'right' : 'left'}
+                                />
+                                {!I18nManager.isRTL && (
+                                    <Image
+                                        source={require("../../assets/search_icon.png")}
+                                        style={styles.searchIcon}
+                                        resizeMode="contain"
+                                    />
+                                )}
+                            </View>
+
+                            {/* Conditional Rendering */}
+                            <FlatList
+                                style={{ height: '60%' }}
+                                ListHeaderComponent={
+                                    <>
+                                        {recentSearches.length > 0 && searchQuery.trim().length === 0 && (
+                                            <>
+                                                <Text style={[styles.sectionTitle]}>{t("recent_searches")}</Text>
+                                                {recentSearches.map((item) => (
+                                                    <View key={item.code}>{renderItem(item)}</View>
+                                                ))}
+                                            </>
+                                        )}
+
+                                        {/* ✅ Only show "All destinations" if there are matches */}
+                                        {filteredDestinations.length > 0 && (
+                                            <Text style={[styles.sectionTitle, { marginTop: ScaleFont(15), textAlign:'left' }]}>
+                                                {t("all_destinations")}
+                                            </Text>
+                                        )}
+                                    </>
+                                }
+                                data={filteredDestinations}
+                                keyExtractor={(item) => item.code}
+                                showsVerticalScrollIndicator={false}
+                                keyboardShouldPersistTaps="handled"
+                                renderItem={({ item }) => renderItem(item)}
+
+                                // ✅ Show “No destination found” when list is empty
+                                ListEmptyComponent={() => (
+                                    !isRequestDestination ? (
+                                        <View style={{flexDirection:'column'}}>
+                                            {/* <Text style={styles.noDestiationText}>No destination found</Text> */}
+                                        <TouchableOpacity onPress={handleNoDestinationClick} activeOpacity={0.7}>
+                                            <Text style={styles.noResultsText}>{t('cant_find_your_destination')}</Text>
+                                        </TouchableOpacity>
+                                        </View>
+                                    ) : (
+                                        <View /> // 👈 Empty view when isRequestDestination = false
+                                    )
+                                )}
+                            />
 
 
 
+                        </View>
                     </View>
-                </View>
-            </KeyboardAvoidingView>
+                </KeyboardAvoidingView>
+            </TouchableWithoutFeedback>
 
             <RequestDestinationModal
                 visible={noDestinationModalVisible}

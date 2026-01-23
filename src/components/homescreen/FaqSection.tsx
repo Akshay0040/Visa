@@ -76,7 +76,7 @@ const FaqItem: React.FC<{
           ]}
         >
           <Image
-            source={require('../../assets/faqDropdown.png')}
+            source={require('../../assets/FAQDropdownIcon.png')}
             style={styles.downArrowIcon}
           />
         </Animated.View>
@@ -142,8 +142,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   downArrowIcon: {
-    width: ScaleFont(15),
-    height: ScaleFont(15),
+    width: ScaleFont(10),
+    height: ScaleFont(10),
     resizeMode: 'contain',
   },
   animatedContainer: {

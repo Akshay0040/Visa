@@ -10,6 +10,7 @@ import {
   Image,
   Platform,
   I18nManager,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -685,190 +686,192 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
       animationType="none"
       onRequestClose={closeModal}
     >
-      <View style={styles.modalOverlay}>
-        <TouchableOpacity style={styles.closeButton} onPress={closeModal}>
-          <Text style={styles.closeButtonText}>✕</Text>
-        </TouchableOpacity>
-        <View style={styles.modalContainer}>
-          <ScrollView style={styles.modalContent}>
-            <View style={styles.modalOptionsGrid}>
-              {options.map(option => (
-                <TouchableOpacity
-                  key={option.id}
-                  activeOpacity={0.8}
-                  onPress={() => {
-                    handleOptionSelect(option);
+      <TouchableWithoutFeedback onPress={closeModal}>
+        <View style={styles.modalOverlay}>
+          <TouchableOpacity style={styles.closeButton} onPress={closeModal}>
+            <Text style={styles.closeButtonText}>✕</Text>
+          </TouchableOpacity>
+          <View style={styles.modalContainer}>
+            <ScrollView style={styles.modalContent}>
+              <View style={styles.modalOptionsGrid}>
+                {options.map(option => (
+                  <TouchableOpacity
+                    key={option.id}
+                    activeOpacity={0.8}
+                    onPress={() => {
+                      handleOptionSelect(option);
 
-                    setOptions(prev => {
-                      const expressVisa = prev.find(o =>
-                        o.type.toLowerCase().includes('express'),
-                      );
+                      setOptions(prev => {
+                        const expressVisa = prev.find(o =>
+                          o.type.toLowerCase().includes('express'),
+                        );
 
-                      const filtered = prev.filter(
-                        o => o.id !== option.id && o.id !== expressVisa?.id,
-                      );
+                        const filtered = prev.filter(
+                          o => o.id !== option.id && o.id !== expressVisa?.id,
+                        );
 
-                      let ordered: ProcessingOption[] = [];
+                        let ordered: ProcessingOption[] = [];
 
-                      if (option.type.toLowerCase().includes('express')) {
-                        const firstOption = filtered[0] || option;
-                        ordered = [
-                          firstOption,
-                          option,
-                          ...filtered.filter(o => o.id !== firstOption.id),
-                        ];
-                      } else {
-                        ordered = [option];
-                        if (expressVisa) ordered.push(expressVisa);
-                        ordered = [...ordered, ...filtered];
-                      }
+                        if (option.type.toLowerCase().includes('express')) {
+                          const firstOption = filtered[0] || option;
+                          ordered = [
+                            firstOption,
+                            option,
+                            ...filtered.filter(o => o.id !== firstOption.id),
+                          ];
+                        } else {
+                          ordered = [option];
+                          if (expressVisa) ordered.push(expressVisa);
+                          ordered = [...ordered, ...filtered];
+                        }
 
-                      return ordered;
-                    });
+                        return ordered;
+                      });
 
-                    closeModal();
-                  }}
-                >
-                  {selectedOption === option.id ? (
-                    <View style={styles.optionCardModal}>
-                      <Svg
-                        width="100%"
-                        height="100%"
-                        viewBox={`0 0 ${(screenWidth - ScaleFont(75)) / 2} 80`}
-                        style={StyleSheet.absoluteFillObject}
-                        preserveAspectRatio="none"
-                      >
-                        <Defs>
-                          <SvgLinearGradient
-                            id={`modalBorderGradient-${option.id}`}
-                            x1="0%"
-                            y1="0%"
-                            x2="100%"
-                            y2="0%"
-                          >
-                            <Stop offset="0%" stopColor="#B794F6" />
-                            <Stop offset="100%" stopColor="#7DD3FC" />
-                          </SvgLinearGradient>
-                          <SvgLinearGradient
-                            id={`modalBgGradient-${option.id}`}
-                            x1="0%"
-                            y1="0%"
-                            x2="100%"
-                            y2="100%"
-                          >
-                            <Stop offset="0%" stopColor="#F5F3FF" />
-                            <Stop offset="50%" stopColor="#F0F9FF" />
-                            <Stop offset="100%" stopColor="#F5F3FF" />
-                          </SvgLinearGradient>
-                        </Defs>
-                        {/* Outer border with gradient */}
-                        <Rect
-                          x="0"
-                          y="0"
-                          width={(screenWidth - ScaleFont(75)) / 2}
-                          height="80"
-                          rx={ScaleFont(8)}
-                          fill={`url(#modalBorderGradient-${option.id})`}
-                        />
-                        {/* Inner background */}
-                        <Rect
-                          x={ScaleFont(1)}
-                          y={ScaleFont(1)}
-                          width={
-                            (screenWidth - ScaleFont(75)) / 2 - ScaleFont(2)
-                          }
-                          height={80 - ScaleFont(2)}
-                          rx={ScaleFont(7)}
-                          fill={`url(#modalBgGradient-${option.id})`}
-                        />
-                      </Svg>
+                      closeModal();
+                    }}
+                  >
+                    {selectedOption === option.id ? (
+                      <View style={styles.optionCardModal}>
+                        <Svg
+                          width="100%"
+                          height="100%"
+                          viewBox={`0 0 ${(screenWidth - ScaleFont(75)) / 2} 80`}
+                          style={StyleSheet.absoluteFillObject}
+                          preserveAspectRatio="none"
+                        >
+                          <Defs>
+                            <SvgLinearGradient
+                              id={`modalBorderGradient-${option.id}`}
+                              x1="0%"
+                              y1="0%"
+                              x2="100%"
+                              y2="0%"
+                            >
+                              <Stop offset="0%" stopColor="#B794F6" />
+                              <Stop offset="100%" stopColor="#7DD3FC" />
+                            </SvgLinearGradient>
+                            <SvgLinearGradient
+                              id={`modalBgGradient-${option.id}`}
+                              x1="0%"
+                              y1="0%"
+                              x2="100%"
+                              y2="100%"
+                            >
+                              <Stop offset="0%" stopColor="#F5F3FF" />
+                              <Stop offset="50%" stopColor="#F0F9FF" />
+                              <Stop offset="100%" stopColor="#F5F3FF" />
+                            </SvgLinearGradient>
+                          </Defs>
+                          {/* Outer border with gradient */}
+                          <Rect
+                            x="0"
+                            y="0"
+                            width={(screenWidth - ScaleFont(75)) / 2}
+                            height="80"
+                            rx={ScaleFont(8)}
+                            fill={`url(#modalBorderGradient-${option.id})`}
+                          />
+                          {/* Inner background */}
+                          <Rect
+                            x={ScaleFont(1)}
+                            y={ScaleFont(1)}
+                            width={
+                              (screenWidth - ScaleFont(75)) / 2 - ScaleFont(2)
+                            }
+                            height={80 - ScaleFont(2)}
+                            rx={ScaleFont(7)}
+                            fill={`url(#modalBgGradient-${option.id})`}
+                          />
+                        </Svg>
+                        <View
+                          style={[
+                            styles.optionCardInner,
+                            styles.optionCardInnerPadding,
+                          ]}
+                        >
+                          <View style={{ flex: 1 }}>
+                            <View style={styles.optionHeader}>
+                              {/* Check icon with SVG gradient border */}
+                              <View style={styles.checkIconWrapper}>
+                                <Svg width={ScaleFont(16)} height={ScaleFont(16)}>
+                                  <Defs>
+                                    <SvgLinearGradient
+                                      id={`modalCheckBorderGradient-${option.id}`}
+                                      x1="0%"
+                                      y1="0%"
+                                      x2="100%"
+                                      y2="0%"
+                                    >
+                                      <Stop offset="0%" stopColor="#B794F6" />
+                                      <Stop offset="100%" stopColor="#7DD3FC" />
+                                    </SvgLinearGradient>
+                                  </Defs>
+                                  {/* Outer circle with gradient */}
+                                  <Circle
+                                    cx={ScaleFont(8)}
+                                    cy={ScaleFont(8)}
+                                    r={ScaleFont(7.5)}
+                                    fill={`url(#modalCheckBorderGradient-${option.id})`}
+                                  />
+                                  {/* Inner circle */}
+                                  <Circle
+                                    cx={ScaleFont(8)}
+                                    cy={ScaleFont(8)}
+                                    r={ScaleFont(6.5)}
+                                    fill="#F5F3FF"
+                                  />
+                                </Svg>
+                                <Text style={styles.checkIconText}>✓</Text>
+                              </View>
+                              <Text style={styles.optionType}>{option.type}</Text>
+                              {renderIcon(option.icon)}
+                            </View>
+                            <View style={styles.optionDetails}>
+                              <Text style={styles.optionPrice}>
+                                {option.price}
+                              </Text>
+                              <Text style={styles.optionDeliveryTime}>
+                                {option.deliveryTime}
+                              </Text>
+                            </View>
+                          </View>
+                        </View>
+                      </View>
+                    ) : (
                       <View
                         style={[
-                          styles.optionCardInner,
-                          styles.optionCardInnerPadding,
+                          styles.optionCardModal,
+                          styles.optionCardUnselected,
                         ]}
                       >
-                        <View style={{ flex: 1 }}>
+                        <View
+                          style={[
+                            styles.optionCardInner,
+                            styles.optionCardInnerPadding,
+                          ]}
+                        >
                           <View style={styles.optionHeader}>
-                            {/* Check icon with SVG gradient border */}
-                            <View style={styles.checkIconWrapper}>
-                              <Svg width={ScaleFont(16)} height={ScaleFont(16)}>
-                                <Defs>
-                                  <SvgLinearGradient
-                                    id={`modalCheckBorderGradient-${option.id}`}
-                                    x1="0%"
-                                    y1="0%"
-                                    x2="100%"
-                                    y2="0%"
-                                  >
-                                    <Stop offset="0%" stopColor="#B794F6" />
-                                    <Stop offset="100%" stopColor="#7DD3FC" />
-                                  </SvgLinearGradient>
-                                </Defs>
-                                {/* Outer circle with gradient */}
-                                <Circle
-                                  cx={ScaleFont(8)}
-                                  cy={ScaleFont(8)}
-                                  r={ScaleFont(7.5)}
-                                  fill={`url(#modalCheckBorderGradient-${option.id})`}
-                                />
-                                {/* Inner circle */}
-                                <Circle
-                                  cx={ScaleFont(8)}
-                                  cy={ScaleFont(8)}
-                                  r={ScaleFont(6.5)}
-                                  fill="#F5F3FF"
-                                />
-                              </Svg>
-                              <Text style={styles.checkIconText}>✓</Text>
-                            </View>
+                            {renderRadioButton(false)}
                             <Text style={styles.optionType}>{option.type}</Text>
                             {renderIcon(option.icon)}
                           </View>
                           <View style={styles.optionDetails}>
-                            <Text style={styles.optionPrice}>
-                              {option.price}
-                            </Text>
+                            <Text style={styles.optionPrice}>{option.price}</Text>
                             <Text style={styles.optionDeliveryTime}>
                               {option.deliveryTime}
                             </Text>
                           </View>
                         </View>
                       </View>
-                    </View>
-                  ) : (
-                    <View
-                      style={[
-                        styles.optionCardModal,
-                        styles.optionCardUnselected,
-                      ]}
-                    >
-                      <View
-                        style={[
-                          styles.optionCardInner,
-                          styles.optionCardInnerPadding,
-                        ]}
-                      >
-                        <View style={styles.optionHeader}>
-                          {renderRadioButton(false)}
-                          <Text style={styles.optionType}>{option.type}</Text>
-                          {renderIcon(option.icon)}
-                        </View>
-                        <View style={styles.optionDetails}>
-                          <Text style={styles.optionPrice}>{option.price}</Text>
-                          <Text style={styles.optionDeliveryTime}>
-                            {option.deliveryTime}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                  )}
-                </TouchableOpacity>
-              ))}
-            </View>
-          </ScrollView>
+                    )}
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
+          </View>
         </View>
-      </View>
+      </TouchableWithoutFeedback>
     </Modal>
   );
 
