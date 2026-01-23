@@ -146,6 +146,9 @@ const InspireScreen = () => {
     }
   };
   const [bubbleHeight, setBubbleHeight] = useState(0);
+  const minInputHeight = ScaleFont(64);
+  const maxInputHeight = ScaleFont(Platform.OS === 'android' ? 90 :  140);
+  const [inputHeight, setInputHeight] = useState(minInputHeight);
 
   const onLayout = (event: LayoutChangeEvent) => {
     const { height } = event.nativeEvent.layout;
@@ -571,12 +574,12 @@ const InspireScreen = () => {
             style={{
               marginBottom: ScaleFont(20),
               marginHorizontal: ScaleFont(10),
-              marginTop: ScaleFont(5)
+              marginTop: ScaleFont(5),
             }}
           >
             {/* SVG Gradient Background */}
             <Svg
-              height={ScaleFont(68)} // same as input container height
+              height={inputHeight + ScaleFont(4)} // gradient border padding
               width="100%"
               style={{
                 borderRadius: ScaleFont(16),
@@ -602,7 +605,7 @@ const InspireScreen = () => {
                 x="0"
                 y="0"
                 width="100%"
-                height={ScaleFont(68)}
+                height={inputHeight + ScaleFont(4)}
                 rx={ScaleFont(16)} // border radius
                 fill="url(#inputGradient)"
               />
@@ -620,23 +623,34 @@ const InspireScreen = () => {
                 flexDirection: 'row',
                 alignItems: 'center',
                 backgroundColor: '#fff',
-                height: ScaleFont(64),
+                height: inputHeight,
                 borderRadius: ScaleFont(14),
-                paddingHorizontal: ScaleFont(6),
-                paddingVertical: ScaleFont(5),
+                paddingHorizontal: ScaleFont(7),
               }}
             >
               <TextInput
                 style={{
                   flex: 1,
                   fontSize: ScaleFont(14),
-                  paddingStart: 12,
-                  paddingEnd: 12,
-                  textAlign: i18n.language === 'ar' ? 'right' : 'left'
+                  paddingStart: 17,
+                  paddingEnd: 24,
+                  lineHeight: 22,
+                  paddingVertical: ScaleFont(10),
+                  textAlign: i18n.language === 'ar' ? 'right' : 'left',
                 }}
                 value={input}
                 onChangeText={setInput}
                 cursorColor="#000000"
+                multiline
+                onContentSizeChange={event => {
+                  const nextHeight = Math.min(
+                    Math.max(event.nativeEvent.contentSize.height, minInputHeight),
+                    maxInputHeight,
+                  );
+                  if (nextHeight !== inputHeight) {
+                    setInputHeight(nextHeight);
+                  }
+                }}
               />
               {
                 chatMessages.length === 0
@@ -645,7 +659,7 @@ const InspireScreen = () => {
                         style={{
                           height: ScaleFont(28),
                           width: ScaleFont(28),
-                          marginEnd: ScaleFont(15)
+                          marginEnd: ScaleFont(16)
                         }}
                         activeOpacity={0.7}
                         onPress={() => {}}
