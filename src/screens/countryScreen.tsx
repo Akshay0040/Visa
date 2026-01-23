@@ -753,6 +753,7 @@ const styles = StyleSheet.create({
     paddingBottom: ScaleFont(100),
   },
   contentSectionsWrapper: {
+    paddingHorizontal: ScaleFont(2),
     paddingTop: ScaleFont(30),
   },
   headerRow: {
