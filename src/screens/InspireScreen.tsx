@@ -328,7 +328,7 @@ const InspireScreen = () => {
         <KeyboardAvoidingView
           style={styles.container}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+          keyboardVerticalOffset={0}
         >
           {/* Header */}
           <View style={styles.header}>
@@ -394,7 +394,7 @@ const InspireScreen = () => {
                       id="circleGradient"
                       cx="100%"
                       cy="80%"
-                      r="100%" // 👈 extend to full radius
+                      r="100%"
                       fx="50%"
                       fy="50%"
                     >
@@ -497,17 +497,14 @@ const InspireScreen = () => {
                 }
                 inverted
                 keyExtractor={(item, index) => item.id || `chat-${index}`}
-                contentContainerStyle={{
-                  paddingHorizontal: 10,
-                  paddingVertical: 20,
-                }}
+                contentContainerStyle={styles.listContentContainer}
                 renderItem={({ item }) => {
                   if (item.type === 'viewOlder') {
                     return (
-                      <View style={{ alignItems: 'center', marginVertical: 10 }}>
+                      <View style={styles.listItemViewOlderContainer}>
                         <TouchableOpacity
                           onPress={() => setShowOlderChats(prev => !prev)}
-                          style={{ alignSelf: 'center' }}
+                          style={styles.olderChatTextContainer}
                         >
                           <Text style={styles.viewText}>
                             {showOlderChats
@@ -613,31 +610,14 @@ const InspireScreen = () => {
 
             {/* Input & Button overlay */}
             <View
-              style={{
-                zIndex: 1,
-                position: 'absolute',
-                top: ScaleFont(2),
-                left: ScaleFont(2),
-                right: ScaleFont(2),
-                bottom: ScaleFont(2),
-                flexDirection: 'row',
-                alignItems: 'center',
-                backgroundColor: '#fff',
+              style={[styles.bottomInputContainer, {
                 height: inputHeight,
-                borderRadius: ScaleFont(14),
-                paddingHorizontal: ScaleFont(7),
-              }}
+              }]}
             >
               <TextInput
-                style={{
-                  flex: 1,
-                  fontSize: ScaleFont(14),
-                  paddingStart: 17,
-                  paddingEnd: 24,
-                  lineHeight: 22,
-                  paddingVertical: ScaleFont(10),
+                style={[styles.bottomInput, {
                   textAlign: i18n.language === 'ar' ? 'right' : 'left',
-                }}
+                }]}
                 value={input}
                 onChangeText={setInput}
                 cursorColor="#000000"
@@ -656,20 +636,13 @@ const InspireScreen = () => {
                 chatMessages.length === 0
                   ? (
                       <TouchableOpacity
-                        style={{
-                          height: ScaleFont(28),
-                          width: ScaleFont(28),
-                          marginEnd: ScaleFont(16)
-                        }}
+                        style={styles.micBtn}
                         activeOpacity={0.7}
                         onPress={() => {}}
                       >
                         <Image
                           source={require('../assets/mic_image.png')}
-                          style={{
-                            height: ScaleFont(28),
-                            width: ScaleFont(28),
-                          }}
+                          style={styles.micBtnImg}
                         />
                       </TouchableOpacity>
                     )
@@ -737,6 +710,17 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(16),
     padding: ScaleFont(2),
     marginHorizontal: ScaleFont(10),
+  },
+  listContentContainer: {
+    paddingHorizontal: 10,
+    paddingVertical: 20,
+  },
+  listItemViewOlderContainer: {
+    alignItems: 'center',
+    marginVertical: 10
+  },
+  olderChatTextContainer: {
+    alignSelf: 'center'
   },
   inputInner: {
     flexDirection: 'row',
@@ -923,6 +907,36 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: ScaleFont(3),
     elevation: 5,
+  },
+  bottomInputContainer: {
+    zIndex: 1,
+    position: 'absolute',
+    top: ScaleFont(2),
+    left: ScaleFont(2),
+    right: ScaleFont(2),
+    bottom: ScaleFont(2),
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: ScaleFont(14),
+    paddingHorizontal: ScaleFont(7),
+  },
+  bottomInput: {
+    flex: 1,
+    fontSize: ScaleFont(14),
+    paddingStart: 17,
+    paddingEnd: 24,
+    lineHeight: 22,
+    paddingVertical: ScaleFont(10),
+  },
+  micBtn: {
+    height: ScaleFont(28),
+    width: ScaleFont(28),
+    marginEnd: ScaleFont(16)
+  },
+  micBtnImg: {
+    height: ScaleFont(28),
+    width: ScaleFont(28),
   },
 });
 
