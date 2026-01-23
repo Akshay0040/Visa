@@ -5,6 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import ApplicationCardSkeleton from '../skeletons/ApplicationCardSkeleton';
+import { Images } from '../../assets/images';
 
 export type JourneyStage = 'applied' | 'draft' | 'history';
 export type ApplicationStatus =
@@ -146,7 +147,7 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
       return (
         <View style={styles.applicantChip}>
           <Image
-            source={require('../../assets/application_user.png')}
+            source={Images.applicationUserIcon}
             style={styles.userImg}
           />
           <Text style={styles.applicantChipText}>{label}</Text>
@@ -158,7 +159,7 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
       <View style={styles.applicantChipContainer}>
         <View style={styles.applicantChip}>
           <Image
-            source={require('../../assets/application_user.png')}
+            source={Images.applicationUserIcon}
             style={styles.userImg}
           />
           <Text style={styles.applicantChipText}>{label.name}</Text>

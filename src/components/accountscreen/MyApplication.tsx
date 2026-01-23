@@ -24,6 +24,7 @@ import ApplicationCard, {
 } from './ApplicationCard';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import MyApplicationSkeleton from '../skeletons/MyApplicationSkeleton';
+import { Images } from '../../assets/images';
 
 type MyApplicationNavigation = NativeStackNavigationProp<
   RootStackParamList,
@@ -372,7 +373,7 @@ const MyApplication = () => {
         >
           <Image
             testID="language-back-icon"
-            source={require('../../assets/arrow_left.png')}
+            source={Images.arrowLeftIcon}
             style={[
               styles.icon,
               I18nManager.isRTL && { transform: [{ scaleX: -1 }] },

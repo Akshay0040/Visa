@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import { storeVerifiedRegistration, clearVerifiedRegistration } from '../../utils/registrationStorage';
 import { saveLoginStatus, saveTempEmail, getAndClearTempEmail, saveTempPhone, getAndClearTempPhone } from '../../utils/loginStorage';
+import { Images } from '../../assets/images';
 
 type OTPVerificationScreenRouteProp = RouteProp<RootStackParamList, 'OTPVerificationScreen'>;
 type OTPVerificationScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'OTPVerificationScreen'>;
@@ -361,7 +362,7 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
           <View style={styles.header}>
             <TouchableOpacity onPress={handleBack} style={styles.backButton}>
               <Image
-                source={require("../../assets/back_arrow_black.png")}
+                source={Images.backArrowBlackIcon}
                 // style={styles.backarrowImage}
                 style={[styles.backarrowImage, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
                 resizeMode="contain"

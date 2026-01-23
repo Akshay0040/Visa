@@ -17,6 +17,7 @@ import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import SearchDestinationModal from "./SearchDestinationModal";
 import { useTranslation } from "react-i18next";
+import { Images } from "../../assets/images";
 
 export type Destination = {
     popularCities: never[];
@@ -153,7 +154,7 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
             <TouchableWithoutFeedback onPress={onClose}>
                 <KeyboardAvoidingView
                     behavior={Platform.OS === "ios" ? "padding" : undefined}
-                    style={{ flex: 1 }}
+                    style={styles.keyboardAvoidingView}
                 >
                     <TouchableWithoutFeedback
                         onPress={() => {
@@ -162,12 +163,6 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                         }}
                     >
                         <View style={styles.overlay}>
-                        {/* <CustomToast
-                            visible={toastVisible}
-                            type="success"
-                            message="Thank you. We’ve recorded your request. We’ll notify you if this destination becomes available."
-                            onHide={handleToastHide} // hide toast and close modal
-                        /> */}
 
                         <View style={styles.sheet}>
                             {/* Back Button */}
@@ -186,7 +181,7 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                             </View>
 
                             {/* Country Dropdown */}
-                            <Text style={{ fontFamily: Fonts.PoppinsRegular,  color: "#00366B", }}>{t('destination')}</Text>
+                            <Text style={styles.titleText}>{t('destination')}</Text>
                             <TouchableOpacity
                                 style={styles.inputBox}
                                 onPress={() => {
@@ -205,14 +200,14 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                                     </Text>
                                 </View>
                                 <Image
-                                    source={require("../../assets/search.png")}
+                                    source={Images.searchIcon}
                                     style={styles.searchImage}
                                 />
                             </TouchableOpacity>
 
                             {/* Email Input */}
-                            <View style={{ marginVertical: ScaleFont(1) }}>
-                                <Text style={{ fontFamily: Fonts.PoppinsRegular,  color: "#00366B", }}>{t('email_optional')}</Text>
+                            <View style={styles.emailInputContainer}>
+                                <Text style={styles.titleText}>{t('email_optional')}</Text>
                                 <TextInput
                                     style={[
                                         styles.searchInput,
@@ -231,8 +226,8 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                             </View>
 
                             {/* Message Input */}
-                            <View style={{ marginVertical: ScaleFont(10) }}>
-                                <Text style={{ fontFamily: Fonts.PoppinsRegular, color: "#00366B", }}>{t('message_optional')}</Text>
+                            <View style={styles.messageInputContainer}>
+                                <Text style={styles.titleText}>{t('message_optional')}</Text>
                             
                                 <Text style={styles.characterCount}>
                                     {message.length}/{MAX_MESSAGE_LENGTH}
@@ -272,7 +267,7 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                                 onClose={() => setShowDestinationModal(false)}
                                 onSelect={(country) => {
                                     handleCountryChange(country.name, country);
-                                    setShowDestinationModal(false); // 👈 close modal after selection
+                                    setShowDestinationModal(false);
                                 }}
                                 isRequestDestination={true}
                             />
@@ -297,14 +292,14 @@ const styles = StyleSheet.create({
     },
     customToast: {
         position: "absolute",
-        top: Platform.OS === "ios" ? 60 : 40, // leave space for status bar
+        top: Platform.OS === "ios" ? 60 : 40,
         left: 20,
         right: 20,
-        backgroundColor: "#28a745", // green success color
+        backgroundColor: "#28a745",
         padding: ScaleFont(12),
         borderRadius: ScaleFont(12),
         alignItems: "center",
-        zIndex: 9999, // make sure it's above everything
+        zIndex: 9999,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.3,
@@ -332,7 +327,6 @@ const styles = StyleSheet.create({
     inputBox: {
         flexDirection: "row",
         alignItems: "center",
-        // justifyContent: "flex-start",
         borderWidth: 1,
         borderColor: "#E0E0E0",
         justifyContent: 'space-between',
@@ -356,7 +350,6 @@ const styles = StyleSheet.create({
         marginBottom: ScaleFont(10),
     },
     saveButton: {
-        // backgroundColor: "#0084FF",
         paddingVertical: ScaleFont(14),
         borderRadius: ScaleFont(12),
         borderStartEndRadius: 10,
@@ -365,7 +358,6 @@ const styles = StyleSheet.create({
         alignItems: "center",
         marginTop: ScaleFont(15),
         marginBottom: ScaleFont(30),
-        // borderBottomColor: '#0868cfff',
     },
     submitButtonText: {
         color: "#fff",
@@ -426,9 +418,8 @@ const styles = StyleSheet.create({
          fontFamily: Fonts.PoppinsRegular,
         borderRadius: ScaleFont(12),
         paddingHorizontal: ScaleFont(10),
-        paddingVertical: ScaleFont(10), // add vertical padding
-        textAlignVertical: "top", 
-              // ensures text starts at the top for multiline
+        paddingVertical: ScaleFont(10),
+        textAlignVertical: "top",
     },
     searchMessageInput: {
         fontSize: ScaleFont(14),
@@ -438,9 +429,9 @@ const styles = StyleSheet.create({
         borderColor: "#E0E0E0",
         borderRadius: ScaleFont(12),
         paddingHorizontal: ScaleFont(10),
-        paddingVertical: ScaleFont(10), // add vertical padding
+        paddingVertical: ScaleFont(10),
         textAlignVertical: "top",
-        height: ScaleFont(60),      // ensures text starts at the top for multiline
+        height: ScaleFont(60),
         width:'100%'
     },
     characterCount: {
@@ -456,5 +447,17 @@ const styles = StyleSheet.create({
         fontFamily: Fonts.PoppinsRegular,
         marginTop: ScaleFont(4),
     },
-
+    titleText: {
+        fontFamily: Fonts.PoppinsRegular,
+        color: "#00366B",
+    },
+    messageInputContainer: {
+        marginVertical: ScaleFont(10),
+    },
+    emailInputContainer: {
+        marginVertical: ScaleFont(10),
+    },
+    keyboardAvoidingView: {
+        flex: 1,
+    },
 });

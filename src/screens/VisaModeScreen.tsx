@@ -25,6 +25,7 @@ import type { Country } from "../common/CountrySelectorModal";
 import { getUserData } from "../utils/onBoardStorage";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Images } from "../assets/images";
 
 interface VisaMode {
     code: string;
@@ -223,7 +224,7 @@ const VisaModeScreen = () => {
             <View style={styles.headerContainer}>
                 <TouchableOpacity onPress={() => navigation.goBack()}>
                     <Image
-                        source={require("../assets/back_arrow_black.png")}
+                        source={Images.backArrowBlackIcon}
                         // style={styles.backIcon}
                         style={[styles.backIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
                     />

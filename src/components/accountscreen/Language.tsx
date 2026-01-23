@@ -19,6 +19,7 @@ import { Fonts } from '../../common/Fonts';
 import CommonToast from '../../common/CommonToast';
 import RNRestart from 'react-native-restart';
 import LanguageSkeleton from '../skeletons/LanguageSkeleton';
+import { Images } from '../../assets/images';
 
 const LANGUAGES = [
   { code: 'en-US', label: 'English (US)' },
@@ -150,7 +151,7 @@ const Language = ({ languageData = LANGUAGES }: LanguageProps) => {
         >
           <Image
             testID="language-back-icon"
-            source={require('../../assets/arrow_left.png')}
+            source={Images.arrowLeftIcon}
             style={[
               styles.icon,
               I18nManager.isRTL && { transform: [{ scaleX: -1 }] },

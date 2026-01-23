@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import * as DocumentPicker from '@react-native-documents/picker';
 import CommonToast from '../../common/CommonToast';
 import MyDocumentsSkeleton from '../skeletons/MyDocumentsSkeleton';
+import { Images } from '../../assets/images';
 
 interface Document {
   id: string;
@@ -178,7 +179,7 @@ const MyDocuments = () => {
         <TouchableOpacity onPress={() => navigation.goBack()} testID="back-btn">
           <Image
             testID="back-icon"
-            source={require('../../assets/arrow_left.png')}
+            source={Images.arrowLeftIcon}
             style={[
               styles.icon,
               I18nManager.isRTL && { transform: [{ scaleX: -1 }] },

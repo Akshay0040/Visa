@@ -21,6 +21,7 @@ import type { RootStackParamList } from "../navigations/AppNavigator";
 import { useTranslation } from "react-i18next";
 import ApiService, { ENTITY_ID } from "../services/ApiService";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
+import { Images } from "../assets/images";
 
 const TravelDateScreen = () => {
     const navigation = useNavigation();
@@ -329,7 +330,7 @@ const TravelDateScreen = () => {
                 {/* 🔙 Back Button */}
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
                     <Image
-                        source={require("../assets/back_arrow_black.png")}
+                        source={Images.backArrowBlackIcon}
                         style={[styles.backIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
                     />
                 </TouchableOpacity>

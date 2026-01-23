@@ -12,6 +12,7 @@ import { CircularProgress } from 'react-native-circular-progress';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
+import { Images } from '../../assets/images';
 
 interface ApplicationHeaderProps {
   countryName: string;
@@ -44,7 +45,7 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
         {/* Back Button */}
         <TouchableOpacity onPress={onBackPress} activeOpacity={0.7}>
           <Image
-            source={require('../../assets/back_arrow_black.png')}
+            source={Images.backArrowBlackIcon}
             style={[styles.backArrow, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
           />
         </TouchableOpacity>

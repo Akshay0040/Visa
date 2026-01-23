@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
-import { FlatList, StyleSheet, View, Image, Platform, I18nManager } from 'react-native';
+import { FlatList, StyleSheet, View, Image, I18nManager } from 'react-native';
 import { Text } from 'react-native-paper';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -33,7 +33,6 @@ const TestimonialsCarousel: React.FC = () => {
 
   const listRef = useRef<FlatList<Testimonial>>(null);
   const [index, setIndex] = useState(0);
-  console.log("####index",index)
   const currentIndexRef = useRef(0); // Track current index for auto-scroll
   const itemWidth = ScaleFont(280) + ScaleFont(12); // width + marginRight
   const scrollAnimRef = useRef<number | null>(null);
@@ -148,7 +147,7 @@ const TestimonialsCarousel: React.FC = () => {
             source={
               star <= rating
                 ? require('../../assets/star_filled.png')
-                : require('../../assets/star_filled.png') // ⚠️ Fix this: should be empty star!
+                : require('../../assets/star_filled.png')
             }
             style={styles.starImage}
             accessibilityLabel={star <= rating ? 'Filled star' : 'Empty star'}
@@ -183,8 +182,8 @@ const TestimonialsCarousel: React.FC = () => {
           flexDirection: isRTL ? 'row-reverse' : 'row',
         }}
         showsHorizontalScrollIndicator={false}
-        pagingEnabled={false} // Disable paging to allow smooth partial scrolls
-        scrollEnabled={true} // Enable manual scrolling
+        pagingEnabled={false}
+        scrollEnabled={true} 
         onScroll={(event) => {
           const offsetX = event.nativeEvent.contentOffset.x;
           currentScrollOffsetRef.current = offsetX;
@@ -206,27 +205,6 @@ const TestimonialsCarousel: React.FC = () => {
             autoScrollIntervalRef.current = null;
           }
         }}
-        // onScrollEndDrag={(event) => {
-        //   // Calculate index when drag ends
-        //   const offsetX = event.nativeEvent.contentOffset.x;
-        //   const calculatedIndex = Math.round(offsetX / itemWidth);
-        //   const correctIndex = Math.max(0, Math.min(calculatedIndex, data.length - 1));
-        //   currentIndexRef.current = correctIndex;
-        //   setIndex(correctIndex);
-          
-        //   // Set a timeout to restart auto-scroll if momentum doesn't trigger
-        //   // This handles cases where onMomentumScrollEnd might not be called
-        //   setTimeout(() => {
-        //     if (isUserScrollingRef.current) {
-        //       // If still marked as scrolling, it means momentum didn't end
-        //       // So we manually end it and restart auto-scroll
-        //       isUserScrollingRef.current = false;
-        //       if (!autoScrollIntervalRef.current) {
-        //         startAutoScrollInterval();
-        //       }
-        //     }
-        //   }, 300);
-        // }}
         onScrollEndDrag={(event) => {
           const offsetX = event.nativeEvent.contentOffset.x;
           const correctIndex = getIndexFromOffset(offsetX);
@@ -242,26 +220,6 @@ const TestimonialsCarousel: React.FC = () => {
           }, 300);
         }}
         
-        // onMomentumScrollEnd={(event) => {
-        //   // User scrolling has completely ended
-        //   isUserScrollingRef.current = false;
-          
-        //   // Calculate which card is currently visible based on final scroll position
-        //   const offsetX = event.nativeEvent.contentOffset.x;
-        //   const calculatedIndex = Math.round(offsetX / itemWidth);
-        //   const correctIndex = Math.max(0, Math.min(calculatedIndex, data.length - 1));
-          
-        //   // Update both state and ref to match current visible card
-        //   setIndex(correctIndex);
-        //   currentIndexRef.current = correctIndex;
-          
-        //   // Restart auto-scroll interval from the new position
-        //   if (autoScrollIntervalRef.current) {
-        //     clearInterval(autoScrollIntervalRef.current);
-        //     autoScrollIntervalRef.current = null;
-        //   }
-        //   startAutoScrollInterval();
-        // }}
         onMomentumScrollEnd={(event) => {
           isUserScrollingRef.current = false;
         

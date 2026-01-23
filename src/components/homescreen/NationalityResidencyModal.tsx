@@ -16,6 +16,7 @@ import CountrySelectorModal, { Country } from "../../common/CountrySelectorModal
 import { getUserData, storeUserData } from "../../utils/onBoardStorage";
 import ApiService from "../../services/ApiService"; // ✅ Import ApiService
 import { useTranslation } from "react-i18next";
+import { Images } from "../../assets/images";
 
 type Props = {
     visible: boolean;
@@ -39,7 +40,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
             setLoading(true);
             try {
                 const result: any = await ApiService.request("v1/visa/countries/all", "", "GET");
-console.log("##APIURLresult",result)
+
                 if (result?.response && Array.isArray(result.response)) {
                     const mapped = result.response.map((item: any) => ({
                         id: item.id || item.isoCode || Math.random().toString(),
@@ -139,7 +140,7 @@ console.log("##APIURLresult",result)
     };
 
     return (
-        <Modal visible={visible} animationType="slide" transparent>
+        <Modal visible={visible} animationType="none" transparent>
             <TouchableWithoutFeedback onPress={onClose}>
                 <View style={styles.overlay}>
                     <View style={styles.sheet}>
@@ -154,7 +155,7 @@ console.log("##APIURLresult",result)
                             {/* Header */}
                             <View style={styles.headerContainer}>
                                 <Image
-                                    source={require("../../assets/countries.png")}
+                                    source={Images.countriesIcon}
                                     style={styles.flagIcon}
                                     resizeMode="cover"
                                 />
@@ -186,7 +187,7 @@ console.log("##APIURLresult",result)
                                     </Text>
                                 </View>
                                 <Image
-                                    source={require("../../assets/search.png")}
+                                    source={Images.searchIcon}
                                     style={styles.searchImage}
                                 />
                             </TouchableOpacity>
@@ -212,8 +213,8 @@ console.log("##APIURLresult",result)
                                                 : t("select_residency")}
                                     </Text>
                                 </View>
-                                {/* <Icon name="search" size={ScaleFont(18)} color="#8C8C8C" /> */}<Image
-                                    source={require("../../assets/search.png")}
+                                <Image
+                                    source={Images.searchIcon}
                                     style={styles.searchImage}
                                 />
                             </TouchableOpacity>
@@ -248,7 +249,6 @@ console.log("##APIURLresult",result)
 
 export default NationalityResidencyModal;
 
-// ✅ same styles (unchanged)
 const styles = StyleSheet.create({
     overlay: {
         flex: 1,
@@ -261,8 +261,6 @@ const styles = StyleSheet.create({
         borderTopRightRadius: ScaleFont(30),
         paddingHorizontal: ScaleFont(20),
         paddingTop: ScaleFont(25),
-        // paddingBottom: ScaleFont(5),
-        // height: "65%",
         elevation: ScaleFont(10),
     },
     closeWrapper: {

@@ -27,6 +27,7 @@ import { getLoginData, isEmailOrPhoneLoggedIn } from '../utils/loginStorage';
 import { parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
 import { countryCodes } from 'react-native-country-codes-picker';
 import { getUserData } from '../utils/onBoardStorage';
+import { Images } from '../assets/images';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'LoginMainScreen'>;
 type LoginMainScreenRouteProp = RouteProp<RootStackParamList, 'LoginMainScreen'>;
@@ -453,7 +454,7 @@ const LoginScreen = () => {
                             <TouchableOpacity style={styles.backButton} onPress={handleBack}>
                                 {/* <Text style={vStyles.backArrow}>←</Text> */}
                                 <Image
-                                    source={require("../assets/back_arrow_black.png")}
+                                    source={Images.backArrowBlackIcon}
                                     // style={styles.backarrowImage}
                                     style={[styles.backarrowImage, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
                                     resizeMode="contain"
@@ -470,7 +471,7 @@ const LoginScreen = () => {
                             <TouchableOpacity style={styles.backButton} onPress={handleBackPress}>
                                 {/* <Text style={vStyles.backArrow}>←</Text> */}
                                 <Image
-                                    source={require("../assets/back_arrow_black.png")}
+                                    source={Images.backArrowBlackIcon}
                                     // style={styles.backarrowImage}
                                     style={[styles.backarrowImage, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
                                     resizeMode="contain"
@@ -658,7 +659,7 @@ const LoginScreen = () => {
                                     onPress={handleAppleSignIn}
                                 >
                                     <Image
-                                        source={require("../assets/applelogo.png")}
+                                        source={Images.appleLogoIcon}
                                         style={styles.socialLogo}
                                         resizeMode="contain"
                                     />
