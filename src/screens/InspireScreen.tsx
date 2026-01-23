@@ -724,19 +724,13 @@ const styles = StyleSheet.create({
     marginLeft: -6
   },
   innerCircle: {
-    // flex: 1,
     height: ScaleFont(56),
     width: ScaleFont(56),
     backgroundColor: '#fff',
     borderRadius: ScaleFont(28),
-    // backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    // top: ScaleFont(2),
-    // bottom: ScaleFont(2),
-    // left: ScaleFont(2),
-    // right: ScaleFont(2),
   },
   gradientBorder: {
     marginVertical: ScaleFont(20),
