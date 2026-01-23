@@ -889,7 +889,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
           <View
             style={[
               styles.chatbotWrapper,
-              { bottom: ScaleFont(120) },
+              { bottom: applyContainerHeight + ScaleFont(20) + safeAreaInsets.bottom },
             ]}
           >
             <ChatbotLauncher fromLauncher={true} />
@@ -1088,7 +1088,7 @@ const styles = StyleSheet.create({
   },
   chatbotWrapper: {
     position: 'absolute',
-    right: ScaleFont(15),
+    right: ScaleFont(10),
     zIndex: 1000,
   },
   applyContainer: {
