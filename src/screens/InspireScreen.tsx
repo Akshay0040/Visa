@@ -706,7 +706,8 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(28),
   },
   inspireMeTxt: {
-    marginTop: 5
+    marginTop: 5,
+    marginLeft: -6
   },
   innerCircle: {
     // flex: 1,
