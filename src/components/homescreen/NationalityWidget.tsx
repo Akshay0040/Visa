@@ -485,7 +485,7 @@ const NationalityWidget: React.FC = () => {
     if (!availableContinents.length) return null;
     return (
       <View style={styles.continentOuter}>
-        <View style={styles.continentStage} {...panResponder.panHandlers}>
+        <View style={[styles.continentStage, { height: apiCountries.length <= 5 ? ScaleFont(310) : ScaleFont(350) }]} {...panResponder.panHandlers}>
           <ImageBackground
             source={require('../../assets/ellipsetwo.png')}
             style={styles.fullSize}
@@ -634,19 +634,13 @@ const NationalityWidget: React.FC = () => {
 
             const scale = scrollX.interpolate({
               inputRange,
-              outputRange: [0.8, 1, 0.8],
-              extrapolate: 'clamp',
-            });
-
-            const translateY = scrollX.interpolate({
-              inputRange,
-              outputRange: [20, 0, 20],
+              outputRange: [0.7, 1, 0.7],
               extrapolate: 'clamp',
             });
 
             // Determine if card is centered (scale === 1)
             const isCentered = scale.interpolate({
-              inputRange: [0.8, 1, 1.2],
+              inputRange: [0.7, 1, 1.3],
               outputRange: [0, 1, 0],
               extrapolate: 'clamp',
             });
@@ -665,11 +659,11 @@ const NationalityWidget: React.FC = () => {
                   style={[
                     styles.countryCard,
                     {
-                      transform: [{ scale }, { translateY }],
+                      transform: [{ scale }],
                     },
                   ]}
                 >
-                          <TouchableOpacity onPress={() => handleCountrySelect(item as ApiCountry)}>
+                  <TouchableOpacity onPress={() => handleCountrySelect(item as ApiCountry)}>
                     <View style={styles.countryImageWrapper}>
                       {/* ✅ Single image source used */}
                       <Image source={imageSource} style={styles.countryImage} />
@@ -836,10 +830,10 @@ const styles = StyleSheet.create({
     paddingBottom: ScaleFont(10),
   },
   flagCircle: {
-    width: ScaleFont(30),
-    height: ScaleFont(30),
-    borderRadius: ScaleFont(15),
-    marginRight: ScaleFont(10),
+    width: ScaleFont(18),
+    height: ScaleFont(18),
+    borderRadius: ScaleFont(9),
+    marginRight: ScaleFont(6),
   },
   downArrowIcon: {
     width: ScaleFont(10),
@@ -851,13 +845,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: ScaleFont(2),
     borderColor: '#E9EDEF',
-    padding: ScaleFont(12),
+    paddingVertical: ScaleFont(10),
+    paddingHorizontal: ScaleFont(16),
     borderRadius: ScaleFont(14),
     marginBottom: ScaleFont(20),
+
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 0.1,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 0.5,
   },
   nationalityText: {
     flex: 1,
     fontSize: ScaleFont(14),
+    lineHeight: ScaleFont(22),
     fontFamily: Fonts.PoppinsMedium,
     color: '#000',
     textAlign: 'left',
@@ -884,7 +888,7 @@ const styles = StyleSheet.create({
   },
   showAllButtonAbsolute: {
     position: 'absolute',
-    top: ScaleFont(260),
+    top: ScaleFont(300),
     left: 0,
     right: 0,
     alignItems: 'center',
@@ -950,7 +954,7 @@ const styles = StyleSheet.create({
   },
   countryImageWrapper: {
     width: ScaleFont(146),
-    height: ScaleFont(180),
+    height: ScaleFont(212),
     borderRadius: ScaleFont(20),
     overflow: 'hidden',
     borderWidth: ScaleFont(2),
@@ -1057,7 +1061,7 @@ const styles = StyleSheet.create({
 
   },
   showAllText: {
-    color: '#003669',
+    color: '#0087FA',
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsSemiBold,
   },

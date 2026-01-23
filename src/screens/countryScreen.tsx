@@ -876,6 +876,7 @@ const styles = StyleSheet.create({
     
   },
   contentSectionsWrapper: {
+    paddingHorizontal: ScaleFont(2),
     paddingTop: ScaleFont(30),
     borderTopLeftRadius: ScaleFont(30),
     borderTopRightRadius: ScaleFont(30),

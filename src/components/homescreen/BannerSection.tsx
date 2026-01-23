@@ -16,7 +16,7 @@ import { Fonts } from '../../common/Fonts';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../navigations/AppNavigator";
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import BannerSkeleton from '../skeletons/BannerSkeleton';
 import { useTranslation } from 'react-i18next'; // ✅
 

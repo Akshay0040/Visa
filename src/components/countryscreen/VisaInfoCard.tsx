@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import VisaSelectionModal from './VisaSelectionModal';
 import { useTranslation } from 'react-i18next';
+import IcDivider from '../../assets/svg/ic_divider.svg'
 
 interface VisaDetails {
   price: string;
@@ -150,7 +151,26 @@ const VisaInfoCard: React.FC<Props> = ({
 
           {/* Visa type + Stay Validity */}
           <View style={styles.visaTypeWrapper}>
-            <Text style={styles.visaTypeText}>{currentVisa.visaType}</Text>
+            {
+              currentVisa.visaType && currentVisa.visaType.includes('•') && (
+                <View style={styles.visaTypeTextContainer}>
+                  {
+                    currentVisa.visaType.split('•').map(val => val.trim()).map((visaTypeItem, index, arr) => {
+                      return (
+                        <>
+                          <Text style={styles.visaTypeText}>{visaTypeItem}</Text>
+                          {
+                            arr.length - 1 !== index ? (
+                              <Text style={styles.visaTypeText}>{'•'}</Text>
+                            ) : null
+                          }
+                        </>
+                      )
+                    })
+                  }
+                </View>
+              )
+            }
             {currentVisa.stayValidity ? (
               <Text style={styles.subVisaInfoText}>
                 {currentVisa.stayValidity}
@@ -159,7 +179,7 @@ const VisaInfoCard: React.FC<Props> = ({
           </View>
 
           {/* Dotted Divider */}
-          <View style={styles.dottedDivider} />
+          <IcDivider height={1} style={styles.dottedDivider} />
 
           {/* Bottom Row */}
           <View style={styles.bottomRow}>
@@ -215,7 +235,8 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     color: '#0080FF',
     fontFamily: Fonts.PoppinsMedium,
-    marginStart:ScaleFont(5),
+    marginStart:ScaleFont(8),
+    fontWeight: '500',
   },
   gradientTop: {
     position: 'absolute',
@@ -226,7 +247,7 @@ const styles = StyleSheet.create({
     zIndex: 0,
   },
   contentWrapper: {
-    padding: ScaleFont(16),
+    padding: ScaleFont(14),
     zIndex: 1,
     backgroundColor: 'transparent',
   },
@@ -249,27 +270,32 @@ const styles = StyleSheet.create({
     flexDirection:'row'
   },
   penciletIcon: {
-    width: ScaleFont(15),
-    height: ScaleFont(15),
+    width: ScaleFont(12),
+    height: ScaleFont(12),
   },
   visaTypeWrapper: {
-    marginTop: ScaleFont(4),
+    marginTop: ScaleFont(8),
+  },
+  visaTypeTextContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   visaTypeText: {
     fontSize: ScaleFont(12),
     color: '#00366B',
     fontFamily: Fonts.PoppinsRegular,
+    fontWeight: '400',
   },
   subVisaInfoText: {
     fontSize: ScaleFont(12),
     color: '#00366B',
     fontFamily: Fonts.PoppinsRegular,
-    marginTop: ScaleFont(2),
+    marginTop: ScaleFont(Platform.OS === 'ios' ? 4 : 0),
   },
   dottedDivider: {
-    borderBottomColor: '#C7D7E6',
-    borderBottomWidth: ScaleFont(1),
-    borderStyle: 'dashed',
+    width: '100%',
+    maxHeight: 1,
     marginVertical: ScaleFont(10),
   },
   bottomRow: {
@@ -287,7 +313,7 @@ const styles = StyleSheet.create({
   },
   getVisaText: {
     color: '#07A654',
-    marginLeft: ScaleFont(6),
+    marginLeft: ScaleFont(8),
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
   },
@@ -296,8 +322,9 @@ const styles = StyleSheet.create({
     marginLeft: ScaleFont(40),
     borderTopLeftRadius: ScaleFont(20),
     borderBottomLeftRadius: ScaleFont(20),
-    paddingHorizontal: ScaleFont(15),
-    paddingVertical: ScaleFont(6),
+    paddingLeft: ScaleFont(12),
+    paddingRight: ScaleFont(14),
+    paddingVertical: ScaleFont(4),
     alignSelf: 'flex-end',
 
   },

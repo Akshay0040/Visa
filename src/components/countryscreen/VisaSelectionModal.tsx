@@ -15,7 +15,8 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import ApiService, { ENTITY_ID } from '../../services/ApiService';
+import ApiService from '../../services/ApiService';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 interface VisaOption {
   id: string;
@@ -220,7 +221,7 @@ const VisaSelectionModal: React.FC<Props> = ({
         response: SkuResponse[];
         error: any;
       }>(
-        `v1/visa/sku/select?entityId=${ENTITY_ID}&isoCode2=${isoCode2}`,
+        `v1/visa/sku/select?isoCode2=${isoCode2}`,
         {},
         'GET',
       );
@@ -538,6 +539,13 @@ const VisaSelectionModal: React.FC<Props> = ({
     setShowInfo(showInfo === categoryId ? null : categoryId);
   };
 
+  const handleDismissTooltip = () => {
+    if (showInfo !== null) {
+      setShowInfo(null);
+    }
+    return false;
+  };
+
   const handleContinue = () => {
     onVisaUpdate(previewVisa);
     onClose();
@@ -687,7 +695,10 @@ const VisaSelectionModal: React.FC<Props> = ({
       animationType="none"
       onRequestClose={onClose}
     >
-      <View style={styles.modalOverlay}>
+      <SafeAreaView
+        style={styles.modalOverlay}
+        onStartShouldSetResponderCapture={handleDismissTooltip}
+      >
         <TouchableOpacity style={styles.closeButton} onPress={onClose}>
           <Icon name="close" size={24} color="#000000" />
         </TouchableOpacity>
@@ -774,7 +785,7 @@ const VisaSelectionModal: React.FC<Props> = ({
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </SafeAreaView>
     </Modal>
   );
 };
@@ -823,7 +834,7 @@ const styles = StyleSheet.create({
     zIndex: 0,
   },
   cardContent: {
-    padding: ScaleFont(16),
+    padding: ScaleFont(14),
     zIndex: 1,
     backgroundColor: 'transparent',
   },

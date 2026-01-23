@@ -31,6 +31,7 @@ import Svg, {
   Circle,
   RadialGradient,
 } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const { width: screenWidth } = Dimensions.get('window');
 
 interface ProcessingOption {
@@ -80,6 +81,8 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [applyContainerHeight, setApplyContainerHeight] = useState(0);
   const { t } = useTranslation();
+
+  const safeAreaInsets = useSafeAreaInsets();
 
   const visibleOptions = options.slice(0, optionsCount);
 
@@ -889,7 +892,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
           <View
             style={[
               styles.chatbotWrapper,
-              { bottom: ScaleFont(120) },
+              { bottom: applyContainerHeight + ScaleFont(20) + safeAreaInsets.bottom },
             ]}
           >
             <ChatbotLauncher fromLauncher={true} />
@@ -906,7 +909,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
         <View
           style={[
             styles.chatbotWrapper,
-            { bottom: applyContainerHeight + ScaleFont(45) },
+            { bottom: applyContainerHeight + ScaleFont(20) + safeAreaInsets.bottom },
           ]}
         >
           <ChatbotLauncher fromLauncher={true} />
@@ -1088,7 +1091,7 @@ const styles = StyleSheet.create({
   },
   chatbotWrapper: {
     position: 'absolute',
-    right: ScaleFont(15),
+    right: ScaleFont(10),
     zIndex: 1000,
   },
   applyContainer: {
