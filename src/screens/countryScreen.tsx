@@ -560,7 +560,8 @@ const CountryScreen: React.FC = () => {
       bounces={false}
       contentContainerStyle={[
         styles.tabsScrollContent,
-        Platform.OS === 'ios' && !showSubHeaderBar && { marginTop: ScaleFont(0) }
+        Platform.OS === 'ios' && !showSubHeaderBar && { marginTop: ScaleFont(0) },
+        {flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row'},
       ]}
     >
       {SECTIONS.map((section, index) => (
