@@ -861,6 +861,7 @@ const styles = StyleSheet.create({
   nationalityText: {
     flex: 1,
     fontSize: ScaleFont(14),
+    lineHeight: ScaleFont(22),
     fontFamily: Fonts.PoppinsMedium,
     color: '#000',
     textAlign: 'left',
