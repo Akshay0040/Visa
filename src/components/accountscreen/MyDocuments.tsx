@@ -201,7 +201,7 @@ const MyDocuments = () => {
           onChangeText={setSearchQuery}
         />
         <Image
-          source={require('../../assets/search.png')}
+          source={Images.searchIcon}
           style={styles.searchIcon}
         />
       </View>
@@ -214,7 +214,7 @@ const MyDocuments = () => {
         <View>
           <DocumentInfoNote
             text={t('info_note_text')}
-            icon={require('../../assets/doc_icon.png')}
+            icon={Images.documentIcon}
             iconSize={14}
           />
         </View>
@@ -262,7 +262,7 @@ const MyDocuments = () => {
 
               <View style={styles.syncedContainer}>
                 <Image
-                  source={require('../../assets/successToast.png')}
+                  source={Images.successToastIcon}
                   style={styles.successIcon}
                 />
                 <Text style={styles.syncedText}>{t('synced_for_offline')}</Text>

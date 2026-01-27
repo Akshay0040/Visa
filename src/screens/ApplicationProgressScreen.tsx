@@ -150,21 +150,21 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
           name: 'Passport copy.pdf',
           status: 'submitted',
           detail: 'Submitted 25 Oct 2025',
-          thumbnail: require('../assets/sample_stamp.png'),
+          thumbnail: Images.sampleStampIcon,
         },
         {
           id: 'photo',
           name: 'Photograph.jpg',
           status: 'submitted',
           detail: 'Submitted 25 Oct 2025',
-          thumbnail: require('../assets/sample_visa.jpg'),
+          thumbnail: Images.sampleVisaIcon,
         },
         {
           id: 'salary',
           name: 'Salary certificate.pdf',
           status: 'submitted',
           detail: 'Submitted 25 Oct 2025',
-          thumbnail: require('../assets/sample_country_img.jpg'),
+          thumbnail: Images.sampleCountryImgIcon,
         },
       ],
     },
@@ -226,7 +226,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         id: 'whatsapp',
         title: 'WhatsApp',
         subtitle: 'Get instant help',
-        icon: require('../assets/whatsapp.png'),
+        icon: Images.whatsappIcon,
         backgroundColor: '#E6F6EE',
         iconwrapperColor: '#F0FFF1',
       },
@@ -234,7 +234,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         id: 'live_chat',
         title: 'Live chat',
         subtitle: 'Chat with our virtual assistant',
-        icon: require('../assets/live_chat.png'),
+        icon: Images.liveChatIcon,
         backgroundColor: '#FEECEC',
         iconwrapperColor: '#F5F7FF',
       },
@@ -242,7 +242,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         id: 'call',
         title: 'Call',
         subtitle: '+91 8000-123-456',
-        icon: require('../assets/phone.png'),
+        icon: Images.phoneIcon,
         backgroundColor: '#EAF4FF',
         iconwrapperColor: '#EFF8FF',
       },
@@ -273,21 +273,21 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
           name: 'Passport copy.pdf',
           status: 'missing',
           detail: 'Missing info',
-          thumbnail: require('../assets/passport.png'),
+          thumbnail: Images.passportIcon,
         },
         {
           id: 'photo',
           name: 'Photograph.jpg',
           status: 'missing',
           detail: 'Missing info',
-          thumbnail: require('../assets/photograph.png'),
+          thumbnail: Images.photographIcon,
         },
         {
           id: 'salary',
           name: 'Salary certificate.pdf',
           status: 'missing',
           detail: 'Missing info',
-          thumbnail: require('../assets/doc_icon.png'),
+          thumbnail: Images.documentIcon,
         },
       ],
     },
@@ -350,7 +350,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         id: 'whatsapp',
         title: 'WhatsApp',
         subtitle: 'Get instant help',
-        icon: require('../assets/whatsapp.png'),
+        icon: Images.whatsappIcon,
         backgroundColor: '#E6F6EE',
         iconwrapperColor: '#F0FFF1',
       },
@@ -358,7 +358,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         id: 'live_chat',
         title: 'Live chat',
         subtitle: 'Chat with our virtual assistant',
-        icon: require('../assets/live_chat.png'),
+        icon: Images.liveChatIcon,
         backgroundColor: '#FEECEC',
         iconwrapperColor: '#F5F7FF',
       },
@@ -366,7 +366,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         id: 'call',
         title: 'Call',
         subtitle: '+91 8000-123-456',
-        icon: require('../assets/phone.png'),
+        icon: Images.phoneIcon,
         backgroundColor: '#EAF4FF',
         iconwrapperColor: '#EFF8FF',
       },
@@ -477,7 +477,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         id: 'whatsapp',
         title: 'WhatsApp',
         subtitle: 'Get instant help',
-        icon: require('../assets/whatsapp.png'),
+        icon: Images.whatsappIcon,
         backgroundColor: '#E6F6EE',
         iconwrapperColor: '#F0FFF1',
       },
@@ -485,7 +485,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         id: 'live_chat',
         title: 'Live chat',
         subtitle: 'Chat with our virtual assistant',
-        icon: require('../assets/live_chat.png'),
+        icon: Images.liveChatIcon,
         backgroundColor: '#FEECEC',
         iconwrapperColor: '#F5F7FF',
       },
@@ -493,7 +493,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         id: 'call',
         title: 'Call',
         subtitle: '+91 8000-123-456',
-        icon: require('../assets/phone.png'),
+        icon: Images.phoneIcon,
         backgroundColor: '#EAF4FF',
         iconwrapperColor: '#EFF8FF',
       },
@@ -597,7 +597,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         id: 'whatsapp',
         title: 'WhatsApp',
         subtitle: 'Get instant help',
-        icon: require('../assets/whatsapp.png'),
+        icon: Images.whatsappIcon,
         backgroundColor: '#E6F6EE',
         iconwrapperColor: '#F0FFF1',
       },
@@ -605,7 +605,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         id: 'live_chat',
         title: 'Live chat',
         subtitle: 'Chat with our virtual assistant',
-        icon: require('../assets/live_chat.png'),
+        icon: Images.liveChatIcon,
         backgroundColor: '#FEECEC',
         iconwrapperColor: '#F5F7FF',
       },
@@ -613,7 +613,7 @@ const mockProgressDetails: ApplicationProgressDetail[] = [
         id: 'call',
         title: 'Call',
         subtitle: '+91 8000-123-456',
-        icon: require('../assets/phone.png'),
+        icon: Images.phoneIcon,
         backgroundColor: '#EAF4FF',
         iconwrapperColor: '#EFF8FF',
       },
@@ -998,14 +998,14 @@ const ApplicationProgressScreen = () => {
             iconSource = Images.applicationClockIcon;
           } else if (isIssue) {
             if (details.status === 'visa_rejected') {
-              iconSource = require('../assets/cancel.png');
+              iconSource = Images.cancelIcon;
             } else {
-              iconSource = require('../assets/option_error.png');
+              iconSource = Images.optionErrorIcon;
             }
           } else if (isCurrent && isActionRequired) {
-            iconSource = require('../assets/option_error.png');
+            iconSource = Images.optionErrorIcon;
           } else if (isPending) {
-            iconSource = require('../assets/hour_glass.png');
+            iconSource = Images.hourGlassIcon;
           }
 
           // Determine connector image: use pending_lines.png when next step uses hour_glass.png, otherwise completed_lines.png
@@ -1015,8 +1015,8 @@ const ApplicationProgressScreen = () => {
               : null;
           const isNextStepPending = nextStep?.status === 'pending';
           const connectorImage = isNextStepPending
-            ? require('../assets/pending_lines.png')
-            : require('../assets/completed_lines.png');
+            ? Images.pendingLinesIcon
+            : Images.completedLinesIcon;
 
           // Determine timeline title color based on step status
           let titleColor = '#00366B'; // Default
@@ -1116,7 +1116,7 @@ const ApplicationProgressScreen = () => {
                       style={[
                         styles.timelineIcon,
                         iconSource !==
-                          Images.applicationCheck &&
+                          Images.applicationCheckIcon &&
                           styles.timelineIconLarge,
                       ]}
                       resizeMode="contain"
@@ -1165,13 +1165,13 @@ const ApplicationProgressScreen = () => {
       return (
         <View style={styles.congratulationsHeroCard}>
           <Image
-            source={require('../assets/congratulations_banner.png')}
+            source={Images.congratulationsBannerIcon}
             style={styles.congratulationsBanner}
             resizeMode="contain"
           />
           <View style={styles.congratulationsContent}>
             <Image
-              source={require('../assets/congrats_icon.png')}
+              source={Images.congratsIcon}
               style={styles.congratsIcon}
             />
             <Text style={styles.congratulationsTitle}>
@@ -1191,7 +1191,7 @@ const ApplicationProgressScreen = () => {
           <View style={styles.rejectedHeroIconWrapper}>
             <View style={styles.rejectedHeroIconShadow}>
               <Image
-                source={require('../assets/sad_face_emoji.png')}
+                source={Images.sadFaceIcon}
                 style={styles.rejectedHeroIcon}
               />
             </View>
@@ -1211,8 +1211,8 @@ const ApplicationProgressScreen = () => {
           <Image
             source={
               details.hero.icon === 'success'
-                ? require('../assets/successToast.png')
-                : require('../assets/errorToast.png')
+                ? Images.successToastIcon
+                : Images.errorToastIcon
             }
             style={styles.heroIcon}
           />
@@ -1307,7 +1307,7 @@ const ApplicationProgressScreen = () => {
             {details.infoBanner && (
               <View style={styles.rejectedRefundBanner}>
                 <Image
-                  source={require('../assets/blue_option_error.png')}
+                  source={Images.blueOptionErrorIcon}
                   style={styles.optionError}
                 />
                 <View style={styles.flexFill}>
@@ -1380,7 +1380,7 @@ const ApplicationProgressScreen = () => {
               <View style={styles.rejectedActionFooter}>
                 <View style={styles.rejectedActionMessage}>
                   <Image
-                    source={require('../assets/option_error.png')}
+                    source={Images.optionErrorIcon}
                     style={styles.optionError}
                   />
                   <View style={styles.flexFill}>
@@ -1404,7 +1404,7 @@ const ApplicationProgressScreen = () => {
             {details.infoBanner && (
               <View style={styles.rejectedRefundBanner}>
                 <Image
-                  source={require('../assets/blue_option_error.png')}
+                  source={Images.blueOptionErrorIcon}
                   style={styles.optionError}
                 />
                 <View style={styles.flexFill}>
@@ -1461,7 +1461,7 @@ const ApplicationProgressScreen = () => {
             {details.infoBanner && (
               <View style={styles.processingInfoBanner}>
                 <Image
-                  source={require('../assets/info_icon.png')}
+                  source={Images.infoIcon}
                   style={styles.processingInfoIcon}
                 />
                 <View style={styles.flexFill}>
@@ -1538,8 +1538,8 @@ const ApplicationProgressScreen = () => {
                   <Image
                     source={
                       details.status === 'processing'
-                        ? require('../assets/successToast.png')
-                        : require('../assets/option_error.png')
+                        ? Images.successToastIcon
+                        : Images.optionErrorIcon
                     }
                     style={styles.documentStatusImg}
                   />
@@ -1571,8 +1571,8 @@ const ApplicationProgressScreen = () => {
         <Image
           source={
             isApplicantInfoExpanded
-              ? require('../assets/keyboard_arrow_up.png')
-              : require('../assets/keyboard_arrow_down.png')
+              ? Images.keyboardArrowUpIcon
+              : Images.keyboardArrowDownIcon
           }
           style={styles.arrowIcon}
         />
@@ -1819,7 +1819,7 @@ const ApplicationProgressScreen = () => {
             ]}
           >
             <Image
-              source={require('../assets/option_error.png')}
+              source={Images.optionErrorIcon}
               style={styles.optionError}
             />
             <View style={styles.flexFill}>

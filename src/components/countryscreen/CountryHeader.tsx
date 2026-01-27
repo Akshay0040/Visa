@@ -790,7 +790,7 @@ const CountryHeader: React.FC<CountryHeaderProps> = ({
                   </TouchableOpacity>
                   <TouchableOpacity onPress={handleSharePress}>
                     <Image
-                      source={require('../../assets/share_icon.png')}
+                      source={Images.shareIcon}
                       style={[
                         styles.shareIcon,
                         I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
@@ -835,7 +835,7 @@ const CountryHeader: React.FC<CountryHeaderProps> = ({
                 <View style={styles.visaBadgeContainer}>
                   <View style={styles.visaBadge}>
                     <Image
-                      source={require('../../assets/trophy.png')}
+                      source={Images.trophyIcon}
                       style={[
                         styles.bannerLeftTail,
                         I18nManager.isRTL && { transform: [{ scaleX: -1 }] },

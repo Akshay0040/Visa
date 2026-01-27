@@ -36,9 +36,9 @@ const TravelDateScreen = () => {
 
     // Tabs for travel date filter
     const travelTabs = [
-        { id: "instantwith2week", label: t("instant_(within_2_weeks)"), icon: require("../assets/instant.png") },
-        { id: "withinmonth", label: t("within_a_month"), icon: require("../assets/month.png") },
-        { id: "morethanmonth", label: t("more_than_a_month"), icon: require("../assets/beyond_month.png") },
+        { id: "instantwith2week", label: t("instant_(within_2_weeks)"), icon: Images.instantIcon },
+        { id: "withinmonth", label: t("within_a_month"), icon: Images.monthIcon },
+        { id: "morethanmonth", label: t("more_than_a_month"), icon: Images.beyondMonthIcon },
     ];
 
     const [isCalendarVisible, setIsCalendarVisible] = useState(false);
@@ -351,12 +351,12 @@ const TravelDateScreen = () => {
                     onPress={() => setIsCalendarVisible(true)}
                 >
                     <Image
-                        source={require("../assets/calendar.png")}
+                        source={Images.calendarIcon}
                         style={styles.calendarIcon}
                     />
                     <Text style={styles.dateText}>{headerDateRange}</Text>
                     <Image
-                        source={require("../assets/pencil_icon.png")}
+                        source={Images.pencilIcon}
                         style={styles.editIcon}
                     />
                 </TouchableOpacity>

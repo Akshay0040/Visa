@@ -364,7 +364,7 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
           ]}
         >
           <Image
-            source={require('../../assets/step_indicator.png')}
+            source={Images.stepIndicatorIcon}
             style={styles.markerIcon}
           />
         </View>
@@ -396,7 +396,7 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
                       onPress={() => onDelete(application)}
                     >
                       <Image
-                        source={require('../../assets/trash.png')}
+                        source={Images.trashIcon}
                         style={styles.deleteImg}
                       />
                     </TouchableOpacity>
@@ -582,7 +582,7 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
         <View style={styles.actionFooter} testID="action-footer">
           <View style={styles.actionMessage}>
             <Image
-              source={require('../../assets/option_error.png')}
+              source={Images.optionErrorIcon}
               style={styles.optionError}
             />
             <Text style={styles.actionMessageText}>

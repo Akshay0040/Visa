@@ -19,6 +19,7 @@ import Icon from "react-native-vector-icons/MaterialIcons";
 import MonthYearPickerModal from './MonthYearPickerModal';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../assets/i18n/i18n';
+import { Images } from '../../assets/images';
 
 
 
@@ -173,8 +174,8 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                     <Image
                       source={
                         direction === 'left'
-                          ? require('../../assets/date_left_arrow.png')
-                          : require('../../assets/date_right_arrow.png')
+                          ? Images.dateLeftArrowIcon
+                          : Images.dateRightArrowIcon
                       }
                       style={{
                         width: 30,

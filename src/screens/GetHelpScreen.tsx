@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { Fonts } from '../common/Fonts';
 import { ScaleFont } from '../common/ScaleFonts';
 import { RootStackParamList } from '../navigations/AppNavigator';
+import { Images } from '../assets/images';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -65,7 +66,7 @@ const buildHelpSections = (t: (key: string) => string): HelpSection[] => [
         iconColor: '#0FA958',
         backgroundColor: '#E6F6EE',
         accentColor: '#F0FFF1',
-        iconImage: require('../assets/whatsapp.png'),
+        iconImage: Images.whatsappIcon,
         meta: '+971 8000-123-456',
         action: {
           type: 'whatsapp',
@@ -81,7 +82,7 @@ const buildHelpSections = (t: (key: string) => string): HelpSection[] => [
         iconColor: '#5D5FEF',
         backgroundColor: '#E6EAFF',
         accentColor: '#F5F7FF',
-        iconImage: require('../assets/live_chat.png'),
+        iconImage: Images.liveChatIcon,
         action: {
           type: 'screen',
           screen: 'InspireScreen',
@@ -97,7 +98,7 @@ const buildHelpSections = (t: (key: string) => string): HelpSection[] => [
         iconColor: '#1579FF',
         backgroundColor: '#E6F2FF',
         accentColor: '#EFF8FF',
-        iconImage: require('../assets/phone.png'),
+        iconImage: Images.phoneIcon,
         action: {
           type: 'phone',
           value: '+918000123456',
@@ -117,7 +118,7 @@ const buildHelpSections = (t: (key: string) => string): HelpSection[] => [
         iconColor: '#7B65D8',
         backgroundColor: '#F3ECFF',
         accentColor: '#E6D9FF',
-        iconImage: require('../assets/doc_icon.png'),
+        iconImage: Images.documentIcon,
         action: {
           type: 'screen',
           screen: 'RequestCallbackScreen',
@@ -136,7 +137,7 @@ const buildHelpSections = (t: (key: string) => string): HelpSection[] => [
         iconColor: '#FF6B6E',
         backgroundColor: '#FFECEC',
         accentColor: '#FFDADA',
-        iconImage: require('../assets/email.png'),
+        iconImage: Images.emailIcon,
         action: {
           type: 'email',
           value: 'visa@musafir.com',
@@ -245,7 +246,7 @@ const GetHelpScreen: React.FC = () => {
             navigation.goBack()
           }>
             <Image
-              source={require('../assets/back_arrow.png')}
+              source={Images.backArrowIcon}
               style={[
                 styles.backIcon,
                 I18nManager.isRTL && { transform: [{ scaleX: -1 }] },

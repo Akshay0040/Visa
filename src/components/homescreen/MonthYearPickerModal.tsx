@@ -16,6 +16,7 @@ import { Fonts } from "../../common/Fonts";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { useTranslation } from "react-i18next";
 import i18n from "../../assets/i18n/i18n";
+import { Images } from "../../assets/images";
 
 type MonthYearPickerModalProps = {
     isVisible: boolean;
@@ -227,7 +228,7 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
                                 style={{ opacity: isLeftArrowDisabled() ? 0.3 : 1 }}
                             >
                                 <Image
-                                    source={require('../../assets/date_left_arrow.png')}
+                                    source={Images.dateLeftArrowIcon}
                                     style={[
                                         styles.arrowIcon,
                                         isRTL && { transform: [{ scaleX: -1 }] }
@@ -254,7 +255,7 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
                                 style={{ opacity: isRightArrowDisabled() ? 0.3 : 1 }}
                             >
                                 <Image
-                                    source={require('../../assets/date_right_arrow.png')}
+                                    source={Images.dateRightArrowIcon}
                                     style={[
                                         styles.arrowIcon,
                                         isRTL && { transform: [{ scaleX: -1 }] }

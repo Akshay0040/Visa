@@ -25,6 +25,7 @@ try {
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { useTranslation } from 'react-i18next';
+import { Images } from '../../../assets/images';
 
 interface AddPassportStepProps {
   initialValues?: any;
@@ -791,7 +792,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         {/* Passport Icon */}
         <View style={styles.iconContainer}>
           <Image
-            source={require('../../../assets/passport.png')}
+            source={Images.passportIcon}
             style={styles.passportImg}
           />
         </View>
@@ -861,7 +862,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
                 activeOpacity={0.8}>
                 <View>
                   <Image
-                    source={require('../../../assets/upload_passport.png')}
+                    source={Images.uploadPassportIcon}
                     style={styles.uploadIcon}
                   />
                 </View>
@@ -876,7 +877,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
                 activeOpacity={0.8}>
                 <View>
                   <Image
-                    source={require('../../../assets/camera.png')}
+                    source={Images.cameraIcon}
                     style={styles.cameraIcon}
                   />
                 </View>

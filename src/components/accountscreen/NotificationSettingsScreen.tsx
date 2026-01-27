@@ -32,6 +32,7 @@ import {
   NotificationPermissionStatus,
 } from '../../utils/permissions';
 import NotificationSettingsSkeleton from '../skeletons/NotificationSettingsSkeleton';
+import { Images } from '../../assets/images';
 
 // type NotificationsNavProp = NativeStackNavigationProp<
 //   RootStackParamList,
@@ -280,8 +281,8 @@ const NotificationSettingsScreen: React.FC = () => {
               <Image
                 source={
                   toggleValue
-                    ? require('../../assets/toggle_on.png')
-                    : require('../../assets/toggle_off.png')
+                    ? Images.toggleOnIcon
+                    : Images.toggleOffIcon
                 }
                 style={styles.toggleImage}
                 resizeMode="contain"
@@ -332,7 +333,7 @@ const NotificationSettingsScreen: React.FC = () => {
           navigation.goBack()
         }>
           <Image
-            source={require('../../assets/back_arrow.png')}
+            source={Images.backArrowIcon}
             style={styles.backIcon}
           />
         </TouchableOpacity>

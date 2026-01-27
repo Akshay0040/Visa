@@ -128,7 +128,7 @@ const CountrySelectorModal: React.FC<Props> = ({
             <View style={[styles.searchContainer, I18nManager.isRTL && styles.searchContainerRTL]}>
               {I18nManager.isRTL && (
                 <Image
-                  source={require('../assets/search_icon.png')}
+                  source={Images.searchingIcon}
                   style={styles.searchIcon}
                   resizeMode="contain"
                 />
@@ -145,7 +145,7 @@ const CountrySelectorModal: React.FC<Props> = ({
               />
               {!I18nManager.isRTL && (
                 <Image
-                  source={require('../assets/search_icon.png')}
+                  source={Images.searchingIcon}
                   style={styles.searchIcon}
                   resizeMode="contain"
                 />

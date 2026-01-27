@@ -191,7 +191,7 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
                 >
                   <FastImage
                     style={styles.rowIcon}
-                    source={require('../../assets/inspireme.gif')}
+                    source={Images.inspireMeIcon}
                   />
                   {/* <Text style={styles.rowText}>
                     {t('ask_anything_about_german_visa')}

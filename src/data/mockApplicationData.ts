@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TFunction } from 'i18next';
+import { Images } from '../assets/images';
 
 export interface FieldConfig {
   id: string;
@@ -187,7 +188,7 @@ const baseMockApplicationConfig: ApplicationConfig = {
           title: 'Add documents',
           description:
             'Upload your required documents securely to proceed with your visa application.',
-          icon: require('../assets/doc_icon.png'),
+          icon: Images.documentIcon,
           fields: [
             {
               id: 'passport-photo',
@@ -195,7 +196,7 @@ const baseMockApplicationConfig: ApplicationConfig = {
               label: 'Add photo',
               subtitle: 'Upload your photo for identification.',
               required: true,
-              icon: require('../assets/upload_passport.png'),
+              icon: Images.uploadPassportIcon,
               successMessage: 'Photo added successfully',
             },
             {
@@ -204,7 +205,7 @@ const baseMockApplicationConfig: ApplicationConfig = {
               label: 'Add bank statement',
               subtitle: 'Last 3 months required.',
               required: true,
-              icon: require('../assets/bank_icon.png'),
+              icon: Images.bankIcon,
               successMessage: 'Bank statement added successfully',
             },
           ],
@@ -229,7 +230,7 @@ const baseMockApplicationConfig: ApplicationConfig = {
           title: 'Personal details',
           description:
             'Your details are secure and will only be used for your visa application.',
-          icon: require('../assets/trust_icon.png'),
+          icon: Images.trustIcon,
           fields: [
             {
               id: 'email',
@@ -243,7 +244,7 @@ const baseMockApplicationConfig: ApplicationConfig = {
               fieldType: 'file',
               label: 'Emirates ID',
               required: false,
-              icon: require('../assets/upload_passport.png'),
+              icon: Images.uploadPassportIcon,
               successMessage: 'Document added successfully',
             },
             // {

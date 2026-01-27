@@ -174,7 +174,7 @@ const Language = ({ languageData = LANGUAGES }: LanguageProps) => {
           onChangeText={setSearch}
         />
         <Image
-          source={require('../../assets/search.png')}
+          source={Images.searchIcon}
           style={styles.searchIcon}
         />
       </View>
@@ -243,7 +243,7 @@ const Language = ({ languageData = LANGUAGES }: LanguageProps) => {
             {selectedLang === item.code && (
               <Image
                 testID="check-icon"
-                source={require('../../assets/check.png')}
+                source={Images.checkIcon}
                 style={styles.checkIcon}
               />
             )}

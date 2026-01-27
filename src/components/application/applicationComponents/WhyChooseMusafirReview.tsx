@@ -3,17 +3,18 @@ import { View, Text, StyleSheet, Image, Pressable } from "react-native";
 import { ScaleFont } from "../../../common/ScaleFonts";
 import { Fonts } from "../../../common/Fonts";
 import { useTranslation } from "react-i18next";
+import { Images } from "../../../assets/images";
 
 const WhyChooseReviewGrid = ({ items = [] }) => {
     const { t } = useTranslation();
     const resolveIcon = (iconName: string) => {
         const map: Record<string, any> = {
-            "icon-visa-discovery.png": require("../../../assets/tap.png"),
-            "icon-quick-trusted.png": require("../../../assets/hour_clock.png"),
-            "icon-online-guided.png": require("../../../assets/mobile_app.png"),
-            "icon-transparent-pricing.png": require("../../../assets/clear_pricing.png"),
+            "icon-visa-discovery.png": Images.tapIcon,
+            "icon-quick-trusted.png": Images.hourClockIcon,
+            "icon-online-guided.png": Images.mobileAppIcon,
+            "icon-transparent-pricing.png": Images.clearPricingIcon,
         };
-        return map[iconName] || require("../../../assets/tap.png");
+        return map[iconName] || Images.tapIcon;
     };
 
     return (

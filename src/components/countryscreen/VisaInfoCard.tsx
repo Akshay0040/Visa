@@ -6,6 +6,7 @@ import { Fonts } from '../../common/Fonts';
 import VisaSelectionModal from './VisaSelectionModal';
 import { useTranslation } from 'react-i18next';
 import IcDivider from '../../assets/svg/ic_divider.svg'
+import { Images } from '../../assets/images';
 
 interface VisaDetails {
   price: string;
@@ -176,7 +177,7 @@ const VisaInfoCard: React.FC<Props> = ({
           <View style={styles.bottomRow}>
             <View style={styles.getVisaRow}>
               <Image
-                source={require('../../assets/product_icon.png')}
+                source={Images.productIcon}
                 style={styles.productIcon}
                 resizeMode="contain"
               />

@@ -15,6 +15,7 @@ import DatePickerModal from '../../common/DatePickerModal';
 import ApiService from '../../../services/ApiService';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../assets/i18n/i18n';
+import { Images } from '../../../assets/images';
 
 
 interface Props {
@@ -354,7 +355,7 @@ const ReviewPassportStep: React.FC<Props> = ({
     <View style={styles.container}>
       <View style={styles.successBanner}>
         <Image
-          source={require('../../../assets/passport_autofill.png')}
+          source={Images.passportAutofillIcon}
           style={styles.successBannerIcon}
         />
         <View style={styles.successTextContainer}>
@@ -420,7 +421,7 @@ const ReviewPassportStep: React.FC<Props> = ({
               {details.nationality || t('review_passport_select_nationality')}
             </Text>
             <Image
-              source={require('../../../assets/downArrow.png')}
+              source={Images.downArrowIcon}
               style={styles.dropdownIcon}
             />
           </TouchableOpacity>
@@ -479,7 +480,7 @@ const ReviewPassportStep: React.FC<Props> = ({
               placeholderTextColor="#9CA3AF"
             />
             <Image
-              source={require('../../../assets/calendar.png')}
+              source={Images.calendarIcon}
               style={styles.calendarIcon}
             />
           </TouchableOpacity>
@@ -509,7 +510,7 @@ const ReviewPassportStep: React.FC<Props> = ({
               placeholderTextColor="#707478"
             />
             <Image
-              source={require('../../../assets/calendar.png')}
+              source={Images.calendarIcon}
               style={styles.calendarIcon}
             />
           </TouchableOpacity>

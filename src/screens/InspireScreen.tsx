@@ -338,7 +338,7 @@ const InspireScreen = () => {
               style={styles.backButton}
             >
               <Image
-                source={require('../assets/back_arrow.png')}
+                source={Images.backArrowIcon}
                 style={[
                   styles.backarrowicon,
                   I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
@@ -347,7 +347,7 @@ const InspireScreen = () => {
               />
             </TouchableOpacity>
             <Image
-              source={require('../assets/logo.png')}
+              source={Images.logoIcon}
               style={styles.logo}
               resizeMode="contain"
             />
@@ -414,7 +414,7 @@ const InspireScreen = () => {
                 <View style={styles.innerCircle}>
                   <FastImage
                     style={styles.inspirelogo}
-                    source={require('../assets/inspire_me.gif')}
+                    source={Images.inspireMeGifIcon}
                   />
                 </View>
               </View>
@@ -642,7 +642,7 @@ const InspireScreen = () => {
                         onPress={() => {}}
                       >
                         <Image
-                          source={require('../assets/mic_image.png')}
+                          source={Images.micIcon}
                           style={styles.micBtnImg}
                         />
                       </TouchableOpacity>
@@ -663,7 +663,7 @@ const InspireScreen = () => {
                 disabled={input.trim() === ''}
               >
                 <Image
-                  source={require('../assets/inspire_search.png')}
+                  source={Images.inspireSearchIcon}
                   style={[styles.searcharrow, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
                 />
               </TouchableOpacity>

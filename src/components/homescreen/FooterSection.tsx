@@ -6,6 +6,7 @@ import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import type { FooterData } from '../../services/visaInfoService';
 import { useTranslation } from "react-i18next";
+import { Images } from '../../assets/images';
 
 type Props = { data: FooterData };
 
@@ -23,7 +24,7 @@ const { t } = useTranslation();
       {/* Background Image Layer with cropping effect */}
       <View style={styles.backgroundWrapper}>
         <Image
-          source={require('../../assets/footer_background.png')}
+          source={Images.footerBackgroundIcon}
           style={[
             styles.backgroundImage,
             { 
@@ -78,12 +79,12 @@ const { t } = useTranslation();
 
 function resolveIcon(path: string) {
   const map: Record<string, any> = {
-    '../../assets/logo.png': require('../../assets/logo.png'),
-    '../../assets/jettLogo.png': require('../../assets/jettLogo.png'),
-    '../assets/logo.png': require('../../assets/logo.png'),
-    '../assets/jettLogo.png': require('../../assets/jettLogo.png'),
+    '../../assets/logo.png': Images.logoIcon,
+    '../../assets/jettLogo.png': Images.jettLogoIcon,
+    '../assets/logo.png': Images.logoIcon,
+    '../assets/jettLogo.png': Images.jettLogoIcon
   };
-  return map[path] ?? require('../../assets/logo.png');
+  return map[path] ?? Images.logoIcon;
 }
 
 const styles = StyleSheet.create({

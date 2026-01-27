@@ -12,6 +12,7 @@ import FastImage from '@d11/react-native-fast-image';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '../../navigations/AppNavigator';
+import { Images } from '../../assets/images';
 
 type NavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -77,7 +78,7 @@ const ChatbotLauncher: React.FC<ChatbotLauncherProps> = ({
             <View style={styles.innerCircle}>
               <FastImage
                 style={styles.iconImage}
-                source={require('../../assets/inspireme.gif')}
+                source={Images.inspireMeIcon}
               />
             </View>
           </LinearGradient>

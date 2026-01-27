@@ -12,6 +12,7 @@ import InfoNote from '../applicationComponents/DocumentInfoNote';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { useTranslation } from 'react-i18next';
+import { Images } from '../../../assets/images';
 
 interface AddPersonalStepProps {
   fields: any[];
@@ -195,7 +196,7 @@ const AddPersonalDetailsStep: React.FC<AddPersonalStepProps> = ({
     <ScrollView contentContainerStyle={styles.container}>
       <InfoNote
         text={description || t('personal_details_secure_message')}
-        icon={screenIcon || require('../../../assets/trust_icon.png')}
+        icon={screenIcon || Images.trustIcon}
         iconSize={20}
       />
 

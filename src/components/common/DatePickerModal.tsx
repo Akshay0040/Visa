@@ -14,6 +14,7 @@ import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import MonthYearPickerModal from '../homescreen/MonthYearPickerModal';
 import { useTranslation } from 'react-i18next';
+import { Images } from '../../assets/images';
 
 type DatePickerModalProps = {
   isVisible: boolean;
@@ -172,8 +173,8 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
                   <Image
                     source={
                       direction === 'left'
-                        ? require('../../assets/date_left_arrow.png')
-                        : require('../../assets/date_right_arrow.png')
+                        ? Images.dateLeftArrowIcon
+                        : Images.dateRightArrowIcon
                     }
                     style={[
                       styles.arrowImage,

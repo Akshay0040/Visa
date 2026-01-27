@@ -296,7 +296,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
           </TouchableOpacity>
           <View style={styles.logoSection}>
             <Image
-              source={require("../../assets/logo.png")}
+              source={Images.logoIcon}
               style={styles.logoImage}
               resizeMode="contain"
             />

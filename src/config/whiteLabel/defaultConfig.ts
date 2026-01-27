@@ -5,6 +5,7 @@
  * Copy this file to create new white-label variants.
  */
 
+import { Images } from '../../assets/images';
 import { WhiteLabelConfig } from './types';
 
 const defaultConfig: WhiteLabelConfig = {
@@ -18,16 +19,16 @@ const defaultConfig: WhiteLabelConfig = {
   
   // Branding Assets
   branding: {
-    logo: require('../../assets/logo.png'),
-    logoDark: require('../../assets/logo.png'), // Optional: dark mode logo
-    appIcon: require('../../assets/logo.png'), // App icon for display
+    logo: Images.logoIcon,
+    logoDark: Images.logoIcon, // Optional: dark mode logo
+    appIcon: Images.logoIcon, // App icon for display
     splashScreen: {
-      logo: require('../../assets/logo.png'),
+      logo: Images.logoIcon,
       backgroundColor: '#FFFFFF',
     },
     footer: {
-      mainLogo: require('../../assets/logo.png'),
-      poweredByLogo: require('../../assets/jettLogo.png'),
+      mainLogo: Images.logoIcon,
+      poweredByLogo: Images.jettLogoIcon,
     },
   },
   

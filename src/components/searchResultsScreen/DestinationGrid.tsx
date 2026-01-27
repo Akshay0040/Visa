@@ -12,6 +12,7 @@ import DestinationCard from "./DestinationCard";
 import { Fonts } from "../../common/Fonts";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { useTranslation } from "react-i18next";
+import { Images } from "../../assets/images";
 
 const { width } = Dimensions.get("window");
 
@@ -104,7 +105,7 @@ const DestinationGrid: React.FC<Props> = ({
                         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                     >
                         <Image
-                            source={require("../../assets/pencil_icon.png")}
+                            source={Images.pencilIcon}
                             style={styles.pencilIcon}
                             resizeMode="contain"
                         />

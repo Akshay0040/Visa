@@ -7,6 +7,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import ApiService, { ENTITY_ID } from '../../services/ApiService'; // ✅ Use your API service
 import HowToGetVisaSectionSkeleton from '../skeletons/HowToGetVisaSectionSkeleton';
+import { Images } from '../../assets/images';
 
 type StepItem = {
   order: number;
@@ -152,8 +153,8 @@ const HowToGetVisaSection: React.FC<Props> = ({
                       <Image
                         source={
                           index % 2 === 0
-                            ? require('../../assets/step_connector1.png')
-                            : require('../../assets/step_connector2.png')
+                            ? Images.stepConnector1Icon
+                            : Images.stepConnector2Icon
                         }
                         style={styles.connector}
                         resizeMode="contain"

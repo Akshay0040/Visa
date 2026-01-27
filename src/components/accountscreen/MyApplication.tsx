@@ -390,7 +390,7 @@ const MyApplication = () => {
           onPress={handleHistoryNavigation}
         >
           <Image
-            source={require('../../assets/history.png')}
+            source={Images.historyIcon}
             style={styles.historyIcon}
           />
         </TouchableOpacity>
@@ -406,7 +406,7 @@ const MyApplication = () => {
           onChangeText={setSearch}
         />
         <Image
-          source={require('../../assets/search.png')}
+          source={Images.searchIcon}
           style={styles.searchIcon}
         />
       </View>

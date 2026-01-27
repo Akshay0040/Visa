@@ -4,6 +4,7 @@ import { Text } from 'react-native-paper';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { useTranslation } from 'react-i18next';
+import { Images } from '../../assets/images';
 
 type Testimonial = { name: string; text: string; rating: number };
 
@@ -146,8 +147,8 @@ const TestimonialsCarousel: React.FC = () => {
             key={star}
             source={
               star <= rating
-                ? require('../../assets/star_filled.png')
-                : require('../../assets/star_filled.png')
+                ? Images.starFilledIcon
+                : Images.starFilledIcon
             }
             style={styles.starImage}
             accessibilityLabel={star <= rating ? 'Filled star' : 'Empty star'}

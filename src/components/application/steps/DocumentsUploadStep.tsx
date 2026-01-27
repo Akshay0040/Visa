@@ -17,6 +17,7 @@ import { Fonts } from '../../../common/Fonts';
 import { FieldConfig } from '../../../data/mockApplicationData';
 import { requestStoragePermission, requestCameraPermission } from '../../../utils/permissions';
 import { useTranslation } from 'react-i18next';
+import { Images } from '../../../assets/images';
 
 interface DocumentsUploadStepProps {
   fields: FieldConfig[];
@@ -365,7 +366,7 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
           {/* Document Icon */}
           <View style={styles.iconContainer}>
             <Image
-              source={require('../../../assets/passport.png')}
+              source={Images.passportIcon}
               style={styles.documentImg}
             />
           </View>
@@ -427,7 +428,7 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
                 >
                   <View>
                     <Image
-                      source={require('../../../assets/upload_passport.png')}
+                      source={Images.uploadPassportIcon}
                       style={styles.uploadIcon}
                     />
                   </View>
@@ -441,7 +442,7 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
                 >
                   <View>
                     <Image
-                      source={require('../../../assets/camera.png')}
+                      source={Images.cameraIcon}
                       style={styles.cameraIcon}
                     />
                   </View>

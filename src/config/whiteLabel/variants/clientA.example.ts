@@ -10,6 +10,7 @@
  * This is a complete example showing all available configuration options.
  */
 
+import { Images } from '../../../assets/images';
 import { WhiteLabelConfig } from '../types';
 
 const clientAConfig: WhiteLabelConfig = {
@@ -24,16 +25,16 @@ const clientAConfig: WhiteLabelConfig = {
   // Branding Assets
   branding: {
     // Replace these paths with your client's logo assets
-    logo: require('../../../assets/logo.png'), // Update to clientA_logo.png
-    logoDark: require('../../../assets/logo.png'), // Optional: dark mode logo
-    appIcon: require('../../../assets/logo.png'),
+    logo: Images.logoIcon, // Update to clientA_logo.png
+    logoDark: Images.logoIcon, // Optional: dark mode logo
+    appIcon: Images.logoIcon,
     splashScreen: {
-      logo: require('../../../assets/logo.png'),
+      logo: Images.logoIcon,
       backgroundColor: '#FFFFFF',
     },
     footer: {
-      mainLogo: require('../../../assets/logo.png'),
-      poweredByLogo: require('../../../assets/jettLogo.png'),
+      mainLogo: Images.logoIcon,
+      poweredByLogo: Images.jettLogoIcon,
     },
   },
   
