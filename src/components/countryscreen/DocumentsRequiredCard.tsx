@@ -154,6 +154,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     color: '#54595E',
     fontFamily: Fonts.PoppinsRegular,
+    fontWeight: '400',
     textAlign: 'left',
      width:ScaleFont(200),
   },

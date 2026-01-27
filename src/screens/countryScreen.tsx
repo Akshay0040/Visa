@@ -672,8 +672,7 @@ const CountryScreen: React.FC = () => {
         <Animated.ScrollView
           ref={scrollViewRef}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent
-          }
+          contentContainerStyle={styles.scrollContent}
           onScroll={handleScroll}
           scrollEventThrottle={8}
           // stickyHeaderIndices={showTabs && !showSubHeaderTitle ? [1] : []}
@@ -752,7 +751,9 @@ const CountryScreen: React.FC = () => {
                     });
                   }}
                   code={selectedCountry?.code || ''}
-                  setToastVisible={setToastVisible}
+                  setToastVisible={(val)=>{
+                    setToastType('info')
+                    setToastVisible(val)}}
                   setToastMessage={setToastMessage}
                 />
               ) : (

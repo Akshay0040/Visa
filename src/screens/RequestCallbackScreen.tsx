@@ -20,6 +20,7 @@ import { getUserData } from '../utils/onBoardStorage';
 import CommonToast from '../common/CommonToast';
 import ApiService from '../services/ApiService';
 import { Images } from '../assets/images';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type RequestCallbackScreenRouteProp = RouteProp<
   RootStackParamList,
@@ -311,114 +312,115 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
     agreeTerms;
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backBtn}
-        >
-          <Image
-            source={Images.arrowLeftIcon}
-            style={[
-              styles.icon,
-              I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
-            ]}
-          />
-        </TouchableOpacity>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
+      <View style={styles.container}>
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backBtn}
+          >
+            <Image
+              source={Images.arrowLeftIcon}
+              style={[
+                styles.icon,
+                I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+              ]}
+            />
+          </TouchableOpacity>
 
-        {/* <Text style={styles.screenTitle}>{t('Request a call back')}</Text> */}
-        <Text style={styles.screenTitle}>{headerTitle}</Text>
-      </View>
+          {/* <Text style={styles.screenTitle}>{t('Request a call back')}</Text> */}
+          <Text style={styles.screenTitle}>{headerTitle}</Text>
+        </View>
 
-      {/* Scroll Content */}
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <Text style={styles.heading}>
-          {visaAvailable
-            ? t('Need help with your visa?')
-            : t("We're sorry, this visa isn't available online yet")}
-        </Text>
+        {/* Scroll Content */}
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <Text style={styles.heading}>
+            {visaAvailable
+              ? t('Need help with your visa?')
+              : t("We're sorry, this visa isn't available online yet")}
+          </Text>
 
-        <Text style={styles.subText}>
-          {visaAvailable
-            ? t(
+          <Text style={styles.subText}>
+            {visaAvailable
+              ? t(
                 'Share your details & our team will guide you with the next steps',
               )
-            : t(
+              : t(
                 'Share your details & our visa experts will contact you with alternate options or assist you with a manual experience',
               )}
-        </Text>
+          </Text>
 
-        {/* Full Name */}
-        <Text style={styles.inputLabel}>{t('Full name')}</Text>
-        <TextInput
-          style={[styles.input, errors.fullName && { borderColor: '#BB0F0C' }]}
-          placeholder={t('Full name')}
-          placeholderTextColor="#B5B5B5"
-          value={fullName}
-          onChangeText={value => {
-            setFullName(value);
-            if (errors.fullName) {
-              setErrors({ ...errors, fullName: '' });
-            }
-          }}
-          onBlur={() => {
-            if (!fullName.trim()) {
-              setErrors({
-                ...errors,
-                fullName: t('review_passport_full_name_required'),
-              });
-            }
-          }}
-        />
-        {errors.fullName !== '' && (
-          <Text style={styles.errorText}>{errors.fullName}</Text>
-        )}
-
-        {/* Phone Number with Country Code Extension */}
-        <Text style={styles.inputLabel}>{t('Phone number')}</Text>
-
-        <View
-          style={[
-            styles.singlePhoneInputContainer,
-            errors.phone && { borderColor: '#BB0F0C' },
-          ]}
-        >
-          <View style={styles.countryCodeWrapper}>
-            <Text style={styles.countryCodeText}>{selectedCountryCode}</Text>
-          </View>
-
+          {/* Full Name */}
+          <Text style={styles.inputLabel}>{t('Full name')}</Text>
           <TextInput
-            style={styles.singlePhoneInput}
-            placeholder={t('Phone number')}
+            style={[styles.input, errors.fullName && { borderColor: '#BB0F0C' }]}
+            placeholder={t('Full name')}
             placeholderTextColor="#B5B5B5"
-            keyboardType="phone-pad"
-            value={phone}
+            value={fullName}
             onChangeText={value => {
-              const trimmed = value.replace(/\s/g, '');
-              setPhone(trimmed);
-              if (errors.phone) setErrors({ ...errors, phone: '' });
+              setFullName(value);
+              if (errors.fullName) {
+                setErrors({ ...errors, fullName: '' });
+              }
             }}
-            maxLength={getMaxPhoneLength(selectedCountryCode)}
             onBlur={() => {
-              if (!phone.trim()) {
-                setErrors({ ...errors, phone: t('Phone number is required') });
-              } else if (!isValidPhone(phone)) {
+              if (!fullName.trim()) {
                 setErrors({
                   ...errors,
-                  phone: t('Enter a valid phone number'),
+                  fullName: t('review_passport_full_name_required'),
                 });
               }
             }}
           />
-        </View>
+          {errors.fullName !== '' && (
+            <Text style={styles.errorText}>{errors.fullName}</Text>
+          )}
 
-        {errors.phone !== '' && (
-          <Text style={styles.errorText}>{errors.phone}</Text>
-        )}
+          {/* Phone Number with Country Code Extension */}
+          <Text style={styles.inputLabel}>{t('Phone number')}</Text>
 
-        {/* Country Picker Dropdown */}
-        {/* {showCountryPicker && (
+          <View
+            style={[
+              styles.singlePhoneInputContainer,
+              errors.phone && { borderColor: '#BB0F0C' },
+            ]}
+          >
+            <View style={styles.countryCodeWrapper}>
+              <Text style={styles.countryCodeText}>{selectedCountryCode}</Text>
+            </View>
+
+            <TextInput
+              style={styles.singlePhoneInput}
+              placeholder={t('Phone number')}
+              placeholderTextColor="#B5B5B5"
+              keyboardType="phone-pad"
+              value={phone}
+              onChangeText={value => {
+                const trimmed = value.replace(/\s/g, '');
+                setPhone(trimmed);
+                if (errors.phone) setErrors({ ...errors, phone: '' });
+              }}
+              maxLength={getMaxPhoneLength(selectedCountryCode)}
+              onBlur={() => {
+                if (!phone.trim()) {
+                  setErrors({ ...errors, phone: t('Phone number is required') });
+                } else if (!isValidPhone(phone)) {
+                  setErrors({
+                    ...errors,
+                    phone: t('Enter a valid phone number'),
+                  });
+                }
+              }}
+            />
+          </View>
+
+          {errors.phone !== '' && (
+            <Text style={styles.errorText}>{errors.phone}</Text>
+          )}
+
+          {/* Country Picker Dropdown */}
+          {/* {showCountryPicker && (
           <View style={styles.pickerContainer}>
             <View style={styles.searchContainer}>
               <TextInput
@@ -456,148 +458,149 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
           </View>
         )} */}
 
-        {/* Email */}
-        <Text style={styles.inputLabel}>{t('Email ID')}</Text>
-        <TextInput
-          style={[styles.input, errors.email && { borderColor: '#BB0F0C' }]}
-          placeholder={t('Email ID')}
-          placeholderTextColor="#B5B5B5"
-          value={email}
-          onChangeText={value => {
-            setEmail(value);
-            if (errors.email) setErrors({ ...errors, email: '' });
-          }}
-          onBlur={() => {
-            if (!email.trim()) {
-              setErrors({ ...errors, email: t('Email ID is required') });
-            } else if (!isValidEmail(email)) {
-              setErrors({ ...errors, email: t('Enter a valid email address') });
-            }
-          }}
-        />
-        {errors.email !== '' && (
-          <Text style={styles.errorText}>{errors.email}</Text>
-        )}
+          {/* Email */}
+          <Text style={styles.inputLabel}>{t('Email ID')}</Text>
+          <TextInput
+            style={[styles.input, errors.email && { borderColor: '#BB0F0C' }]}
+            placeholder={t('Email ID')}
+            placeholderTextColor="#B5B5B5"
+            value={email}
+            onChangeText={value => {
+              setEmail(value);
+              if (errors.email) setErrors({ ...errors, email: '' });
+            }}
+            onBlur={() => {
+              if (!email.trim()) {
+                setErrors({ ...errors, email: t('Email ID is required') });
+              } else if (!isValidEmail(email)) {
+                setErrors({ ...errors, email: t('Enter a valid email address') });
+              }
+            }}
+          />
+          {errors.email !== '' && (
+            <Text style={styles.errorText}>{errors.email}</Text>
+          )}
 
-        {/* Help Message */}
-        <Text style={styles.inputLabel}>{t('Tell us how we can help')}</Text>
-        <TextInput
-          style={[
-            styles.messageBox,
-            errors.message && { borderColor: '#BB0F0C' },
-          ]}
-          placeholder={t('Eg: Need help applying for schengen visa')}
-          placeholderTextColor="#B5B5B5"
-          value={message}
+          {/* Help Message */}
+          <Text style={styles.inputLabel}>{t('Tell us how we can help')}</Text>
+          <TextInput
+            style={[
+              styles.messageBox,
+              errors.message && { borderColor: '#BB0F0C' },
+            ]}
+            placeholder={t('Eg: Need help applying for schengen visa')}
+            placeholderTextColor="#B5B5B5"
+            value={message}
             onChangeText={value => {
               setMessage(value);
               if (errors.message) {
                 setErrors({ ...errors, message: '' });
               }
             }}
-          multiline
-          onBlur={() => {
-            if (!message.trim()) {
-              setErrors({ ...errors, message: t('This field is required') });
-            } else if (message.trim().length < 10) {
-              setErrors({ ...errors, message: t('Query must be at least 10 characters long') });
-            }
-          }}
-        />
-        {errors.message !== '' && (
-          <Text style={styles.errorText}>{errors.message}</Text>
-        )}
-
-        {/* Terms */}
-        <TouchableOpacity
-          style={styles.modalCheckboxContainer}
-          onPress={() => {
-            const newValue = !agreeTerms;
-            setAgreeTerms(newValue);
-
-            if (!newValue) {
-              setErrors({
-                ...errors,
-                agreeTerms: t('You must accept the Privacy Policy & Terms'),
-              });
-            } else {
-              setErrors({ ...errors, agreeTerms: '' });
-            }
-          }}
-        >
-          <View
-            style={[
-              styles.modalCheckbox,
-              agreeTerms
-                ? styles.modalCheckboxChecked
-                : styles.modalCheckboxUnchecked,
-            ]}
-          >
-            {agreeTerms && (
-              <Image
-                source={require('../assets/white_check.png')}
-                style={styles.modalCheckmark}
-              />
-            )}
-          </View>
-
-          <Text style={styles.checkboxText}>
-            {t('I have read & accept the Privacy policy & Terms & conditions')}
-          </Text>
-        </TouchableOpacity>
-
-        {errors.agreeTerms !== '' && (
-          <Text style={styles.checkboxErrorText}>{errors.agreeTerms}</Text>
-        )}
-
-        {/* Subscribe */}
-        <TouchableOpacity
-          style={styles.modalCheckboxContainer}
-          onPress={() => setSubscribe(!subscribe)}
-        >
-          <View
-            style={[
-              styles.modalCheckbox,
-              subscribe
-                ? styles.modalCheckboxChecked
-                : styles.modalCheckboxUnchecked,
-            ]}
-          >
-            {subscribe && (
-              <Image
-                source={require('../assets/white_check.png')}
-                style={styles.modalCheckmark}
-              />
-            )}
-          </View>
-          <Text style={styles.checkboxText}>
-            {t('Send me visa updates & travel deals by email (optional)')}
-          </Text>
-        </TouchableOpacity>
-
-        {/* Submit */}
-        <TouchableOpacity
-          style={[styles.button, (!formIsValid || isSubmitting) && styles.buttonDisabled]}
-          disabled={!formIsValid || isSubmitting}
-          onPress={handleSubmit}
-        >
-          {isSubmitting ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
-          ) : (
-            <Text style={styles.buttonText}>
-              {t('Request a call back')}
-            </Text>
+            multiline
+            onBlur={() => {
+              if (!message.trim()) {
+                setErrors({ ...errors, message: t('This field is required') });
+              } else if (message.trim().length < 10) {
+                setErrors({ ...errors, message: t('Query must be at least 10 characters long') });
+              }
+            }}
+          />
+          {errors.message !== '' && (
+            <Text style={styles.errorText}>{errors.message}</Text>
           )}
-        </TouchableOpacity>
-      </ScrollView>
 
-      <CommonToast
-        visible={toastVisible}
-        type={toastType}
-        message={toastMessage}
-        onHide={handleToastHide}
-      />
-    </View>
+          {/* Terms */}
+          <TouchableOpacity
+            style={styles.modalCheckboxContainer}
+            onPress={() => {
+              const newValue = !agreeTerms;
+              setAgreeTerms(newValue);
+
+              if (!newValue) {
+                setErrors({
+                  ...errors,
+                  agreeTerms: t('You must accept the Privacy Policy & Terms'),
+                });
+              } else {
+                setErrors({ ...errors, agreeTerms: '' });
+              }
+            }}
+          >
+            <View
+              style={[
+                styles.modalCheckbox,
+                agreeTerms
+                  ? styles.modalCheckboxChecked
+                  : styles.modalCheckboxUnchecked,
+              ]}
+            >
+              {agreeTerms && (
+                <Image
+                  source={require('../assets/white_check.png')}
+                  style={styles.modalCheckmark}
+                />
+              )}
+            </View>
+
+            <Text style={styles.checkboxText}>
+              {t('I have read & accept the Privacy policy & Terms & conditions')}
+            </Text>
+          </TouchableOpacity>
+
+          {errors.agreeTerms !== '' && (
+            <Text style={styles.checkboxErrorText}>{errors.agreeTerms}</Text>
+          )}
+
+          {/* Subscribe */}
+          <TouchableOpacity
+            style={styles.modalCheckboxContainer}
+            onPress={() => setSubscribe(!subscribe)}
+          >
+            <View
+              style={[
+                styles.modalCheckbox,
+                subscribe
+                  ? styles.modalCheckboxChecked
+                  : styles.modalCheckboxUnchecked,
+              ]}
+            >
+              {subscribe && (
+                <Image
+                  source={require('../assets/white_check.png')}
+                  style={styles.modalCheckmark}
+                />
+              )}
+            </View>
+            <Text style={styles.checkboxText}>
+              {t('Send me visa updates & travel deals by email (optional)')}
+            </Text>
+          </TouchableOpacity>
+
+          {/* Submit */}
+          <TouchableOpacity
+            style={[styles.button, (!formIsValid || isSubmitting) && styles.buttonDisabled]}
+            disabled={!formIsValid || isSubmitting}
+            onPress={handleSubmit}
+          >
+            {isSubmitting ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <Text style={styles.buttonText}>
+                {t('Request a call back')}
+              </Text>
+            )}
+          </TouchableOpacity>
+        </ScrollView>
+
+        <CommonToast
+          visible={toastVisible}
+          type={toastType}
+          message={toastMessage}
+          onHide={handleToastHide}
+        />
+      </View>
+    </SafeAreaView>
   );
 };
 
@@ -613,7 +616,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: ScaleFont(20),
+    marginVertical: ScaleFont(10),
     position: 'relative',
   },
   icon: {

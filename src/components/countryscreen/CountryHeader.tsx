@@ -759,95 +759,93 @@ const CountryHeader: React.FC<CountryHeaderProps> = ({
                 colors={['rgba(0,0,0,0.4)', 'rgba(0,0,0,0.1)', 'transparent']}
                 style={styles.overlay}
               />
-            </ImageBackground>
-          </View>
+              {/* Header Top - Back, Like, Share Buttons */}
+              <View style={styles.headerTop}>
+                <View style={styles.leftGroup}>
+                  <TouchableOpacity onPress={handleBackPress}>
+                    <Image
+                      source={Images.arrowLeftWhiteIcon}
+                      style={[
+                        styles.arrowLeftIcon,
+                        I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+                      ]}
+                      resizeMode="contain"
+                    />
+                  </TouchableOpacity>
+                </View>
 
-          {/* Header Top - Back, Like, Share Buttons */}
-          <View style={styles.headerTop}>
-            <View style={styles.leftGroup}>
-              <TouchableOpacity onPress={handleBackPress}>
-                <Image
-                  source={Images.arrowLeftWhiteIcon}
+                <View
                   style={[
-                    styles.arrowLeftIcon,
+                    styles.headerIcons,
                     I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
                   ]}
-                  resizeMode="contain"
-                />
-              </TouchableOpacity>
-            </View>
-
-            <View
-              style={[
-                styles.headerIcons,
-                I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
-              ]}
-            >
-              <TouchableOpacity onPress={handleFavoritePress}>
-                <Icon
-                  name={isFavorite ? 'favorite' : 'favorite-border'}
-                  size={26}
-                  color={isFavorite ? '#FF4B4B' : '#fff'}
-                  style={{ marginRight: ScaleFont(15) }}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={handleSharePress}>
-                <Image
-                  source={require('../../assets/share_icon.png')}
-                  style={[
-                    styles.shareIcon,
-                    I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
-                  ]}
-                  resizeMode="contain"
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Header Content - Country Name, Badge, Banner */}
-          <View style={styles.headerContent}>
-            <Text style={styles.countryText}>{countryName}</Text>
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{badgeText}</Text>
-            </View>
-
-            {appliedBefore && (() => {
-              const date = new Date(appliedBefore);
-              const formattedDate = date.toLocaleDateString(
-                i18n.language === 'ar' ? 'ar-EG' : 'en-GB',
-                { day: 'numeric', month: 'short', year: '2-digit' },
-              );
-              const formattedTime = date.toLocaleTimeString(
-                i18n.language === 'ar' ? 'ar-EG' : 'en-GB',
-                {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  hour12: true,
-                  timeZone: 'Asia/Dubai',
-                },
-              );
-              const appliedBeforeText = t('visa_applied_before', {
-                date: formattedDate,
-                time: formattedTime,
-              });
-
-              return <Text style={styles.subText}>{appliedBeforeText}</Text>;
-            })()}
-
-            <View style={styles.bannerWrapper}>
-              <View style={styles.visaBadgeContainer}>
-                <View style={styles.visaBadge}>
-                  <Image
-                    source={require('../../assets/trophy.png')}
-                    style={[
-                      styles.bannerLeftTail,
-                      I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
-                    ]}
-                  />
-                  <Text style={styles.bannerText}>{bannerText}</Text>
+                >
+                  <TouchableOpacity onPress={handleFavoritePress}>
+                    <Icon
+                      name={isFavorite ? 'favorite' : 'favorite-border'}
+                      size={28}
+                      color={isFavorite ? '#FF4B4B' : '#fff'}
+                      style={{ marginRight: ScaleFont(20) }}
+                    />
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={handleSharePress}>
+                    <Image
+                      source={require('../../assets/share_icon.png')}
+                      style={[
+                        styles.shareIcon,
+                        I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+                      ]}
+                      resizeMode="cover"
+                    />
+                  </TouchableOpacity>
                 </View>
               </View>
-            </View>
+
+              {/* Header Content - Country Name, Badge, Banner */}
+              <View style={styles.headerContent}>
+                <Text style={styles.countryText}>{countryName}</Text>
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{badgeText}</Text>
+                </View>
+
+                {appliedBefore && (() => {
+                  const date = new Date(appliedBefore);
+                  const formattedDate = date.toLocaleDateString(
+                    i18n.language === 'ar' ? 'ar-EG' : 'en-GB',
+                    { day: 'numeric', month: 'short', year: '2-digit' },
+                  );
+                  const formattedTime = date.toLocaleTimeString(
+                    i18n.language === 'ar' ? 'ar-EG' : 'en-GB',
+                    {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      hour12: true,
+                      timeZone: 'Asia/Dubai',
+                    },
+                  );
+                  const appliedBeforeText = t('visa_applied_before', {
+                    date: formattedDate,
+                    time: formattedTime,
+                  });
+
+                  return <Text style={styles.subText}>{appliedBeforeText}</Text>;
+                })()}
+              </View>
+              <View style={styles.bannerWrapper}>
+                <View style={styles.visaBadgeContainer}>
+                  <View style={styles.visaBadge}>
+                    <Image
+                      source={require('../../assets/trophy.png')}
+                      style={[
+                        styles.bannerLeftTail,
+                        I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
+                      ]}
+                    />
+                    <Text style={styles.bannerText}>{bannerText}</Text>
+                  </View>
+                </View>
+              </View>
+            </ImageBackground>
           </View>
         </View>
       )}
@@ -921,7 +919,7 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     position: 'relative',
-    height: Platform.OS === 'android' ? ScaleFont(280) : ScaleFont(280),
+    height: Platform.OS === 'android' ? ScaleFont(260) : ScaleFont(250),
     width: '100%',
     borderBottomWidth: 1,
     borderBottomColor: '#E5E5E5',
@@ -934,15 +932,11 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   headerTop: {
-    position: 'absolute',
-    top: Platform.OS === 'android' ? ScaleFont(15) : ScaleFont(15),
-    left: 0,
-    right: 0,
-    paddingHorizontal: ScaleFont(20),
+    paddingHorizontal: ScaleFont(30),
+    paddingVertical: ScaleFont(20),
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    zIndex: 10,
     pointerEvents: 'box-none',
   },
   leftGroup: {
@@ -951,81 +945,73 @@ const styles = StyleSheet.create({
   },
   headerIcons: {
     flexDirection: 'row',
-    marginRight: ScaleFont(10),
   },
   arrowLeftIcon: {
-    width: ScaleFont(24),
-    height: ScaleFont(24),
-    marginLeft: ScaleFont(10),
+    width: ScaleFont(28),
+    height: ScaleFont(28),
   },
   shareIcon: {
     width: ScaleFont(28),
     height: ScaleFont(28),
   },
   headerContent: {
-    position: 'absolute',
-    top: ScaleFont(85),
-    left: 0,
-    right: 0,
+    flex: 1,
     alignItems: 'center',
-    zIndex: 10,
     pointerEvents: 'box-none',
   },
   countryText: {
     color: '#ffffff',
     fontSize: ScaleFont(26),
-    fontFamily: Fonts.PoppinsMedium,
+    fontFamily: Fonts.PoppinsRegular,
+    fontWeight: '500',
   },
   badge: {
     backgroundColor: 'rgba(255,255,255,0.40)',
-    height: ScaleFont(31),
-    paddingHorizontal: ScaleFont(10),
     borderRadius: ScaleFont(20),
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: ScaleFont(4),
+    marginTop: ScaleFont(8),
+    paddingVertical: ScaleFont(8),
+    paddingHorizontal: ScaleFont(14),
   },
   badgeText: {
     color: '#fff',
     fontSize: ScaleFont(10),
-    marginTop: ScaleFont(2),
     fontFamily: Fonts.PoppinsRegular,
+    fontWeight: '400',
   },
   subText: {
     color: '#fff',
     marginTop: ScaleFont(8),
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
+    fontWeight: '400'
   },
   bannerWrapper: {
+    top: -ScaleFont(30),
     flexDirection: 'row',
-    alignItems: 'baseline',
+    alignItems: 'center',
     justifyContent: 'center',
-    marginTop: Platform.OS === 'ios' ? ScaleFont(-10) : ScaleFont(-20),
   },
   visaBadgeContainer: {
-    position: 'absolute',
-    zIndex: 1,
-    marginTop: ScaleFont(45),
   },
   visaBadge: {
     flexDirection: 'row',
-    paddingHorizontal: 10,
-    paddingVertical: 2,
+    alignItems: 'center',
+    paddingHorizontal: ScaleFont(10),
+    paddingVertical: ScaleFont(6),
     backgroundColor: 'rgba(0, 0, 0, 0.6)',
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
+    gap: ScaleFont(6),
   },
   bannerLeftTail: {
-    width: ScaleFont(20),
-    height: ScaleFont(20),
-    margin: 5,
+    width: ScaleFont(14),
+    height: ScaleFont(14),
   },
   bannerText: {
     color: '#FFD754',
-    fontSize: ScaleFont(12),
-    paddingVertical: ScaleFont(6),
-    paddingHorizontal: ScaleFont(2),
+    fontSize: ScaleFont(10),
     textAlign: 'center',
     fontFamily: Fonts.PoppinsMedium,
   },

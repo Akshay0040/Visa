@@ -235,6 +235,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     opacity: 0,
     fontSize: ScaleFont(14),
+    fontWeight: '500',
     fontFamily: Fonts.PoppinsMediumItalic,
     fontStyle: 'italic',
   },

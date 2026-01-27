@@ -283,6 +283,7 @@ const styles = StyleSheet.create({
   trustBannerText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
+    fontWeight: '400',
     color: '#00366B',
     textAlign: 'center',
     paddingHorizontal: 0,
@@ -341,9 +342,9 @@ const styles = StyleSheet.create({
   cardDescription: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
+    fontWeight: '400',
     color: '#00366B',
     textAlign: 'center',
-    lineHeight: ScaleFont(20),
   },
   communicationButtons: {
     flexDirection: 'row',

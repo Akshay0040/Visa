@@ -48,7 +48,7 @@ const CustomToast: React.FC<Props> = ({
     }
   };
 
-  const { backgroundColor, textColor, defaultIcon } = getToastStyle(type);
+  const { backgroundColor, textColor, defaultIcon } = getToastStyle(type!);
   const autoDuration = duration ?? Math.min(1500 + message.length * 50, 5000);
 
   // --- PanResponder for swipe up only ---

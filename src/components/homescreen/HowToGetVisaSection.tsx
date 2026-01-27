@@ -245,6 +245,7 @@ const styles = StyleSheet.create({
   },
   desc: {
     fontFamily: Fonts.PoppinsRegular,
+    fontWeight: '400',
     fontSize: ScaleFont(12),
     color: '#54595E',
   },
