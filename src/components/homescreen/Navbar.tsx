@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Image, StyleSheet, View, Text, TouchableOpacity, I18nManager, Modal, ActivityIndicator, Pressable, Dimensions } from "react-native";
+import { Image, StyleSheet, View, Text, TouchableOpacity, I18nManager, Modal, ActivityIndicator, Pressable, Dimensions, ScrollView } from "react-native";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import NationalityResidencyModal from "./NationalityResidencyModal";
@@ -16,6 +16,9 @@ import ApiService from "../../services/ApiService";
 import { useTranslation } from "react-i18next";
 
 import { RootStackParamList } from "../../navigations/AppNavigator";
+import { useLocalizedUserData } from "../../hooks/useLocalizedUserData";
+import { Country } from "../../common/CountrySelectorModal";
+import { Images } from "../../assets/images";
 
 export default function Navbar({ username = "A", loading = false, isScrolled = false }) {
   if (loading) {
@@ -29,7 +32,15 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
   const [showDestinationModal, setShowDestinationModal] = useState(false);
   const [countries, setCountries] = useState<Destination[]>([]);
   const [isRestarting, setIsRestarting] = useState(false);
+  const [localNationality, setLocalNationality] = useState<Country | null>(null);
+  const [localResidency, setLocalResidency] = useState<Country | null>(null);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { nationality, residency } = useLocalizedUserData();
+
+  useEffect(() => {
+    setLocalNationality(nationality);
+    setLocalResidency(residency);
+}, [nationality, residency]);
   
   useEffect(() => {
     const loadResidencyFlag = async () => {
@@ -112,27 +123,29 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
     }
   };
 
+  const handleNatResUpdate = async () => {
+    try {
+        const stored = await getUserData();
+        if (stored?.nationality) {
+            setLocalNationality(stored.nationality);
+        }
+        if (stored?.residency) {
+            setLocalResidency(stored.residency);
+        }
+    } catch (error) {
+        // no-op
+    }
+};
+
   return (
     <>
       <View style={[styles.container, isScrolled && styles.containerScrolled]}>
         <Image
-          source={require("../../assets/logo.png")}
+          source={Images.logoIcon}
           style={styles.logo}
           resizeMode="contain"
         />
         <View style={styles.rightGroup}>
-
-          <TouchableOpacity
-            style={styles.flagContainer}
-            activeOpacity={0.7}
-            onPress={() => setModalVisible(true)}
-          >
-            <Image
-              source={{ uri: residencyFlag }}
-              style={styles.flag}
-              resizeMode="stretch"
-            />
-          </TouchableOpacity>
 
           {/* Profile Button with Blue Dot */}
           <View style={styles.profileWrapper}>
@@ -142,13 +155,67 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
               onPress={() => navigation.navigate("AccountScreen")}
             >
               <Image
-                source={require("../../assets/setting_icon.png")}
+                source={Images.settingsIcon}
                 style={styles.profileButton}
                 resizeMode="stretch"
               />
             </TouchableOpacity>
             <View style={styles.blueDot} />
           </View>
+        </View>
+      </View>
+
+      <View style={styles.bottomRowWrapper}>
+          <View style={[styles.bottomRow, isScrolled && styles.nationalityResidencyscrolled]}>
+            <View style={styles.scrollWrapper}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.leftRow}
+                bounces={false}
+              >
+                {localNationality && (
+                  <View style={styles.inline}>
+                    {localNationality.flag && (
+                      <Image
+                        source={{ uri: localNationality.flag }}
+                        style={styles.flagImage}
+                        resizeMode="stretch"
+                      />
+                    )}
+                    <Text style={styles.text}>{localNationality.name || localNationality.nationality} {t('passport')}</Text>
+                  </View>
+                )}
+
+                {localNationality && localResidency && <Text style={styles.flagDot}> • </Text>}
+
+                {localResidency && (
+                  <View style={styles.inline}>
+                    {localResidency.flag && (
+                      <Image
+                        source={{ uri: localResidency.flag }}
+                        style={styles.flagImage}
+                        resizeMode="stretch"
+                      />
+                    )}
+                    <Text style={styles.text}>{t('resident_in')} {localResidency.name || localResidency.residency}</Text>
+                  </View>
+                )}
+              </ScrollView>
+            </View>
+
+          <TouchableOpacity
+            testID="destination-grid-edit-button"
+            activeOpacity={0.7}
+            onPress={() => setModalVisible(true)}
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+          >
+            <Image
+              source={Images.pencilIcon}
+              style={styles.pencilIcon}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
         </View>
       </View>
 
@@ -159,6 +226,7 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
         onUpdate={async () => {
           const data = await getUserData();
           if (data?.residency?.flag) setResidencyFlag(data.residency.flag);
+          handleNatResUpdate();
         }}
       />
 
@@ -246,33 +314,14 @@ const styles = StyleSheet.create({
     elevation: ScaleFont(3),
 
   },
-  // flag: {
-  //   width: ScaleFont(20),
-  //   height: ScaleFont(20),
-  //   borderRadius: ScaleFont(12),
-  // },
   profileWrapper: {
     position: "relative",
   },
-  // profileButton: {
-  //   width: ScaleFont(30),
-  //   height: ScaleFont(30),
-  //   borderRadius: ScaleFont(20),
-  //   elevation: 3,
-  // },
   flag: {
     width: ScaleFont(24),
     height: ScaleFont(24),
     borderRadius: ScaleFont(12),
   },
-  // profileButton: {
-  //   width: ScaleFont(28),
-  //   height: ScaleFont(28),
-  //   borderRadius: ScaleFont(14),
-  //   backgroundColor: "#fff",
-  //   alignItems: "center",
-  //   justifyContent: "center",
-  // },
   profileButton: {
     width: ScaleFont(20),
     height: ScaleFont(20),
@@ -313,5 +362,57 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
+  },
+  bottomRowWrapper: {
+    alignItems: "center",
+    marginTop: ScaleFont(5),
+    marginBottom: -ScaleFont(10),
+  },  
+  nationalityResidencyscrolled: {
+    marginBottom: ScaleFont(20),
+  },
+  bottomRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: '#FFFFFF4D',
+    paddingHorizontal: ScaleFont(8),
+    paddingVertical: ScaleFont(4),
+    borderRadius: ScaleFont(5),
+    alignSelf: "center",
+  },  
+  scrollWrapper: {
+    maxWidth: Dimensions.get("window").width * 0.7,
+  },
+  leftRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  inline: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  flagImage: {
+    width: ScaleFont(10),
+    height: ScaleFont(10),
+    borderRadius: ScaleFont(6),
+    marginRight: ScaleFont(4),
+  },
+  text: {
+    fontSize: ScaleFont(10),
+    marginTop: ScaleFont(2),
+    color: "#00366B",
+    fontFamily: Fonts.PoppinsRegular
+  },
+  pencilIcon: {
+    width: ScaleFont(13),
+    height: ScaleFont(13),
+    marginLeft: ScaleFont(5),
+    tintColor: "#0080FF",
+  },
+
+  flagDot: {
+    color: "#00366B",
+    marginHorizontal: ScaleFont(1),
+    fontSize: ScaleFont(15),
   },
 });
