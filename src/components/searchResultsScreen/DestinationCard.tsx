@@ -4,6 +4,7 @@ import { Fonts } from "../../common/Fonts";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { useTranslation } from "react-i18next";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
+import { Images } from "../../assets/images";
 
 interface Props {
     image: string;
@@ -21,7 +22,7 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, mod
 
     const [loaded, setLoaded] = useState(false);
     const [imgSource, setImgSource] = useState<{ uri?: string } | number>(
-        image ? { uri: image } : require("../../assets/dummy.png") // <-- local fallback
+        image ? { uri: image } : Images.dummyIcon // <-- local fallback
     );
     const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -32,7 +33,7 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, mod
 
     const handleError = () => {
         console.warn("⚠️ Invalid image, loading dummy");
-        setImgSource(require("../../assets/dummy.png"));
+        setImgSource(Images.dummyIcon);
         reveal(); // still show image and hide skeleton
     };
 

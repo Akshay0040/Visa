@@ -424,7 +424,7 @@ const LoginScreen = () => {
                 {!isInputFocused && (
                     <View style={styles.backgroundImageContainer}>
                         <Image
-                            source={require("../assets/loginBackground.png")}
+                            source={Images.loginBackgroundIcon}
                             style={styles.logoBackground}
                             resizeMode="cover"
                         />
@@ -480,7 +480,7 @@ const LoginScreen = () => {
 
                             <View style={styles.logoSection}>
                                 <Image
-                                    source={require("../assets/logo.png")}
+                                    source={Images.logoIcon}
                                     style={styles.logoSmallImage}
                                     resizeMode="contain"
                                 />
@@ -502,7 +502,7 @@ const LoginScreen = () => {
                             {/* Logo on top */}
                             <View style={styles.logoSection}>
                                 <Image
-                                    source={require("../assets/musafir_logo.png")}
+                                    source={Images.musafirLogoIcon}
                                     style={styles.logoImage}
                                     resizeMode="contain"
                                 />
@@ -646,7 +646,7 @@ const LoginScreen = () => {
                                     onPress={handleGoogleSignIn}
                                 >
                                     <Image
-                                        source={require("../assets/googlelogo.png")}
+                                        source={Images.googleLogoIcon}
                                         style={styles.socialLogo}
                                         resizeMode="contain"
                                     />

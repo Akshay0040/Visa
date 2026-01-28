@@ -7,6 +7,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { useTranslation } from 'react-i18next';
 import ImageViewer from 'react-native-image-zoom-viewer';
 import ApiService, { ENTITY_ID } from '../../services/ApiService';
+import { Images } from '../../assets/images';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -108,7 +109,7 @@ const WhatWillYouGetSection: React.FC<Props> = ({ code }) => {
 
   // Helper function to get fallback image source
   const getFallbackImageSource = () => {
-    return require('../../assets/sample_visa.jpg');
+    return Images.sampleVisaIcon;
   };
 
   const openGallery = () => {
@@ -178,7 +179,7 @@ const WhatWillYouGetSection: React.FC<Props> = ({ code }) => {
             {/* Stamp overlay positioned exactly as in the image */}
             <View style={styles.stampContainer}>
               <Image
-                source={require('../../assets/sample_stamp.png')}
+                source={Images.sampleStampIcon}
                 style={styles.stampImage}
                 resizeMode="contain"
               />

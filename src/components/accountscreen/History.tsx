@@ -173,7 +173,7 @@ const History = () => {
           onChangeText={setSearch}
         />
         <Image
-          source={require('../../assets/search.png')}
+          source={Images.searchIcon}
           style={styles.searchIcon}
         />
       </View>

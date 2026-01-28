@@ -23,6 +23,7 @@ import { useLocalizedUserData } from '../hooks/useLocalizedUserData';
 import { useTranslation } from 'react-i18next';
 import LinearGradient from 'react-native-linear-gradient';
 import AccountScreenSkeleton from '../components/skeletons/AccountScreenSkeleton';
+import { Images } from '../assets/images';
 
 type AccountScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -105,16 +106,16 @@ const AccountScreen: React.FC = () => {
 
   const getIconSource = (itemId: string) => {
     const iconMap: Record<string, any> = {
-      'nationality-residency': require('../assets/user.png'),
-      'my-applications': require('../assets/edit_action.png'),
-      'my-documents': require('../assets/document.png'),
-      wishlist: require('../assets/wishlist.png'),
-      language: require('../assets/program_algorithm.png'),
-      notifications: require('../assets/notification.png'),
-      'contact-us': require('../assets/question.png'),
+      'nationality-residency': Images.userIcon,
+      'my-applications': Images.editActionIcon,
+      'my-documents': Images.documentTextIcon,
+      wishlist: Images.wishlistIcon,
+      language: Images.programAlgorithmIcon,
+      notifications: Images.notificationIcon,
+      'contact-us': Images.questionIcon,
     };
 
-    return iconMap[itemId] || require('../assets/user.png'); // Default fallback
+    return iconMap[itemId] || Images.userIcon; // Default fallback
   };
 
   const renderMenuItemSubtitle = (item: MenuItem) => {
@@ -174,7 +175,7 @@ const AccountScreen: React.FC = () => {
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Image
-            source={require('../assets/back_arrow.png')}
+            source={Images.backArrowIcon}
             // style={styles.backIcon}
             style={[
               styles.backIcon,
@@ -210,7 +211,7 @@ const AccountScreen: React.FC = () => {
                 <Text style={styles.emailText}>{user.email}</Text>
                 {user.emailVerified && (
                   <Image
-                    source={require('../assets/check_circle.png')}
+                    source={Images.checkCircleIcon}
                     style={styles.verifiedIcon}
                   />
                 )}
@@ -252,8 +253,7 @@ const AccountScreen: React.FC = () => {
                     </View>
                   </View>
                   <Image
-                    source={require('../assets/right_chevron.png')}
-                    //  style={styles.rightChevron}
+                    source={Images.rightChevronIcon}
                     style={[
                       styles.rightChevron,
                       I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
@@ -270,7 +270,7 @@ const AccountScreen: React.FC = () => {
             <View style={styles.brandingSection}>
               <View style={styles.brandingTextContainer}>
                 <Image
-                  source={require('../assets/search_banner.png')}
+                  source={Images.searchBannerIcon}
                   style={styles.bannerImg}
                 />
               </View>
@@ -320,8 +320,7 @@ const AccountScreen: React.FC = () => {
                     </View>
                   </View>
                   <Image
-                    source={require('../assets/right_chevron.png')}
-                    // style={styles.rightChevron}
+                    source={Images.rightChevronIcon}
                     style={[
                       styles.rightChevron,
                       I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
@@ -340,8 +339,7 @@ const AccountScreen: React.FC = () => {
               {t('big_terms_conditions')}
             </Text>
             <Image
-              source={require('../assets/right_chevron.png')}
-              // style={styles.rightChevron}
+              source={Images.rightChevronIcon}
               style={[
                 styles.rightChevron,
                 I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
@@ -351,8 +349,7 @@ const AccountScreen: React.FC = () => {
           <TouchableOpacity style={styles.footerLink}>
             <Text style={styles.footerLinkText}>{t('big_privacy_policy')}</Text>
             <Image
-              source={require('../assets/right_chevron.png')}
-              //  style={styles.rightChevron}
+              source={Images.rightChevronIcon}
               style={[
                 styles.rightChevron,
                 I18nManager.isRTL && { transform: [{ scaleX: -1 }] },

@@ -5,6 +5,7 @@ import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import type { WhyChooseItem } from '../../services/visaInfoService';
 import { useTranslation } from "react-i18next";
+import { Images } from '../../assets/images';
 
 type Props = { items: WhyChooseItem[] };
 
@@ -48,18 +49,18 @@ const InteractiveCard: React.FC<{ item: WhyChooseItem }> = ({ item }) => {
 function resolveIcon(path: string) {
   const map: Record<string, any> = {
     // Legacy paths
-    '../assets/tap.webp': require('../../assets/tap.png'),
-    '../assets/hour_clock.webp': require('../../assets/hour_clock.png'),
-    '../assets/mobile_app.webp': require('../../assets/mobile_app.png'),
-    '../assets/clear_pricing.webp': require('../../assets/clear_pricing.png'),
+    '../assets/tap.webp': Images.tapIcon,
+    '../assets/hour_clock.webp': Images.hourClockIcon,
+    '../assets/mobile_app.webp': Images.mobileAppIcon,
+    '../assets/clear_pricing.webp': Images.clearPricingIcon,
     // API icon names
-    'icon-visa-discovery.webp': require('../../assets/tap.png'),
-    'icon-quick-trusted.webp': require('../../assets/hour_clock.png'),
-    'icon-online-guided.webp': require('../../assets/mobile_app.png'),
-    'icon-transparent-pricing.webp': require('../../assets/clear_pricing.png'),
-    'icon-encryption.webp': require('../../assets/clear_pricing.png'),
+    'icon-visa-discovery.webp': Images.tapIcon,
+    'icon-quick-trusted.webp': Images.hourClockIcon,
+    'icon-online-guided.webp': Images.mobileAppIcon,
+    'icon-transparent-pricing.webp': Images.clearPricingIcon,
+    'icon-encryption.webp': Images.clearPricingIcon,
   };
-  return map[path] ?? require('../../assets/tap.png');
+  return map[path] ?? Images.tapIcon;
 }
 
 const styles = StyleSheet.create({

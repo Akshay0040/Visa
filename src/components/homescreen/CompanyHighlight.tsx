@@ -18,6 +18,7 @@ import ApiService, { ENTITY_ID } from '../../services/ApiService'; // 👈 adjus
 import CompanyHighlightSkeleton from '../skeletons/CompanyHighlightSkeleton';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
+import { Images } from '../../assets/images';
 
 const CompanyHighlight = () => {
   const [brandingData, setBrandingData] = useState<any>(null);
@@ -185,12 +186,12 @@ const CompanyHighlight = () => {
       <View style={styles.trustBannerContainer}>
         <View style={styles.trustBanner}>
           <Image
-            source={require('../../assets/yellow_star.png')}
+            source={Images.yellowStarIcon}
             style={styles.starIcon}
           />
           <Text style={styles.trustBannerText}>{brandingData.trustBanner}</Text>
           <Image
-            source={require('../../assets/yellow_star.png')}
+            source={Images.yellowStarIcon}
             style={styles.starIcon}
           />
         </View>
@@ -198,11 +199,11 @@ const CompanyHighlight = () => {
 
       {/* Polygon Decorations */}
       <Image
-        source={require('../../assets/polygon1.png')}
+        source={Images.polygon1Icon}
         style={isRTL ? styles.rightPolygon : styles.leftPolygon}
       />
       <Image
-        source={require('../../assets/polygon2.png')}
+        source={Images.polygon2Icon}
         style={isRTL ? styles.leftPolygon : styles.rightPolygon}
       />
     </View>
@@ -283,6 +284,7 @@ const styles = StyleSheet.create({
   trustBannerText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
+    fontWeight: '400',
     color: '#00366B',
     textAlign: 'center',
     paddingHorizontal: 0,
@@ -341,9 +343,9 @@ const styles = StyleSheet.create({
   cardDescription: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
+    fontWeight: '400',
     color: '#00366B',
     textAlign: 'center',
-    lineHeight: ScaleFont(20),
   },
   communicationButtons: {
     flexDirection: 'row',

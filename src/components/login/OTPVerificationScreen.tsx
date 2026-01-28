@@ -370,7 +370,7 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
             </TouchableOpacity>
             <View style={styles.logoSection}>
               <Image
-                source={require("../../assets/logo.png")}
+                source={Images.logoIcon}
                 style={styles.logoImage}
                 resizeMode="contain"
               />

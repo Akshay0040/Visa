@@ -7,6 +7,7 @@ import TravelItineraryBox from '../applicationComponents/TravelItineraryBox';
 import WhyChooseReview from '../applicationComponents/WhyChooseMusafirReview';
 import { Traveler } from '../../../utils/travelers';
 import { useTranslation } from 'react-i18next';
+import { Images } from '../../../assets/images';
 interface ApplicationReviewStepProps {
   travelers: Traveler[];
   itinerary: {
@@ -64,7 +65,7 @@ const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
       {/* ✅ Visa guaranteed box */}
       <View style={styles.successBox}>
         <Image
-          source={require('../../../assets/product_icon.png')}
+          source={Images.productIcon}
           style={styles.successIcon}
         />
         <Text style={styles.successText}>

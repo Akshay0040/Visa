@@ -2,6 +2,8 @@ import React, { useEffect, useRef } from "react";
 import { View, Text, StyleSheet, Platform, Animated, Image, PanResponder } from "react-native";
 import { ScaleFont } from "../common/ScaleFonts";
 import { Fonts } from "../common/Fonts";
+import LinearGradient from "react-native-linear-gradient";
+import { Images } from "../assets/images";
 
 type ToastType = "success" | "error" | "info";
 
@@ -24,6 +26,8 @@ const CustomToast: React.FC<Props> = ({
 }) => {
   const opacity = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(0)).current;
+  const backdropOpacity = useRef(new Animated.Value(0)).current;
+
 
   const getToastStyle = (toastType: ToastType) => {
     switch (toastType) {
@@ -31,24 +35,24 @@ const CustomToast: React.FC<Props> = ({
         return {
           backgroundColor: "#E6F6EE",
           textColor: "#06974C",
-          defaultIcon: require("../assets/successToast.png"),
+          defaultIcon: Images.successToastIcon,
         };
       case "error":
         return {
           backgroundColor: "#F8E7E7",
           textColor: "#AA0E0B",
-          defaultIcon: require("../assets/errorToast.png"),
+          defaultIcon: Images.errorToastIcon,
         };
       default:
         return {
           backgroundColor: "#E6F2FF",
           textColor: "#00366B",
-          defaultIcon: require("../assets/infoToast.png"),
+          defaultIcon: Images.infoToastIcon,
         };
     }
   };
 
-  const { backgroundColor, textColor, defaultIcon } = getToastStyle(type);
+  const { backgroundColor, textColor, defaultIcon } = getToastStyle(type!);
   const autoDuration = duration ?? Math.min(1500 + message.length * 50, 5000);
 
   // --- PanResponder for swipe up only ---
@@ -72,39 +76,81 @@ const CustomToast: React.FC<Props> = ({
   ).current;
 
   const hideToast = () => {
-    Animated.timing(opacity, { toValue: 0, duration: 200, useNativeDriver: true }).start(() => {
+    Animated.parallel([
+      Animated.timing(opacity, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(backdropOpacity, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
       translateY.setValue(0);
       onHide?.();
     });
   };
 
+
   useEffect(() => {
     if (visible) {
-      Animated.timing(opacity, { toValue: 1, duration: 300, useNativeDriver: true }).start();
-      const timer = setTimeout(() => {
-        hideToast();
-      }, autoDuration);
+      Animated.parallel([
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+        Animated.timing(backdropOpacity, {
+          toValue: 1,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+      ]).start();
+
+      const timer = setTimeout(hideToast, autoDuration);
       return () => clearTimeout(timer);
     }
   }, [visible, message]);
 
+
   if (!visible) return null;
 
   return (
-    <Animated.View
-      style={[
-        styles.toast,
-        { backgroundColor, opacity, transform: [{ translateY }] },
-      ]}
-      {...panResponder.panHandlers}
-    >
-      <View style={styles.content}>
-        <Image source={icon || defaultIcon} style={styles.icon} resizeMode="contain" />
-        <Text style={[styles.toastText, { color: textColor }]}>
-          {message}
-        </Text>
-      </View>
-    </Animated.View>
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+      {/* Gradient Backdrop */}
+      <Animated.View
+        style={[
+          styles.gradientWrapper,
+          { opacity: backdropOpacity },
+        ]}
+      >
+        <LinearGradient
+          colors={["#000000", "rgba(0,0,0,0)"]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      </Animated.View>
+
+      {/* Toast */}
+      <Animated.View
+        style={[
+          styles.toast,
+          { backgroundColor, opacity, transform: [{ translateY }] },
+        ]}
+        {...panResponder.panHandlers}
+      >
+        <View style={styles.content}>
+          <Image source={icon || defaultIcon} style={styles.icon} />
+          <Text style={[styles.toastText, { color: textColor }]}>
+            {message}
+          </Text>
+        </View>
+      </Animated.View>
+    </View>
+
   );
 };
 
@@ -138,6 +184,12 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(13),
     flexShrink: 1,
   },
+  gradientWrapper: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 9998,
+    height: '40%',
+  },
+
 });
 
 export default CustomToast;

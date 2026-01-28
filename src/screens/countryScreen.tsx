@@ -36,6 +36,7 @@ import CountryHeaderSkeleton from '../components/skeletons/CountryHeaderSkeleton
 import CommonToast from '../common/CommonToast'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CountryHeaderBar } from '../components/countryscreen/CountryHeader';
+import { Images } from '../assets/images';
 
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -672,8 +673,7 @@ const CountryScreen: React.FC = () => {
         <Animated.ScrollView
           ref={scrollViewRef}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent
-          }
+          contentContainerStyle={styles.scrollContent}
           onScroll={handleScroll}
           scrollEventThrottle={8}
           // stickyHeaderIndices={showTabs && !showSubHeaderTitle ? [1] : []}
@@ -726,8 +726,7 @@ const CountryScreen: React.FC = () => {
                 <Text style={styles.aboutText}>{t('about_visa')}</Text>
                 <TouchableOpacity onPress={handleComparePress} style={{ flexDirection: 'row' }}>
                   <Image
-                    source={require('../assets/compare_icon.png')}
-                    // style={styles.icon}
+                    source={Images.compareIcon}
                     style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
                   />
                   <Text style={styles.compareText}>{t('Compare')}</Text>
@@ -752,7 +751,9 @@ const CountryScreen: React.FC = () => {
                     });
                   }}
                   code={selectedCountry?.code || ''}
-                  setToastVisible={setToastVisible}
+                  setToastVisible={(val)=>{
+                    setToastType('info')
+                    setToastVisible(val)}}
                   setToastMessage={setToastMessage}
                 />
               ) : (

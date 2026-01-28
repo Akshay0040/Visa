@@ -5,6 +5,7 @@ import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import LinearGradient from 'react-native-linear-gradient';
 import MaskedView from '@react-native-masked-view/masked-view';
+import { Images } from '../../assets/images';
 
 const SecurityNote: React.FC = () => {
   const { t } = useTranslation();
@@ -96,7 +97,7 @@ const SecurityNote: React.FC = () => {
   return (
     <View style={styles.securitySection}>
       <Image
-        source={require('../../assets/security_icon.png')}
+        source={Images.securityIcon}
         style={styles.securityIcon}
         resizeMode="contain"
       />
@@ -149,7 +150,7 @@ const SecurityNote: React.FC = () => {
                 <View style={isFirstLine ? styles.line1Container : styles.lineContainer}>
                   {isFirstLine && (
                     <Image
-                      source={require('../../assets/quote.png')}
+                      source={Images.quoteIcon}
                       style={styles.quoteImage}
                       resizeMode="contain"
                     />
@@ -174,7 +175,7 @@ const SecurityNote: React.FC = () => {
                   
                   {isFirstLine && (
                     <Image
-                      source={require('../../assets/quote1.png')}
+                      source={Images.quoteRightIcon}
                       style={styles.quoteImage}
                       resizeMode="contain"
                     />
@@ -235,6 +236,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     opacity: 0,
     fontSize: ScaleFont(14),
+    fontWeight: '500',
     fontFamily: Fonts.PoppinsMediumItalic,
     fontStyle: 'italic',
   },

@@ -19,6 +19,7 @@ import type { RootStackParamList } from "../../navigations/AppNavigator";
 import FastImage from '@d11/react-native-fast-image';
 import BannerSkeleton from '../skeletons/BannerSkeleton';
 import { useTranslation } from 'react-i18next'; // ✅
+import { Images } from '../../assets/images';
 
 
 const { width } = Dimensions.get('window');
@@ -165,7 +166,7 @@ export default function BannerSection({ loading = false }) {
                 /> */}
                 <FastImage
                   style={styles.gif}
-                  source={require('../../assets/inspireme.gif')}
+                  source={Images.inspireMeIcon}
                   resizeMode={FastImage.resizeMode.contain}
                 />
 

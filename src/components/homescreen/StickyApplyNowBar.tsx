@@ -32,6 +32,7 @@ import Svg, {
   RadialGradient,
 } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Images } from '../../assets/images';
 const { width: screenWidth } = Dimensions.get('window');
 
 interface ProcessingOption {
@@ -206,7 +207,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
             }}
           >
             <Image
-              source={require('../../assets/request.png')}
+              source={Images.requestIcon}
               style={styles.requestButtonIcon}
               resizeMode="contain"
             />
@@ -328,7 +329,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
             }}
           >
             <Image
-              source={require('../../assets/request.png')}
+              source={Images.requestIcon}
               style={styles.requestButtonIcon}
               resizeMode="contain"
             />
@@ -533,7 +534,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
             }}
           >
             <Image
-              source={require('../../assets/request.png')}
+              source={Images.requestIcon}
               style={styles.requestButtonIcon}
               resizeMode="contain"
             />
@@ -1043,7 +1044,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     columnGap: ScaleFont(10),
     marginTop: ScaleFont(8),
-    marginBottom: ScaleFont(10),
+    marginBottom: -ScaleFont(10),
   },
   requestButton: {
     flex: 0,
@@ -1071,7 +1072,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(32),
     paddingVertical: ScaleFont(12),
     borderRadius: ScaleFont(10),
-    marginBottom: ScaleFont(10),
+    marginBottom: -ScaleFont(10),
     marginTop: ScaleFont(8),
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),

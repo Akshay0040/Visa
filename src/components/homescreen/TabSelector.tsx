@@ -23,6 +23,7 @@ import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../navigations/AppNavigator";
 import { useTranslation } from 'react-i18next';
+import { Images } from '../../assets/images';
 
 
 
@@ -307,19 +308,19 @@ export default function TabSelector() {
           title={t('destination')}
           active={active === 'destination'}
           onPress={() => setActive('destination')}
-          icon={require('../../assets/destination.png')}
+          icon={Images.destinationIcon}
         />
         <TabButton
           title={t('visa_mode')}
           active={active === 'visa'}
           onPress={() => setActive('visa')}
-          icon={require('../../assets/visaType.png')}
+          icon={Images.visaTypeIcon}
         />
         <TabButton
           title={t('travel_date')}
           active={active === 'date'}
           onPress={() => setActive('date')}
-          icon={require('../../assets/travelDate.png')}
+          icon={Images.travelDateIcon}
         />
       </View>
 
@@ -338,7 +339,7 @@ export default function TabSelector() {
                   {t('search_by_country_or_city')}
                 </Text>
                 <Image
-                  source={require('../../assets/search.png')}
+                  source={Images.searchIcon}
                   style={styles.searchIcon}
                 />
               </View>
@@ -410,7 +411,7 @@ export default function TabSelector() {
                       onPress={() => setShowVisaModal(true)}
                     >
                       <View style={styles.visaChipLeft}>
-                        <Image source={require('../../assets/others.png')} style={styles.visaChipIcon} />
+                        <Image source={Images.othersIcon} style={styles.visaChipIcon} />
                         <Text style={styles.visaChipText}>{t('others')}</Text>
                         <MaterialIcons style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }}
                           name="chevron-right" size={18} color="#003669" />
@@ -441,8 +442,7 @@ export default function TabSelector() {
                     : t('select_travel_date')}
                 </Text>
                 <Image
-                  source={require('../../assets/calendar.png')}
-                  // source={require('../../assets/search.png')}
+                  source={Images.calendarIcon}
                   style={styles.dateFieldIcon}
                 />
               </View>
@@ -451,9 +451,9 @@ export default function TabSelector() {
 
           <View style={styles.dateOptionsRow}>
             {[
-              { id: "instantwith2week", icon: require('../../assets/instant.png'), label: t('instant_(within_2_weeks)') },
-              { id: "withinmonth", icon: require('../../assets/month.png'), label: t('within_a_month') },
-              { id: "morethanmonth", icon: require('../../assets/calendar.png'), label: t('more_than_a_month') },
+              { id: "instantwith2week", icon: Images.instantIcon, label: t('instant_(within_2_weeks)') },
+              { id: "withinmonth", icon: Images.monthIcon, label: t('within_a_month') },
+              { id: "morethanmonth", icon: Images.calendarIcon, label: t('more_than_a_month') },
             ].map((item, index) => (
               <TouchableOpacity
                 key={index + item.label}

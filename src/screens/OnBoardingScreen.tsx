@@ -19,6 +19,7 @@ import { ScaleFont } from "../common/ScaleFonts";
 import { Fonts } from "../common/Fonts";
 import ApiService from "../services/ApiService";
 import { useTranslation } from 'react-i18next';
+import { Images } from "../assets/images";
 
 const OnBoardingScreen: React.FC = () => {
     const [countries, setCountries] = useState<any[]>([]);
@@ -189,7 +190,7 @@ const OnBoardingScreen: React.FC = () => {
             <View style={styles.container}>
                 <View style={styles.logoSection}>
                     <Image
-                        source={require("../assets/musafir_logo.png")}
+                        source={Images.musafirLogoIcon}
                         style={styles.logoImage}
                         resizeMode="contain"
                     />
@@ -224,7 +225,7 @@ const OnBoardingScreen: React.FC = () => {
                             )}
                         </View>
                         <Image
-                            source={require("../assets/search.png")}
+                            source={Images.searchIcon}
                             style={styles.pencilIcon}
                             resizeMode="contain"
                         />
@@ -258,7 +259,7 @@ const OnBoardingScreen: React.FC = () => {
                             )}
                         </View>
                         <Image
-                            source={require("../assets/search.png")}
+                            source={Images.searchIcon}
                             style={styles.pencilIcon}
                             resizeMode="contain"
                         />

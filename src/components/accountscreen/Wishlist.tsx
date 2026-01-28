@@ -153,7 +153,7 @@ const Wishlist = (props: WishlistProps) => {
         <View style={styles.emptyStateContainer}>
           <View style={styles.heartIconContainer}>
             <Image
-              source={require('../../assets/heart_icon.png')}
+              source={Images.heartIcon}
               style={styles.heartIcon}
               resizeMode="contain"
             />

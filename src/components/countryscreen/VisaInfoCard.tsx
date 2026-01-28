@@ -6,6 +6,7 @@ import { Fonts } from '../../common/Fonts';
 import VisaSelectionModal from './VisaSelectionModal';
 import { useTranslation } from 'react-i18next';
 import IcDivider from '../../assets/svg/ic_divider.svg'
+import { Images } from '../../assets/images';
 
 interface VisaDetails {
   price: string;
@@ -151,31 +152,22 @@ const VisaInfoCard: React.FC<Props> = ({
 
           {/* Visa type + Stay Validity */}
           <View style={styles.visaTypeWrapper}>
-            {
-              currentVisa.visaType && currentVisa.visaType.includes('•') && (
-                <View style={styles.visaTypeTextContainer}>
-                  {
-                    currentVisa.visaType.split('•').map(val => val.trim()).map((visaTypeItem, index, arr) => {
-                      return (
-                        <>
-                          <Text style={styles.visaTypeText}>{visaTypeItem}</Text>
-                          {
-                            arr.length - 1 !== index ? (
-                              <Text style={styles.visaTypeText}>{'•'}</Text>
-                            ) : null
-                          }
-                        </>
-                      )
-                    })
-                  }
-                </View>
-              )
-            }
-            {currentVisa.stayValidity ? (
-              <Text style={styles.subVisaInfoText}>
-                {currentVisa.stayValidity}
-              </Text>
-            ) : null}
+            {currentVisa.visaType && (
+              <View style={styles.visaTypeTextContainer}>
+                {[
+                  ...currentVisa.visaType
+                    .split('•')
+                    .map(val => val.trim())
+                    .filter(Boolean),
+
+                  ...(currentVisa.stayValidity ? [currentVisa.stayValidity] : []),
+                ].map((item, index) => (
+                  <Text key={index} style={styles.visaTypeText}>
+                    {index === 0 ? item : ` • ${item}`}
+                  </Text>
+                ))}
+              </View>
+            )}
           </View>
 
           {/* Dotted Divider */}
@@ -185,7 +177,7 @@ const VisaInfoCard: React.FC<Props> = ({
           <View style={styles.bottomRow}>
             <View style={styles.getVisaRow}>
               <Image
-                source={require('../../assets/product_icon.png')}
+                source={Images.productIcon}
                 style={styles.productIcon}
                 resizeMode="contain"
               />
@@ -262,8 +254,6 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsSemiBold,
   },
   editIconWrapper: {
-    // width: ScaleFont(38),
-    // height: ScaleFont(28),
     borderRadius: ScaleFont(100),
     alignItems: 'center',
     justifyContent: 'center',
@@ -279,7 +269,7 @@ const styles = StyleSheet.create({
   visaTypeTextContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    flexWrap: 'wrap',
   },
   visaTypeText: {
     fontSize: ScaleFont(12),
@@ -291,7 +281,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     color: '#00366B',
     fontFamily: Fonts.PoppinsRegular,
-    marginTop: ScaleFont(Platform.OS === 'ios' ? 4 : 0),
+    marginTop: ScaleFont(Platform.OS === 'ios' ? 6 : 2),
   },
   dottedDivider: {
     width: '100%',
@@ -332,6 +322,6 @@ const styles = StyleSheet.create({
     color: '#003366',
     fontSize: ScaleFont(10),
     marginRight: ScaleFont(10),
-    fontFamily: Fonts.PoppinsMedium,
+    fontFamily: Fonts.PoppinsRegular,
   },
 });

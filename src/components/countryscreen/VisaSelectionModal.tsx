@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import ApiService from '../../services/ApiService';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Images } from '../../assets/images';
 
 interface VisaOption {
   id: string;
@@ -575,7 +576,7 @@ const VisaSelectionModal: React.FC<Props> = ({
             }}
           >
             <Image
-              source={require('../../assets/info.png')}
+              source={Images.informationIcon}
               style={styles.infoIcon}
               resizeMode="contain"
             />
@@ -726,7 +727,7 @@ const VisaSelectionModal: React.FC<Props> = ({
               <View style={styles.bottomRow}>
                 <View style={styles.getVisaRow}>
                   <Image
-                    source={require('../../assets/product_icon.png')}
+                    source={Images.productIcon}
                     style={styles.productIcon}
                     resizeMode="contain"
                   />

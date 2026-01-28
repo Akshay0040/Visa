@@ -59,7 +59,7 @@ const VerificationHeader: React.FC<VerificationHeaderProps> = ({ onBack }) => {
 
       <View style={vStyles.logoSection}>
         <Image
-          source={require("../../assets/logo.png")}
+          source={Images.logoIcon}
           style={vStyles.logoImage}
           resizeMode="contain"
         />
@@ -127,14 +127,14 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
 
   // Default info boxes for each mode
   const defaultRegistrationInfoBox: InfoBoxConfig = {
-    icon: require('../../assets/happy_emoji.png'),
+    icon: Images.happyEmojiIcon,
     iconType: 'asset',
     title: t('registration_title'),
     description: t('registration_description'),
   };
 
   const defaultLoginInfoBox: InfoBoxConfig = {
-    icon: require('../../assets/save_emoji.png'),
+    icon: Images.saveEmojiIcon,
     iconType: 'asset',
     title: t('login_title'),
     description: t('login_description'),

@@ -5,6 +5,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import type { HowToApplyItem } from '../../services/visaInfoService';
 import { useTranslation } from "react-i18next";
+import { Images } from '../../assets/images';
 type Props = { items: HowToApplyItem[] };
 
 const HowToApplySection: React.FC<Props> = ({ items }) => {
@@ -34,17 +35,17 @@ const HowToApplySection: React.FC<Props> = ({ items }) => {
 function resolveIcon(path: string) {
   const map: Record<string, any> = {
     // Legacy paths
-    '../assets/favorite_location.webp': require('../../assets/favorite_location.png'),
-    '../assets/bookmark.webp': require('../../assets/bookmark.png'),
-    '../assets/pencil.webp': require('../../assets/pencil.png'),
-    '../assets/option_done.webp': require('../../assets/option_done.png'),
+    '../assets/favorite_location.webp': Images.favoriteLocationIcon,
+    '../assets/bookmark.webp': Images.bookmarkIcon,
+    '../assets/pencil.webp': Images.pencilIcon,
+    '../assets/option_done.webp': Images.optionDoneIcon,
     // API icon names
-    'step1.webp': require('../../assets/favorite_location.png'),
-    'step2.webp': require('../../assets/bookmark.png'),
-    'step3.webp': require('../../assets/pencil.png'),
-    'step4.webp': require('../../assets/option_done.png'),
+    'step1.webp': Images.favoriteLocationIcon,
+    'step2.webp': Images.bookmarkIcon,
+    'step3.webp': Images.pencilIcon,
+    'step4.webp': Images.optionDoneIcon,
   };
-  return map[path] ?? require('../../assets/favorite_location.png');
+  return map[path] ?? Images.favoriteLocationIcon;
 }
 
 const styles = StyleSheet.create({

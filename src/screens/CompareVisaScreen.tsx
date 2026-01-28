@@ -1541,7 +1541,7 @@ const CompareVisaScreen = () => {
               processingCode: item.processingCode || '',
               purpose: item.purpose || '',
               purposeCode: item.purposeCode || '',
-              icon: item.processingCode === 'EXPRS' ? require('../assets/express_iocn.png') : null
+              icon: item.processingCode === 'EXPRS' ? Images.expressIcon : null
             });
           });
 
@@ -1609,9 +1609,7 @@ const CompareVisaScreen = () => {
       <TouchableOpacity style={styles.dropdown} onPress={onPress}>
         <Text style={styles.dropdownText}>{value}</Text>
         <Image
-          source={
-            require('../assets/downArrow.png')
-          }
+          source={Images.downArrowIcon}
           style={styles.downArrow}
           resizeMode="contain"
         />
@@ -2077,8 +2075,8 @@ const CompareVisaScreen = () => {
             <Image
               source={
                 viewMode === 'list'
-                  ? require('../assets/listview_white.png')
-                  : require('../assets/listview_icon.png')
+                  ? Images.listViewWhiteIcon
+                  : Images.listViewIcon
               }
               style={styles.viewToggleIcon}
               resizeMode="contain"

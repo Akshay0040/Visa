@@ -87,7 +87,7 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
               {isSaving && (
                 <View style={styles.savingContainer}>
                   <Image
-                    source={require('../../assets/sync.png')}
+                    source={Images.syncIcon}
                     style={styles.saveIcon}
                   />
                   <Text style={styles.statusText}>{t('saving')}</Text>
@@ -96,7 +96,7 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
               {isSaved && !isSaving && (
                 <View style={styles.savingContainer}>
                   <Image
-                    source={require('../../assets/saved.png')}
+                    source={Images.savedIcon}
                     style={styles.saveIcon}
                   />
                   <Text style={styles.savedText}>{t('saved')}</Text>

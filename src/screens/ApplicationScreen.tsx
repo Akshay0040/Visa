@@ -45,6 +45,7 @@ import {
 } from '../utils/travelers';
 import { useTranslation } from 'react-i18next';
 import { getLoginStatus } from '../utils/loginStorage';
+import { Images } from '../assets/images';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'ApplicationScreen'>;
 
@@ -2545,7 +2546,7 @@ const ApplicationScreen: React.FC = () => {
             {currentScreen.description && (
               <View style={styles.successBanner}>
                 <Image
-                  source={require('../assets/passport_autofill.png')}
+                  source={Images.passportAutofillIcon}
                   style={styles.successBannerIcon}
                 />
                 <View style={styles.successTextContainer}>
@@ -2777,7 +2778,7 @@ const ApplicationScreen: React.FC = () => {
               >
                 {isTermsAccepted && (
                   <Image
-                    source={require('../assets/white_check.png')}
+                    source={Images.checkIcon}
                     style={styles.modalCheckmark}
                   />
                 )}

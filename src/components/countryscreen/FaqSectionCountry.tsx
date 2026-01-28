@@ -28,6 +28,7 @@ import Svg, {
   Stop,
   Text as SvgText,
 } from 'react-native-svg';
+import { Images } from '../../assets/images';
 
 type Props = { items: any[] };
 
@@ -190,7 +191,7 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
                 >
                   <FastImage
                     style={styles.rowIcon}
-                    source={require('../../assets/inspireme.gif')}
+                    source={Images.inspireMeIcon}
                   />
                   {/* <Text style={styles.rowText}>
                     {t('ask_anything_about_german_visa')}
@@ -297,7 +298,7 @@ const FaqItem: React.FC<{
           ]}
         >
           <Image
-            source={require('../../assets/faqDropdown.png')}
+            source={Images.faqDropdownIcon}
             style={styles.downArrowIcon}
           />
         </Animated.View>
@@ -345,8 +346,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   downArrowIcon: {
-    width: ScaleFont(15),
-    height: ScaleFont(15),
+    width: ScaleFont(12),
+    height: ScaleFont(12),
     resizeMode: 'contain',
   },
   animatedContainer: {
@@ -354,6 +355,7 @@ const styles = StyleSheet.create({
   },
   answer: {
     fontFamily: Fonts.PoppinsRegular,
+    fontWeight: '500',
     fontSize: ScaleFont(12),
     color: '#003669',
     lineHeight: ScaleFont(18),
@@ -364,7 +366,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     position: 'relative',
-    marginBottom: ScaleFont(15),
+    marginBottom: ScaleFont(30),
   },
   gradientShadow: {
     position: 'absolute',
@@ -416,9 +418,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF', // white background
     borderRadius: ScaleFont(30),
     paddingVertical: ScaleFont(2),
-    paddingHorizontal: ScaleFont(5),
+    paddingHorizontal: ScaleFont(10),
     // backgroundColor:"red"
-
   },
 
   rowIcon: {

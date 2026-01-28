@@ -56,6 +56,7 @@ import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import type { Destination } from './RequestDestinationModal';
+import { Images } from '../../assets/images';
 
 const NationalityWidget: React.FC = () => {
   const panResponder = useRef(
@@ -466,7 +467,7 @@ const NationalityWidget: React.FC = () => {
           {selectedNationality?.name ?? (loading ? <SearchBarSkeleton /> : '')}
         </Text>
         <Image
-          source={require('../../assets/downArrow.png')}
+          source={Images.downArrowIcon}
           style={styles.downArrowIcon}
         />
       </TouchableOpacity>
@@ -487,11 +488,11 @@ const NationalityWidget: React.FC = () => {
       <View style={styles.continentOuter}>
         <View style={[styles.continentStage, { height: apiCountries.length <= 5 ? ScaleFont(310) : ScaleFont(350) }]} {...panResponder.panHandlers}>
           <ImageBackground
-            source={require('../../assets/ellipsetwo.png')}
+            source={Images.ellipseTwoIcon}
             style={styles.fullSize}
           >
             <Image
-              source={require('../../assets/ellipseone.png')}
+              source={Images.ellipseOneIcon}
               style={styles.fullSize}
             />
 
@@ -519,7 +520,7 @@ const NationalityWidget: React.FC = () => {
                 style={styles.leftArrowTouch}
               >
                 <Image
-                  source={require('../../assets/left_arrow.png')}
+                  source={Images.leftArrowIcon}
                   style={[
                     styles.arrow,
                     I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
@@ -538,7 +539,7 @@ const NationalityWidget: React.FC = () => {
                 style={styles.rightArrowTouch}
               >
                 <Image
-                  source={require('../../assets/right_arrow.png')}
+                  source={Images.rightArrowIcon}
                   style={[
                     styles.arrow,
                     I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
@@ -651,7 +652,7 @@ const NationalityWidget: React.FC = () => {
                 (item as ApiCountry).images!.length > 0 &&
                 (item as ApiCountry).images![0]?.filename
                 ? { uri: (item as ApiCountry).images![0]!.filename }
-                : require('../../assets/sample_country_img.jpg');
+                : Images.sampleCountryImgIcon;
 
             return (
               <View style={{ width: ITEM_SIZE }}>
@@ -761,13 +762,13 @@ const NationalityWidget: React.FC = () => {
         <View style={styles.subtitleRow}>
           <Image
             style={styles.lineImage}
-            source={require('../../assets/lineimage.png')}
+            source={Images.lineImageIcon}
           />
 
           <Text style={styles.subtitle}>{t('based_on_your_nationality')}</Text>
           <Image
             style={styles.lineImage}
-            source={require('../../assets/lineimage.png')}
+            source={Images.lineImageIcon}
           />
         </View>
 
