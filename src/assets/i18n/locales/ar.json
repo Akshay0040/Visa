@@ -587,11 +587,11 @@
   "search_by_country_or_applicant_name": "البحث حسب البلد أو اسم المتقدم",
   "history": "تاريخ",
   "Choose processing speed": "اختر سرعة المعالجة",
-  "i_accept": "I accept",
-  "visa_application": "visa application",
-  "documents_protected_encryption_add_passport": "Your documents are protected with secure AES-256 encryption.",
-  "save_draft": "Save draft",
-  "confirm_details_match_passport": "I confirm the details match my passport and accept full responsibility for submitting them.",
-  "skip_for_now": "Skip for now",
-  "this_traveler_is_insured": "This traveler is Insured"
+  "i_accept": "أنا أقبل",
+  "visa_application": "طلب التأشيرة",
+  "documents_protected_encryption_add_passport": "مستنداتك محمية بتشفير آمن من نوع AES-256.",
+  "save_draft": "حفظ المسودة",
+  "confirm_details_match_passport": "أؤكد أن التفاصيل تتطابق مع جواز سفري وأتحمل المسؤولية الكاملة عن تقديمها.",
+  "skip_for_now": "تخطى في الوقت الحالي",
+  "this_traveler_is_insured": "هذا المسافر مؤمن عليه."
 }
