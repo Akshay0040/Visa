@@ -431,8 +431,8 @@ const ApplicationScreen: React.FC = () => {
             const route = state.routes[i];
             if (route.name === 'CountryScreen' && (route.params as any)?.selectedCountry) {
               const selectedCountry = (route.params as any).selectedCountry;
-              if (selectedCountry?.name) {
-                config.countryName = selectedCountry.name;
+              if (selectedCountry?.nationality) {
+                config.countryName = selectedCountry.nationality;
                 // Also store it in AsyncStorage for future use
                 await AsyncStorage.setItem('selectedCountryName', selectedCountry.name);
                 break;
@@ -925,7 +925,7 @@ const ApplicationScreen: React.FC = () => {
     } else {
       setIsTermsModalVisible(false);
     }
-  }, [currentStepData, currentScreen, isTermsAccepted]);
+  }, [currentStepData, currentScreen]);
 
   // ✅ Set flag when user reaches review screen (application-review)
   useEffect(() => {
@@ -1808,8 +1808,8 @@ const ApplicationScreen: React.FC = () => {
   };
 
   const handleTermsToggle = async () => {
-    if (!isTermsAccepted) {
-      setIsTermsAccepted(true);
+    if (isTermsAccepted) {
+      // setIsTermsAccepted(true);
       try {
         await AsyncStorage.setItem('termsAccepted', 'true');
         setIsTermsModalVisible(false);
@@ -2638,6 +2638,11 @@ const ApplicationScreen: React.FC = () => {
           stepType={currentStepData.stepType}
           isSaving={isSaving}
           isSaved={isSaved}
+          travelerName={
+            currentScreen?.id === 'passport-review'
+              ? (formData?.fullName as string) || draft?.name || draft?.passport?.fullName
+              : draft?.name || draft?.passport?.fullName
+          }
         />
       </Animated.View>
 
@@ -2719,6 +2724,8 @@ const ApplicationScreen: React.FC = () => {
               onNextPress={handleNextPress}
               isNextEnabled={isNextEnabled}
               nextButtonText={t('next')}
+              showNextButton={currentScreen.title !== 'Review passport details' ? true : false}
+              showNextButtonOnly={currentScreen.title === 'Add passport' ? true : false}
             />
           )}
         </View>
@@ -2764,31 +2771,52 @@ const ApplicationScreen: React.FC = () => {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
-            <TouchableOpacity
-              style={styles.modalCheckboxContainer}
-              onPress={handleTermsToggle}
-            >
-              <View
+            <View style={styles.modalCheckboxContainer} >
+              <TouchableOpacity
                 style={[
                   styles.modalCheckbox,
                   isTermsAccepted
                     ? styles.modalCheckboxChecked
                     : styles.modalCheckboxUnchecked,
                 ]}
-              >
+                onPress={() => {setIsTermsAccepted(prev => !prev)}}>
                 {isTermsAccepted && (
                   <Image
-                    source={Images.checkIcon}
+                    source={Images.termsCheckboxIcon}
                     style={styles.modalCheckmark}
                   />
                 )}
-              </View>
+              </TouchableOpacity>
               <Text style={styles.modalTermsText}>
                 {t("i_have_read_&_accept_the")}{' '}
-                <Text style={styles.modalLinkText}>{t("privacy_policy")}</Text> {t("&")}{' '}
-                <Text style={styles.modalLinkText}>{t("terms_conditions")}</Text>
+                <Text
+                  style={styles.modalLinkText}
+                  onPress={() => {
+                    // TODO: open Privacy Policy
+                  }}
+                >
+                  {t("privacy_policy")}
+                </Text>{' '}
+                {t("&")}{' '}
+                <Text
+                  style={styles.modalLinkText}
+                  onPress={() => {
+                    // TODO: open Terms & Conditions
+                  }}
+                >
+                  {t("terms_conditions")}
+                </Text>
               </Text>
-            </TouchableOpacity>
+            </View>
+            <TouchableOpacity
+                style={[styles.primaryButton, !isTermsAccepted && { backgroundColor: '#BDBFC1', borderBottomColor: '#0000001c' }]}
+                onPress={handleTermsToggle}
+                activeOpacity={0.8}
+                disabled={!isTermsAccepted}>
+                <Text style={styles.primaryButtonText}>
+                  {t('i_accept')}
+                </Text>
+              </TouchableOpacity>
           </View>
         </View>
       </Modal>
@@ -2928,8 +2956,8 @@ const styles = StyleSheet.create({
     borderColor: '#D1D5DB',
   },
   modalCheckmark: {
-    width: ScaleFont(10),
-    height: ScaleFont(10),
+    width: ScaleFont(16),
+    height: ScaleFont(16),
     resizeMode: 'contain',
   },
   modalTermsText: {
@@ -3067,5 +3095,29 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     color: '#FFFFFF',
   },
-
+  primaryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#0080FF',
+    paddingVertical: ScaleFont(12),
+    paddingHorizontal: ScaleFont(20),
+    borderRadius: ScaleFont(6),
+    marginTop: ScaleFont(15),
+    borderStartEndRadius: ScaleFont(10),
+    borderEndEndRadius: ScaleFont(10),
+    borderBottomWidth: ScaleFont(6),
+    borderBottomColor: '#0868cfff',
+  },
+  uploadIcon: {
+    width: ScaleFont(20),
+    height: ScaleFont(20),
+    resizeMode: 'contain',
+    marginRight: ScaleFont(8),
+  },
+  primaryButtonText: {
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsMedium,
+    color: '#FFFFFF',
+  },
 });

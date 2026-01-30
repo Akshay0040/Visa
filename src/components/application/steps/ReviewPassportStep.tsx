@@ -16,6 +16,9 @@ import ApiService from '../../../services/ApiService';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../assets/i18n/i18n';
 import { Images } from '../../../assets/images';
+import FormTextInputField from '../applicationComponents/FormTextInputField';
+import NationalitySelectField from '../applicationComponents/NationalitySelectField';
+import DatePickerField from '../applicationComponents/DatePickerField';
 
 
 interface Props {
@@ -369,155 +372,64 @@ const ReviewPassportStep: React.FC<Props> = ({
       </View>
 
       <View style={styles.formContainer}>
-        {/* Full Name */}
-        <View style={styles.fieldContainer}>
-          <Text style={styles.fieldLabel}>
-            {t('review_passport_full_name')}
-          </Text>
-          <View
-            style={[
-              styles.inputContainer,
-              errors.fullName && touched.fullName && styles.inputError,
-            ]}
-          >
-            <TextInput
-              style={[styles.textInput, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}
-              value={details.fullName}
-              onChangeText={v => setField('fullName', v)}
-              onBlur={() => handleBlur('fullName')}
-              placeholder={t('review_passport_full_name_placeholder')}
-              placeholderTextColor="#9CA3AF"
-            />
-          </View>
-          {errors.fullName && touched.fullName && (
-            <Text style={styles.errorText}>{errors.fullName}</Text>
-          )}
-        </View>
+        <FormTextInputField
+          label={t('review_passport_full_name')}
+          value={details.fullName}
+          onChangeText={v => setField('fullName', v)}
+          onBlur={() => handleBlur('fullName')}
+          placeholder={t('review_passport_full_name_placeholder')}
+          error={errors.fullName}
+          touched={touched.fullName}
+          styles={styles}
+        />
 
-        {/* Nationality */}
-        <View style={styles.fieldContainer}>
-          <Text style={styles.fieldLabel}>
-            {t('review_passport_nationality')}
-          </Text>
-          <TouchableOpacity
-            style={[
-              styles.inputContainer,
-              errors.nationality && touched.nationality && styles.inputError,
-            ]}
-            onPress={() => setIsNationalityModalVisible(true)}
-          >
-            {details.nationality && (
-              <Image
-                source={{
-                  uri: getFlagUrl(
-                    getCurrentNationalityCode(details.nationality),
-                  ),
-                }}
-                style={styles.flagIcon}
-                resizeMode="stretch"
-              />
-            )}
-            <Text style={[styles.textInput, { paddingVertical: 0 }]}>
-              {details.nationality || t('review_passport_select_nationality')}
-            </Text>
-            <Image
-              source={Images.downArrowIcon}
-              style={styles.dropdownIcon}
-            />
-          </TouchableOpacity>
-          {errors.nationality && touched.nationality && (
-            <Text style={styles.errorText}>{errors.nationality}</Text>
-          )}
-        </View>
+        <NationalitySelectField
+          label={t('review_passport_nationality')}
+          value={details.nationality}
+          placeholder={t('review_passport_select_nationality')}
+          onPress={() => setIsNationalityModalVisible(true)}
+          flagUri={
+            details.nationality
+              ? getFlagUrl(getCurrentNationalityCode(details.nationality))
+              : undefined
+          }
+          error={errors.nationality}
+          touched={touched.nationality}
+          styles={styles}
+        />
 
-        {/* Passport Number */}
-        <View style={styles.fieldContainer}>
-          <Text style={styles.fieldLabel}>
-            {t('review_passport_passport_number')}
-          </Text>
-          <View
-            style={[
-              styles.inputContainer,
-              errors.passportNumber &&
-              touched.passportNumber &&
-              styles.inputError,
-            ]}
-          >
-            <TextInput
-              style={[styles.textInput, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}
-              value={details.passportNumber}
-              onChangeText={v => setField('passportNumber', v)}
-              onBlur={() => handleBlur('passportNumber')}
-              placeholder={t('review_passport_passport_number_placeholder')}
-              placeholderTextColor="#9CA3AF"
-            />
-          </View>
-          {errors.passportNumber && touched.passportNumber && (
-            <Text style={styles.errorText}>{errors.passportNumber}</Text>
-          )}
-        </View>
+        <FormTextInputField
+          label={t('review_passport_passport_number')}
+          value={details.passportNumber}
+          onChangeText={v => setField('passportNumber', v)}
+          onBlur={() => handleBlur('passportNumber')}
+          placeholder={t('review_passport_passport_number_placeholder')}
+          error={errors.passportNumber}
+          touched={touched.passportNumber}
+          styles={styles}
+        />
 
-        {/* Passport Expiry */}
-        <View style={styles.fieldContainer}>
-          <Text style={styles.fieldLabel}>{t('review_passport_expiry')}</Text>
-          <TouchableOpacity
-            style={[
-              styles.inputContainer,
-              errors.passportExpiry &&
-              touched.passportExpiry &&
-              styles.inputError,
-            ]}
-            onPress={() => setIsExpiryModalVisible(true)}
-          >
-            {/* <Text style={styles.textInput}>
-              {details.passportExpiry || t('review_passport_select_expiry')}
-            </Text> */}
-            <TextInput
-              style={[styles.textInput, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}
-              value={details.passportExpiry}
-              editable={false}
-              placeholder={t('select_expiry_date')}
-              placeholderTextColor="#9CA3AF"
-            />
-            <Image
-              source={Images.calendarIcon}
-              style={styles.calendarIcon}
-            />
-          </TouchableOpacity>
-          {errors.passportExpiry && touched.passportExpiry && (
-            <Text style={styles.errorText}>{errors.passportExpiry}</Text>
-          )}
-        </View>
+        <DatePickerField
+          label={t('review_passport_expiry')}
+          value={details.passportExpiry}
+          placeholder={t('select_expiry_date')}
+          onPress={() => setIsExpiryModalVisible(true)}
+          placeholderTextColor="#9CA3AF"
+          error={errors.passportExpiry}
+          touched={touched.passportExpiry}
+          styles={styles}
+        />
 
-        {/* Date of Birth */}
-        <View style={styles.fieldContainer}>
-          <Text style={styles.fieldLabel}>{t('review_passport_dob')}</Text>
-          <TouchableOpacity
-            style={[
-              styles.inputContainer,
-              errors.dateOfBirth && touched.dateOfBirth && styles.inputError,
-            ]}
-            onPress={() => setIsDobModalVisible(true)}
-          >
-            {/* <Text style={styles.textInput}>
-              {details.dateOfBirth || t('review_passport_select_dob')}
-            </Text> */}
-            <TextInput
-              style={[styles.textInput, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}
-              value={details.dateOfBirth}
-              editable={false}
-              placeholder={t('select_date_of_birth')}
-              placeholderTextColor="#707478"
-            />
-            <Image
-              source={Images.calendarIcon}
-              style={styles.calendarIcon}
-            />
-          </TouchableOpacity>
-          {errors.dateOfBirth && touched.dateOfBirth && (
-            <Text style={styles.errorText}>{errors.dateOfBirth}</Text>
-          )}
-        </View>
+        <DatePickerField
+          label={t('review_passport_dob')}
+          value={details.dateOfBirth}
+          placeholder={t('select_date_of_birth')}
+          onPress={() => setIsDobModalVisible(true)}
+          placeholderTextColor="#707478"
+          error={errors.dateOfBirth}
+          touched={touched.dateOfBirth}
+          styles={styles}
+        />
       </View>
 
       {/* Nationality Selection Modal */}
@@ -583,7 +495,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(16),
     paddingVertical: ScaleFont(12),
     borderRadius: ScaleFont(12),
-    marginBottom: ScaleFont(20),
+    marginVertical: ScaleFont(10),
     width: '100%',
   },
   successBannerIcon: {
@@ -605,7 +517,7 @@ const styles = StyleSheet.create({
     color: '#07A654',
 
   },
-  formContainer: { width: '100%', marginBottom: ScaleFont(10) },
+  formContainer: { width: '100%', marginBottom: ScaleFont(70) },
   fieldContainer: { marginBottom: ScaleFont(16) },
   fieldLabel: {
     fontSize: ScaleFont(14),

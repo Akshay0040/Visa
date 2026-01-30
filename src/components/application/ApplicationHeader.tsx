@@ -26,6 +26,7 @@ interface ApplicationHeaderProps {
   totalFields?: number; // Optional total fields count
   isSaving?: boolean; // Saving state
   isSaved?: boolean; // Saved state
+  travelerName?: string; // Traveler name for Review passport details pill
 }
 
 const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
@@ -37,6 +38,7 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
   onBackPress,
   isSaving = false,
   isSaved = false,
+  travelerName,
 }) => {
   const { t } = useTranslation();
   return (
@@ -52,7 +54,7 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
 
         {/* Application Title */}
         <Text style={styles.applicationTitle}>
-          {t('application_for')} {countryName} {t('visa')}
+          {countryName} {t('visa_application')}
         </Text>
       </View>
 
@@ -80,7 +82,19 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
 
         {/* Step Title and Progress Info */}
         <View style={styles.stepInfoContainer}>
-          <Text style={styles.stepTitle}>{stepTitle}</Text>
+          <Text style={styles.stepTitle}>{stepTitle==='Review passport details' ? 'Passsport details' : stepTitle}</Text>
+          {stepTitle === 'Review passport details' && (
+            <View style={[styles.travelerPill, I18nManager.isRTL && styles.travelerPillRTL]}>
+              <Image
+                source={Images.applicationUserIcon}
+                style={[styles.travelerPillIcon, I18nManager.isRTL && styles.travelerPillIconRTL]}
+                resizeMode="contain"
+              />
+              <Text style={styles.travelerPillText} numberOfLines={1}>
+                {travelerName || '—'}
+              </Text>
+            </View>
+          )}
           {/* Saving/Saved Status */}
           {(isSaving || isSaved) && (
             <View style={styles.statusContainer}>
@@ -129,14 +143,13 @@ const styles = StyleSheet.create({
     width: ScaleFont(24),
     height: ScaleFont(24),
     resizeMode: 'contain',
-    marginRight: ScaleFont(10),
+    marginRight: ScaleFont(15),
   },
   applicationTitle: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
     color: '#000',
     flex: 1,
-    textAlign:'center'
   },
   stepRow: {
     flexDirection: 'row',
@@ -171,7 +184,7 @@ const styles = StyleSheet.create({
     marginLeft: ScaleFont(16),
   },
   stepTitle: {
-    fontSize: ScaleFont(18),
+    fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
   },
@@ -197,5 +210,33 @@ const styles = StyleSheet.create({
     height: ScaleFont(10),
     resizeMode: 'contain',
     marginRight: ScaleFont(4),
+  },
+  travelerPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: '#EBF2FC',
+    borderRadius: ScaleFont(8),
+    paddingVertical: ScaleFont(3),
+    paddingHorizontal: ScaleFont(8),
+  },
+  travelerPillRTL: {
+    flexDirection: 'row-reverse',
+  },
+  travelerPillIcon: {
+    width: ScaleFont(13),
+    height: ScaleFont(13),
+    marginRight: ScaleFont(5),
+  },
+  travelerPillIconRTL: {
+    marginRight: 0,
+    marginLeft: ScaleFont(8),
+  },
+  travelerPillText: {
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#00366B',
+    maxWidth: ScaleFont(160),
+    marginTop: ScaleFont(3),
   },
 });

@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { Images } from '../../../assets/images';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { Traveler } from '../../../utils/travelers';
@@ -23,6 +24,7 @@ const TravelerDetailsList: React.FC<TravelerDetailsListProps> = ({
       <Text style={styles.sectionTitle}>{t('Traveler details')}</Text>
 
       {travelers.map((traveler, index) => (
+        <View key={traveler.id} style={styles.travelerCardWrapper}>
         <View key={traveler.id} style={styles.travelerCard}>
           <View style={styles.row}>
             <View style={styles.iconBox}>
@@ -37,6 +39,39 @@ const TravelerDetailsList: React.FC<TravelerDetailsListProps> = ({
               <Text style={styles.editText}>{t('edit')}</Text>
             </TouchableOpacity>
           </View>
+        </View>
+        <View style={styles.insuredBannerWrapper}>
+          <View style={styles.insuredBanner}>
+            <Image
+              source={Images.insuredDesign2Icon}
+              style={styles.insuredDesignIconLeft}
+              resizeMode="contain"
+            />
+            <Image
+              source={Images.insuredDesign1Icon}
+              style={styles.insuredDesignIconRight}
+              resizeMode="contain"
+            />
+            <Image
+              source={Images.insuredIcon}
+              style={styles.insuredBannerIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.insuredBannerText}>
+              {t('this_traveler_is_insured')}
+            </Text>
+            <Image
+              source={Images.insuredDesign2Icon}
+              style={styles.insuredDesignIconLeft}
+              resizeMode="contain"
+            />
+            <Image
+              source={Images.insuredDesign1Icon}
+              style={styles.insuredDesignIconRight}
+              resizeMode="contain"
+            />
+          </View>
+        </View>
         </View>
       ))}
 
@@ -61,7 +96,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#E6F2FF66',
     borderRadius: ScaleFont(6),
     padding: ScaleFont(12),
-    marginBottom: ScaleFont(10),
   },
   row: {
     flexDirection: 'row',
@@ -102,5 +136,44 @@ const styles = StyleSheet.create({
     marginTop: ScaleFont(8),
     fontSize: ScaleFont(14),
     textAlign: 'center',
+  },
+  insuredBannerWrapper: {
+    width: '100%',
+    alignItems: 'center',
+    marginBottom: ScaleFont(10),
+  },
+  insuredBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#E6F2FF',
+    borderBottomLeftRadius: ScaleFont(6),
+    borderBottomRightRadius: ScaleFont(6),
+    paddingVertical: ScaleFont(0),
+    paddingHorizontal: ScaleFont(10),
+  },
+  insuredDesignIconLeft: {
+    width: ScaleFont(24),
+    height: ScaleFont(24),
+    marginRight: -ScaleFont(25),
+  },
+  insuredBannerIcon: {
+    width: ScaleFont(12),
+    height: ScaleFont(12),
+    marginHorizontal: ScaleFont(5),
+  },
+  insuredBannerText: {
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#00366B',
+    marginRight: ScaleFont(5),
+    paddingTop: ScaleFont(2),
+  },
+  insuredDesignIconRight: {
+    width: ScaleFont(24),
+    height: ScaleFont(24),
+  },
+  travelerCardWrapper: {
+    marginBottom: ScaleFont(10),
   },
 });
