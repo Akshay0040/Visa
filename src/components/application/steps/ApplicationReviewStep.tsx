@@ -8,6 +8,7 @@ import WhyChooseReview from '../applicationComponents/WhyChooseMusafirReview';
 import { Traveler } from '../../../utils/travelers';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../../assets/images';
+import WhatWillYouGetReviewSection from '../applicationComponents/WhatWillYouGetReviewSection';
 interface ApplicationReviewStepProps {
   travelers: Traveler[];
   itinerary: {
@@ -87,6 +88,11 @@ const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
         visaType={safeItinerary.visaType}
         dates={safeItinerary.dates}
       />
+
+      {/* Sample Visa */}
+      <View>
+        <WhatWillYouGetReviewSection />
+      </View>
 
       <WhyChooseReview items={safeWhyChoose as any} />
     </View>

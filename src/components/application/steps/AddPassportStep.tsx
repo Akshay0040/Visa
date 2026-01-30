@@ -8,6 +8,8 @@ import {
   Alert,
   Platform,
   ActivityIndicator,
+  ScrollView,
+  I18nManager,
 } from 'react-native';
 import * as DocumentPicker from '@react-native-documents/picker';
 import { openSettings } from 'react-native-permissions';
@@ -787,7 +789,21 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={styles.container}>
+
+      {/* Document Security Banner */}
+      <View style={[styles.securityBanner, I18nManager.isRTL && styles.securityBannerRTL]}>
+        <Image
+          source={Images.securityIcon}
+          style={[styles.securityBannerIcon, I18nManager.isRTL && styles.securityBannerIconRTL]}
+          resizeMode="contain"
+        />
+        <View style={styles.securityBannerTextContainer}>
+          <Text style={styles.securityBannerLine}>
+            {t('documents_protected_encryption_add_passport')}
+          </Text>
+        </View>
+      </View>
       <View style={styles.uploadContainer}>
         {/* Passport Icon */}
         <View style={styles.iconContainer}>
@@ -894,7 +910,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
           {t('add_passport_supported_files')}
         </Text>
       </View>
-    </View>
+    </ScrollView>
   );
 };
 
@@ -1065,5 +1081,33 @@ const styles = StyleSheet.create({
     color: '#EF4444',
     textAlign: 'center',
     textDecorationLine: 'underline',
+  },
+  securityBanner: {
+    flexDirection: 'row',
+    backgroundColor: '#E6F2FF',
+    borderRadius: ScaleFont(12),
+    paddingVertical: ScaleFont(12),
+    paddingHorizontal: ScaleFont(14),
+    marginVertical: ScaleFont(15),
+  },
+  securityBannerRTL: {
+    flexDirection: 'row-reverse',
+  },
+  securityBannerIcon: {
+    width: ScaleFont(22),
+    height: ScaleFont(22),
+    marginRight: ScaleFont(12),
+  },
+  securityBannerIconRTL: {
+    marginRight: 0,
+    marginLeft: ScaleFont(12),
+  },
+  securityBannerTextContainer: {
+    flex: 1,
+  },
+  securityBannerLine: {
+    fontSize: ScaleFont(12),
+    fontFamily: Fonts.PoppinsRegular,
+    color: '#292F36',
   },
 });

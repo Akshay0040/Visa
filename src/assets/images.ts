@@ -58,7 +58,7 @@ export const Images = {
     infoToastIcon: require('./infoToast.png'),
     inspireMeGifIcon: require('./inspire_me.gif'),
     inspireSearchIcon: require('./inspire_search.png'),
-    inspireMeIcon: require('./inspireme.gif'),
+    inspireMeIcon: require('./inspireme_animation.gif'),
     inspireMeLogoIcon: require('./inspireMe.png'),
     inspireMeLogoGifIcon: require('./inspireMeGif.gif'),
     instantIcon: require('./instant.png'),
@@ -136,4 +136,8 @@ export const Images = {
     whiteCheckIcon: require('./white_check.png'),
     wishlistIcon: require('./wishlist.png'),
     yellowStarIcon: require('./yellow_star.png'),
+    termsCheckboxIcon: require('./terms_checkbox.png'),
+    insuredIcon: require('./insured.png'),
+    insuredDesign1Icon: require('./insured_design1.png'),
+    insuredDesign2Icon: require('./insured_design2.png'),
   };
