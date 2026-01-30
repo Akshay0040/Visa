@@ -336,7 +336,6 @@ const baseMockApplicationConfig: ApplicationConfig = {
               description: 'No hidden charges',
             },
           ],
-
           payment: {
             currency: '₹',
             totalFare: 4200,

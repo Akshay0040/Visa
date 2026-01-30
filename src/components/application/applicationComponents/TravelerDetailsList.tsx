@@ -1,20 +1,24 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { Images } from '../../../assets/images';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { Traveler } from '../../../utils/travelers';
 import { useTranslation } from 'react-i18next';
+import { Images } from '../../../assets/images';
 
 interface TravelerDetailsListProps {
   travelers: Traveler[];
   onEditPress: (index: number, traveler: Traveler) => void;
+  onViewPress: (index: number, traveler: Traveler) => void;
+  onDeletePress: (index: number, traveler: Traveler) => void;
   onAddTraveler: () => void;
 }
 
 const TravelerDetailsList: React.FC<TravelerDetailsListProps> = ({
   travelers,
   onEditPress,
+  onViewPress,
+  onDeletePress,
   onAddTraveler,
 }) => {
   const { t } = useTranslation();
@@ -35,9 +39,28 @@ const TravelerDetailsList: React.FC<TravelerDetailsListProps> = ({
               <Text style={styles.travelerName}>{traveler.name}</Text>
             </View>
 
-            <TouchableOpacity onPress={() => onEditPress(index, traveler)}>
-              <Text style={styles.editText}>{t('edit')}</Text>
-            </TouchableOpacity>
+            <View style={styles.iconBtnContainer}>
+              <TouchableOpacity
+                style={styles.iconBtn}
+                onPress={() => onViewPress(index, traveler)}
+              >
+                <Image
+                  source={Images.icEye}
+                  style={styles.iconImg}
+                  resizeMode='contain'
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.iconBtn}
+                onPress={() => onDeletePress(index, traveler)}
+              >
+                <Image
+                  source={Images.icDelete}
+                  style={styles.iconImg}
+                  resizeMode='contain'
+                />
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
         <View style={styles.insuredBannerWrapper}>
@@ -123,13 +146,6 @@ const styles = StyleSheet.create({
     textAlign:'left'
     // marginBottom: ScaleFont(2),
   },
-  editText: {
-    color: '#0080FF',
-    fontSize: ScaleFont(14),
-    fontFamily: Fonts.PoppinsMedium,
-    // paddingLeft: ScaleFont(10),
-    marginRight: ScaleFont(5),
-  },
   addTraveler: {
     color: '#0087FA',
     fontFamily: Fonts.PoppinsMedium,
@@ -175,5 +191,22 @@ const styles = StyleSheet.create({
   },
   travelerCardWrapper: {
     marginBottom: ScaleFont(10),
+  },
+  iconBtnContainer: {
+    gap: ScaleFont(8),
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  iconBtn: {
+    height: ScaleFont(26),
+    width: ScaleFont(26),
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+    borderRadius: ScaleFont(6),
+  },
+  iconImg: {
+    width: ScaleFont(14),
+    height: ScaleFont(14)
   },
 });
