@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   },
   visaImage: {
     width: '100%',
-    height: screenWidth * 1,
+    height: screenWidth,
   },
   sampleVisaText: {
     marginTop: ScaleFont(10),
