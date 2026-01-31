@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { Traveler } from '../../../utils/travelers';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../../assets/images';
+import PendingDocumentsModal from './PendingDocumentsModal';
 
 interface TravelerDetailsListProps {
   travelers: Traveler[];
@@ -22,6 +23,15 @@ const TravelerDetailsList: React.FC<TravelerDetailsListProps> = ({
   onAddTraveler,
 }) => {
   const { t } = useTranslation();
+  const [isPendingDocumentsVisible, setIsPendingDocumentsVisible] = useState(false);
+  const [pendingDocumentsTravelerName, setPendingDocumentsTravelerName] = useState<
+    string | undefined
+  >(undefined);
+
+  const openPendingDocumentsModal = (travelerName?: string) => {
+    setPendingDocumentsTravelerName(travelerName);
+    setIsPendingDocumentsVisible(true);
+  };
 
   return (
     <View>
@@ -31,12 +41,21 @@ const TravelerDetailsList: React.FC<TravelerDetailsListProps> = ({
         <View key={traveler.id} style={styles.travelerCardWrapper}>
         <View key={traveler.id} style={styles.travelerCard}>
           <View style={styles.row}>
-            <View style={styles.iconBox}>
-              <View style={styles.dot} />
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <Text style={styles.travelerName}>{traveler.name}</Text>
+            <View style={styles.nameContainer}>
+              <Text style={styles.travelerName} numberOfLines={1}>
+                {traveler.name}
+              </Text>
+              <TouchableOpacity
+                style={styles.warningIconBtn}
+                onPress={() => openPendingDocumentsModal(traveler.name)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              >
+                <Image
+                  source={Images.warningInfoIcon}
+                  style={styles.warningIcon}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
             </View>
 
             <View style={styles.iconBtnContainer}>
@@ -101,6 +120,12 @@ const TravelerDetailsList: React.FC<TravelerDetailsListProps> = ({
       <TouchableOpacity onPress={onAddTraveler}>
         <Text style={styles.addTraveler}>{t('add_a_traveler')}</Text>
       </TouchableOpacity>
+
+      <PendingDocumentsModal
+        visible={isPendingDocumentsVisible}
+        travelerName={pendingDocumentsTravelerName}
+        onClose={() => setIsPendingDocumentsVisible(false)}
+      />
     </View>
   );
 };
@@ -145,6 +170,22 @@ const styles = StyleSheet.create({
     color: '#00366B',
     textAlign:'left'
     // marginBottom: ScaleFont(2),
+  },
+  nameContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ScaleFont(8),
+    paddingRight: ScaleFont(10),
+  },
+  warningIconBtn: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: ScaleFont(2),
+  },
+  warningIcon: {
+    width: ScaleFont(16),
+    height: ScaleFont(16),
   },
   addTraveler: {
     color: '#0087FA',

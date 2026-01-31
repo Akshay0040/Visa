@@ -593,5 +593,7 @@
   "save_draft": "حفظ المسودة",
   "confirm_details_match_passport": "أؤكد أن التفاصيل تتطابق مع جواز سفري وأتحمل المسؤولية الكاملة عن تقديمها.",
   "skip_for_now": "تخطى في الوقت الحالي",
-  "this_traveler_is_insured": "هذا المسافر مؤمن عليه."
+  "this_traveler_is_insured": "هذا المسافر مؤمن عليه.",
+  "pending_documents": "المستندات التالية لا تزال معلقة للمسافر {{travelerName}}:",
+  "pending_documents_info_text": "يمكنك تحميل هذه المستندات بعد الدفع. بمجرد تقديمها، ستتم معالجة تأشيرتك خلال {{days}} يومًا."
 }

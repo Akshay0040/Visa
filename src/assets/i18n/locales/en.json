@@ -579,5 +579,7 @@
   "save_draft": "Save draft",
   "confirm_details_match_passport": "I confirm the details match my passport and accept full responsibility for submitting them.",
   "skip_for_now": "Skip for now",
-  "this_traveler_is_insured": "This traveler is Insured"
+  "this_traveler_is_insured": "This traveler is Insured",
+  "pending_documents": "The following documents are still pending for {{travelerName}} traveler:",
+  "pending_documents_info_text": "You can upload these documents after payment. Once you submit them your visa will be processed within {{days}} days."
 }
