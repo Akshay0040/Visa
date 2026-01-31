@@ -2216,7 +2216,7 @@ const ApplicationScreen: React.FC = () => {
       const next = list.filter((_, idx) => idx !== selectedTravelerDeleteIndex);
       await setTravelersStorage(next);
       setTravelers(next);
-      handleShowToast('Traveler deleted successfully.', 'success');
+      handleShowToast(`${selectedTravelerToDelete?.name || 'Traveler'} removed from the application.`, 'success');
       handleCloseDeleteTravelerModal();
     } catch (e) {
       console.log('[handleConfirmDeleteTraveler] Error deleting traveler:', e);
