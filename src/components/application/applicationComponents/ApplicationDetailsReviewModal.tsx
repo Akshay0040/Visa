@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ScrollView,
   Image,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { ScaleFont } from '../../../common/ScaleFonts';
@@ -15,6 +16,7 @@ import { Images } from '../../../assets/images';
 import { Traveler } from '../../../utils/travelers';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { viewDocument } from '@react-native-documents/viewer'
 
 type ReviewSection = 'passport' | 'travel' | 'documents' | 'insurance';
 
@@ -46,7 +48,8 @@ const ReviewField: React.FC<{
   leadingIcon?: any;
   trailingIcon?: any;
   showActionIcon?: boolean;
-}> = ({ label, value, leadingIcon, trailingIcon, showActionIcon }) => (
+  onViewDocument?: () => void;
+}> = ({ label, value, leadingIcon, trailingIcon, showActionIcon, onViewDocument }) => (
   <View style={styles.fieldGroup}>
     {label && <Text style={styles.fieldLabel}>{label}</Text>}
     <View style={styles.fieldBox}>
@@ -62,9 +65,16 @@ const ReviewField: React.FC<{
         <Image source={trailingIcon} style={styles.trailingIcon} />
       )}
       {showActionIcon && (
-        <View style={styles.actionIconBox}>
-          <Image source={Images.icEye} style={styles.actionIcon} resizeMode='contain' />
-        </View>
+        <Pressable
+          onPress={onViewDocument}
+          style={styles.actionIconBox}
+        >
+          <Image
+            source={Images.icEye}
+            style={styles.actionIcon}
+            resizeMode='contain'
+          />
+        </Pressable>
       )}
     </View>
   </View>
@@ -91,15 +101,30 @@ const ApplicationDetailsReviewModal: React.FC<
   const personal = traveler?.personal ?? {};
 
   const passportFileName = getFileName(
-    passport.passportFileUri,
+    passport?.passport?.passportFileUri,
     'Mypassport.png',
   );
-  const photoName = getFileName(documents.passportPhotoUri, 'Photo.png');
+  const photoName = getFileName(documents?.['passport-photo']?.uri, 'Photo.png');
   const bankName = getFileName(
     documents.bankStatementUri,
     'Last 3 months bank... .pdf',
   );
   const emiratesIdName = getFileName(personal.emiratesIdUri, 'Front side ID.png');
+
+  const previewUploadedFileHandler = async (url: string, mimeType: string = 'image/*') => {
+    try {
+      viewDocument({
+        uri: url,
+        grantPermissions: 'read',
+        mimeType: mimeType,
+        headerTitle: 'Uploaded document',
+        androidApplicationId: 'com.musafir_visa',
+        presentationStyle: 'pageSheet'
+      });
+    } catch (error: unknown) {
+      console.log('[previewUploadedFileHandler] Error viewing document: ', error);
+    }
+  }
 
   return (
     <Modal
@@ -133,6 +158,11 @@ const ApplicationDetailsReviewModal: React.FC<
                   label="Passport document"
                   value={passportFileName}
                   showActionIcon
+                  onViewDocument={() => {
+                    if (passport?.passport?.passportFileUri) {
+                      previewUploadedFileHandler(passport?.passport?.passportFileUri)
+                    }
+                  }}
                 />
                 <ReviewField
                   label="Full name"
@@ -192,11 +222,21 @@ const ApplicationDetailsReviewModal: React.FC<
                   label="Photograph"
                   value={photoName}
                   showActionIcon
+                  onViewDocument={() => {
+                    if (documents?.['passport-photo']?.uri) {
+                      previewUploadedFileHandler(documents?.['passport-photo']?.uri)
+                    }
+                  }}
                 />
                 <ReviewField
                   label="Bank statement"
                   value={bankName}
                   showActionIcon
+                  onViewDocument={() => {
+                    if (documents.bankStatementUri) {
+                      previewUploadedFileHandler(documents.bankStatementUri, 'application/pdf')
+                    }
+                  }}
                 />
                 <ReviewField
                   label="Emirates ID"
