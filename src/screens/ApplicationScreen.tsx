@@ -2188,6 +2188,10 @@ const ApplicationScreen: React.FC = () => {
 
   const handleDeleteTraveler = async (index: number, selectedTraveler?: Traveler) => {
     try {
+      if (travelers.length === 1) {
+        handleShowToast('Minimum one traveler required for VISA application.', 'error');
+        return
+      }
       const traveler = selectedTraveler ?? travelers[index];
       if (!traveler) return;
       setSelectedTravelerToDelete(traveler);
