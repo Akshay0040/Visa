@@ -2189,7 +2189,7 @@ const ApplicationScreen: React.FC = () => {
   const handleDeleteTraveler = async (index: number, selectedTraveler?: Traveler) => {
     try {
       if (travelers.length === 1) {
-        handleShowToast('Minimum one traveler required for VISA application.', 'error');
+        handleShowToast(t('delete_traveler_minimum_one'), 'error');
         return
       }
       const traveler = selectedTraveler ?? travelers[index];
@@ -2216,11 +2216,18 @@ const ApplicationScreen: React.FC = () => {
       const next = list.filter((_, idx) => idx !== selectedTravelerDeleteIndex);
       await setTravelersStorage(next);
       setTravelers(next);
-      handleShowToast(`${selectedTravelerToDelete?.name || 'Traveler'} removed from the application.`, 'success');
+      if (selectedTravelerToDelete?.name) {
+        handleShowToast(
+          t('delete_traveler_removed_with_name', { name: selectedTravelerToDelete.name }),
+          'success'
+        );
+      } else {
+        handleShowToast(t('delete_traveler_removed_generic'), 'success');
+      }
       handleCloseDeleteTravelerModal();
     } catch (e) {
       console.log('[handleConfirmDeleteTraveler] Error deleting traveler:', e);
-      handleShowToast('Unable to delete traveler. Please try again.', 'error');
+      handleShowToast(t('delete_traveler_failed'), 'error');
     }
   };
 

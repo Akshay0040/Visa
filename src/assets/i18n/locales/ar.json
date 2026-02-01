@@ -622,5 +622,11 @@
   "default_emirates_id_back_name": "الجهة الخلفية للهوية.png",
   "default_travel_date": "09 Sep 2026",
   "default_travel_reason": "عمل",
-  "default_insurance_type": "تأمين طبي"
+  "default_insurance_type": "تأمين طبي",
+  "delete_traveler_confirm_with_name": "هل أنت متأكد أنك تريد إزالة {{name}} من الطلب؟",
+  "delete_traveler_confirm_generic": "هل أنت متأكد أنك تريد إزالة هذا المسافر من الطلب؟",
+  "delete_traveler_minimum_one": "يجب وجود مسافر واحد على الأقل لطلب التأشيرة.",
+  "delete_traveler_removed_with_name": "تمت إزالة {{name}} من الطلب.",
+  "delete_traveler_removed_generic": "تمت إزالة المسافر من الطلب.",
+  "delete_traveler_failed": "تعذر حذف المسافر. يرجى المحاولة مرة أخرى."
 }

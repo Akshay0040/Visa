@@ -45,16 +45,16 @@ const DeleteTravelerModal: React.FC<DeleteTravelerModalProps> = ({
         <View style={styles.sheet}>
           <Text style={styles.title}>
             {safeName
-              ? `Are you sure you want to remove ${safeName} from the application?`
-              : 'Are you sure you want to remove this traveler from the application?'}
+              ? t('delete_traveler_confirm_with_name', { name: safeName })
+              : t('delete_traveler_confirm_generic')}
           </Text>
           <View style={styles.buttonRow}>
             <TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
-              <Text style={styles.cancelText}>{t('Cancel')}</Text>
+              <Text style={styles.cancelText}>{t('cancel')}</Text>
               <View style={styles.cancelInsetShadow} />
             </TouchableOpacity>
             <TouchableOpacity style={styles.deleteButton} onPress={onConfirm}>
-              <Text style={styles.deleteText}>{t('Remove')}</Text>
+              <Text style={styles.deleteText}>{t('remove')}</Text>
               <View style={styles.deleteInsetShadow} />
             </TouchableOpacity>
           </View>

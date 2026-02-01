@@ -608,5 +608,11 @@
   "default_emirates_id_back_name": "Back side ID.png",
   "default_travel_date": "09 Sep 2026",
   "default_travel_reason": "Business",
-  "default_insurance_type": "Medical Insurance"
+  "default_insurance_type": "Medical Insurance",
+  "delete_traveler_confirm_with_name": "Are you sure you want to remove {{name}} from the application?",
+  "delete_traveler_confirm_generic": "Are you sure you want to remove this traveler from the application?",
+  "delete_traveler_minimum_one": "Minimum one traveler required for VISA application.",
+  "delete_traveler_removed_with_name": "{{name}} removed from the application.",
+  "delete_traveler_removed_generic": "Traveler removed from the application.",
+  "delete_traveler_failed": "Unable to delete traveler. Please try again."
 }
