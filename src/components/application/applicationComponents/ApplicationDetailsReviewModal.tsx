@@ -82,12 +82,13 @@ const ReviewField: React.FC<{
 
 const SectionHeader: React.FC<{
   title: string;
+  editLabel: string;
   onEdit?: () => void;
-}> = ({ title, onEdit }) => (
+}> = ({ title, editLabel, onEdit }) => (
   <View style={styles.sectionHeader}>
     <Text style={styles.sectionTitle}>{title}</Text>
     <TouchableOpacity onPress={onEdit} disabled={!onEdit}>
-      <Text style={styles.sectionEdit}>Edit</Text>
+      <Text style={styles.sectionEdit}>{editLabel}</Text>
     </TouchableOpacity>
   </View>
 );
@@ -102,14 +103,20 @@ const ApplicationDetailsReviewModal: React.FC<
 
   const passportFileName = getFileName(
     passport?.passport?.passportFileUri,
-    'Mypassport.png',
+    t('default_passport_file_name'),
   );
-  const photoName = getFileName(documents?.['passport-photo']?.uri, 'Photo.png');
+  const photoName = getFileName(
+    documents?.['passport-photo']?.uri,
+    t('default_photo_file_name'),
+  );
   const bankName = getFileName(
     documents.bankStatementUri,
-    'Last 3 months bank... .pdf',
+    t('default_bank_statement_name'),
   );
-  const emiratesIdName = getFileName(personal.emiratesIdUri, 'Front side ID.png');
+  const emiratesIdName = getFileName(
+    personal.emiratesIdUri,
+    t('default_emirates_id_front_name'),
+  );
 
   const previewUploadedFileHandler = async (url: string, mimeType: string = 'image/*') => {
     try {
@@ -117,7 +124,7 @@ const ApplicationDetailsReviewModal: React.FC<
         uri: url,
         grantPermissions: 'read',
         mimeType: mimeType,
-        headerTitle: 'Uploaded document',
+        headerTitle: t('uploaded_document_title'),
         androidApplicationId: 'com.musafir_visa',
         presentationStyle: 'pageSheet'
       });
@@ -144,18 +151,19 @@ const ApplicationDetailsReviewModal: React.FC<
             contentContainerStyle={styles.sheetContent}
             showsVerticalScrollIndicator={false}
           >
-            <Text style={styles.title}>Application details review</Text>
+            <Text style={styles.title}>{t('application_details_review_title')}</Text>
 
             <View style={styles.section}>
               <SectionHeader
-                title="Passport details"
+                title={t('section_passport_details')}
+                editLabel={t('edit')}
                 onEdit={
                   onEditSection ? () => onEditSection('passport') : undefined
                 }
               />
               <View style={styles.sectionCard}>
                 <ReviewField
-                  label="Passport document"
+                  label={t('field_passport_document')}
                   value={passportFileName}
                   showActionIcon
                   onViewDocument={() => {
@@ -165,25 +173,25 @@ const ApplicationDetailsReviewModal: React.FC<
                   }}
                 />
                 <ReviewField
-                  label="Full name"
+                  label={t('field_full_name')}
                   value={passport.fullName || traveler?.name}
                 />
                 <ReviewField
-                  label="Nationality"
-                  value={passport.nationality || 'Emirati'}
+                  label={t('field_nationality')}
+                  value={passport.nationality || t('field_default_nationality')}
                   leadingIcon={Images.flagIcon}
                 />
                 <ReviewField
-                  label="Passport number"
+                  label={t('field_passport_number')}
                   value={passport.passportNumber}
                 />
                 <ReviewField
-                  label="Passport expiry"
+                  label={t('field_passport_expiry')}
                   value={passport.passportExpiry}
                   // trailingIcon={Images.calendarIcon}
                 />
                 <ReviewField
-                  label="Date of birth:"
+                  label={t('field_date_of_birth')}
                   value={passport.dateOfBirth}
                   // trailingIcon={Images.calendarIcon}
                 />
@@ -192,34 +200,36 @@ const ApplicationDetailsReviewModal: React.FC<
 
             <View style={styles.section}>
               <SectionHeader
-                title="Travel details"
+                title={t('section_travel_details')}
+                editLabel={t('edit')}
                 onEdit={
                   onEditSection ? () => onEditSection('travel') : undefined
                 }
               />
               <View style={styles.sectionCard}>
                 <ReviewField
-                  label="Travel date"
-                  value={itinerary?.dates || '09 Sep 2026'}
+                  label={t('field_travel_date')}
+                  value={itinerary?.dates || t('default_travel_date')}
                   // trailingIcon={Images.calendarIcon}
                 />
                 <ReviewField
-                  label="Reason of travel"
-                  value={itinerary?.reason || 'Business'}
+                  label={t('field_reason_of_travel')}
+                  value={itinerary?.reason || t('default_travel_reason')}
                 />
               </View>
             </View>
 
             <View style={styles.section}>
               <SectionHeader
-                title="Documents added"
+                title={t('section_documents_added')}
+                editLabel={t('edit')}
                 onEdit={
                   onEditSection ? () => onEditSection('documents') : undefined
                 }
               />
               <View style={styles.sectionCard}>
                 <ReviewField
-                  label="Photograph"
+                  label={t('field_photograph')}
                   value={photoName}
                   showActionIcon
                   onViewDocument={() => {
@@ -229,7 +239,7 @@ const ApplicationDetailsReviewModal: React.FC<
                   }}
                 />
                 <ReviewField
-                  label="Bank statement"
+                  label={t('field_bank_statement')}
                   value={bankName}
                   showActionIcon
                   onViewDocument={() => {
@@ -239,13 +249,13 @@ const ApplicationDetailsReviewModal: React.FC<
                   }}
                 />
                 <ReviewField
-                  label="Emirates ID"
+                  label={t('field_emirates_id')}
                   value={emiratesIdName}
                   showActionIcon
                 />
                 <ReviewField
-                  label=""
-                  value="Back side ID.png"
+                  label={t('field_back_side_id')}
+                  value={t('default_emirates_id_back_name')}
                   showActionIcon
                 />
               </View>
@@ -253,22 +263,23 @@ const ApplicationDetailsReviewModal: React.FC<
 
             <View style={styles.section}>
               <SectionHeader
-                title="Insurance Selected"
+                title={t('section_insurance_selected')}
+                editLabel={t('edit')}
                 onEdit={
                   onEditSection ? () => onEditSection('insurance') : undefined
                 }
               />
               <View style={styles.sectionCard}>
                 <ReviewField
-                  label="Insurance type"
-                  value={insuranceType || 'Medical Insurance'}
+                  label={t('field_insurance_type')}
+                  value={insuranceType || t('default_insurance_type')}
                 />
               </View>
             </View>
           </ScrollView>
 
           <TouchableOpacity style={styles.gotItButton} onPress={onClose}>
-            <Text style={styles.gotItButtonText}>{t('Got it')}</Text>
+            <Text style={styles.gotItButtonText}>{t('got_it')}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
