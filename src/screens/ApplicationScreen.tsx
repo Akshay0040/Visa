@@ -27,6 +27,8 @@ import DocumentsUploadStep from '../components/application/steps/AddDocumentsSte
 import AddPersonalDetailsStep from '../components/application/steps/AddPersonalDetailsStep';
 import ApplicationReviewStep from '../components/application/steps/ApplicationReviewStep';
 import FareBreakupModal from '../components/application/applicationComponents/FareBreakupModal';
+import ApplicationDetailsReviewModal from '../components/application/applicationComponents/ApplicationDetailsReviewModal';
+import DeleteTravelerModal from '../components/application/applicationComponents/DeleteTravelerModal';
 import { RootStackParamList } from '../navigations/AppNavigator';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation, useFocusEffect, CommonActions } from '@react-navigation/native';
@@ -34,7 +36,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // traveler draft + storage utils
 import {
   getTravelers,
-  setTravelers,
+  setTravelers as setTravelersStorage,
   seedFromMockIfEmpty,
   startNewDraft,
   updateDraft,
@@ -42,6 +44,7 @@ import {
   getDraft,
   Traveler,
   startEditDraft,
+  clearDraft,
 } from '../utils/travelers';
 import { useTranslation } from 'react-i18next';
 import { getLoginStatus } from '../utils/loginStorage';
@@ -76,15 +79,8 @@ const ApplicationScreen: React.FC = () => {
 
   const [travelers, setTravelers] = useState<Traveler[]>([]);
   const [flowMode, setFlowMode] = useState<'normal' | 'adding' | 'editing'>('normal'); // 👈 identifies add-traveler flow
+  const [sectionEditStepId, setSectionEditStepId] = useState<number | null>(null);
   const [draft, setDraft] = useState<any>(null);
-
-  useEffect(() => {
-    (async () => {
-      const d = await getDraft();
-      setDraft(d);
-    })();
-  }, []);
-
 
   // ✅ Track if we came from login flow
   // useFocusEffect(
@@ -117,6 +113,10 @@ const ApplicationScreen: React.FC = () => {
     'success',
   );
   const [isAccepted, setIsAccepted] = useState(false);
+  
+  const [selectedTravelerPreview, setSelectedTravelerPreview] = useState<Traveler | null>(null);
+  const [selectedTravelerToDelete, setSelectedTravelerToDelete] = useState<Traveler | null>(null);
+  const [selectedTravelerDeleteIndex, setSelectedTravelerDeleteIndex] = useState<number | null>(null);
 
   // Animation values for collapsible header
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -358,6 +358,7 @@ const ApplicationScreen: React.FC = () => {
     };
     load();
   }, []);
+
   // Load application configuration
   const loadApplicationConfig = useCallback(async () => {
     try {
@@ -899,7 +900,6 @@ const ApplicationScreen: React.FC = () => {
     }
   }, [handleShowToast, flowMode, navigation]);
 
-
   // Load on mount
   useEffect(() => {
     loadApplicationConfig();
@@ -1054,11 +1054,21 @@ const ApplicationScreen: React.FC = () => {
       }
     }
 
-    // ✅ Check if there's a previous screen within the current step
     const currentScreens = currentStepData.screens || [];
     const currentScreenIndex = currentScreens.findIndex(
       s => s.id === currentScreen.id,
     );
+
+    if (
+      sectionEditStepId &&
+      currentStepData.id === sectionEditStepId &&
+      currentScreenIndex <= 0
+    ) {
+      await returnToReviewFromSectionEdit(false);
+      return;
+    }
+
+    // ✅ Check if there's a previous screen within the current step
 
     if (currentScreenIndex > 0) {
       // ✅ Go to previous screen within the same step
@@ -1268,12 +1278,9 @@ const ApplicationScreen: React.FC = () => {
       setIsSaved(false);
 
       // Update form data first
-      let nextData: Record<string, any> = {};
-      setFormData(prevData => {
-        const updated = { ...prevData, [fieldId]: value };
-        nextData = updated;
-        return updated;
-      });
+      let existingFormData = { ...formData };
+      const nextData = { ...existingFormData, [fieldId]: value };
+      setFormData(nextData);
 
       if (currentScreen?.id) {
         const snapshot = { ...nextData };
@@ -1319,6 +1326,146 @@ const ApplicationScreen: React.FC = () => {
       setIsSaving(false);
       setIsSaved(false);
     }
+  };
+
+  const returnToReviewFromSectionEdit = async (commitChanges: boolean) => {
+    if (!applicationConfig) return;
+
+    if (commitChanges) {
+      try {
+        await commitDraft();
+        const list = await getTravelers();
+        setTravelers(list);
+      } catch (error) {
+        handleShowToast('Unable to save changes. Please try again.', 'error');
+      }
+    }
+
+    const reviewStep = applicationConfig.steps.find(s => s.id === 4);
+    if (reviewStep) {
+      setCurrentStepData(reviewStep);
+      setCurrentScreen(reviewStep.screens[0]);
+      setCurrentProgress(100);
+    }
+
+    if (currentScreen?.id) {
+      setScreenFormData(prev => {
+        const next = { ...prev };
+        delete next[currentScreen.id];
+        return next;
+      });
+    }
+
+    setFormData({});
+    setFormErrors({});
+    setSectionEditStepId(null);
+    setSelectedTravelerPreview(null);
+  };
+
+  const handleEditSection = async (
+    sectionName: 'insurance' | 'passport' | 'travel' | 'documents',
+  ) => {
+    if (!applicationConfig) return;
+
+    const normalized = (value?: string) => (value || '').toLowerCase();
+    const getTargetScreen = () => {
+      const preferredIds: Record<typeof sectionName, string[]> = {
+        passport: ['passport-upload', 'passport-review'],
+        documents: ['documents-upload'],
+        travel: ['travel-details', 'travel-itinerary', 'travel'],
+        insurance: ['insurance-selection', 'insurance'],
+      };
+
+      const preferred = preferredIds[sectionName];
+      for (const step of applicationConfig.steps) {
+        const screenIndex = step.screens.findIndex(screen =>
+          preferred.includes(screen.id),
+        );
+        if (screenIndex >= 0) {
+          return { step, screen: step.screens[screenIndex], screenIndex };
+        }
+      }
+
+      for (const step of applicationConfig.steps) {
+        const screenIndex = step.screens.findIndex(screen => {
+          const id = normalized(screen.id);
+          const title = normalized(screen.title);
+          if (sectionName === 'passport') {
+            return id.includes('passport') || title.includes('passport');
+          }
+          if (sectionName === 'documents') {
+            return id.includes('document') || title.includes('document');
+          }
+          if (sectionName === 'travel') {
+            return (
+              id.includes('travel') ||
+              title.includes('travel') ||
+              title.includes('itinerary')
+            );
+          }
+          return id.includes('insurance') || title.includes('insurance');
+        });
+        if (screenIndex >= 0) {
+          return { step, screen: step.screens[screenIndex], screenIndex };
+        }
+      }
+
+      return null;
+    };
+
+    const target = getTargetScreen();
+    if (!target) {
+      handleShowToast('Unable to open this section for editing.', 'error');
+      return;
+    }
+
+    const travelerIndex = selectedTravelerPreview
+      ? travelers.findIndex(t => t.id === selectedTravelerPreview.id)
+      : -1;
+
+    try {
+      if (travelerIndex >= 0) {
+        await startEditDraft(travelerIndex);
+        const currentDraft = await getDraft();
+        setDraft(currentDraft);
+      } else {
+        const currentDraft = await getDraft();
+        if (!currentDraft) {
+          const created = await startNewDraft();
+          setDraft(created);
+        } else {
+          setDraft(currentDraft);
+        }
+      }
+    } catch (error) {
+      handleShowToast('Unable to start edit mode. Please try again.', 'error');
+      return;
+    }
+
+    applicationConfig.currentStepId = target.step.id;
+    target.step.currentScreenIndex = target.screenIndex;
+
+    const tempDraftVal = await getDraft()
+
+    const initialData = await buildInitialFormDataForScreen(
+      target.screen,
+      tempDraftVal,
+    );
+
+    setSectionEditStepId(target.step.id);
+    setCurrentStepData(target.step);
+    setCurrentScreen(target.screen);
+    applyFormDataToScreen(target.screen.id, initialData);
+    setFormErrors({});
+    setTotalCompletedFields(0);
+
+    const progress = ApplicationService.calculateStepProgress(
+      target.screen,
+      initialData,
+    );
+
+    setCurrentProgress(progress);
+    setSelectedTravelerPreview(null);
   };
 
   const handleNextPress = async () => {
@@ -1371,9 +1518,7 @@ const ApplicationScreen: React.FC = () => {
       );
       return; // ✅ Stop here so it doesn't continue to normal flow
     }
-
-
-
+    
     try {
       // ✅ Step 1: Get all steps sorted by stepNumber
       const sortedSteps = [...applicationConfig.steps].sort(
@@ -1432,10 +1577,19 @@ const ApplicationScreen: React.FC = () => {
         return;
       }
 
+      if (
+        sectionEditStepId &&
+        currentStepData.id === sectionEditStepId &&
+        !hasNextScreen
+      ) {
+        await returnToReviewFromSectionEdit(true);
+        return;
+      }
+
       // ✅ Special case: Navigate to VerificationScreen when on step 1's passport-review screen (last screen in step 1)
       // ✅ BUT: Skip VerificationScreen if we're in editing mode (user already verified before)
       // ✅ AND: Skip VerificationScreen if user is already logged in
-      if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-review' && !hasNextScreen && !isLogin && flowMode !== 'editing') {
+      if (currentStepData.stepNumber === 1 && currentScreen.id === 'passport-review' && !hasNextScreen && !isLogin && flowMode !== 'editing' && !sectionEditStepId) {
         // ✅ Check if user is already logged in
         try {
           const isLoggedIn = await getLoginStatus();
@@ -2006,7 +2160,56 @@ const ApplicationScreen: React.FC = () => {
     }
   };
 
+  const handleViewTraveler = async (index: number, selectedTraveler?: Traveler) => {
+    const traveler = selectedTraveler ?? travelers[index];
+    if (!traveler) return;
+    setSelectedTravelerPreview(traveler);
+  }
 
+  const handleDeleteTraveler = async (index: number, selectedTraveler?: Traveler) => {
+    try {
+      if (travelers.length === 1) {
+        handleShowToast(t('delete_traveler_minimum_one'), 'error');
+        return
+      }
+      const traveler = selectedTraveler ?? travelers[index];
+      if (!traveler) return;
+      setSelectedTravelerToDelete(traveler);
+      setSelectedTravelerDeleteIndex(index);
+    } catch (e) {
+      console.log('[handleDeleteTraveler] Error deleting traveler:', e);
+    }
+  };
+
+  const handleCloseDeleteTravelerModal = () => {
+    setSelectedTravelerToDelete(null);
+    setSelectedTravelerDeleteIndex(null);
+  };
+
+  const handleConfirmDeleteTraveler = async () => {
+    try {
+      if (selectedTravelerDeleteIndex === null) {
+        handleCloseDeleteTravelerModal();
+        return;
+      }
+      const list = await getTravelers();
+      const next = list.filter((_, idx) => idx !== selectedTravelerDeleteIndex);
+      await setTravelersStorage(next);
+      setTravelers(next);
+      if (selectedTravelerToDelete?.name) {
+        handleShowToast(
+          t('delete_traveler_removed_with_name', { name: selectedTravelerToDelete.name }),
+          'success'
+        );
+      } else {
+        handleShowToast(t('delete_traveler_removed_generic'), 'success');
+      }
+      handleCloseDeleteTravelerModal();
+    } catch (e) {
+      console.log('[handleConfirmDeleteTraveler] Error deleting traveler:', e);
+      handleShowToast(t('delete_traveler_failed'), 'error');
+    }
+  };
 
   // Render screen content based on screen type
   const renderScreenContent = () => {
@@ -2338,6 +2541,8 @@ const ApplicationScreen: React.FC = () => {
                 setCurrentProgress(0);
               }}
               onEditTraveler={handleEditTraveler}
+              onViewTraveler={handleViewTraveler}
+              onDeleteTraveler={handleDeleteTraveler}
             />
 
           );
@@ -2385,27 +2590,25 @@ const ApplicationScreen: React.FC = () => {
               initialValues={mergedInitialValues}
               onFieldChange={async (id, v) => {
                 // ✅ Update formData immediately so progress calculation can react
-                let nextReviewData: Record<string, any> = {};
-                setFormData(prev => {
-                  const updated = { ...prev };
+                let existingFormData = { ...formData}
 
-                  // ✅ Normalize value: convert to string and trim
-                  const fieldValue = v !== undefined && v !== null ? String(v).trim() : '';
+                const updated = { ...existingFormData };
 
-                  // ✅ If field is cleared (empty string), delete it from formData
-                  // Progress calculation will treat missing fields as incomplete
-                  if (fieldValue === '') {
-                    delete updated[id];
-                  } else {
-                    updated[id] = fieldValue;
-                  }
+                // ✅ Normalize value: convert to string and trim
+                const fieldValue = v !== undefined && v !== null ? String(v).trim() : '';
 
-                  nextReviewData = updated;
-                  return updated;
-                });
+                // ✅ If field is cleared (empty string), delete it from formData
+                // Progress calculation will treat missing fields as incomplete
+                if (fieldValue === '') {
+                  delete updated[id];
+                } else {
+                  updated[id] = fieldValue;
+                }
+
+                setFormData(updated);
 
                 if (currentScreen?.id) {
-                  const snapshot = { ...nextReviewData };
+                  const snapshot = { ...updated };
                   setScreenFormData(prev => ({
                     ...prev,
                     [currentScreen.id]: snapshot,
@@ -2840,8 +3043,22 @@ const ApplicationScreen: React.FC = () => {
         }
         travelers={currentScreen?.id === 'application-review' ? travelers : undefined}
       />
-
-
+      <ApplicationDetailsReviewModal
+        visible={!!selectedTravelerPreview}
+        onClose={() => setSelectedTravelerPreview(null)}
+        traveler={selectedTravelerPreview}
+        itinerary={
+          currentScreen?.id === 'application-review' ? currentScreen?.itinerary : undefined
+        }
+        insuranceType="Medical Insurance"
+        onEditSection={handleEditSection}
+      />
+      <DeleteTravelerModal
+        visible={!!selectedTravelerToDelete}
+        travelerName={selectedTravelerToDelete?.name}
+        onCancel={handleCloseDeleteTravelerModal}
+        onConfirm={handleConfirmDeleteTraveler}
+      />
     </SafeAreaView>
   );
 };
@@ -2922,7 +3139,7 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: 'rgba(0,0,0,0.4)',
     justifyContent: 'flex-end',
   },
   modalContainer: {

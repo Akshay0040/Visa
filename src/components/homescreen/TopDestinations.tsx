@@ -163,8 +163,8 @@ const TopDestinations = () => {
         });
       
       // Also preload with FastImage for caching (non-blocking)
-      const imageUris = validDestinations.map(dest => ({ uri: dest.image }));
-      FastImage.preload(imageUris);
+      // const imageUris = validDestinations.map(dest => ({ uri: dest.image }));
+      // FastImage.preload(imageUris);
     } else if (destinations.length === 0) {
       // If no destinations, allow UI to render
       setImagesLoaded(true);

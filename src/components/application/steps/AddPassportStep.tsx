@@ -57,11 +57,11 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
   );
   const [uploadedFile, setUploadedFile] = useState<UploadedFile | null>(() => {
 
-    if (initialValues?.passport?.passportFileUri) {
+    if (initialValues?.passport?.passport?.passportFileUri) {
       return {
-        uri: initialValues.passport.passportFileUri,
-        name: initialValues.passport.passportFileName || "passport",
-        type: initialValues.passport.fileType || "image",
+        uri: initialValues.passport.passport.passportFileUri,
+        name: initialValues.passport.passport.passportFileName || "passport",
+        type: initialValues.passport.passport.fileType || "image",
       };
     }
     return null;
@@ -69,11 +69,11 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
 
   // ✅ Sync when editing (load previously saved passport file)
   React.useEffect(() => {
-    if (initialValues?.passport?.passportFileUri) {
+    if (initialValues?.passport?.passport?.passportFileUri) {
       setUploadedFile({
-        uri: initialValues.passport.passportFileUri,
-        name: initialValues.passport.passportFileName || "passport",
-        type: initialValues.passport.fileType || "image",
+        uri: initialValues.passport.passport.passportFileUri,
+        name: initialValues.passport.passport.passportFileName || "passport",
+        type: initialValues.passport.passport.fileType || "image",
       });
       setIsFileUploaded(true);
       onProgressUpdate(1);

@@ -140,4 +140,8 @@ export const Images = {
     insuredIcon: require('./insured.png'),
     insuredDesign1Icon: require('./insured_design1.png'),
     insuredDesign2Icon: require('./insured_design2.png'),
+    icEye: require('./ic_eye.png'),
+    icDelete: require('./ic_delete.png'),
+    warningInfoIcon: require('./warning_info.png'),
+    documentModalIcon: require('./document_modal.png'),
   };

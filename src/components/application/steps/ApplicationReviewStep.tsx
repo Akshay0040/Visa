@@ -19,6 +19,8 @@ interface ApplicationReviewStepProps {
   whyChooseMusafir: any[];
   onAddTraveler: () => void; // ✅ typed callback
   onEditTraveler?: (index: number, traveler: Traveler) => void; // ✅ optional callback
+  onViewTraveler?: (index: number, traveler: Traveler) => void; // ✅ optional callback
+  onDeleteTraveler?: (index: number, traveler: Traveler) => void; // ✅ optional callback
 }
 
 const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
@@ -27,6 +29,8 @@ const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
   whyChooseMusafir,
   onAddTraveler,
   onEditTraveler,
+  onViewTraveler,
+  onDeleteTraveler,
 }) => {
   const { t } = useTranslation();
   const safeTravelers: Traveler[] = Array.isArray(travelers) ? travelers : [];
@@ -44,6 +48,24 @@ const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
       const traveler = safeTravelers[index];
       if (traveler) {
         onEditTraveler(index, traveler);
+      }
+    }
+  };
+
+  const handleViewTraveler = (index: number) => {
+    if (onViewTraveler) {
+      const traveler = safeTravelers[index];
+      if (traveler) {
+        onViewTraveler(index, traveler);
+      }
+    }
+  };
+
+  const handleDeleteTraveler = (index: number) => {
+    if (onDeleteTraveler) {
+      const traveler = safeTravelers[index];
+      if (traveler) {
+        onDeleteTraveler(index, traveler);
       }
     }
   };
@@ -79,6 +101,8 @@ const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
       <TravelerDetailsList
         travelers={safeTravelers}
         onEditPress={handleEditTraveler}
+        onViewPress={handleViewTraveler}
+        onDeletePress={handleDeleteTraveler}
         onAddTraveler={onAddTraveler}
       />
 
