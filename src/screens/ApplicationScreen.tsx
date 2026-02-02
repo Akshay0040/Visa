@@ -137,7 +137,6 @@ const ApplicationScreen: React.FC = () => {
       const snapshot = { ...data };
       setFormData(snapshot);
       if (screenId) {
-        console.log('1 - setScreenFormData in applyFormDataToScreen')
         setScreenFormData(prev => ({
           ...prev,
           [screenId]: snapshot,
@@ -149,7 +148,6 @@ const ApplicationScreen: React.FC = () => {
 
   const clearCachedScreens = useCallback((screenIds: string[]) => {
     if (!screenIds.length) return;
-    console.log('2 - setScreenFormData in clearCachedScreens')
     setScreenFormData(prev => {
       const next = { ...prev };
       screenIds.forEach(id => {
@@ -158,10 +156,6 @@ const ApplicationScreen: React.FC = () => {
       return next;
     });
   }, []);
-
-  useEffect(() => (
-    console.log('screenFormData :: ', JSON.stringify(screenFormData))
-  ), [screenFormData])
 
   const buildInitialFormDataForScreen = useCallback(
     async (screen: ScreenConfig | null, existingDraft?: any) => {
@@ -477,7 +471,6 @@ const ApplicationScreen: React.FC = () => {
             setCurrentStepData(reviewStep);
             setCurrentScreen(reviewStep.screens[0]);
             setCurrentProgress(100);
-            console.log('3 - setScreenFormData in loadApplicationConfig')
             setScreenFormData({});
             setFormData({});
             setFormErrors({});
@@ -1235,7 +1228,6 @@ const ApplicationScreen: React.FC = () => {
 
     if (currentScreen?.id) {
       const snapshot = { ...nextData };
-      console.log('4 - setScreenFormData in handleFieldChange')
       setScreenFormData(prev => ({
         ...prev,
         [currentScreen.id]: snapshot,
@@ -1292,7 +1284,6 @@ const ApplicationScreen: React.FC = () => {
 
       if (currentScreen?.id) {
         const snapshot = { ...nextData };
-        console.log('5 - setScreenFormData in handleAutoSave')
         setScreenFormData(prev => ({
           ...prev,
           [currentScreen.id]: snapshot,
@@ -1358,7 +1349,6 @@ const ApplicationScreen: React.FC = () => {
     }
 
     if (currentScreen?.id) {
-      console.log('6 - setScreenFormData in returnToReviewFromSectionEdit')
       setScreenFormData(prev => {
         const next = { ...prev };
         delete next[currentScreen.id];
@@ -1433,14 +1423,11 @@ const ApplicationScreen: React.FC = () => {
       ? travelers.findIndex(t => t.id === selectedTravelerPreview.id)
       : -1;
 
-    console.log('draft :: ', JSON.stringify(draft))
-
     try {
       if (travelerIndex >= 0) {
         await startEditDraft(travelerIndex);
         const currentDraft = await getDraft();
         setDraft(currentDraft);
-        console.log('setDraft :: ', JSON.stringify(currentDraft))
       } else {
         const currentDraft = await getDraft();
         if (!currentDraft) {
@@ -1459,7 +1446,6 @@ const ApplicationScreen: React.FC = () => {
     target.step.currentScreenIndex = target.screenIndex;
 
     const tempDraftVal = await getDraft()
-    console.log('tempDraftVal :: ', JSON.stringify(tempDraftVal))
 
     const initialData = await buildInitialFormDataForScreen(
       target.screen,
@@ -1477,10 +1463,6 @@ const ApplicationScreen: React.FC = () => {
       target.screen,
       initialData,
     );
-
-    console.log('target.screen :: ', target.screen);
-    console.log('initialData :: ', JSON.stringify(initialData));
-    console.log('progress :: ', progress);
 
     setCurrentProgress(progress);
     setSelectedTravelerPreview(null);
@@ -1520,7 +1502,6 @@ const ApplicationScreen: React.FC = () => {
         setCurrentProgress(100);
         // ✅ Clear form data/errors for a clean state
         if (currentScreen?.id) {
-          console.log('7 - setScreenFormData in handleNextPress')
           setScreenFormData(prev => {
             const next = { ...prev };
             delete next[currentScreen.id];
@@ -1936,7 +1917,6 @@ const ApplicationScreen: React.FC = () => {
 
     if (currentScreen?.id) {
       const snapshot = { ...nextData };
-      console.log('8 - setScreenFormData in handleFileUploaded')
       setScreenFormData(prev => ({
         ...prev,
         [currentScreen.id]: snapshot,
@@ -2343,7 +2323,6 @@ const ApplicationScreen: React.FC = () => {
 
                 if (currentScreen?.id) {
                   const snapshot = { ...nextDocumentsData };
-                  console.log('9 - setScreenFormData in renderScreenContent - documents-upload')
                   setScreenFormData(prev => ({
                     ...prev,
                     [currentScreen.id]: snapshot,
@@ -2406,7 +2385,6 @@ const ApplicationScreen: React.FC = () => {
 
                   if (currentScreen?.id) {
                     const snapshot = { ...nextDocumentsSyncData };
-                    console.log('10 - setScreenFormData in renderScreenContent - documents-upload onFieldChange')
                     setScreenFormData(prev => ({
                       ...prev,
                       [currentScreen.id]: snapshot,
@@ -2482,7 +2460,6 @@ const ApplicationScreen: React.FC = () => {
 
                 if (currentScreen?.id) {
                   const snapshot = { ...nextPersonalData };
-                  console.log('11 - setScreenFormData in renderScreenContent - personal-details onFieldUpdate')
                   setScreenFormData(prev => ({
                     ...prev,
                     [currentScreen.id]: snapshot,
@@ -2632,7 +2609,6 @@ const ApplicationScreen: React.FC = () => {
 
                 if (currentScreen?.id) {
                   const snapshot = { ...updated };
-                  console.log('12 - setScreenFormData in renderScreenContent - review-passport onFieldChange')
                   setScreenFormData(prev => ({
                     ...prev,
                     [currentScreen.id]: snapshot,
@@ -2688,7 +2664,6 @@ const ApplicationScreen: React.FC = () => {
 
                 if (currentScreen?.id) {
                   const snapshot = { ...nextReviewFileData };
-                  console.log('13 - setScreenFormData in renderScreenContent - review-passport onFileChange')
                   setScreenFormData(prev => ({
                     ...prev,
                     [currentScreen.id]: snapshot,
@@ -2731,7 +2706,6 @@ const ApplicationScreen: React.FC = () => {
 
                 if (currentScreen?.id) {
                   const snapshot = { ...nextReviewFieldData };
-                  console.log('14 - setScreenFormData in renderScreenContent - review-passport onFieldUpdate')
                   setScreenFormData(prev => ({
                     ...prev,
                     [currentScreen.id]: snapshot,
@@ -2831,21 +2805,6 @@ const ApplicationScreen: React.FC = () => {
         return <Text>{t('unknown_screen_type')}</Text>;
     }
   };
-
-  useEffect(() => {
-    clearDraft()
-  }, [])
-
-  useEffect(() => {
-    console.log('currentProgress :: ', currentProgress)
-  }, [currentProgress])
-
-  // useEffect(() => {
-  //   if (!currentScreen) return;
-  //   const isCompleted = ApplicationService.isScreenComplete(currentScreen, formData);
-  //   console.log('currentScreen :: ', currentScreen, ' :: formData : ', formData)
-  //   console.log('isCompleted :: ', isCompleted)
-  // }, [currentScreen, formData])
 
   if (isLoading || !applicationConfig || !currentStepData || !currentScreen) {
     return (
@@ -2948,7 +2907,6 @@ const ApplicationScreen: React.FC = () => {
                     setCurrentScreen(reviewStep.screens[0]); // application-review screen
                     setCurrentProgress(100);
                     if (currentScreen?.id) {
-                      console.log('15 - setScreenFormData in renderScreenContent - skip to payment')
                       setScreenFormData(prev => {
                         const next = { ...prev };
                         delete next[currentScreen.id];

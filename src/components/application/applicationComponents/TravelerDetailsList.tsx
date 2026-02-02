@@ -38,16 +38,16 @@ const TravelerDetailsList: React.FC<TravelerDetailsListProps> = ({
       <Text style={styles.sectionTitle}>{t('Traveler details')}</Text>
 
       {travelers.map((traveler, index) => (
-        <View key={traveler.id} style={styles.travelerCardWrapper}>
-        <View key={traveler.id} style={styles.travelerCard}>
+        <View key={traveler?.id || new Date().getTime().toString()} style={styles.travelerCardWrapper}>
+        <View key={traveler?.id || `inner_${new Date().getTime().toString()}`} style={styles.travelerCard}>
           <View style={styles.row}>
             <View style={styles.nameContainer}>
               <Text style={styles.travelerName} numberOfLines={1}>
-                {traveler.name}
+                {traveler?.name ?? ''}
               </Text>
               <TouchableOpacity
                 style={styles.warningIconBtn}
-                onPress={() => openPendingDocumentsModal(traveler.name)}
+                onPress={() => openPendingDocumentsModal(traveler?.name ?? '')}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
                 <Image

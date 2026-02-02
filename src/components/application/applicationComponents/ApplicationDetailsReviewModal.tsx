@@ -17,8 +17,7 @@ import { Traveler } from '../../../utils/travelers';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { viewDocument } from '@react-native-documents/viewer'
-
-type ReviewSection = 'passport' | 'travel' | 'documents' | 'insurance';
+import { ReviewSectionEnum } from '../../../types/enum';
 
 interface ApplicationDetailsReviewModalProps {
   visible: boolean;
@@ -31,7 +30,7 @@ interface ApplicationDetailsReviewModalProps {
     reason?: string;
   };
   insuranceType?: string;
-  onEditSection?: (section: ReviewSection) => void;
+  onEditSection?: (section: ReviewSectionEnum) => void;
 }
 
 const getFileName = (value?: string | null, fallback = '-') => {
@@ -158,7 +157,7 @@ const ApplicationDetailsReviewModal: React.FC<
                 title={t('section_passport_details')}
                 editLabel={t('edit')}
                 onEdit={
-                  onEditSection ? () => onEditSection('passport') : undefined
+                  onEditSection ? () => onEditSection(ReviewSectionEnum.PASSPORT) : undefined
                 }
               />
               <View style={styles.sectionCard}>
@@ -203,7 +202,7 @@ const ApplicationDetailsReviewModal: React.FC<
                 title={t('section_travel_details')}
                 editLabel={t('edit')}
                 onEdit={
-                  onEditSection ? () => onEditSection('travel') : undefined
+                  onEditSection ? () => onEditSection(ReviewSectionEnum.TRAVEL) : undefined
                 }
               />
               <View style={styles.sectionCard}>
@@ -224,7 +223,7 @@ const ApplicationDetailsReviewModal: React.FC<
                 title={t('section_documents_added')}
                 editLabel={t('edit')}
                 onEdit={
-                  onEditSection ? () => onEditSection('documents') : undefined
+                  onEditSection ? () => onEditSection(ReviewSectionEnum.DOCUMENTS) : undefined
                 }
               />
               <View style={styles.sectionCard}>
@@ -266,7 +265,7 @@ const ApplicationDetailsReviewModal: React.FC<
                 title={t('section_insurance_selected')}
                 editLabel={t('edit')}
                 onEdit={
-                  onEditSection ? () => onEditSection('insurance') : undefined
+                  onEditSection ? () => onEditSection(ReviewSectionEnum.INSURANCE) : undefined
                 }
               />
               <View style={styles.sectionCard}>
