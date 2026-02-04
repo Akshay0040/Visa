@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
     color: '#07A654',
 
   },
-  formContainer: { width: '100%', marginBottom: ScaleFont(70) },
+  formContainer: { width: '100%' },
   fieldContainer: { marginBottom: ScaleFont(16) },
   fieldLabel: {
     fontSize: ScaleFont(14),

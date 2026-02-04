@@ -11,6 +11,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../assets/images';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 interface ApplicationFooterProps {
   onNextPress: () => void;
@@ -45,7 +46,7 @@ const ApplicationFooter: React.FC<ApplicationFooterProps> = ({
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['bottom']} >
       {showNextButton ? (
         !showNextButtonOnly ? (
           <View style={styles.ifBranchContainer}>
@@ -158,7 +159,7 @@ const ApplicationFooter: React.FC<ApplicationFooterProps> = ({
           </View>
         </>
       )}
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -166,10 +167,8 @@ export default ApplicationFooter;
 
 const styles = StyleSheet.create({
   container: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
+    paddingTop: ScaleFont(10),
+    paddingBottom: Platform.OS === 'android' ? ScaleFont(10) : 0,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: ScaleFont(30),
     // paddingBottom: Platform.OS === 'ios' ? ScaleFont(35) : ScaleFont(20),
@@ -180,7 +179,6 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(10),
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: Platform.OS === 'ios' ? ScaleFont(35) : ScaleFont(20),
   },
   nextButtonEnabled: {
     backgroundColor: '#0080FF',
@@ -203,13 +201,10 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   ifBranchContainer: {
-    paddingTop: ScaleFont(16),
-    paddingBottom: Platform.OS === 'ios' ? ScaleFont(35) : ScaleFont(20),
   },
   skipForNowTouchable: {
     alignSelf: 'center',
     marginTop: ScaleFont(14),
-    paddingVertical: ScaleFont(6),
     paddingHorizontal: ScaleFont(8),
   },
   skipForNowText: {
@@ -220,8 +215,7 @@ const styles = StyleSheet.create({
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginTop: ScaleFont(16),
-    marginBottom: ScaleFont(16),
+    marginBottom: ScaleFont(14),
   },
   checkbox: {
     width: ScaleFont(22),
@@ -258,7 +252,6 @@ const styles = StyleSheet.create({
   buttonsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingBottom: Platform.OS === 'ios' ? ScaleFont(35) : ScaleFont(20),
   },
   saveDraftButton: {
     flex: 1,
