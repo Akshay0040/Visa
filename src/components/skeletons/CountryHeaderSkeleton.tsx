@@ -1,5 +1,5 @@
 import React from "react";
-import { View, StyleSheet, Dimensions } from "react-native";
+import { View, StyleSheet, Dimensions, Platform } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
 
@@ -51,11 +51,11 @@ const styles = StyleSheet.create({
     },
     container: {
         width,
-        height: ScaleFont(270),
+        height: Platform.OS === 'android' ? ScaleFont(260) : ScaleFont(250),
         borderBottomLeftRadius: ScaleFont(30),
         borderBottomRightRadius: ScaleFont(30),
         overflow: "hidden",
-        paddingTop: ScaleFont(40),
+        paddingTop: ScaleFont(20),
         paddingHorizontal: ScaleFont(20),
     },
     topIcons: {
@@ -89,10 +89,6 @@ const styles = StyleSheet.create({
         borderRadius: ScaleFont(13),
     },
     centerContent: {
-        position: "absolute",
-        top: ScaleFont(100),
-        left: ScaleFont(0),
-        right: ScaleFont(0),
         alignItems: "center",
     },
     countryText: {
