@@ -41,8 +41,8 @@ type NavigationProp = NativeStackNavigationProp<
 
 const FaqSectionCountry: React.FC<Props> = ({ items }) => {
   const { t } = useTranslation();
-  const BORDER_RADIUS = ScaleFont(30);
-  const BORDER_STROKE = ScaleFont(2);
+  const BORDER_RADIUS = ScaleFont(22);
+  const BORDER_STROKE = ScaleFont(1);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   const toggleItem = (index: number) => {
