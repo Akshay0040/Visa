@@ -1432,7 +1432,7 @@ const CompareVisaScreen = () => {
         setLoading(true);
 
         // Fetch filters first
-        const filtersEndpoint = `v1/visa/sku/comparison/filters?entityId=${ENTITY_ID}&isoCode=${isoCode}`;
+        const filtersEndpoint = `v1/visa/sku/comparison/filters?isoCode=${isoCode}`;
         const filtersResponse = await ApiService.request<FiltersResponse>(
           filtersEndpoint,
           {},
@@ -1507,7 +1507,7 @@ const CompareVisaScreen = () => {
         // Use selectedPurpose for API call (it's already matched to the correct code value)
         const purposeParam = selectedPurpose === 'All' || (isRTL && selectedPurpose === 'الكل') ? 'All' : selectedPurpose;
         const processingParam = selectedSpeed === 'All' || (isRTL && selectedSpeed === 'الكل') ? 'All' : selectedSpeed;
-        const comparisonEndpoint = `v1/visa/sku/comparison?entityId=${ENTITY_ID}&isoCode=${isoCode}&purposeCode=${purposeParam}&processing=${processingParam}`;
+        const comparisonEndpoint = `v1/visa/sku/comparison?isoCode=${isoCode}&purposeCode=${purposeParam}&processing=${processingParam}`;
         
         console.log('##CompareVisaScreen API Call:', {
           purposeParam,
