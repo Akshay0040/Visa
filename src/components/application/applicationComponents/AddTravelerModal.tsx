@@ -129,12 +129,12 @@ const AddTravelerModal: React.FC<AddTravelerModalProps> = ({
     const load = async () => {
       if (!visible || !fetchTravelerOptions) return;
       try {
-        const remote = await fetchTravelerOptions();
+        const remote = await fetchTravelerOptions() ?? [];
         if (!cancelled && Array.isArray(remote) && remote.length > 0) {
           setOptions(remote);
         }
-      } catch {
-        // Keep defaults on error
+      } catch (e) {
+        console.log('[load] Error loading traveler options:', e);
       }
     };
     load();
