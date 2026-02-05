@@ -628,5 +628,6 @@
   "delete_traveler_minimum_one": "يجب وجود مسافر واحد على الأقل لطلب التأشيرة.",
   "delete_traveler_removed_with_name": "تمت إزالة {{name}} من الطلب.",
   "delete_traveler_removed_generic": "تمت إزالة المسافر من الطلب.",
-  "delete_traveler_failed": "تعذر حذف المسافر. يرجى المحاولة مرة أخرى."
+  "delete_traveler_failed": "تعذر حذف المسافر. يرجى المحاولة مرة أخرى.",
+  "add_traveler": "إضافة مسافر"
 }
