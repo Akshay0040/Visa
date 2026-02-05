@@ -95,8 +95,9 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
               </Text>
             </View>
           )}
+          {/* Will enable this again once flow confirmed */}
           {/* Saving/Saved Status */}
-          {(isSaving || isSaved) && (
+          {/* {(isSaving || isSaved) && (
             <View style={styles.statusContainer}>
               {isSaving && (
                 <View style={styles.savingContainer}>
@@ -117,7 +118,7 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
                 </View>
               )}
             </View>
-          )}
+          )} */}
         </View>
       </View>
     </View>
@@ -129,15 +130,12 @@ export default ApplicationHeader;
 const styles = StyleSheet.create({
   container: {
     backgroundColor: '#FFFFFF',
-    paddingTop: Platform.OS === 'ios' ? ScaleFont(35) : ScaleFont(40),
     paddingHorizontal: ScaleFont(30),
-    paddingBottom: ScaleFont(10),
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: ScaleFont(15),
-    marginTop:Platform.OS==="ios"?ScaleFont(15):0
+    paddingVertical: ScaleFont(20),
   },
   backArrow: {
     width: ScaleFont(24),

@@ -923,8 +923,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(30),
   },
   uploadContainer: {
-    paddingVertical: ScaleFont(60),
-    paddingHorizontal: ScaleFont(50),
+    paddingVertical: ScaleFont(26),
+    paddingHorizontal: ScaleFont(18),
     borderWidth: ScaleFont(1),
     borderColor: '#BDBFC1',
     borderStyle: 'dashed',

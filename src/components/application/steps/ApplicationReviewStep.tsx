@@ -129,7 +129,6 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: ScaleFont(30),
     paddingVertical: ScaleFont(5),
-    marginBottom: ScaleFont(50),
   },
 
   successBox: {
