@@ -8,6 +8,7 @@ import {
   ScrollView,
   Image,
   Pressable,
+  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { ScaleFont } from '../../../common/ScaleFonts';
@@ -31,6 +32,7 @@ interface ApplicationDetailsReviewModalProps {
   };
   insuranceType?: string;
   onEditSection?: (section: ReviewSectionEnum) => void;
+  allowEdit?: boolean;
 }
 
 const getFileName = (value?: string | null, fallback = '-') => {
@@ -83,18 +85,19 @@ const SectionHeader: React.FC<{
   title: string;
   editLabel: string;
   onEdit?: () => void;
-}> = ({ title, editLabel, onEdit }) => (
+  allowEdit?: boolean;
+}> = ({ title, editLabel, onEdit, allowEdit = true }) => (
   <View style={styles.sectionHeader}>
     <Text style={styles.sectionTitle}>{title}</Text>
-    <TouchableOpacity onPress={onEdit} disabled={!onEdit}>
+   {allowEdit &&  <TouchableOpacity onPress={onEdit} disabled={!onEdit}>
       <Text style={styles.sectionEdit}>{editLabel}</Text>
-    </TouchableOpacity>
+    </TouchableOpacity>}
   </View>
 );
 
 const ApplicationDetailsReviewModal: React.FC<
   ApplicationDetailsReviewModalProps
-> = ({ visible, onClose, traveler, itinerary, insuranceType, onEditSection }) => {
+> = ({ visible, onClose, traveler, itinerary, insuranceType, onEditSection, allowEdit = true }) => {
   const { t } = useTranslation();
   const passport = traveler?.passport ?? {};
   const documents = traveler?.documents ?? {};
@@ -136,152 +139,163 @@ const ApplicationDetailsReviewModal: React.FC<
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType="none"
       statusBarTranslucent
     >
-      <SafeAreaView style={styles.overlay}>
-        <View style={styles.closeWrapper}>
-          <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
-            <Icon name="close" size={ScaleFont(20)} color="#000000" />
-          </TouchableOpacity>
+        <View style={styles.overlay}>
+          <View style={styles.closeWrapper}>
+            <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
+              <Icon name="close" size={ScaleFont(20)} color="#000000" />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.sheet}>
+            <ScrollView
+              contentContainerStyle={styles.sheetContent}
+              showsVerticalScrollIndicator={false}
+            >
+              <Text style={styles.title}>{t('application_details_review_title')}</Text>
+
+              <View style={styles.section}>
+                <SectionHeader
+                  title={t('section_passport_details')}
+                  editLabel={t('edit')}
+                  onEdit={
+                    onEditSection ? () => onEditSection(ReviewSectionEnum.PASSPORT) : undefined
+                  }
+                  allowEdit={allowEdit}
+                />
+                <View style={styles.sectionCard}>
+                  <ReviewField
+                    label={t('field_passport_document')}
+                    value={passportFileName}
+                    showActionIcon
+                    onViewDocument={() => {
+                      if (passport?.passport?.passportFileUri) {
+                        previewUploadedFileHandler(passport?.passport?.passportFileUri)
+                      } else {
+                        previewUploadedFileHandler(Images.passportIcon)
+                      }
+                    }}
+                  />
+                  <ReviewField
+                    label={t('field_full_name')}
+                    value={passport.fullName || traveler?.name}
+                  />
+                  <ReviewField
+                    label={t('field_nationality')}
+                    value={passport.nationality || t('field_default_nationality')}
+                    leadingIcon={Images.flagIcon}
+                  />
+                  <ReviewField
+                    label={t('field_passport_number')}
+                    value={passport.passportNumber}
+                  />
+                  <ReviewField
+                    label={t('field_passport_expiry')}
+                    value={passport.passportExpiry}
+                  // trailingIcon={Images.calendarIcon}
+                  />
+                  <ReviewField
+                    label={t('field_date_of_birth')}
+                    value={passport.dateOfBirth}
+                  // trailingIcon={Images.calendarIcon}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.section}>
+                <SectionHeader
+                  title={t('section_travel_details')}
+                  editLabel={t('edit')}
+                  onEdit={
+                    onEditSection ? () => onEditSection(ReviewSectionEnum.TRAVEL) : undefined
+                  }
+                  allowEdit={allowEdit}
+                />
+                <View style={styles.sectionCard}>
+                  <ReviewField
+                    label={t('field_travel_date')}
+                    value={itinerary?.dates || t('default_travel_date')}
+                  // trailingIcon={Images.calendarIcon}
+                  />
+                  <ReviewField
+                    label={t('field_reason_of_travel')}
+                    value={itinerary?.reason || t('default_travel_reason')}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.section}>
+                <SectionHeader
+                  title={t('section_documents_added')}
+                  editLabel={t('edit')}
+                  onEdit={
+                    onEditSection ? () => onEditSection(ReviewSectionEnum.DOCUMENTS) : undefined
+                  }
+                  allowEdit={allowEdit}
+                />
+                <View style={styles.sectionCard}>
+                  <ReviewField
+                    label={t('field_photograph')}
+                    value={photoName}
+                    showActionIcon
+                    onViewDocument={() => {
+                      if (documents?.['passport-photo']?.uri) {
+                        previewUploadedFileHandler(documents?.['passport-photo']?.uri)
+                      }else {
+                        previewUploadedFileHandler(Images.passportIcon)
+                      }
+                    }}
+                  />
+                  <ReviewField
+                    label={t('field_bank_statement')}
+                    value={bankName}
+                    showActionIcon
+                    onViewDocument={() => {
+                      if (documents.bankStatementUri) {
+                        previewUploadedFileHandler(documents.bankStatementUri, 'application/pdf')
+                      }else {
+                        previewUploadedFileHandler(Images.passportIcon)
+                      }
+                    }}
+                  />
+                  <ReviewField
+                    label={t('field_emirates_id')}
+                    value={emiratesIdName}
+                    showActionIcon
+                  />
+                  <ReviewField
+                    label={t('field_back_side_id')}
+                    value={t('default_emirates_id_back_name')}
+                    showActionIcon
+                  />
+                </View>
+              </View>
+
+              <View style={styles.section}>
+                <SectionHeader
+                  title={t('section_insurance_selected')}
+                  editLabel={t('edit')}
+                  onEdit={
+                    onEditSection ? () => onEditSection(ReviewSectionEnum.INSURANCE) : undefined
+                  }
+                  allowEdit={allowEdit}
+                />
+                <View style={styles.sectionCard}>
+                  <ReviewField
+                    label={t('field_insurance_type')}
+                    value={insuranceType || t('default_insurance_type')}
+                  />
+                </View>
+              </View>
+            </ScrollView>
+
+            <TouchableOpacity style={styles.gotItButton} onPress={onClose}>
+              <Text style={styles.gotItButtonText}>{t('got_it')}</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-        <View style={styles.sheet}>
-          <ScrollView
-            contentContainerStyle={styles.sheetContent}
-            showsVerticalScrollIndicator={false}
-          >
-            <Text style={styles.title}>{t('application_details_review_title')}</Text>
-
-            <View style={styles.section}>
-              <SectionHeader
-                title={t('section_passport_details')}
-                editLabel={t('edit')}
-                onEdit={
-                  onEditSection ? () => onEditSection(ReviewSectionEnum.PASSPORT) : undefined
-                }
-              />
-              <View style={styles.sectionCard}>
-                <ReviewField
-                  label={t('field_passport_document')}
-                  value={passportFileName}
-                  showActionIcon
-                  onViewDocument={() => {
-                    if (passport?.passport?.passportFileUri) {
-                      previewUploadedFileHandler(passport?.passport?.passportFileUri)
-                    }
-                  }}
-                />
-                <ReviewField
-                  label={t('field_full_name')}
-                  value={passport.fullName || traveler?.name}
-                />
-                <ReviewField
-                  label={t('field_nationality')}
-                  value={passport.nationality || t('field_default_nationality')}
-                  leadingIcon={Images.flagIcon}
-                />
-                <ReviewField
-                  label={t('field_passport_number')}
-                  value={passport.passportNumber}
-                />
-                <ReviewField
-                  label={t('field_passport_expiry')}
-                  value={passport.passportExpiry}
-                  // trailingIcon={Images.calendarIcon}
-                />
-                <ReviewField
-                  label={t('field_date_of_birth')}
-                  value={passport.dateOfBirth}
-                  // trailingIcon={Images.calendarIcon}
-                />
-              </View>
-            </View>
-
-            <View style={styles.section}>
-              <SectionHeader
-                title={t('section_travel_details')}
-                editLabel={t('edit')}
-                onEdit={
-                  onEditSection ? () => onEditSection(ReviewSectionEnum.TRAVEL) : undefined
-                }
-              />
-              <View style={styles.sectionCard}>
-                <ReviewField
-                  label={t('field_travel_date')}
-                  value={itinerary?.dates || t('default_travel_date')}
-                  // trailingIcon={Images.calendarIcon}
-                />
-                <ReviewField
-                  label={t('field_reason_of_travel')}
-                  value={itinerary?.reason || t('default_travel_reason')}
-                />
-              </View>
-            </View>
-
-            <View style={styles.section}>
-              <SectionHeader
-                title={t('section_documents_added')}
-                editLabel={t('edit')}
-                onEdit={
-                  onEditSection ? () => onEditSection(ReviewSectionEnum.DOCUMENTS) : undefined
-                }
-              />
-              <View style={styles.sectionCard}>
-                <ReviewField
-                  label={t('field_photograph')}
-                  value={photoName}
-                  showActionIcon
-                  onViewDocument={() => {
-                    if (documents?.['passport-photo']?.uri) {
-                      previewUploadedFileHandler(documents?.['passport-photo']?.uri)
-                    }
-                  }}
-                />
-                <ReviewField
-                  label={t('field_bank_statement')}
-                  value={bankName}
-                  showActionIcon
-                  onViewDocument={() => {
-                    if (documents.bankStatementUri) {
-                      previewUploadedFileHandler(documents.bankStatementUri, 'application/pdf')
-                    }
-                  }}
-                />
-                <ReviewField
-                  label={t('field_emirates_id')}
-                  value={emiratesIdName}
-                  showActionIcon
-                />
-                <ReviewField
-                  label={t('field_back_side_id')}
-                  value={t('default_emirates_id_back_name')}
-                  showActionIcon
-                />
-              </View>
-            </View>
-
-            <View style={styles.section}>
-              <SectionHeader
-                title={t('section_insurance_selected')}
-                editLabel={t('edit')}
-                onEdit={
-                  onEditSection ? () => onEditSection(ReviewSectionEnum.INSURANCE) : undefined
-                }
-              />
-              <View style={styles.sectionCard}>
-                <ReviewField
-                  label={t('field_insurance_type')}
-                  value={insuranceType || t('default_insurance_type')}
-                />
-              </View>
-            </View>
-          </ScrollView>
-
-          <TouchableOpacity style={styles.gotItButton} onPress={onClose}>
-            <Text style={styles.gotItButtonText}>{t('got_it')}</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
+        <SafeAreaView style={{backgroundColor: '#fff'}} edges={['bottom']}/>
     </Modal>
   );
 };

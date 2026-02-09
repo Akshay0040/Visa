@@ -151,4 +151,13 @@ export const Images = {
     icHint: require('./ic_hint.png'),
     adultUserIcon: require('./adult_user.png'),
     childUserIcon: require('./child_user.png'),
+    paymentSummeryIcon: require('./payment_summery.png'),
+    selectInsuranceIcon: require('./select_insurance.png'),
+    actionRequiredIcon: require('./action_required.png'),
+    visaInprogressIcon: require('./visa_inprocess.png'),
+    visaRejectedIcon: require('./visa_rejected.png'),
+    visaSuccessIcon: require('./visa_success.png'),
+    callIcon: require('./call.png'),
+    messageIcon: require('./message.png'),
+    bestProductIcon: require('./best_product.png'),
   };
