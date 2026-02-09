@@ -149,4 +149,6 @@ export const Images = {
     icPhotograph: require('./ic_photograph.png'),
     icBank: require('./ic_bank.png'),
     icHint: require('./ic_hint.png'),
+    adultUserIcon: require('./adult_user.png'),
+    childUserIcon: require('./child_user.png'),
   };

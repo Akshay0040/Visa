@@ -623,5 +623,6 @@
   "delete_traveler_minimum_one": "Minimum one traveler required for VISA application.",
   "delete_traveler_removed_with_name": "{{name}} removed from the application.",
   "delete_traveler_removed_generic": "Traveler removed from the application.",
-  "delete_traveler_failed": "Unable to delete traveler. Please try again."
+  "delete_traveler_failed": "Unable to delete traveler. Please try again.",
+  "add_traveler": "Add traveler"
 }

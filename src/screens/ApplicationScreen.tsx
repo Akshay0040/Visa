@@ -7,8 +7,9 @@ import {
   Modal,
   TouchableOpacity,
   Image,
+  Platform,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import ApplicationHeader from '../components/application/ApplicationHeader';
 import ApplicationFooter from '../components/application/ApplicationFooter';
 import AddPassportStep from '../components/application/steps/AddPassportStep';
@@ -1537,6 +1538,11 @@ const ApplicationScreen: React.FC = () => {
       const hasNextScreen = currentScreenIndex < currentScreens.length - 1;
 
       if (hasNextScreen) {
+        // to recalculate the header height
+        setTimeout(() => {
+          setHeaderHeight(null)
+        }, 0)
+
         // ✅ Move to next screen within same step - progress will recalculate based on default values + draft
         const nextScreen = currentScreens[currentScreenIndex + 1];
 
@@ -2806,6 +2812,20 @@ const ApplicationScreen: React.FC = () => {
     }
   };
 
+  const insets = useSafeAreaInsets();
+
+  const [headerHeight, setHeaderHeight] = useState(null);
+
+  const animatedHeaderHeight =
+    headerHeight !== null
+      ? scrollY.interpolate({
+          inputRange: [0, headerHeight],
+          outputRange: [headerHeight, 0],
+          extrapolate: 'clamp',
+        })
+      : null;
+
+
   if (isLoading || !applicationConfig || !currentStepData || !currentScreen) {
     return (
       <SafeAreaView style={styles.container}>
@@ -2822,40 +2842,72 @@ const ApplicationScreen: React.FC = () => {
     ApplicationService.isScreenComplete(currentScreen, formData);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <Animated.View
-        style={[
-          styles.headerContainer,
-          {
-            transform: [{ translateY: headerTranslateY }],
-          },
-        ]}
-      >
-        <ApplicationHeader
-          countryName={applicationConfig.countryName}
-          currentStep={currentStepData.stepNumber}
-          totalSteps={applicationConfig.steps.length}
-          stepTitle={currentScreen.title}
-          progressPercentage={currentProgress}
-          onBackPress={handleBackPress}
-          stepType={currentStepData.stepType}
-          isSaving={isSaving}
-          isSaved={isSaved}
-          travelerName={
-            currentScreen?.id === 'passport-review'
-              ? (formData?.fullName as string) || draft?.name || draft?.passport?.fullName
-              : draft?.name || draft?.passport?.fullName
-          }
-        />
-      </Animated.View>
+    <View style={styles.container}>
+      <View style={styles.headerContainer}>
+        <SafeAreaView edges={['top']} />
+
+        {headerHeight === null ? (
+          <View
+            onLayout={(e) => {
+              setHeaderHeight(e.nativeEvent.layout.height);
+            }}
+          >
+            <ApplicationHeader
+              countryName={applicationConfig.countryName}
+              currentStep={currentStepData.stepNumber}
+              totalSteps={applicationConfig.steps.length}
+              stepTitle={currentScreen.title}
+              progressPercentage={currentProgress}
+              onBackPress={handleBackPress}
+              stepType={currentStepData.stepType}
+              isSaving={isSaving}
+              isSaved={isSaved}
+              travelerName={
+                currentScreen?.id === 'passport-review'
+                  ? (formData?.fullName as string) || draft?.name || draft?.passport?.fullName
+                  : draft?.name || draft?.passport?.fullName
+              }
+            />
+          </View>
+        ) : (
+          <Animated.View
+            style={[
+              { height: animatedHeaderHeight, overflow: 'hidden' },
+            ]}
+          >
+            <ApplicationHeader
+              countryName={applicationConfig.countryName}
+              currentStep={currentStepData.stepNumber}
+              totalSteps={applicationConfig.steps.length}
+              stepTitle={currentScreen.title}
+              progressPercentage={currentProgress}
+              onBackPress={handleBackPress}
+              stepType={currentStepData.stepType}
+              isSaving={isSaving}
+              isSaved={isSaved}
+              travelerName={
+                currentScreen?.id === 'passport-review'
+                  ? (formData?.fullName as string) || draft?.name || draft?.passport?.fullName
+                  : draft?.name || draft?.passport?.fullName
+              }
+            />
+          </Animated.View>
+        )}
+      </View>
 
       <Animated.ScrollView
         style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, {
+          paddingTop: (headerHeight ?? 0) + insets.top,
+        }]}
         showsVerticalScrollIndicator={false}
-        bounces={true}
-        onScroll={handleScroll}
+        bounces={false}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: false }
+        )}
         scrollEventThrottle={16}
+        alwaysBounceVertical={false}
       >
         {renderScreenContent()}
       </Animated.ScrollView>
@@ -2955,6 +3007,7 @@ const ApplicationScreen: React.FC = () => {
                 <TouchableOpacity style={styles.payButton}>
                   <Text style={styles.payButtonText}>{t("proceed_to_payment")}</Text>
                 </TouchableOpacity>
+                <SafeAreaView edges={['bottom']} />
               </>
             );
           })()}
@@ -3059,7 +3112,7 @@ const ApplicationScreen: React.FC = () => {
         onCancel={handleCloseDeleteTravelerModal}
         onConfirm={handleConfirmDeleteTraveler}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -3092,14 +3145,8 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingTop: 130,
-    paddingBottom: 100,
   },
   footerContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
     backgroundColor: '#FFFFFF',
     elevation: 8,
     shadowColor: '#000',
@@ -3219,10 +3266,6 @@ const styles = StyleSheet.create({
     color: '#07A654',
   },
   reviewFooterContainer: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
     backgroundColor: "#fff",
     paddingHorizontal: ScaleFont(30),
     paddingTop: ScaleFont(20),
@@ -3261,7 +3304,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderBottomWidth: ScaleFont(6),
     borderBottomColor: "#0868cf",
-    marginBottom: ScaleFont(30),
+    marginBottom: Platform.OS === 'android' ? ScaleFont(20) : 0,
 
   },
   payButtonText: {
