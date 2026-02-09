@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, Text, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import UploadCard from '../applicationComponents/DocumentUploadCard';
-import InfoNote from '../applicationComponents/DocumentInfoNote';
+import PhotographInstructionsModal from '../applicationComponents/PhotographInstructionsModal';
 import { ScaleFont } from '../../../common/ScaleFonts';
-import { Fonts } from '../../../common/Fonts';
 import { useTranslation } from 'react-i18next';
+import { Images } from '../../../assets/images';
 
 interface AddDocumentsStepProps {
   fields: any[];
@@ -35,6 +35,86 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
 }) => {
   const { t } = useTranslation();
   const [uploaded, setUploaded] = useState<Record<string, any>>({});
+  const [isPhotoInstructionsVisible, setIsPhotoInstructionsVisible] =
+    useState(false);
+
+  const [fieldInstructions, setFieldInstructions] = useState<string[]>([]);
+
+  const documentMetaById: Record<
+    string,
+    {
+      requirementLabel?: string;
+      requirementColor?: string;
+      showRequirementInfo?: boolean;
+      uploadLabel?: string;
+      supportText?: string;
+      maxSizeText?: string;
+    }
+  > = {
+    'passport-photo': {
+      requirementLabel: 'Required now',
+      requirementColor: '#BB0F0C',
+      uploadLabel: 'Add a photo',
+      supportText: 'File supported .png, .jpg & jpeg',
+      maxSizeText: 'Max size: 1 MB',
+    },
+    'bank-statement': {
+      requirementLabel: 'Required later',
+      requirementColor: '#00366B',
+      showRequirementInfo: true,
+      uploadLabel: 'Add a bank statement',
+      supportText: 'File supported .pdf',
+      maxSizeText: 'Max size: 2 MB',
+    },
+    'emirates-id-front': {
+      requirementLabel: 'Optional',
+      requirementColor: '#00366B',
+      uploadLabel: 'Add front side of ID',
+      supportText: 'File supported .png, .jpg & jpeg',
+      maxSizeText: 'Max size: 1 MB each',
+    },
+    'emirates-id-back': {
+      requirementLabel: 'Optional',
+      requirementColor: '#00366B',
+      uploadLabel: 'Add back side of ID',
+      supportText: 'File supported .png, .jpg & jpeg',
+      maxSizeText: 'Max size: 1 MB each',
+    },
+  };
+
+  const getDocumentMeta = (field: any) => {
+    const defaultMeta = {
+      requirementLabel: field?.required ? 'Required now' : 'Optional',
+      requirementColor: field?.required ? '#BB0F0C' : '#00366B',
+      uploadLabel: field?.label || t('upload'),
+      supportText: 'File supported .png, .jpg & jpeg',
+      maxSizeText: 'Max size: 1 MB',
+      showRequirementInfo: false,
+    };
+
+    return {
+      ...defaultMeta,
+      ...(documentMetaById[field?.id] || {}),
+      ...(field?.requirementLabel ? { requirementLabel: field.requirementLabel } : {}),
+      ...(field?.requirementColor ? { requirementColor: field.requirementColor } : {}),
+      ...(field?.showRequirementInfo !== undefined
+        ? { showRequirementInfo: field.showRequirementInfo }
+        : {}),
+      ...(field?.uploadLabel ? { uploadLabel: field.uploadLabel } : {}),
+      ...(field?.supportText ? { supportText: field.supportText } : {}),
+      ...(field?.maxSizeText ? { maxSizeText: field.maxSizeText } : {}),
+    };
+  };
+
+  const getGroupMeta = (field: any) => ({
+    groupTitle: field?.groupTitle || 'Emirates ID',
+    groupIcon: field?.groupIcon || Images.documentTextIcon,
+    groupRequirementLabel: field?.groupRequirementLabel || 'Optional',
+    groupRequirementColor: field?.groupRequirementColor || '#00366B',
+    groupSupportText:
+      field?.groupSupportText || 'File supported .png, .jpg & jpeg',
+    groupMaxSizeText: field?.groupMaxSizeText || 'Max size: 1 MB each',
+  });
 
   const handleUploadComplete = async (id: any, uri: string, file?: any) => {
     // ✅ DocumentUploadCard passes (uri, file) - so we need to handle both
@@ -109,34 +189,124 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
     onShowToast?.(t('document_removed'), 'info');
   };
 
+  const handleClosePhotoInstructions = () => {
+    setIsPhotoInstructionsVisible(false);
+    setFieldInstructions([])
+  };
+
+  const titleClickHandler = (selectedFieldInstructions: string[]) => {
+    setFieldInstructions(selectedFieldInstructions)
+    setIsPhotoInstructionsVisible(true);
+  }
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.infoNoteBanner}>
-        <InfoNote
-          text={description || 'Upload required documents for visa processing.'}
-          icon={screenIcon}
-          iconSize={14}
-        />
+      <View style={styles.infoBanner}>
+        <Image source={Images.securityIcon} style={styles.infoIcon} />
+        <Text style={styles.infoText}>
+          {description ||
+            'Your documents are protected with secure AES-256 encryption.'}
+        </Text>
       </View>
 
-      {fields?.map(field => (
-        <UploadCard
-          key={field.id}
-          id={field.id}
-          title={field.label}
-          subtitle={field.subtitle}
-          required={field.required}
-          icon={field.icon}
-          successMessage={field.successMessage}
-          // ✅ pass stored file when editing
-          existingFile={uploaded[field.id]}
-          onUploadComplete={(uri, file) =>
-            handleUploadComplete(field.id, uri, file)
+      {fields?.map(field => {
+        if (field?.groupId) {
+          const groupFields = fields.filter(f => f.groupId === field.groupId);
+          const isFirstInGroup = groupFields[0]?.id === field.id;
+          if (!isFirstInGroup) {
+            return null;
           }
-          onFileRemoved={() => handleFileRemoved(field.id)}
-        />
-      ))}
-      <Text style={styles.footerText}>{t('file_supported_png_jpg_pdf')}</Text>
+
+          const groupMeta = getGroupMeta(field);
+          return (
+            <View key={field.groupId} style={styles.groupCard}>
+              <View style={styles.groupHeader}>
+                <View style={styles.groupHeaderLeft}>
+                  <Image source={groupMeta.groupIcon} style={styles.groupIcon} />
+                  <Text style={styles.groupTitle}>{groupMeta.groupTitle}</Text>
+                </View>
+                <Text style={[styles.groupRequirement, { color: groupMeta.groupRequirementColor }]}>
+                  {groupMeta.groupRequirementLabel}
+                </Text>
+              </View>
+              <View style={styles.groupUploads}>
+                {groupFields.map(groupField => {
+                  const instructions = groupField?.instructions && groupField.instructions;
+                  const meta = getDocumentMeta(groupField);
+                  return (
+                    <UploadCard
+                      key={groupField.id}
+                      id={groupField.id}
+                      title={groupField.label}
+                      subtitle={groupField.subtitle}
+                      required={groupField.required}
+                      icon={groupField.icon || Images.documentIcon}
+                      successMessage={groupField.successMessage}
+                      variant="documents"
+                      compact
+                      requirementLabel={meta.requirementLabel}
+                      requirementColor={meta.requirementColor}
+                      showRequirementInfo={meta.showRequirementInfo}
+                      uploadLabel={meta.uploadLabel}
+                      supportText={meta.supportText}
+                      maxSizeText={meta.maxSizeText}
+                      existingFile={uploaded[groupField.id]}
+                      onUploadComplete={(uri, file) =>
+                        handleUploadComplete(groupField.id, uri, file)
+                      }
+                      onFileRemoved={() => handleFileRemoved(groupField.id)}
+                      handleTitleClick={instructions?.length > 0 ? titleClickHandler.bind(null, instructions) : undefined}
+                    />
+                  );
+                })}
+              </View>
+              <View style={styles.groupSupportRow}>
+                <Text style={styles.groupSupportText}>
+                  {groupMeta.groupSupportText}
+                </Text>
+                <Text style={styles.groupSupportText}>
+                  {groupMeta.groupMaxSizeText}
+                </Text>
+              </View>
+            </View>
+          );
+        }
+
+        const instructions = field?.instructions && field.instructions;
+
+        const meta = getDocumentMeta(field);
+        return (
+          <UploadCard
+            key={field.id}
+            id={field.id}
+            title={field.label}
+            subtitle={field.subtitle}
+            required={field.required}
+            icon={field.icon || Images.documentIcon}
+            successMessage={field.successMessage}
+            variant="documents"
+            requirementLabel={meta.requirementLabel}
+            requirementColor={meta.requirementColor}
+            showRequirementInfo={meta.showRequirementInfo}
+            uploadLabel={meta.uploadLabel}
+            supportText={meta.supportText}
+            maxSizeText={meta.maxSizeText}
+            // ✅ pass stored file when editing
+            existingFile={uploaded[field.id]}
+            onUploadComplete={(uri, file) =>
+              handleUploadComplete(field.id, uri, file)
+            }
+            onFileRemoved={() => handleFileRemoved(field.id)}
+            handleTitleClick={instructions?.length > 0 ? titleClickHandler.bind(null, instructions) : undefined}
+          />
+        );
+      })}
+      <PhotographInstructionsModal
+        instructions={fieldInstructions}
+        visible={isPhotoInstructionsVisible}
+        onClose={handleClosePhotoInstructions}
+        onContinue={handleClosePhotoInstructions}
+      />
     </ScrollView>
   );
 };
@@ -149,14 +319,73 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(30),
     backgroundColor: '#FFFFFF',
   },
-  footerText: {
-    fontSize: ScaleFont(12),
-    color: '#BDBFC1',
-    textAlign: 'center',
-    marginTop: ScaleFont(4),
-    fontFamily: Fonts.PoppinsMedium,
+  infoBanner: {
+    backgroundColor: '#E6F2FF',
+    borderRadius: ScaleFont(12),
+    paddingHorizontal: ScaleFont(14),
+    paddingVertical: ScaleFont(10),
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: ScaleFont(20),
   },
-  infoNoteBanner: {
-    marginBottom: ScaleFont(10),
+  infoIcon: {
+    width: ScaleFont(22),
+    height: ScaleFont(22),
+    resizeMode: 'contain',
+    marginRight: ScaleFont(8),
+    marginTop: ScaleFont(1),
+  },
+  infoText: {
+    flex: 1,
+    fontSize: ScaleFont(12),
+    color: '#292F36',
+    fontFamily: 'Poppins-Regular',
+  },
+  groupCard: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: ScaleFont(1),
+    borderColor: '#F2F2F8',
+    borderRadius: ScaleFont(20),
+    padding: ScaleFont(14),
+    marginBottom: ScaleFont(20),
+  },
+  groupHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: ScaleFont(12),
+  },
+  groupHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  groupIcon: {
+    width: ScaleFont(20),
+    height: ScaleFont(18),
+    resizeMode: 'contain',
+    marginRight: ScaleFont(8),
+  },
+  groupTitle: {
+    fontSize: ScaleFont(14),
+    color: '#00366B',
+    fontFamily: 'Poppins-Medium',
+  },
+  groupRequirement: {
+    fontSize: ScaleFont(10),
+    fontFamily: 'Poppins-Regular',
+    fontStyle: 'italic',
+  },
+  groupUploads: {
+    marginBottom: ScaleFont(2),
+  },
+  groupSupportRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  groupSupportText: {
+    fontSize: ScaleFont(10),
+    fontFamily: 'Poppins-Regular',
+    color: '#BDBFC1',
   },
 });

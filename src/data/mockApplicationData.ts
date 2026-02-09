@@ -1,8 +1,9 @@
 // Enhanced data models for fully dynamic application flow
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TFunction } from 'i18next';
+import { t, TFunction } from 'i18next';
 import { Images } from '../assets/images';
+import { ImageRequireSource } from 'react-native';
 
 export interface FieldConfig {
   id: string;
@@ -29,6 +30,17 @@ export interface FieldConfig {
   icon?: any;
   subtitle?: any;
   successMessage?: string;
+  instructions?: string[];
+  groupId?: string;
+  groupTitle?: string;
+  groupIcon?: ImageRequireSource;
+  groupRequirementLabel?: string;
+  groupSupportText?: string;
+  groupMaxSizeText?: string;
+  requirementLabel?: string;
+  uploadLabel?: string;
+  supportText?: string;
+  maxSizeText?: string;
 }
 
 export interface ScreenConfig {
@@ -187,26 +199,71 @@ const baseMockApplicationConfig: ApplicationConfig = {
           screenType: 'upload',
           title: 'Add documents',
           description:
-            'Upload your required documents securely to proceed with your visa application.',
+            'Your documents are protected with secure AES-256 encryption.',
           icon: Images.documentIcon,
           fields: [
             {
               id: 'passport-photo',
               fieldType: 'file',
-              label: 'Add photo',
+              label: 'Photograph',
               subtitle: 'Upload your photo for identification.',
               required: true,
-              icon: Images.uploadPassportIcon,
+              icon: Images.icPhotograph,
               successMessage: 'Photo added successfully',
+              instructions: [
+                t('photo_instruction_1'),
+                t('photo_instruction_2'),
+                t('photo_instruction_3'),
+                t('photo_instruction_4'),
+                t('photo_instruction_5'),
+              ]
             },
             {
               id: 'bank-statement',
               fieldType: 'file',
-              label: 'Add bank statement',
+              label: 'Bank statement',
               subtitle: 'Last 3 months required.',
-              required: true,
-              icon: Images.bankIcon,
+              required: false,
+              icon: Images.icBank,
               successMessage: 'Bank statement added successfully',
+            },
+            {
+              id: 'emirates-id-front',
+              fieldType: 'file',
+              label: 'Add front side of ID',
+              subtitle: 'Upload the front side of your Emirates ID.',
+              required: false,
+              icon: Images.documentTextIcon,
+              successMessage: 'Emirates ID front added successfully',
+              groupId: 'emirates-id',
+              groupTitle: 'Emirates ID',
+              groupIcon: Images.icIdCard,
+              groupRequirementLabel: 'Optional',
+              groupSupportText: 'File supported .png, .jpg & jpeg',
+              groupMaxSizeText: 'Max size: 1 MB each',
+              requirementLabel: 'Optional',
+              uploadLabel: 'Add front side of ID',
+              supportText: 'File supported .png, .jpg & jpeg',
+              maxSizeText: 'Max size: 1 MB each',
+            },
+            {
+              id: 'emirates-id-back',
+              fieldType: 'file',
+              label: 'Add back side of ID',
+              subtitle: 'Upload the back side of your Emirates ID.',
+              required: false,
+              icon: Images.documentTextIcon,
+              successMessage: 'Emirates ID back added successfully',
+              groupId: 'emirates-id',
+              groupTitle: 'Emirates ID',
+              groupIcon: Images.icIdCard,
+              groupRequirementLabel: 'Optional',
+              groupSupportText: 'File supported .png, .jpg & jpeg',
+              groupMaxSizeText: 'Max size: 1 MB each',
+              requirementLabel: 'Optional',
+              uploadLabel: 'Add back side of ID',
+              supportText: 'File supported .png, .jpg & jpeg',
+              maxSizeText: 'Max size: 1 MB each',
             },
           ],
         },

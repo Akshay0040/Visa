@@ -144,6 +144,11 @@ export const Images = {
     icDelete: require('./ic_delete.png'),
     warningInfoIcon: require('./warning_info.png'),
     documentModalIcon: require('./document_modal.png'),
+    icUploadWhiteOutline: require('./ic_upload_white_outline.png'),
+    icIdCard: require('./ic_id_card.png'),
+    icPhotograph: require('./ic_photograph.png'),
+    icBank: require('./ic_bank.png'),
+    icHint: require('./ic_hint.png'),
     adultUserIcon: require('./adult_user.png'),
     childUserIcon: require('./child_user.png'),
   };
