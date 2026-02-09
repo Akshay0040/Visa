@@ -144,4 +144,6 @@ export const Images = {
     icDelete: require('./ic_delete.png'),
     warningInfoIcon: require('./warning_info.png'),
     documentModalIcon: require('./document_modal.png'),
+    adultUserIcon: require('./adult_user.png'),
+    childUserIcon: require('./child_user.png'),
   };

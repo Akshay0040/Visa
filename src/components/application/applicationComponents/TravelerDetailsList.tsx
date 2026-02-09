@@ -6,6 +6,7 @@ import { Traveler } from '../../../utils/travelers';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../../assets/images';
 import PendingDocumentsModal from './PendingDocumentsModal';
+import AddTravelerModal, { DEFAULT_TRAVELER_TYPES } from './AddTravelerModal';
 
 interface TravelerDetailsListProps {
   travelers: Traveler[];
@@ -24,6 +25,7 @@ const TravelerDetailsList: React.FC<TravelerDetailsListProps> = ({
 }) => {
   const { t } = useTranslation();
   const [isPendingDocumentsVisible, setIsPendingDocumentsVisible] = useState(false);
+  const [isAddTravelerVisible, setIsAddTravelerVisible] = useState(false);
   const [pendingDocumentsTravelerName, setPendingDocumentsTravelerName] = useState<
     string | undefined
   >(undefined);
@@ -117,9 +119,23 @@ const TravelerDetailsList: React.FC<TravelerDetailsListProps> = ({
         </View>
       ))}
 
-      <TouchableOpacity onPress={onAddTraveler}>
+      <TouchableOpacity
+        onPress={() => {
+          if (DEFAULT_TRAVELER_TYPES.length > 1) {
+            setIsAddTravelerVisible(true);
+            return;
+          }
+          onAddTraveler();
+        }}
+      >
         <Text style={styles.addTraveler}>{t('add_a_traveler')}</Text>
       </TouchableOpacity>
+
+      <AddTravelerModal
+        visible={isAddTravelerVisible}
+        onClose={() => setIsAddTravelerVisible(false)}
+        onSelect={() => onAddTraveler()}
+      />
 
       <PendingDocumentsModal
         visible={isPendingDocumentsVisible}
