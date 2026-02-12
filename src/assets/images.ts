@@ -160,4 +160,5 @@ export const Images = {
     callIcon: require('./call.png'),
     messageIcon: require('./message.png'),
     bestProductIcon: require('./best_product.png'),
+    editPencilIcon: require('./edit_pencil.png'),
   };

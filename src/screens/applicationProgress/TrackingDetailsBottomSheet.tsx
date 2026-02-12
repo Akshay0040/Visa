@@ -3,6 +3,7 @@ import {
   Image,
   Modal,
   Pressable,
+  ScrollView,
   Text,
   TouchableOpacity,
   View,
@@ -21,7 +22,7 @@ export function TrackingDetailsBottomSheet({
   steps,
   infoTitle,
   infoSubtitle,
-  ctaLabel = 'Got it',
+  ctaLabel = t('got_it'),
   onPressCTA,
 }: {
   visible: boolean;
@@ -48,7 +49,7 @@ export function TrackingDetailsBottomSheet({
               <Text style={styles.sheetTitle}>{t('tracking_details')}</Text>
               <View style={styles.sheetTimeline}>
                 <View style={styles.sheetLine} />
-                <View style={styles.sheetSteps}>
+                <ScrollView contentContainerStyle={styles.sheetSteps}>
                   {steps.map(step => {
                     const c = getTimelineColors(step);
                     return (
@@ -77,7 +78,7 @@ export function TrackingDetailsBottomSheet({
                       </View>
                     );
                   })}
-                </View>
+                </ScrollView>
               </View>
               <InfoBannerBlue title={infoTitle} subtitle={infoSubtitle} />
             </View>

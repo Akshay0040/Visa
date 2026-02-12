@@ -2,6 +2,7 @@ import React from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { Images } from '../../assets/images';
 import { styles } from './styles';
+import { t } from 'i18next';
 
 export function RejectedTrackingCard({
   title = 'Tracking details',
@@ -9,8 +10,8 @@ export function RejectedTrackingCard({
   onPressAction,
   reasonTitle = 'Reason',
   reasonDescription,
-  refundTitle = 'Refund information',
-  refundSubtitle = 'Refund (if applicable) will be processed within 7 working days.',
+  refundTitle = t('refund_information'),
+  refundSubtitle = t('refund_information_subtitle', { days: 7 }),
 }: {
   title?: string;
   actionLabel?: string;

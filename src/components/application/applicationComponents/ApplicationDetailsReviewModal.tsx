@@ -33,6 +33,7 @@ interface ApplicationDetailsReviewModalProps {
   insuranceType?: string;
   onEditSection?: (section: ReviewSectionEnum) => void;
   allowEdit?: boolean;
+  onDownloadPDF?: () => void;
 }
 
 const getFileName = (value?: string | null, fallback = '-') => {
@@ -97,7 +98,7 @@ const SectionHeader: React.FC<{
 
 const ApplicationDetailsReviewModal: React.FC<
   ApplicationDetailsReviewModalProps
-> = ({ visible, onClose, traveler, itinerary, insuranceType, onEditSection, allowEdit = true }) => {
+> = ({ visible, onClose, traveler, itinerary, insuranceType, onEditSection, allowEdit = true, onDownloadPDF }) => {
   const { t } = useTranslation();
   const passport = traveler?.passport ?? {};
   const documents = traveler?.documents ?? {};
@@ -290,9 +291,11 @@ const ApplicationDetailsReviewModal: React.FC<
               </View>
             </ScrollView>
 
-            <TouchableOpacity style={styles.gotItButton} onPress={onClose}>
+            {allowEdit ? (<TouchableOpacity style={styles.gotItButton} onPress={onClose}>
               <Text style={styles.gotItButtonText}>{t('got_it')}</Text>
-            </TouchableOpacity>
+            </TouchableOpacity>) : (<TouchableOpacity style={styles.gotItButton} onPress={onDownloadPDF}>
+              <Text style={styles.gotItButtonText}>{t('download_pdf')}</Text>
+            </TouchableOpacity>)}
           </View>
         </View>
         <SafeAreaView style={{backgroundColor: '#fff'}} edges={['bottom']}/>

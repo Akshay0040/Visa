@@ -9,6 +9,7 @@ export { ApplicationTabs } from './ApplicationTabs';
 export { CompletedFooterButtons } from './CompletedFooterButtons';
 export { CongratulationsBanner } from './CongratulationsBanner';
 export { FooterLinksRow } from './FooterLinksRow';
+export { InsuranceDetailsCard, type InsuranceDetailsRow } from './InsuranceDetailsCard';
 export { NeedHelpCard } from './NeedHelpCard';
 export { OrderDetailsTopCard } from './OrderDetailsTopCard';
 export { PaymentSummaryModal } from './PaymentSummaryModal';

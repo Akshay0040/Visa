@@ -8,7 +8,7 @@ export function StatusBanner({
   variant,
   title,
   subtitle,
-  whyRejectedHeading = 'Why did my visa got rejected?',
+  whyRejectedHeading = t('why_did_my_visa_got_rejected'),
   onTalkToAgent,
   onAskAI,
 }: {

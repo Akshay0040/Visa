@@ -161,6 +161,7 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(14),
     color: '#B5B5B5',
+    alignSelf: 'flex-start',
   },
   tabsRow: {
     marginTop: ScaleFont(10),
@@ -198,6 +199,7 @@ export const styles = StyleSheet.create({
     height: ScaleFont(1),
     backgroundColor: '#0087FA',
     borderRadius: ScaleFont(40),
+    top: ScaleFont(10),
   },
 
   statusBanner: {
@@ -247,8 +249,8 @@ export const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   statusBannerTextWrap: { flex: 1, gap: ScaleFont(4) },
-  statusBannerTitle: { fontFamily: Fonts.PoppinsMedium, fontSize: ScaleFont(12) },
-  statusBannerSubtitle: { fontFamily: Fonts.PoppinsRegular, fontSize: ScaleFont(12) },
+  statusBannerTitle: { fontFamily: Fonts.PoppinsMedium, fontSize: ScaleFont(12), alignSelf: 'flex-start' },
+  statusBannerSubtitle: { fontFamily: Fonts.PoppinsRegular, fontSize: ScaleFont(12), alignSelf: 'flex-start' },
   statusBannerTitleOrange: { color: '#E86C30' },
   statusBannerSubtitleOrange: { color: '#E86C30' },
   statusBannerTitleGreen: { color: '#06974C' },
@@ -283,6 +285,7 @@ export const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     color: '#00366B',
     marginBottom: ScaleFont(12),
+    alignSelf: 'flex-start',
   },
   rejectedBannerButtonsRow: {
     flexDirection: 'row',
@@ -341,7 +344,31 @@ export const styles = StyleSheet.create({
     fontSize: ScaleFont(14),
     color: '#0087FA',
   },
-
+  insuranceDetailsCardHeader: {
+    paddingHorizontal: ScaleFont(20),
+    paddingVertical: ScaleFont(14),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: 'rgba(0,0,0,0.02)',
+  },
+  insuranceDetailsCardDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: '#F2F2F8',
+  },
+  insuranceDetailsCardBody: {
+    paddingHorizontal: ScaleFont(20),
+    paddingVertical: ScaleFont(12),
+    gap: ScaleFont(8),
+  },
+  insuranceDetailsKvRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  insuranceDetailsStatusValue: {
+    color: '#07A654',
+  },
   congratulationsBanner: {
     marginTop: ScaleFont(26),
     marginHorizontal: ScaleFont(30),
@@ -373,11 +400,13 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
     color: '#07A654',
+    alignSelf: 'flex-start',
   },
   congratulationsBannerSubtitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
     color: '#07A654',
+    alignSelf: 'flex-start',
   },
 
   trackingVisaCard: {
@@ -507,12 +536,14 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
     color: '#00366B',
+    alignSelf: 'flex-start',
   },
   rejectedRefundSubtitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
     color: '#00366B',
     lineHeight: ScaleFont(18),
+    textAlign: 'left',
   },
   rejectedButtonsRow: {
     flexDirection: 'row',
@@ -565,6 +596,7 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(16),
     color: '#00366B',
+    textAlign: 'left',
   },
   helpList: { width: '100%', gap: ScaleFont(10) },
   helpRow: {
@@ -595,11 +627,13 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
     color: '#00366B',
+    textAlign: 'left',
   },
   helpRowSubtitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
     color: '#737373',
+    textAlign: 'left',
   },
   businessHoursPill: {
     width: '100%',
@@ -698,11 +732,15 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
     color: '#00366B',
+    alignSelf: 'flex-start',
+    textAlign: 'left',
   },
   blueInfoSubtitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
     color: '#00366B',
+    alignSelf: 'flex-start',
+    textAlign: 'left',
   },
 
   insuranceSheet: {
@@ -787,6 +825,7 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
     color: '#54595E',
+    alignSelf: 'flex-start',
   },
   insuranceRadioOuter: {
     width: ScaleFont(22),
@@ -909,6 +948,7 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(16),
     color: '#00366B',
+    textAlign: 'left',
   },
   sheetTimeline: { position: 'relative' },
   sheetLine: {
@@ -936,8 +976,8 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sheetStepTextWrap: { gap: ScaleFont(2) },
-  sheetStepTitle: { fontFamily: Fonts.PoppinsMedium, fontSize: ScaleFont(12) },
-  sheetStepDate: { fontFamily: Fonts.PoppinsRegular, fontSize: ScaleFont(12) },
+  sheetStepTitle: { fontFamily: Fonts.PoppinsMedium, fontSize: ScaleFont(12), textAlign: 'left' },
+  sheetStepDate: { fontFamily: Fonts.PoppinsRegular, fontSize: ScaleFont(12), textAlign: 'left' },
   sheetFooter: {
     borderTopWidth: 1,
     borderTopColor: '#E6F2FF',
@@ -980,6 +1020,7 @@ export const styles = StyleSheet.create({
     fontSize: ScaleFont(18),
     color: '#00366B',
     marginBottom: ScaleFont(24),
+    alignSelf: 'flex-start',
   },
   paymentSummaryRow: {
     flexDirection: 'row',
@@ -991,7 +1032,6 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
     color: '#707478',
-    flex: 1,
   },
   paymentSummaryRowValue: {
     fontFamily: Fonts.PoppinsMedium,

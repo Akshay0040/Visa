@@ -7,7 +7,6 @@ import type { HelpChannel } from './types';
 import { styles } from './styles';
 import { t } from 'i18next';
 
-/** Extract digits for wa.me (e.g. +91 8000-123-456 -> 918000123456) */
 function toWhatsAppNumber(phone: string): string {
   return phone.replace(/\D/g, '');
 }
@@ -75,7 +74,7 @@ export function NeedHelpCard({ channels }: { channels: HelpChannel[] }) {
 
       <View style={styles.businessHoursPill}>
         <Text style={styles.businessHoursText}>
-          Business hours: Mon to Sat, 10:00 AM to 07:00 PM
+          {t('business_hours', { days: 'Mon to Sat', time: '10:00 AM to 07:00 PM' })}
         </Text>
       </View>
     </View>

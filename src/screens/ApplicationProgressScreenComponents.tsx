@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import * as DocumentPicker from '@react-native-documents/picker';
 import { Fonts } from '../common/Fonts';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Images } from '../assets/images';
@@ -19,13 +20,37 @@ export function TrackingDetailsDocumentsCard({
   onPressAction,
   items,
   bannerText,
+  onDocumentPicked,
 }: {
   title?: string;
   actionLabel?: string;
   onPressAction?: () => void;
   items: TrackingDocItem[];
   bannerText: string;
+  /** Called when user picks a document from the picker after tapping edit. Optional. */
+  onDocumentPicked?: (item: TrackingDocItem, file: { name: string; uri: string; type?: string }) => void;
 }) {
+  const handleEditPress = async (item: TrackingDocItem) => {
+    try {
+      const result = await DocumentPicker.pick({
+        allowMultiSelection: false,
+        type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
+      });
+      const selected = result?.[0];
+      if (selected?.uri) {
+        onDocumentPicked?.(item, {
+          name: selected.name ?? '',
+          uri: selected.uri,
+          type: selected.type ?? undefined,
+        });
+      }
+    } catch (e: any) {
+      if (e?.code !== 'DOCUMENT_PICKER_CANCELED' && e?.message !== 'User canceled document picker') {
+        Alert.alert('Error', e?.message ?? 'Failed to pick document.');
+      }
+    }
+  };
+
   return (
     <View style={styles.card}>
       <View style={styles.header}>
@@ -58,8 +83,12 @@ export function TrackingDetailsDocumentsCard({
                 </TouchableOpacity>
               )}
               {item.actions.includes('edit') && (
-                <TouchableOpacity activeOpacity={0.8} style={styles.iconButton}>
-                  <Image source={Images.editActionIcon} style={styles.icon} />
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  style={styles.iconButton}
+                  onPress={() => handleEditPress(item)}
+                >
+                  <Image source={Images.editPencilIcon} style={styles.icon} />
                 </TouchableOpacity>
               )}
             </View>
@@ -127,12 +156,14 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
     color: '#00366B',
+    alignSelf: 'flex-start',
   },
   docReason: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
     color: '#BB0F0C',
     lineHeight: ScaleFont(18),
+    alignSelf: 'flex-start',
   },
   actions: {
     flexDirection: 'row',
