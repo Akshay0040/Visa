@@ -215,7 +215,6 @@ const ApplicationDetailsReviewModal: React.FC<
                   <ReviewField
                     label={t('field_travel_date')}
                     value={itinerary?.dates || t('default_travel_date')}
-                  // trailingIcon={Images.calendarIcon}
                   />
                   <ReviewField
                     label={t('field_reason_of_travel')}
