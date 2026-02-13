@@ -4,6 +4,20 @@ import { Images } from '../../assets/images';
 import type { TabApplicationStatus } from './types';
 import { styles } from './styles';
 
+export enum TabStatus {
+  ACTION_REQUIRED = 'action required',
+  IN_PROGRESS = 'in progress',
+  COMPLETED = 'completed',
+  REJECTED = 'rejected',
+}
+
+export enum BannerVariant {
+  PROCESSING = 'processing',
+  SUCCESS = 'success',
+  ACTION_REQUIRED = 'action_required',
+  REJECTED = 'rejected',
+}
+
 export function ApplicationTabs({
   label,
   tabs,
@@ -26,7 +40,7 @@ export function ApplicationTabs({
             {tabs.map((t, idx) => {
               const isActive = idx === activeIndex;
               const isActionRequired =
-                tabStatuses != null && tabStatuses[idx] === 'action required';
+                tabStatuses != null && tabStatuses[idx] === TabStatus.ACTION_REQUIRED;
               return (
                 <TouchableOpacity
                   key={`${t}-${idx}`}

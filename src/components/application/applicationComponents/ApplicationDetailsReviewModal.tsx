@@ -194,12 +194,10 @@ const ApplicationDetailsReviewModal: React.FC<
                   <ReviewField
                     label={t('field_passport_expiry')}
                     value={passport.passportExpiry}
-                  // trailingIcon={Images.calendarIcon}
                   />
                   <ReviewField
                     label={t('field_date_of_birth')}
                     value={passport.dateOfBirth}
-                  // trailingIcon={Images.calendarIcon}
                   />
                 </View>
               </View>

@@ -54,8 +54,8 @@ export function PaymentSummaryModal({
                     </View>
                   )}
                   <View style={styles.paymentSummaryRow}>
-                    <Text style={styles.paymentSummaryRowLabel}>{item.label}</Text>
-                    <Text style={styles.paymentSummaryRowValue}>{item.value}</Text>
+                    <Text style={styles.paymentSummaryRowLabel}>{item?.label ?? ''}</Text>
+                    <Text style={styles.paymentSummaryRowValue}>{item?.value ?? ''}</Text>
                   </View>
                 </React.Fragment>
               ))}

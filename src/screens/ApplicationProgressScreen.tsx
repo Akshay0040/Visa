@@ -50,6 +50,7 @@ import { TrackingDetailsDocumentsCard } from './ApplicationProgressScreenCompone
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ApplicationDetailsReviewModal from '../components/application/applicationComponents/ApplicationDetailsReviewModal';
 import CommonToast from '../common/CommonToast';
+import { BannerVariant, TabStatus } from './applicationProgress/ApplicationTabs';
 
 type NavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -431,12 +432,12 @@ export default function ApplicationProgressScreen() {
 
         {(() => {
           const status = selectedApplicant.applicationStatus;
-          const isProcessing = status === 'in progress';
-          const isCompleted = status === 'completed';
-          const isRejected = status === 'rejected';
-          const isActionRequired = status === 'action required';
-          const bannerVariant: 'processing' | 'success' | 'action_required' | 'rejected' =
-            isRejected ? 'rejected' : isActionRequired ? 'action_required' : isProcessing ? 'processing' : isCompleted ? 'success' : 'processing';
+          const isProcessing = status === TabStatus.IN_PROGRESS;
+          const isCompleted = status === TabStatus.COMPLETED;
+          const isRejected = status === TabStatus.REJECTED;
+          const isActionRequired = status === TabStatus.ACTION_REQUIRED;
+          const bannerVariant: BannerVariant =
+            isRejected ? BannerVariant.REJECTED : isActionRequired ? BannerVariant.ACTION_REQUIRED : isProcessing ? BannerVariant.PROCESSING : isCompleted ? BannerVariant.SUCCESS : BannerVariant.PROCESSING;
           const bannerTitle =
             isProcessing
               ? t('visa_processing')

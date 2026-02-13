@@ -30,18 +30,18 @@ export function NeedHelpCard({ channels }: { channels: HelpChannel[] }) {
       return;
     }
     if (c.id === 'whatsapp' && (c.phoneNumber || c.subtitle)) {
-      const raw = c.phoneNumber ?? c.subtitle;
-      const num = raw.startsWith('+') ? raw.slice(1).replace(/\D/g, '') : toWhatsAppNumber(raw);
+      const raw = c.phoneNumber ?? c.subtitle ?? '';
+      const num = raw?.startsWith('+') ? raw?.slice(1).replace(/\D/g, '') : toWhatsAppNumber(raw ?? '');
       if (num) Linking.openURL(`https://wa.me/${num}`).catch(() => {});
       return;
     }
     if (c.id === 'email') {
-      const email = c.email ?? c.subtitle;
+      const email = c.email ?? c.subtitle ?? '';
       if (email) Linking.openURL(`mailto:${email}`).catch(() => {});
       return;
     }
     if (c.id === 'call' && (c.phoneNumber || c.subtitle)) {
-      const phone = c.phoneNumber ?? c.subtitle;
+      const phone = c.phoneNumber ?? c.subtitle ?? '';
       if (phone) Linking.openURL(`tel:${phone.replace(/\s/g, '')}`).catch(() => {});
     }
   };

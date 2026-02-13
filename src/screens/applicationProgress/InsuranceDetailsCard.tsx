@@ -33,7 +33,7 @@ export function InsuranceDetailsCard({
       <View style={styles.insuranceDetailsCardBody}>
         {rows.map((r, idx) => (
           <View key={r.label + idx} style={styles.insuranceDetailsKvRow}>
-            <Text style={styles.trackingVisaKvLabel}>{r.label}</Text>
+            <Text style={styles.trackingVisaKvLabel}>{r?.label ?? ''}</Text>
             <Text
               style={[
                 styles.trackingVisaKvValue,
