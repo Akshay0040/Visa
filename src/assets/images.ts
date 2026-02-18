@@ -165,4 +165,5 @@ export const Images = {
     noHistoryIcon: require('./no_history.png'),
     myOrdersIcon: require('./my_orders.png'),
     noDraftsIcon: require('./no_drafts.png'),
+    insuredDisabledIcon: require('./insured_disabled.png'),
   };

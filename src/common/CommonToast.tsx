@@ -180,8 +180,8 @@ const styles = StyleSheet.create({
     marginRight: ScaleFont(8),
   },
   toastText: {
-    fontFamily: Fonts.PoppinsSemiBold,
-    fontSize: ScaleFont(13),
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(10),
     flexShrink: 1,
   },
   gradientWrapper: {

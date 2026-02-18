@@ -152,7 +152,7 @@ export const styles = StyleSheet.create({
   quickActionLabelDisabled: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#707478',
+    color: '#B3B3B3',
   },
 
   tabsSection: { marginTop: ScaleFont(18) },

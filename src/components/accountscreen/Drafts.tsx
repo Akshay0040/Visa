@@ -138,22 +138,13 @@ const Drafts = () => {
     showToast(t('application_deleted_from_drafts'), 'info');
   }, [deleteTargetId, showToast, t]);
 
-  const onPressResume = useCallback(
-    (draftId: string) => {
-      showToast(
-        t('resume_application', { defaultValue: 'Resume application' }),
-        'info',
-      );
-    },
-    [showToast, t],
-  );
+  const onPressResume = useCallback((draftId: string) => {
+    navigation.navigate('ApplicationScreen', { draftId: 'abcd' });
+  }, [navigation]);
 
-  const onPressApplicant = useCallback(
-    (_draftId: string, _applicantId: string) => {
-      showToast(t('resume_application', { defaultValue: 'Resume application' }), 'info');
-    },
-    [showToast, t],
-  );
+  const onPressApplicant = useCallback((draftId: string) => {
+    navigation.navigate('ApplicationScreen', { draftId: 'abcd' });
+  }, [navigation]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -232,7 +223,7 @@ const Drafts = () => {
               draft={draft}
               onPressTrash={() => openDeleteSheet(draft.id)}
               onPressResume={() => onPressResume(draft.id)}
-              onPressApplicant={applicantId => onPressApplicant(draft.id, applicantId)}
+              onPressApplicant={() => onPressApplicant(draft.id)}
             />
           ))
         )}

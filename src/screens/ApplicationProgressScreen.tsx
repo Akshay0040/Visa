@@ -117,7 +117,7 @@ export default function ApplicationProgressScreen() {
       validityLabel: 'Validity: 60 days',
       statusBanner: {
         variant: 'processing',
-        title: t('your_application_is_being_processed'),
+        title: '',
         subtitle: t('we_ll_notify_you_of_any_updates'),
       },
       trackingDetails: [
@@ -490,7 +490,7 @@ export default function ApplicationProgressScreen() {
                   title={t('tracking_details')}
                   actionLabel={t('track_visa')}
                   onPressAction={() => setTrackingSheetOpen(true)}
-                  infoTitle={t('your_application_is_being_processed')}
+                  infoTitle={''}
                   infoSubtitle={t('we_ll_notify_you_of_any_updates')}
                 />
               </>
