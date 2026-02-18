@@ -4,7 +4,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import OnBoardingScreen from '../screens/OnBoardingScreen';
 import DashBoard from '../screens/DashBoard';
-import { getUserData } from '../utils/onBoardStorage'; // ✅ import your AsyncStorage helper
+import { getUserData } from '../utils/onBoardStorage'; // import your AsyncStorage helper
 import { ActivityIndicator, View } from 'react-native';
 import InspireScreen from '../screens/InspireScreen';
 import TopDestinations from '../components/homescreen/TopDestinations';
@@ -27,6 +27,7 @@ import Language from '../components/accountscreen/Language';
 import NotificationSettingsScreen from '../components/accountscreen/NotificationSettingsScreen';
 import MyApplication from '../components/accountscreen/MyApplication';
 import History from '../components/accountscreen/History';
+import Drafts from '../components/accountscreen/Drafts';
 import ApplicationProgressScreen from '../screens/ApplicationProgressScreen';
 import GetHelpScreen from '../screens/GetHelpScreen';
 
@@ -71,6 +72,7 @@ export type RootStackParamList = {
   NationalityFullView: { continentName: string; isoCode: string };
   MyApplication: undefined;
   History: undefined;
+  Drafts: undefined;
   MyDocuments: undefined;
   Wishlist: undefined;
   Language: undefined;
@@ -89,7 +91,7 @@ const AppNavigator = () => {
       try {
         const data = await getUserData();
         if (data.nationality && data.residency) {
-          // ✅ User has already completed onboarding
+          // User has already completed onboarding
           setInitialRoute('DashBoard');
           // setInitialRoute('NotificationSettingsScreen');
           // setInitialRoute("CompareVisaScreen");
@@ -152,6 +154,7 @@ const AppNavigator = () => {
         />
         <Stack.Screen name="MyApplication" component={MyApplication} />
         <Stack.Screen name="History" component={History} />
+        <Stack.Screen name="Drafts" component={Drafts} />
         <Stack.Screen name="MyDocuments" component={MyDocuments} />
         <Stack.Screen name="Wishlist" component={Wishlist} />
         <Stack.Screen name="Language" component={Language} />

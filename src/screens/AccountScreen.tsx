@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
   Image,
   I18nManager,
@@ -24,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import LinearGradient from 'react-native-linear-gradient';
 import AccountScreenSkeleton from '../components/skeletons/AccountScreenSkeleton';
 import { Images } from '../assets/images';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type AccountScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -91,6 +91,8 @@ const AccountScreen: React.FC = () => {
     // Handle navigation for each menu item
     if (item.id === 'my-applications') {
       navigation.navigate('MyApplication');
+    } else if (item.id === 'my-drafts') {
+      navigation.navigate('Drafts');
     } else if (item.id === 'my-documents') {
       navigation.navigate('MyDocuments');
     } else if (item.id === 'wishlist') {
@@ -107,7 +109,8 @@ const AccountScreen: React.FC = () => {
   const getIconSource = (itemId: string) => {
     const iconMap: Record<string, any> = {
       'nationality-residency': Images.userIcon,
-      'my-applications': Images.editActionIcon,
+      'my-applications': Images.myOrdersIcon,
+      'my-drafts': Images.editActionIcon,
       'my-documents': Images.documentTextIcon,
       wishlist: Images.wishlistIcon,
       language: Images.programAlgorithmIcon,
@@ -243,12 +246,16 @@ const AccountScreen: React.FC = () => {
                     <View style={styles.menuIconContainer}>
                       <Image
                         source={getIconSource(item.id)}
-                        style={styles.menuIconImage}
+                        style={[styles.menuIconImage, item.id === 'my-applications' && { width: ScaleFont(15), height: ScaleFont(15) }]}
                         resizeMode="contain"
                       />
                     </View>
                     <View style={styles.menuItemTextContainer}>
-                      <Text style={styles.menuItemTitle}>{t(item.title)}</Text>
+                      <Text style={styles.menuItemTitle}>
+                        {item.id === 'my-drafts' && typeof item.count === 'number'
+                          ? t(item.title, { count: item.count })
+                          : t(item.title)}
+                      </Text>
                       {renderMenuItemSubtitle(item)}
                     </View>
                   </View>
