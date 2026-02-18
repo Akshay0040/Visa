@@ -717,7 +717,7 @@
   "application_deleted_from_drafts": "Application deleted from drafts",
   "get_it_on_if_documents_are_submitted": "Get it on {{ondate}} if documents are submitted by {{submitdate}}, {{time}}",
   "resume_application": "Resume application",
-  "this_action_cannot_be_undone": "Are you sure you want to delete the application progress?\n This action cannot be undone.",
+  "this_action_cannot_be_undone": "Are you sure you want to delete the application progress?\nThis action cannot be undone.",
   "all": "All",
   "in_progress": "In progress",
   "completed": "Completed",
