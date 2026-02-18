@@ -65,9 +65,9 @@ export type RootStackParamList = {
     fromRegisterScreen?: boolean;
     fromApplicationScreen?: boolean;
   };
-  ApplicationScreen: undefined;
+  ApplicationScreen?: { draftId?: string };
   AccountScreen: undefined;
- CompareVisaScreen: { entityId: string; isoCode: string; purposeCode?: string };
+  CompareVisaScreen: { entityId: string; isoCode: string; purposeCode?: string };
   RequestCallbackScreen: { visaAvailable: boolean; headerTitle?: string };
   NationalityFullView: { continentName: string; isoCode: string };
   MyApplication: undefined;
@@ -120,7 +120,7 @@ const AppNavigator = () => {
     <NavigationContainer>
       <Stack.Navigator
         initialRouteName={initialRoute as keyof RootStackParamList}
-        // initialRouteName={"DashBoard"}
+        // initialRouteName={"AccountScreen"}
         screenOptions={{ headerShown: false }}
       >
         <Stack.Screen name="OnBoarding" component={OnBoardingScreen} />
