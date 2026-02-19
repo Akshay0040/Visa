@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -11,368 +11,410 @@ import {
   ScrollView,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import CommonToast from '../../common/CommonToast';
-import ApplicationCard, {
-  type ApplicationCardData,
-  type Applicant,
-  type CTAConfig,
-} from './ApplicationCard';
 import { RootStackParamList } from '../../navigations/AppNavigator';
-import MyApplicationSkeleton from '../skeletons/MyApplicationSkeleton';
 import { Images } from '../../assets/images';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import {
+  OrdersCard,
+  OrdersEmptyState,
+  OrdersTabBar,
+  type OrdersCardData,
+  type OrdersTabKey,
+} from './components/MyApplication';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type MyApplicationNavigation = NativeStackNavigationProp<
   RootStackParamList,
   'MyApplication'
 >;
 
+const getHeaderPaddingTop = (platformOS: typeof Platform.OS = Platform.OS) =>
+  platformOS === 'ios' ? ScaleFont(30) : ScaleFont(40);
+
 const MyApplication = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<MyApplicationNavigation>();
 
   const [search, setSearch] = useState('');
-  const [selectedTab, setSelectedTab] = useState<JourneyStage>('applied');
+  const [selectedTab, setSelectedTab] = useState<OrdersTabKey>('all');
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
-  const [loading, setLoading] = useState(true);
-
-  useFocusEffect(
-    useCallback(() => {
-      // Simulate loading for 3 seconds to show shimmer effect
-      setLoading(true);
-      const timer = setTimeout(() => {
-        setLoading(false);
-      }, 3000);
-      return () => clearTimeout(timer);
-    }, [])
+  const [toastType, setToastType] = useState<'success' | 'error' | 'info'>(
+    'info',
   );
 
-  const handleToastHide = () => {
-    setToastVisible(false);
-  };
-
-  const mockApplications = useMemo<ApplicationCardData[]>(
+  const tabs = useMemo(
     () => [
+      { key: 'all' as const, label: t('all') },
       {
-        id: 'draft-uae',
-        destination: 'United Arab Emirates',
-        countryCode: 'ae',
-        visaType: 'Tourist e-Visa',
-        stayInfo: '30 days stay',
-        entryInfo: 'Single entry',
-        validity: '90 days within 180 days (rolling)',
-        applicants: [{ firstName: 'John', lastName: 'Doe' }],
-        journeyStage: 'draft',
-        status: 'incomplete',
-        statusChipLabel: 'Incomplete',
-        stepSummaryLabel: '1/4 steps remaining',
-        stepsCompleted: 2,
-        totalSteps: 4,
-        progressLabelText: 'Incomplete',
-        progressLabelPosition: 'start',
-        rightDateLabel: 'Get it on:',
-        rightDateValue: '28 Oct 2025',
-        highlightMessage:
-          'Resume your application to continue from where you left off.',
-        messageVariant: 'warning',
-        ctas: [
-          {
-            id: 'resume',
-            label: 'Resume application',
-            variant: 'secondary',
-            type: 'resume',
-          },
-        ],
+        key: 'action_required' as const,
+        label: t('action_required', { defaultValue: 'Action required' }),
       },
       {
-        id: 'draft-india',
-        destination: 'India',
-        countryCode: 'in',
-        visaType: 'Tourist e-Visa',
-        stayInfo: '30 days stay',
-        entryInfo: 'Single entry',
-        validity: '90 days within 180 days (rolling)',
-        applicants: [
-          { firstName: 'John', lastName: 'Doe' },
-          { firstName: 'Jane', lastName: 'Rao' },
-          { firstName: 'Amir', lastName: 'Shah' },
-        ],
-        journeyStage: 'draft',
-        status: 'incomplete',
-        statusChipLabel: 'Incomplete',
-        stepSummaryLabel: '1/4 steps remaining',
-        stepsCompleted: 2,
-        totalSteps: 4,
-        progressLabelText: 'Incomplete',
-        progressLabelPosition: 'start',
-        rightDateLabel: 'Get it on:',
-        rightDateValue: '28 Oct 2025',
-        highlightMessage: 'Complete payment to move this application forward.',
-        messageVariant: 'warning',
-        ctas: [
-          {
-            id: 'pay',
-            label: 'Pay Now ₹2100',
-            variant: 'primary',
-            type: 'pay',
-          },
-        ],
+        key: 'in_progress' as const,
+        label: t('in_progress'),
       },
       {
-        id: 'applied-action',
-        destination: 'United Arab Emirates',
-        countryCode: 'ae',
-        visaType: 'Tourist e-Visa',
-        stayInfo: '30 days stay',
-        entryInfo: 'Single entry',
-        validity: '90 days within 180 days (rolling)',
-        applicants: [{ firstName: 'John', lastName: 'Doe' }],
-        journeyStage: 'applied',
-        status: 'action_required',
-        statusChipLabel: 'Documents required',
-        stepSummaryLabel: '1/4 steps remaining',
-        stepsCompleted: 2,
-        totalSteps: 4,
-        progressLabelText: 'Documents required',
-        progressLabelPosition: 'start',
-        rightDateLabel: 'Get it on:',
-        rightDateValue: '28 Oct 2025',
-        highlightMessage:
-          'Please complete the pending items to avoid delay in processing',
-        messageVariant: 'danger',
-        infoSubtext: 'Passport bio page re-upload pending.',
-        ctas: [
-          {
-            id: 'proceed',
-            label: 'Proceed',
-            variant: 'primary',
-            type: 'proceed',
-          },
-          {
-            id: 'view-details-action',
-            label: 'View details',
-            variant: 'secondary',
-            type: 'viewDetails',
-          },
-        ],
-      },
-      {
-        id: 'applied-processing',
-        destination: 'United Arab Emirates',
-        countryCode: 'ae',
-        visaType: 'Tourist e-Visa',
-        stayInfo: '30 days stay',
-        entryInfo: 'Single entry',
-        validity: '90 days within 180 days (rolling)',
-        applicants: [{ firstName: 'John', lastName: 'Doe' }],
-        journeyStage: 'applied',
-        status: 'processing',
-        statusChipLabel: 'Payment received',
-        progressLabelText: 'Processing',
-        progressLabelPosition: 'center',
-        leftDateLabel: 'Applied on:',
-        leftDateValue: '25 Oct 2025',
-        rightDateLabel: 'Get it on:',
-        rightDateValue: '28 Oct 2025',
-        highlightMessage: 'Visa officers are reviewing your application.',
-        messageVariant: 'info',
-        ctas: [
-          {
-            id: 'view-details-processing',
-            label: 'View details',
-            variant: 'primary',
-            type: 'viewDetails',
-          },
-        ],
-      },
-      {
-        id: 'applied-rejected',
-        destination: 'United Arab Emirates',
-        countryCode: 'ae',
-        visaType: 'Tourist e-Visa',
-        stayInfo: '30 days stay',
-        entryInfo: 'Single entry',
-        validity: '90 days within 180 days (rolling)',
-        applicants: [{ firstName: 'John', lastName: 'Doe' }],
-        journeyStage: 'applied',
-        status: 'visa_rejected',
-        statusChipLabel: 'Application not approved',
-        progressLabelText: 'Application rejected',
-        progressLabelPosition: 'end',
-        leftDateLabel: 'Applied on:',
-        leftDateValue: '18 Oct 2025',
-        highlightMessage:
-          'We are sorry! Unfortunately, your visa application was not approved.',
-        messageVariant: 'danger',
-        infoSubtext: 'You can reapply anytime with updated documents.',
-        ctas: [
-          {
-            id: 'view-details-rejected',
-            label: 'View details',
-            variant: 'primary',
-            type: 'viewDetails',
-          },
-        ],
-      },
-      {
-        id: 'applied-issued',
-        destination: 'United Arab Emirates',
-        countryCode: 'ae',
-        visaType: 'Tourist e-Visa',
-        stayInfo: '30 days stay',
-        entryInfo: 'Single entry',
-        validity: '90 days within 180 days (rolling)',
-        applicants: [{ firstName: 'John', lastName: 'Doe' }],
-        journeyStage: 'applied',
-        status: 'visa_issued',
-        statusChipLabel: 'Visa issued',
-        progressLabelText: 'Application approved',
-        progressLabelPosition: 'end',
-        leftDateLabel: 'Applied on:',
-        leftDateValue: '25 Oct 2025',
-        highlightMessage: 'Your visa is ready to download and share.',
-        messageVariant: 'success',
-        ctas: [
-          {
-            id: 'view-details-issued',
-            label: 'View details',
-            variant: 'primary',
-            type: 'viewDetails',
-          },
-        ],
+        key: 'completed' as const,
+        label: t('completed'),
       },
     ],
+    [t],
+  );
+
+  const tabCardData = useMemo<Record<OrdersTabKey, OrdersCardData[]>>(
+    () => ({
+      all: [
+        {
+          id: 'uae-all',
+          destination: 'United Arab Emirates',
+          countryCode: 'ae',
+          visaType: 'Tourist e-Visa',
+          stayInfo: '30 days stay',
+          entryInfo: 'Single entry',
+          validity: '90 days within 180 days (rolling)',
+          applicants: [
+            {
+              id: 'a1',
+              name: 'John doe',
+              statusText: '1 document need attention',
+              statusVariant: 'action_required',
+            },
+            {
+              id: 'a2',
+              name: 'Raone',
+              statusText: 'Processing application',
+              statusVariant: 'processing',
+            },
+            {
+              id: 'a3',
+              name: 'Jeeone',
+              statusText: 'Visa approved',
+              statusVariant: 'approved',
+            },
+            {
+              id: 'a4',
+              name: 'Jeetwo',
+              statusText: 'Visa approved',
+              statusVariant: 'approved',
+            },
+          ],
+          footerActions: [{ id: 'view_order', label: t('view_order') }],
+        },
+        {
+          id: 'uae-all-2',
+          destination: 'India',
+          countryCode: 'in',
+          visaType: 'Tourist e-Visa',
+          stayInfo: '30 days stay',
+          entryInfo: 'Single entry',
+          validity: '90 days within 180 days (rolling)',
+          applicants: [
+            {
+              id: 'a1-2',
+              name: 'Aisha Khan',
+              statusText: 'Processing application',
+              statusVariant: 'processing',
+            },
+            {
+              id: 'a2-2',
+              name: 'Vikram Singh',
+              statusText: 'Visa approved',
+              statusVariant: 'approved',
+            },
+            {
+              id: 'a3-2',
+              name: 'Fatima Noor',
+              statusText: '1 document need attention',
+              statusVariant: 'action_required',
+            },
+          ],
+          footerActions: [{ id: 'view_order', label: t('view_order') }],
+        },
+      ],
+      action_required: [
+        {
+          id: 'uae-action',
+          destination: 'United Arab Emirates',
+          countryCode: 'ae',
+          visaType: 'Tourist e-Visa',
+          stayInfo: '30 days stay',
+          entryInfo: 'Single entry',
+          validity: '90 days within 180 days (rolling)',
+          applicants: [
+            {
+              id: 'ar1',
+              name: 'John doe',
+              statusText: '1 document need attention',
+              statusVariant: 'action_required',
+            },
+            {
+              id: 'ar2',
+              name: 'Raone',
+              statusText: '2 documents need attention',
+              statusVariant: 'action_required',
+            },
+            {
+              id: 'ar3',
+              name: 'Razo',
+              statusText: '3 documents need attention',
+              statusVariant: 'action_required',
+            },
+          ],
+          footerActions: [{ id: 'view_order', label: t('view_order') }],
+        },
+        {
+          id: 'uae-action-2',
+          destination: 'Saudi Arabia',
+          countryCode: 'sa',
+          visaType: 'Tourist e-Visa',
+          stayInfo: '30 days stay',
+          entryInfo: 'Single entry',
+          validity: '90 days within 180 days (rolling)',
+          applicants: [
+            {
+              id: 'ar1-2',
+              name: 'Omar Saleh',
+              statusText: '2 documents need attention',
+              statusVariant: 'action_required',
+            },
+            {
+              id: 'ar2-2',
+              name: 'Leena Ahmad',
+              statusText: '1 document need attention',
+              statusVariant: 'action_required',
+            },
+            {
+              id: 'ar3-2',
+              name: 'Hassan Ali',
+              statusText: '3 documents need attention',
+              statusVariant: 'action_required',
+            },
+          ],
+          footerActions: [{ id: 'view_order', label: t('view_order') }],
+        },
+      ],
+      in_progress: [
+        {
+          id: 'uae-progress',
+          destination: 'United Arab Emirates',
+          countryCode: 'ae',
+          visaType: 'Tourist e-Visa',
+          stayInfo: '30 days stay',
+          entryInfo: 'Single entry',
+          validity: '90 days within 180 days (rolling)',
+          applicants: [
+            {
+              id: 'ip1',
+              name: 'Raone',
+              statusText: 'Processing application',
+              statusVariant: 'processing',
+            },
+          ],
+          footerActions: [{ id: 'view_order', label: 'View order' }],
+        },
+        {
+          id: 'uae-progress-2',
+          destination: 'Thailand',
+          countryCode: 'th',
+          visaType: 'Tourist e-Visa',
+          stayInfo: '30 days stay',
+          entryInfo: 'Single entry',
+          validity: '90 days within 180 days (rolling)',
+          applicants: [
+            {
+              id: 'ip1-2',
+              name: 'Niran Chai',
+              statusText: 'Processing application',
+              statusVariant: 'processing',
+            },
+          ],
+          footerActions: [{ id: 'view_order', label: t('view_order') }],
+        },
+      ],
+      completed: [
+        {
+          id: 'uae-completed',
+          destination: 'United Arab Emirates',
+          countryCode: 'ae',
+          visaType: 'Tourist e-Visa',
+          stayInfo: '30 days stay',
+          entryInfo: 'Single entry',
+          validity: '90 days within 180 days (rolling)',
+          applicants: [
+            {
+              id: 'c1',
+              name: 'Jeeone',
+              statusText: 'Visa approved',
+              statusVariant: 'approved',
+            },
+            {
+              id: 'c2',
+              name: 'Pawone',
+              statusText: 'Visa approved',
+              statusVariant: 'approved',
+            },
+          ],
+          footerActions: [
+            { id: 'view_order', label: t('view_order') },
+            { id: 'download_all', label: t('download_all_visas') },
+          ],
+        },
+        {
+          id: 'uae-completed-2',
+          destination: 'Singapore',
+          countryCode: 'sg',
+          visaType: 'Tourist e-Visa',
+          stayInfo: '30 days stay',
+          entryInfo: 'Single entry',
+          validity: '90 days within 180 days (rolling)',
+          applicants: [
+            {
+              id: 'c1-2',
+              name: 'Mei Lin',
+              statusText: 'Visa approved',
+              statusVariant: 'approved',
+            },
+            {
+              id: 'c2-2',
+              name: 'Arjun Patel',
+              statusText: 'Visa approved',
+              statusVariant: 'approved',
+            },
+          ],
+          footerActions: [
+            { id: 'view_order', label: t('view_order') },
+            { id: 'download_all', label: t('download_all_visas') },
+          ],
+        },
+      ],
+    }),
     [],
   );
 
-  const draftApplications = useMemo(
-    () => mockApplications.filter(app => app.journeyStage === 'draft'),
-    [mockApplications],
-  );
-  const appliedApplications = useMemo(
-    () => mockApplications.filter(app => app.journeyStage === 'applied'),
-    [mockApplications],
-  );
+  const handleToastHide = useCallback(() => setToastVisible(false), []);
 
-  const filterBySearch = useCallback(
-    (items: ApplicationCardData[]) => {
-      if (!search.trim()) {
-        return items;
-      }
-      const query = search.trim().toLowerCase();
-      return items.filter(item => {
-        const applicantNames = item.applicants
-          .map(applicant => `${applicant.firstName} ${applicant.lastName}`)
-          .join(' ')
-          .toLowerCase();
-        return (
-          item.destination.toLowerCase().includes(query) ||
-          applicantNames.includes(query)
-        );
-      });
+  const showToast = useCallback(
+    (message: string, type: 'success' | 'error' | 'info' = 'info') => {
+      setToastMessage(message);
+      setToastType(type);
+      setToastVisible(true);
     },
-    [search],
+    [],
   );
 
-  const visibleApplications = useMemo(() => {
-    const pool =
-      selectedTab === 'applied' ? appliedApplications : draftApplications;
-    return filterBySearch(pool);
-  }, [selectedTab, appliedApplications, draftApplications, filterBySearch]);
+  const downloadFile = useCallback(() => {
+    const fileUrl =
+      'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+    const { config, fs } = ReactNativeBlobUtil;
+    const uniqueId = `${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
+    const fileName = `visa_${uniqueId}.pdf`;
 
-  const getApplicantLabel = (applicants: Applicant[]) => {
-    if (applicants.length === 1) {
-      const [applicant] = applicants;
-      return {
-        name: `${applicant.firstName} ${applicant.lastName}`,
-        more: null,
-      };
-    }
-    const [first, ...rest] = applicants;
-    return {
-      name: `${first.firstName} ${first.lastName}`,
-      more: `+ ${rest.length} more`,
-    };
-  };
+    config({
+      fileCache: true,
+      path: Platform.OS === 'ios' ? `${fs.dirs.DocumentDir}/${fileName}` : undefined,
+    })
+      .fetch('GET', fileUrl)
+      .then(async res => {
+        const tempPath = res.path().replace(/^file:\/\//, '');
+        if (
+          Platform.OS === 'android' &&
+          ReactNativeBlobUtil.MediaCollection?.copyToMediaStore
+        ) {
+          try {
+            await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
+              { name: fileName, parentFolder: '', mimeType: 'application/pdf' },
+              'Download',
+              tempPath,
+            );
+          } catch (e) {
+            console.warn('copyToMediaStore', e);
+          }
+        }
+        showToast(
+          Platform.OS === 'android'
+            ? 'Visas saved to Downloads.'
+            : 'Visas saved to your device.',
+          'info',
+        );
+      })
+      .catch(error => {
+        console.log(error);
+      });
+  }, [showToast]);
+
+  const filteredCards = useMemo(() => {
+    const items = tabCardData[selectedTab];
+    const raw = search.trim();
+    if (!raw) return items;
+
+    const query = raw.toLowerCase();
+    const normalize = (value: string) =>
+      value.toLowerCase().replace(/\s+/g, ' ').trim();
+
+    return items
+      .map(card => {
+        const destinationMatch = normalize(card.destination).includes(query);
+        const matchedApplicants = card.applicants.filter(applicant =>
+          normalize(applicant.name).includes(query),
+        );
+        if (destinationMatch) return card;
+        if (matchedApplicants.length === 0) return null;
+        return { ...card, applicants: matchedApplicants };
+      })
+      .filter(Boolean) as OrdersCardData[];
+  }, [search, selectedTab, tabCardData]);
+
+  const baseCardsForTab = useMemo(
+    () => tabCardData[selectedTab],
+    [selectedTab, tabCardData],
+  );
+
+  const isSearching = search.trim().length > 0;
+  const showNoApiDataEmptyState = !isSearching && baseCardsForTab.length === 0;
+  const showNoSearchResults = isSearching && filteredCards.length === 0;
+
+  const tabCounts = useMemo(
+    () => ({
+      all: tabCardData.all.length,
+      action_required: tabCardData.action_required.length,
+      in_progress: tabCardData.in_progress.length,
+      completed: tabCardData.completed.length,
+    }),
+    [tabCardData],
+  );
+
+  const onPressOrder = useCallback(
+    (_id: string) => navigation.navigate('ApplicationProgress', { applicationId: _id }),
+    [],
+  );
 
   const handleHistoryNavigation = () => {
     // @ts-ignore - navigation type handled by stack
     navigation.navigate('History');
-  };
-
-  const navigateToProgressScreen = (application: ApplicationCardData) => {
-    navigation.navigate('ApplicationProgress', {
-      applicationId: application.id,
-    });
-  };
-
-  const handleCtaPress = (cta: CTAConfig, application: ApplicationCardData) => {
-    if (cta.type === 'viewDetails' || cta.type === 'proceed') {
-      navigateToProgressScreen(application);
-      return;
-    }
-    let message = '';
-    switch (cta.type) {
-      case 'resume':
-        message = 'Loading your saved application...';
-        break;
-      case 'pay':
-        message = 'Redirecting you to the payment gateway.';
-        break;
-      case 'downloadVisa':
-        message = 'Preparing your visa PDF.';
-        break;
-      case 'sendMail':
-        message = 'We will email the visa shortly.';
-        break;
-      case 'applyAgain':
-        message = 'Starting a fresh application with pre-filled data.';
-        break;
-      case 'contactSupport':
-        message = 'Connecting you to our support team.';
-        break;
-      case 'downloadReceipt':
-        message = 'Preparing your payment receipt.';
-        break;
-      default:
-        message = `Action triggered for ${application.destination}.`;
-    }
-    setToastMessage(message);
-    setToastVisible(true);
-  };
-
-  const handleDeleteDraft = (application: ApplicationCardData) => {
-    setToastMessage(`${application.destination} draft removed.`);
-    setToastVisible(true);
-  };
-
-  const issuedCount = appliedApplications.filter(app => app.status === 'visa_issued').length;
-
-  if (loading) {
-    return <MyApplicationSkeleton />;
   }
+  
+  const handleStartExploring = () => {
+    // @ts-ignore - navigation type handled by stack
+    navigation.navigate('Dashboard');
+  };
 
   return (
-    <View style={styles.container}>
-      {/* Top Shadow */}
+    <SafeAreaView style={styles.container}>
       <LinearGradient
         colors={['#E9F2F6', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
         style={styles.topShadow}
       />
 
-      {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity
-          testID="back-button"
-          onPress={() => navigation.goBack()}
-        >
+        <TouchableOpacity onPress={() => navigation.goBack()}>
           <Image
-            testID="language-back-icon"
             source={Images.arrowLeftIcon}
             style={[
               styles.icon,
@@ -382,21 +424,19 @@ const MyApplication = () => {
         </TouchableOpacity>
 
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>{t('my_applications')}</Text>
+          <Text style={styles.headerTitle}>
+            {t('my_orders')}
+          </Text>
         </View>
 
         <TouchableOpacity
           accessibilityRole="button"
           onPress={handleHistoryNavigation}
         >
-          <Image
-            source={Images.historyIcon}
-            style={styles.historyIcon}
-          />
+          <Image source={Images.historyIcon} style={styles.historyIcon} />
         </TouchableOpacity>
       </View>
 
-      {/* Search Bar */}
       <View style={styles.searchContainer}>
         <TextInput
           style={styles.searchInput}
@@ -405,64 +445,56 @@ const MyApplication = () => {
           value={search}
           onChangeText={setSearch}
         />
-        <Image
-          source={Images.searchIcon}
-          style={styles.searchIcon}
-        />
+        <Image source={Images.searchIcon} style={styles.searchIcon} />
       </View>
 
-      {/* Tabs */}
-      <View style={styles.tabRow}>
-        {(['applied', 'draft'] as JourneyStage[]).map(tab => (
-          <TouchableOpacity
-            key={tab}
-            activeOpacity={0.85}
-            style={styles.tabButton}
-            onPress={() => setSelectedTab(tab)}
-          >
-            <Text
-              style={[
-                styles.tabButtonText,
-                selectedTab === tab && styles.tabButtonTextActive,
-              ]}
-            >
-              {tab === 'applied'
-                ? `Applied (${issuedCount})`
-                : `Draft (${draftApplications.length})`}
-            </Text>
-            <View
-              style={[
-                styles.tabIndicator,
-                selectedTab === tab && styles.tabIndicatorActive,
-              ]}
-            />
-          </TouchableOpacity>
-        ))}
-      </View>
+      <OrdersTabBar
+        tabs={tabs}
+        tabCounts={tabCounts}
+        selectedTab={selectedTab}
+        onSelectTab={setSelectedTab}
+      />
 
       <ScrollView
+        style={styles.scrollView}
+        nestedScrollEnabled
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollArea}
+        contentContainerStyle={[
+          styles.scrollArea,
+          styles.scrollAreaGrow,
+          showNoApiDataEmptyState && styles.scrollAreaEmptyCentered,
+        ]}
       >
-        {visibleApplications.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyStateTitle}>No applications found</Text>
-            <Text style={styles.emptyStateText}>
-              Try a different country or applicant name.
+        {showNoApiDataEmptyState ? (
+          <OrdersEmptyState
+            containerStyle={styles.emptyStateNoTopPadding}
+            title={t('no_orders_found')}
+            subtitle={t('no_orders_found_subtitle')}
+            ctaLabel={t('start_exploring')}
+            onPressCta={handleStartExploring}
+          />
+        ) : showNoSearchResults ? (
+          <View style={styles.noResultsContainer}>
+            <Text style={styles.noResultsTitle}>
+              {t('no_results_found')}
+            </Text>
+            <Text style={styles.noResultsSubtitle}>
+              {t('try_different_search')}
             </Text>
           </View>
         ) : (
-          visibleApplications.map(application => (
-            <ApplicationCard
-              key={application.id}
-              application={application}
-              onCtaPress={handleCtaPress}
-              onDelete={
-                application.journeyStage === 'draft'
-                  ? handleDeleteDraft
-                  : undefined
-              }
-              getApplicantLabel={getApplicantLabel}
+          filteredCards.map(card => (
+            <OrdersCard
+              key={card.id}
+              card={card}
+              onPressApplicant={onPressOrder}
+              onPressFooterAction={actionId => {
+                if (actionId === 'download_all') {
+                  downloadFile();
+                  return;
+                }
+                onPressOrder(card.id);
+              }}
             />
           ))
         )}
@@ -470,21 +502,29 @@ const MyApplication = () => {
 
       <CommonToast
         visible={toastVisible}
+        type={toastType}
         message={toastMessage}
         onHide={handleToastHide}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 
 export default MyApplication;
 
-// ===================== styles ===========================
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#FFFFFF',
     paddingBottom: ScaleFont(10),
+  },
+  topShadow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: ScaleFont(120),
+    zIndex: 1,
   },
   header: {
     flexDirection: 'row',
@@ -493,7 +533,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     zIndex: 2,
     paddingHorizontal: ScaleFont(28),
-    paddingTop: Platform.OS === 'ios' ? ScaleFont(25) : ScaleFont(35),
+    paddingTop: getHeaderPaddingTop(),
   },
   headerTitleContainer: {
     flex: 1,
@@ -505,17 +545,14 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     color: '#00366B',
   },
-  topShadow: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: ScaleFont(120),
-    zIndex: 1,
-  },
   icon: {
     width: ScaleFont(24),
     height: ScaleFont(24),
+    resizeMode: 'contain',
+  },
+  historyIcon: {
+    width: ScaleFont(22),
+    height: ScaleFont(22),
     resizeMode: 'contain',
   },
   searchContainer: {
@@ -541,73 +578,78 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     color: '#00366B',
     fontFamily: Fonts.PoppinsRegular,
+    textAlign: 'left',
   },
   tabRow: {
     flexDirection: 'row',
     marginBottom: ScaleFont(25),
     borderBottomWidth: 1,
-    borderColor: '#E1E6EE',
+    borderColor: '#EAECF0',
     paddingHorizontal: ScaleFont(28),
     justifyContent: 'flex-start',
-    gap: ScaleFont(25),
-    // Ensure children can absolutely position relative to this row
+    gap: ScaleFont(20),
     position: 'relative',
   },
   tabButton: {
     paddingVertical: ScaleFont(5),
     alignItems: 'center',
-    // Required for absolute child to position relative to this button
     position: 'relative',
   },
-  tabButtonText: {
+  tabText: {
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
-    fontSize: ScaleFont(14),
+    color: '#667085',
+    fontSize: ScaleFont(13),
   },
-  tabButtonTextActive: {
+  tabTextActive: {
     color: '#0087FA',
-    fontFamily: Fonts.PoppinsRegular,
   },
   tabIndicator: {
     height: ScaleFont(2),
     backgroundColor: 'transparent',
-    // No marginTop — we'll position absolutely
     position: 'absolute',
-    bottom: -StyleSheet.hairlineWidth, // Sit ON the border (border is drawn inside the container)
+    bottom: -StyleSheet.hairlineWidth,
     left: 0,
     right: 0,
+    borderRadius: ScaleFont(40),
   },
   tabIndicatorActive: {
     backgroundColor: '#0087FA',
   },
   scrollArea: {
-    paddingBottom: ScaleFont(10),
+    paddingBottom: ScaleFont(20),
   },
-  historyButton: {
-    width: ScaleFont(40),
-    height: ScaleFont(40),
-    alignItems: 'center',
+  scrollView: {
+    flex: 1,
+  },
+  scrollAreaGrow: {
+    flexGrow: 1,
+  },
+  scrollAreaEmptyCentered: {
     justifyContent: 'center',
+    alignItems: 'center',
+    paddingBottom: 0,
   },
-  historyIcon: {
-    width: ScaleFont(22),
-    height: ScaleFont(22),
-    resizeMode: 'contain',
+  emptyStateNoTopPadding: {
+    paddingTop: 0,
   },
-  emptyState: {
+  // Empty state is now a separate component (Figma)
+  noResultsContainer: {
     paddingVertical: ScaleFont(60),
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: ScaleFont(28),
   },
-  emptyStateTitle: {
+  noResultsTitle: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(14),
     color: '#00366B',
     marginBottom: ScaleFont(8),
+    textAlign: 'center',
   },
-  emptyStateText: {
+  noResultsSubtitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
     color: '#7B8794',
+    textAlign: 'center',
   },
 });

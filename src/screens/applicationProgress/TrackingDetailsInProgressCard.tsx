@@ -2,13 +2,14 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { InfoBannerBlue } from './InfoBannerBlue';
 import { styles } from './styles';
+import { t } from 'i18next';
 
 export function TrackingDetailsInProgressCard({
   title = 'Tracking details',
   actionLabel = 'Track visa',
   onPressAction,
-  infoTitle = 'Your application is being processed.',
-  infoSubtitle = "We'll notify you of any updates.",
+  infoTitle = '',
+  infoSubtitle = t('we_ll_notify_you_of_any_updates'),
 }: {
   title?: string;
   actionLabel?: string;

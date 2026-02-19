@@ -76,10 +76,10 @@ export type ApplicantItem = {
 
 /** Mock applicants for tabs – replace with backend data (e.g. from useQuery). */
 const mockApplicants: ApplicantItem[] = [
-  { id: 'user-1', name: 'John Smith', applicationStatus: 'in progress' },
-  { id: 'user-2', name: 'Jane Doe', applicationStatus: 'completed' },
-  { id: 'user-3', name: 'Alex Johnson', applicationStatus: 'action required' },
-  { id: 'user-4', name: 'Raone', applicationStatus: 'rejected' },
+  { id: 'user-1', name: 'John Smith', applicationStatus: TabStatus.IN_PROGRESS },
+  { id: 'user-2', name: 'Jane Doe', applicationStatus: TabStatus.COMPLETED },
+  { id: 'user-3', name: 'Alex Johnson', applicationStatus: TabStatus.ACTION_REQUIRED },
+  { id: 'user-4', name: 'Raone', applicationStatus: TabStatus.REJECTED },
 ];
 
 function getApplicantTabLabel(applicant: ApplicantItem): string {
@@ -117,7 +117,7 @@ export default function ApplicationProgressScreen() {
       validityLabel: 'Validity: 60 days',
       statusBanner: {
         variant: 'processing',
-        title: t('your_application_is_being_processed'),
+        title: '',
         subtitle: t('we_ll_notify_you_of_any_updates'),
       },
       trackingDetails: [
@@ -490,7 +490,7 @@ export default function ApplicationProgressScreen() {
                   title={t('tracking_details')}
                   actionLabel={t('track_visa')}
                   onPressAction={() => setTrackingSheetOpen(true)}
-                  infoTitle={t('your_application_is_being_processed')}
+                  infoTitle={''}
                   infoSubtitle={t('we_ll_notify_you_of_any_updates')}
                 />
               </>

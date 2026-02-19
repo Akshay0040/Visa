@@ -118,7 +118,7 @@ export const styles = StyleSheet.create({
     color: '#003669',
   },
   quickActionCardDisabled: {
-    backgroundColor: '#F5F5F5',
+    backgroundColor: '#F6F6F6',
     borderColor: '#E8E8E8',
   },
   quickActionInsuranceDisabledHeader: {
@@ -140,19 +140,19 @@ export const styles = StyleSheet.create({
   },
   quickActionUnavailableBadge: {
     backgroundColor: '#E8E8E8',
-    borderRadius: ScaleFont(6),
+    borderRadius: ScaleFont(10),
     paddingHorizontal: ScaleFont(8),
     paddingVertical: ScaleFont(4),
   },
   quickActionUnavailableBadgeText: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(10),
-    color: '#54595E',
+    color: '#000',
   },
   quickActionLabelDisabled: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#707478',
+    color: '#B3B3B3',
   },
 
   tabsSection: { marginTop: ScaleFont(18) },
@@ -305,7 +305,7 @@ export const styles = StyleSheet.create({
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderColor: '#0000001c',
+    borderColor: '#BDBFC1',
   },
   rejectedBannerActionIcon: {
     width: ScaleFont(12),
@@ -446,7 +446,7 @@ export const styles = StyleSheet.create({
     color: '#707478',
   },
   trackingVisaKvValue: {
-    fontFamily: Fonts.PoppinsMedium,
+    fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
     color: '#00366B',
     textAlign: 'right',
@@ -727,7 +727,7 @@ export const styles = StyleSheet.create({
     resizeMode: 'contain',
     marginTop: ScaleFont(2),
   },
-  blueInfoTextWrap: { flex: 1, gap: ScaleFont(4) },
+  blueInfoTextWrap: { flex: 1 },
   blueInfoTitle: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),

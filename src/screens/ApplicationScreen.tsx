@@ -53,7 +53,7 @@ import { Images } from '../assets/images';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'ApplicationScreen'>;
 
-const ApplicationScreen: React.FC = () => {
+const ApplicationScreen = ({route}: any) => {
   const { t } = useTranslation();
   const [applicationConfig, setApplicationConfig] =
     useState<ApplicationConfig | null>(null);
@@ -612,6 +612,16 @@ const ApplicationScreen: React.FC = () => {
         }
       }
 
+      // ✅ Draft resume: if draftId passed, always jump to review (last) step
+      if (route?.params?.draftId) {
+        const reviewStep =
+          config.steps.find(s => s.id === 4) || config.steps[config.steps.length - 1];
+        if (reviewStep) {
+          forcedStep = reviewStep;
+          reviewStep.currentScreenIndex = 0;
+        }
+      }
+
       // ✅ Pick the first available step based on stepNumber
       let currentStep =
         forcedStep ||
@@ -986,6 +996,26 @@ const ApplicationScreen: React.FC = () => {
         navigation.goBack();
       } else {
         navigation.navigate('DashBoard');
+      }
+      return;
+    }
+
+    // ✅ If opened from Drafts (draftId present), back should exit to Drafts screen
+    if (route?.params?.draftId) {
+      try {
+        const state = navigation.getState();
+        const previousRoute =
+          state && state.index > 0 ? state.routes[state.index - 1] : undefined;
+
+        if (previousRoute?.name === 'Drafts' && navigation.canGoBack()) {
+          navigation.goBack();
+        } else {
+          // @ts-ignore - navigation type handled by stack
+          navigation.navigate('Drafts');
+        }
+      } catch {
+        // @ts-ignore - navigation type handled by stack
+        navigation.navigate('Drafts');
       }
       return;
     }
@@ -2814,7 +2844,7 @@ const ApplicationScreen: React.FC = () => {
 
   const insets = useSafeAreaInsets();
 
-  const [headerHeight, setHeaderHeight] = useState(null);
+  const [headerHeight, setHeaderHeight] = useState<number | null>(null);
 
   const animatedHeaderHeight =
     headerHeight !== null

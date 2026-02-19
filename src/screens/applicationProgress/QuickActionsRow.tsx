@@ -29,7 +29,7 @@ export function QuickActionsRow({
         <View style={[styles.quickActionCard, styles.quickActionCardDisabled]}>
           <View style={styles.quickActionInsuranceDisabledHeader}>
             <View style={[styles.quickActionIconWrap, styles.quickActionIconWrapDisabled]}>
-              <Image source={Images.insuredIcon} style={styles.quickActionIconDisabled} />
+              <Image source={Images.insuredDisabledIcon} style={styles.quickActionIconDisabled} />
             </View>
             <View style={styles.quickActionUnavailableBadge}>
               <Text style={styles.quickActionUnavailableBadgeText}>{t('unavailable')}</Text>

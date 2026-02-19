@@ -14,6 +14,7 @@ export interface MenuItem {
   id: string;
   title: string;
   subtitle?: string;
+  count?: number; // Optional count for translations (e.g., drafts)
   icon: string; // Icon name or identifier
   route?: string;
   isUniversal?: boolean; // Available in both states
@@ -80,6 +81,15 @@ export const mockAuthenticatedAccountData: AccountData = {
       isUniversal: true,
     },
     {
+      id: 'my-drafts',
+      title: 'menu_my_drafts',
+      subtitle: 'menu_my_drafts_subtitle',
+      count: 2,
+      icon: 'orders',
+      route: 'Drafts',
+      isAuthenticatedOnly: true,
+    },
+    {
       id: 'my-applications',
       title: 'menu_my_applications',
       subtitle: 'menu_track_application',
@@ -137,7 +147,7 @@ export const IS_AUTHENTICATED = false; // 👈 Change this to toggle between gue
 
 export const getAccountData = async (isAuthenticated?: boolean): Promise<AccountData> => {
   // Simulate API delay
-  await new Promise(resolve => setTimeout(resolve, 100));
+  await new Promise<void>(resolve => setTimeout(resolve, 100));
   
   // Use the constant if no parameter is provided, otherwise use the parameter
   const authState = isAuthenticated !== undefined ? isAuthenticated : IS_AUTHENTICATED;
