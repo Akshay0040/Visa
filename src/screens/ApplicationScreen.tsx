@@ -27,6 +27,7 @@ import CommonToast from '../common/CommonToast';
 import DocumentsUploadStep from '../components/application/steps/AddDocumentsStep';
 import AddPersonalDetailsStep from '../components/application/steps/AddPersonalDetailsStep';
 import ApplicationReviewStep from '../components/application/steps/ApplicationReviewStep';
+import InsuranceStep from '../components/application/steps/InsuranceStep';
 import FareBreakupModal from '../components/application/applicationComponents/FareBreakupModal';
 import ApplicationDetailsReviewModal from '../components/application/applicationComponents/ApplicationDetailsReviewModal';
 import DeleteTravelerModal from '../components/application/applicationComponents/DeleteTravelerModal';
@@ -123,6 +124,14 @@ const ApplicationScreen = ({route}: any) => {
   const scrollY = useRef(new Animated.Value(0)).current;
   const lastScrollY = useRef(0);
   const headerTranslateY = useRef(new Animated.Value(0)).current;
+
+  const getApplicationReviewTarget = useCallback((step: ApplicationStep) => {
+    const index = step.screens.findIndex(s => s.id === 'application-review');
+    return {
+      screen: index >= 0 ? step.screens[index] : step.screens[0],
+      index: index >= 0 ? index : 0,
+    };
+  }, []);
 
   const handleShowToast = useCallback((
     message: string,
@@ -412,7 +421,7 @@ const ApplicationScreen = ({route}: any) => {
       // ✅ Combine both checks: if goingToLogin flag exists OR navigation state shows login, we're coming from login
       const isReturningFromLogin = goingToLoginFlag || isComingFromLogin;
 
-      // ✅ Check if user previously reached review screen
+      // Check if user previously reached review screen
       let reachedReviewScreen = false;
       try {
         reachedReviewScreen = (await AsyncStorage.getItem('reachedReviewScreen')) === 'true';
@@ -422,7 +431,7 @@ const ApplicationScreen = ({route}: any) => {
 
       const config = await ApplicationService.getApplicationConfig(t);
       let forcedStep: ApplicationStep | null = null;
-      // ✅ Get country name from navigation state (previous route - CountryScreen)
+      // Get country name from navigation state (previous route - CountryScreen)
 
 
       try {
@@ -442,7 +451,7 @@ const ApplicationScreen = ({route}: any) => {
             }
           }
 
-          // ✅ Fallback: Get country name from AsyncStorage if not found in navigation state
+          // Fallback: Get country name from AsyncStorage if not found in navigation state
           if (config.countryName === 'France') {
             const storedCountryName = await AsyncStorage.getItem('selectedCountryName');
             if (storedCountryName) {
@@ -456,38 +465,40 @@ const ApplicationScreen = ({route}: any) => {
 
 
 
-      // ✅ Always sort by stepNumber before using
+      // Always sort by stepNumber before using
       config.steps = [...config.steps].sort(
         (a, b) => a.stepNumber - b.stepNumber,
       );
 
-      // ✅ If we just committed an added traveler, jump straight to review once and consume the flag
+      // If we just committed an added traveler, jump straight to review once and consume the flag
       try {
         const addingJustCommitted = (await AsyncStorage.getItem('addingJustCommitted')) === 'true';
         if (addingJustCommitted) {
           await AsyncStorage.removeItem('addingJustCommitted');
-          const reviewStep = config.steps.find(s => s.id === 4);
+          const reviewStep = config.steps.find(s => s.id === 5);
           if (reviewStep) {
+            const target = getApplicationReviewTarget(reviewStep);
             setApplicationConfig(config);
             setCurrentStepData(reviewStep);
-            setCurrentScreen(reviewStep.screens[0]);
+            reviewStep.currentScreenIndex = target.index;
+            setCurrentScreen(target.screen);
             setCurrentProgress(100);
             setScreenFormData({});
             setFormData({});
             setFormErrors({});
             setIsLoading(false);
-            return; // ✅ prevent step-1 auto-initialization loop
+            return; // prevent step-1 auto-initialization loop
           }
         }
       } catch { }
 
-      // ✅ Logic for handling return from login:
+      // Logic for handling return from login:
       // 1. If returning from login after passport-review → return to passport-review screen (don't mark step 1 as completed)
       // 2. If user reached review screen and NOT returning from login → clear step1Completed (start fresh from step 1)
       // 3. If NOT returning from login → clear step1Completed (start fresh from step 1)
       // 4. If editing/adding mode → preserve step1Completed if it exists
 
-      // ✅ Check which screen we were on when navigating to login
+      // Check which screen we were on when navigating to login
       let loginFromScreen = null;
       try {
         loginFromScreen = await AsyncStorage.getItem('loginFromScreen');
@@ -497,14 +508,14 @@ const ApplicationScreen = ({route}: any) => {
 
       if (flowMode === 'normal') {
         if (isReturningFromLogin) {
-          // ✅ Clear the goingToLogin flag since we've detected the return
+          // Clear the goingToLogin flag since we've detected the return
           try {
             await AsyncStorage.removeItem('goingToLogin');
           } catch (error) {
             // Ignore errors
           }
 
-          // ✅ Determine if login was successfully completed when coming back from passport-review
+          // Determine if login was successfully completed when coming back from passport-review
           let loggedInAfterPassportReview = false;
           if (loginFromScreen === 'passport-review') {
             try {
@@ -514,7 +525,7 @@ const ApplicationScreen = ({route}: any) => {
             }
           }
 
-          // ✅ If we were on passport-review, decide whether to advance to next step based on login status
+          // If we were on passport-review, decide whether to advance to next step based on login status
           if (loginFromScreen === 'passport-review') {
             try {
               await AsyncStorage.removeItem('loginFromScreen');
@@ -544,7 +555,7 @@ const ApplicationScreen = ({route}: any) => {
               }
             }
           }
-          // ✅ Fallback: if step1Completed exists, continue from step 2
+          // Fallback: if step1Completed exists, continue from step 2
           else if (step1CompletedExists) {
             try {
               await AsyncStorage.removeItem('loginFromScreen');
@@ -559,7 +570,7 @@ const ApplicationScreen = ({route}: any) => {
             }
           }
         } else {
-          // ✅ NOT returning from login: clear step1Completed to start fresh from step 1
+          // NOT returning from login: clear step1Completed to start fresh from step 1
           // This handles:
           // - New application start
           // - Returning after reaching review screen
@@ -576,7 +587,7 @@ const ApplicationScreen = ({route}: any) => {
           } catch (error) {
             // Ignore errors
           }
-          // ✅ Ensure step 1 is not marked as completed
+          // Ensure step 1 is not marked as completed
           const step1 = config.steps.find(s => s.id === 1);
           if (step1) {
             step1.isCompleted = false;
@@ -612,23 +623,24 @@ const ApplicationScreen = ({route}: any) => {
         }
       }
 
-      // ✅ Draft resume: if draftId passed, always jump to review (last) step
+      // Draft resume: if draftId passed, always jump to review (last) step
       if (route?.params?.draftId) {
         const reviewStep =
-          config.steps.find(s => s.id === 4) || config.steps[config.steps.length - 1];
+          config.steps.find(s => s.id === 5) || config.steps[config.steps.length - 1];
         if (reviewStep) {
           forcedStep = reviewStep;
-          reviewStep.currentScreenIndex = 0;
+          const target = getApplicationReviewTarget(reviewStep);
+          reviewStep.currentScreenIndex = target.index;
         }
       }
 
-      // ✅ Pick the first available step based on stepNumber
+      // Pick the first available step based on stepNumber
       let currentStep =
         forcedStep ||
         config.steps.find(step => step.isAvailable && !step.isCompleted) ||
         config.steps[0];
 
-      // ✅ Special handling: Only stick to step 1 when returning from login without completing verification
+      // Special handling: Only stick to step 1 when returning from login without completing verification
       if (
         isReturningFromLogin &&
         loginFromScreen === 'passport-review' &&
@@ -641,16 +653,16 @@ const ApplicationScreen = ({route}: any) => {
       setApplicationConfig(config);
       setCurrentStepData(currentStep);
 
-      // ✅ Seed travelers from mock for first load
+      // Seed travelers from mock for first load
       const reviewScreen = config.steps
-        .find(s => s.id === 4)?.screens
+        .find(s => s.id === 5)?.screens
         .find(sc => sc.id === 'application-review');
 
       await seedFromMockIfEmpty(reviewScreen?.travelers ?? []);
       const allTravelers = await getTravelers();
-      // ✅ Filter out Ayisha traveler - only keep Harsh Chaudhari and others
+      // Filter out Ayisha traveler - only keep Harsh Chaudhari and others
       const filteredTravelers = allTravelers.filter(t => t.name !== 'Ayisha');
-      // ✅ If Ayisha was found and filtered out, save the updated list
+      // If Ayisha was found and filtered out, save the updated list
       if (filteredTravelers.length !== allTravelers.length) {
         await setTravelers(filteredTravelers);
       }
@@ -658,11 +670,11 @@ const ApplicationScreen = ({route}: any) => {
 
 
       if (currentStep) {
-        // ✅ Special handling: If returning from login after passport-review, go to passport-review screen
+        // Special handling: If returning from login after passport-review, go to passport-review screen
         // BUT: Only if user actually completed login. If they clicked back without completing, stay on passport-review
         let screen = ApplicationService.getCurrentScreen(currentStep);
 
-        // ✅ Special handling: If in editing mode and on step 1, start from passport-upload screen
+        // Special handling: If in editing mode and on step 1, start from passport-upload screen
         if (flowMode === 'editing' && currentStep.id === 1) {
           const step1 = config.steps.find(s => s.id === 1);
           if (step1) {
@@ -755,7 +767,7 @@ const ApplicationScreen = ({route}: any) => {
           else if (screen.id === 'personal-details' && currentDraft.personal) {
             const personal = currentDraft.personal;
 
-            // ✅ Map draft fields to screen field IDs
+            // Map draft fields to screen field IDs
             // Screen field 'email' → draft.personal.email
             if (personal.email) {
               initialData['email'] = personal.email;
@@ -777,7 +789,7 @@ const ApplicationScreen = ({route}: any) => {
               }
             }
 
-            // ✅ Also check for any other fields that might be stored with screen field IDs
+            // Also check for any other fields that might be stored with screen field IDs
             Object.keys(personal).forEach(key => {
               // Skip fields we've already handled
               if (key === 'email' || key === 'emiratesIdUri') return;
@@ -798,7 +810,7 @@ const ApplicationScreen = ({route}: any) => {
             if (currentDraft?.documents) {
               const documents = currentDraft.documents;
 
-              // ✅ FIRST: Check if documents are stored with screen field IDs directly (new format)
+              // FIRST: Check if documents are stored with screen field IDs directly (new format)
               const fieldIds = screen.fields?.filter(f => f.fieldType === 'file').map(f => f.id) || [];
 
               fieldIds.forEach(fieldId => {
@@ -821,7 +833,7 @@ const ApplicationScreen = ({route}: any) => {
                 }
               });
 
-              // ✅ SECOND: Fallback to old format (URI properties)
+              // SECOND: Fallback to old format (URI properties)
               if (!initialData['passport-photo'] && documents.passportPhotoUri) {
                 const uriValue = documents.passportPhotoUri;
                 if (typeof uriValue === 'string' && uriValue.trim() !== '') {
@@ -848,7 +860,7 @@ const ApplicationScreen = ({route}: any) => {
                 }
               }
 
-              // ✅ THIRD: Check ALL keys in documents object
+              // THIRD: Check ALL keys in documents object
               Object.keys(documents).forEach(key => {
                 if (initialData[key] || key === 'passportPhotoUri' || key === 'bankStatementUri') return;
 
@@ -873,7 +885,7 @@ const ApplicationScreen = ({route}: any) => {
             const passport = currentDraft.passport;
             const passportFileFieldId = screen.fields?.find(f => f.fieldType === 'file')?.id || 'passport-file';
 
-            // ✅ Check both field ID (new format) and passportFileUri (old format)
+            // Check both field ID (new format) and passportFileUri (old format)
             const fileValue = (passport as any)[passportFileFieldId] || passport.passportFileUri;
 
             if (fileValue) {
@@ -909,21 +921,21 @@ const ApplicationScreen = ({route}: any) => {
     } finally {
       setIsLoading(false);
     }
-  }, [handleShowToast, flowMode, navigation]);
+  }, [handleShowToast, flowMode, navigation, getApplicationReviewTarget]);
 
   // Load on mount
   useEffect(() => {
     loadApplicationConfig();
   }, [loadApplicationConfig]);
 
-  // ✅ Reload when screen comes into focus (e.g., returning from verification)
+  // Reload when screen comes into focus (e.g., returning from verification)
   useFocusEffect(
     useCallback(() => {
       loadApplicationConfig();
     }, [loadApplicationConfig])
   );
 
-  // ✅ Show terms modal only on step 1, first screen (passport-upload)
+  // Show terms modal only on step 1, first screen (passport-upload)
   useEffect(() => {
     if (currentStepData && currentScreen) {
       // Only show modal on step 1, first screen (passport-upload)
@@ -938,7 +950,7 @@ const ApplicationScreen = ({route}: any) => {
     }
   }, [currentStepData, currentScreen]);
 
-  // ✅ Set flag when user reaches review screen (application-review)
+  // Set flag when user reaches review screen (application-review)
   useEffect(() => {
     (async () => {
       if (currentScreen && currentScreen.id === 'application-review' && flowMode === 'normal') {
@@ -1000,7 +1012,7 @@ const ApplicationScreen = ({route}: any) => {
       return;
     }
 
-    // ✅ If opened from Drafts (draftId present), back should exit to Drafts screen
+    // If opened from Drafts (draftId present), back should exit to Drafts screen
     if (route?.params?.draftId) {
       try {
         const state = navigation.getState();
@@ -1020,7 +1032,7 @@ const ApplicationScreen = ({route}: any) => {
       return;
     }
 
-    // ✅ Check if we're coming back from VerificationScreen (user clicked back without completing login)
+    // Check if we're coming back from VerificationScreen (user clicked back without completing login)
     // If so, clear the login flags and ensure we stay on the correct screen (passport-review)
     const state = navigation.getState();
     if (state && state.index > 0) {
@@ -1083,7 +1095,7 @@ const ApplicationScreen = ({route}: any) => {
           }
         }
       }
-    }
+    } 
 
     const currentScreens = currentStepData.screens || [];
     const currentScreenIndex = currentScreens.findIndex(
@@ -1099,10 +1111,10 @@ const ApplicationScreen = ({route}: any) => {
       return;
     }
 
-    // ✅ Check if there's a previous screen within the current step
+    // Check if there's a previous screen within the current step
 
     if (currentScreenIndex > 0) {
-      // ✅ Go to previous screen within the same step
+      // Go to previous screen within the same step
       const previousScreen = currentScreens[currentScreenIndex - 1];
       const draftData = await getDraft();
       const initialData = await buildInitialFormDataForScreen(
@@ -1136,7 +1148,7 @@ const ApplicationScreen = ({route}: any) => {
       return;
     }
 
-    // ✅ If no previous screen in step, try to navigate to previous step
+    // If no previous screen in step, try to navigate to previous step
     const sortedSteps = [...applicationConfig.steps].sort(
       (a, b) => a.stepNumber - b.stepNumber,
     );
@@ -1182,7 +1194,7 @@ const ApplicationScreen = ({route}: any) => {
       }
     }
 
-    // ✅ If no previous step or screen, check navigation stack
+    // If no previous step or screen, check navigation stack
     // const state = navigation.getState();
     if (state) {
       const routes = state.routes;
@@ -1219,11 +1231,11 @@ const ApplicationScreen = ({route}: any) => {
   const handleFieldChange = (fieldId: string, value: any) => {
     let nextData: Record<string, any> = {};
     setFormData(prevData => {
-      // ✅ Get the field definition to understand its type
+      // Get the field definition to understand its type
       const field = currentScreen?.fields?.find(f => f.id === fieldId);
       const updated = { ...prevData };
 
-      // ✅ Handle file fields separately
+      // Handle file fields separately
       if (field && field.fieldType === 'file') {
         // For file fields: if value is null/undefined, delete the field
         // Otherwise, store the file object
@@ -1236,7 +1248,7 @@ const ApplicationScreen = ({route}: any) => {
         return updated;
       }
 
-      // ✅ For non-file fields: convert to string and handle empty values
+      // For non-file fields: convert to string and handle empty values
       let fieldValue: string;
       if (value === null || value === undefined) {
         fieldValue = '';
@@ -1244,7 +1256,7 @@ const ApplicationScreen = ({route}: any) => {
         fieldValue = String(value).trim();
       }
 
-      // ✅ If field is cleared (empty string), delete it from formData for cleaner state
+      // If field is cleared (empty string), delete it from formData for cleaner state
       // Progress calculation will treat missing fields as incomplete
       if (fieldValue === '') {
         delete updated[fieldId];
@@ -1265,7 +1277,7 @@ const ApplicationScreen = ({route}: any) => {
       }));
     }
 
-    // ✅ Trigger saving/saved status
+    // Trigger saving/saved status
     triggerSaveStatus();
   };
 
@@ -1279,7 +1291,7 @@ const ApplicationScreen = ({route}: any) => {
     }
   };
 
-  // ✅ Helper function to trigger saving/saved status for any field change
+  // Helper function to trigger saving/saved status for any field change
   const triggerSaveStatus = async () => {
     try {
       setIsSaving(true);
@@ -1372,10 +1384,12 @@ const ApplicationScreen = ({route}: any) => {
       }
     }
 
-    const reviewStep = applicationConfig.steps.find(s => s.id === 4);
+    const reviewStep = applicationConfig.steps.find(s => s.id === 5);
     if (reviewStep) {
+      const target = getApplicationReviewTarget(reviewStep);
       setCurrentStepData(reviewStep);
-      setCurrentScreen(reviewStep.screens[0]);
+      reviewStep.currentScreenIndex = target.index;
+      setCurrentScreen(target.screen);
       setCurrentProgress(100);
     }
 
@@ -1526,10 +1540,12 @@ const ApplicationScreen = ({route}: any) => {
       setFlowMode('normal');
 
       // ✅ Go back to review screen
-      const reviewStep = applicationConfig?.steps.find(s => s.id === 4);
+      const reviewStep = applicationConfig?.steps.find(s => s.id === 5);
       if (reviewStep) {
+        const target = getApplicationReviewTarget(reviewStep);
         setCurrentStepData(reviewStep);
-        setCurrentScreen(reviewStep.screens[0]); // application-review screen
+        reviewStep.currentScreenIndex = target.index;
+        setCurrentScreen(target.screen); // application-review screen
         setCurrentProgress(100);
         // ✅ Clear form data/errors for a clean state
         if (currentScreen?.id) {
@@ -1757,16 +1773,6 @@ const ApplicationScreen = ({route}: any) => {
           }
         }
 
-        // ✅ If user reaches review step (step 4), set flag so we know they completed the application
-        // This flag will be used to reset step1Completed when they come back for a new application
-        if (nextStep.id === 4 && flowMode === 'normal') {
-          try {
-            await AsyncStorage.setItem('reachedReviewScreen', 'true');
-          } catch (error) {
-            // Ignore errors
-          }
-        }
-
         setCurrentStepData(nextStep);
         const firstScreen = nextStep.screens[nextStep.currentScreenIndex || 0];
         setCurrentScreen(firstScreen);
@@ -1880,7 +1886,7 @@ const ApplicationScreen = ({route}: any) => {
         setFormErrors({});
         setTotalCompletedFields(0);
 
-        // ✅ Calculate progress immediately based on initialized formData
+        // Calculate progress immediately based on initialized formData
         const firstScreenProgress = ApplicationService.calculateStepProgress(
           firstScreen,
           initialData,
@@ -2250,6 +2256,21 @@ const ApplicationScreen = ({route}: any) => {
   // Render screen content based on screen type
   const renderScreenContent = () => {
     if (!currentScreen) return null;
+
+    if (currentScreen.id === 'insurance') {
+      const selectedId =
+        (formData?.insuranceOptionId as string | undefined) ?? null;
+      return (
+        <InsuranceStep
+          travelerName={draft?.name || draft?.passport?.fullName}
+          selectedId={selectedId}
+          onSelect={async (id) => {
+            applyFormDataToScreen(currentScreen.id, { insuranceOptionId: id });
+            await triggerSaveStatus();
+          }}
+        />
+      );
+    }
 
     switch (currentScreen.screenType) {
       case 'upload':
@@ -2871,6 +2892,15 @@ const ApplicationScreen = ({route}: any) => {
     currentProgress >= 100 ||
     ApplicationService.isScreenComplete(currentScreen, formData);
 
+  const headerProgressFill = (() => {
+    const total = applicationConfig.steps.length || 1;
+    const stepFraction = 100 / total;
+    const stepIndex = Math.max(0, (currentStepData.stepNumber ?? 1) - 1);
+    const withinStep = Math.min(100, Math.max(0, currentProgress)) / 100;
+    const value = stepIndex * stepFraction + withinStep * stepFraction;
+    return Math.min(100, Math.max(0, value));
+  })();
+
   return (
     <View style={styles.container}>
       <View style={styles.headerContainer}>
@@ -2887,16 +2917,16 @@ const ApplicationScreen = ({route}: any) => {
               currentStep={currentStepData.stepNumber}
               totalSteps={applicationConfig.steps.length}
               stepTitle={currentScreen.title}
-              progressPercentage={currentProgress}
+              progressPercentage={headerProgressFill}
               onBackPress={handleBackPress}
               stepType={currentStepData.stepType}
               isSaving={isSaving}
               isSaved={isSaved}
-              travelerName={
-                currentScreen?.id === 'passport-review'
-                  ? (formData?.fullName as string) || draft?.name || draft?.passport?.fullName
-                  : draft?.name || draft?.passport?.fullName
+              showTravelerPill={
+                currentScreen?.id === 'passport-review' ||
+                currentScreen?.id === 'insurance'
               }
+              travelerName={'Harsh Chaudhari'}
             />
           </View>
         ) : (
@@ -2910,16 +2940,16 @@ const ApplicationScreen = ({route}: any) => {
               currentStep={currentStepData.stepNumber}
               totalSteps={applicationConfig.steps.length}
               stepTitle={currentScreen.title}
-              progressPercentage={currentProgress}
+              progressPercentage={headerProgressFill}
               onBackPress={handleBackPress}
               stepType={currentStepData.stepType}
               isSaving={isSaving}
               isSaved={isSaved}
-              travelerName={
-                currentScreen?.id === 'passport-review'
-                  ? (formData?.fullName as string) || draft?.name || draft?.passport?.fullName
-                  : draft?.name || draft?.passport?.fullName
+              showTravelerPill={
+                currentScreen?.id === 'passport-review' ||
+                currentScreen?.id === 'insurance'
               }
+              travelerName={'Harsh Chaudhari'}
             />
           </Animated.View>
         )}
@@ -2983,10 +3013,12 @@ const ApplicationScreen = ({route}: any) => {
                   } catch { }
                   setFlowMode('normal');
 
-                  const reviewStep = applicationConfig?.steps.find(s => s.id === 4);
+                  const reviewStep = applicationConfig?.steps.find(s => s.id === 5);
                   if (reviewStep) {
+                    const target = getApplicationReviewTarget(reviewStep);
                     setCurrentStepData(reviewStep);
-                    setCurrentScreen(reviewStep.screens[0]); // application-review screen
+                    reviewStep.currentScreenIndex = target.index;
+                    setCurrentScreen(target.screen); // application-review screen
                     setCurrentProgress(100);
                     if (currentScreen?.id) {
                       setScreenFormData(prev => {
@@ -3009,6 +3041,7 @@ const ApplicationScreen = ({route}: any) => {
               onNextPress={handleNextPress}
               isNextEnabled={isNextEnabled}
               nextButtonText={t('next')}
+              variant={currentScreen.id === 'insurance' ? 'insurance' : 'default'}
               showNextButton={currentScreen.title !== 'Review passport details' ? true : false}
               showNextButtonOnly={currentScreen.title === 'Add passport' ? true : false}
             />

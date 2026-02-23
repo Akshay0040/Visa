@@ -348,6 +348,35 @@ const baseMockApplicationConfig: ApplicationConfig = {
     {
       id: 4,
       stepNumber: 4,
+      title: 'Choose your insurance',
+      description: 'Add insurance to keep you secure',
+      progressPercentage: 0,
+      isCompleted: false,
+      isAvailable: true,
+      stepType: 'binary',
+      completedFields: 0,
+      currentScreenIndex: 0,
+      screens: [
+        {
+          id: 'insurance',
+          screenType: 'form',
+          title: 'Choose your insurance',
+          description:
+            'Insurance helps manage risk, cover unexpected costs, & keep you secure',
+          fields: [
+            {
+              id: 'insuranceOptionId',
+              fieldType: 'text',
+              label: 'Insurance option',
+              required: true,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: 5,
+      stepNumber: 5,
       title: 'Review application',
       description: 'Verify all details before submitting',
       progressPercentage: 100,
@@ -563,7 +592,18 @@ const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
   if (step4) {
     step4.title = t('step_4_title');
     step4.description = t('step_4_description');
-    const applicationReview = step4.screens.find(
+    const insurance = step4.screens.find(s => s.id === 'insurance');
+    if (insurance) {
+      insurance.title = t('screen_insurance_title');
+      insurance.description = t('screen_insurance_description');
+    }
+  }
+
+  const step5 = config.steps.find(s => s.id === 5);
+  if (step5) {
+    step5.title = t('step_5_title');
+    step5.description = t('step_5_description');
+    const applicationReview = step5.screens.find(
       s => s.id === 'application-review',
     );
     if (applicationReview) {
@@ -613,7 +653,7 @@ const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
       }
       if (applicationReview.payment) {
         applicationReview.payment.breakup =
-          applicationReview.payment.breakup.map(entry => {
+          applicationReview.payment.breakup.map((entry: any) => {
             switch (entry.title) {
               case 'Adult traveler':
                 return { ...entry, title: t('payment_adult_traveler') };
@@ -680,7 +720,7 @@ export class ApplicationService {
     t: TFunction,
     applicationId?: string,
   ): Promise<ApplicationConfig> {
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise<void>(resolve => setTimeout(() => resolve(), 500));
     return initializeMockApplicationConfig(t);
   }
 
@@ -824,7 +864,7 @@ export class ApplicationService {
     screenId: string,
     formData: Record<string, any>,
   ): Promise<number> {
-    await new Promise(resolve => setTimeout(resolve, 200));
+    await new Promise<void>(resolve => setTimeout(() => resolve(), 200));
 
     const config = ensureConfig();
     const step = config.steps.find(s => s.id === stepId);
@@ -851,7 +891,7 @@ export class ApplicationService {
    * Progress is reset to 0% when moving to next screen (sub-screen)
    */
   static async moveToNextScreen(stepId: number): Promise<boolean> {
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise<void>(resolve => setTimeout(() => resolve(), 300));
 
     const config = ensureConfig();
     const step = config.steps.find(s => s.id === stepId);
@@ -871,7 +911,7 @@ export class ApplicationService {
    * Move to previous screen within current step
    */
   static async moveToPreviousScreen(stepId: number): Promise<boolean> {
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise<void>(resolve => setTimeout(() => resolve(), 300));
 
     const config = ensureConfig();
     const step = config.steps.find(s => s.id === stepId);
@@ -890,7 +930,7 @@ export class ApplicationService {
    * Complete current step and move to next
    */
   static async completeStepAndMoveNext(): Promise<ApplicationStep | null> {
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise<void>(resolve => setTimeout(() => resolve(), 500));
 
     const config = ensureConfig();
     const currentStep = this.getCurrentStep(config);
@@ -922,7 +962,7 @@ export class ApplicationService {
     screenId: string,
     data: Record<string, any>,
   ): Promise<void> {
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise<void>(resolve => setTimeout(() => resolve(), 300));
   }
 
   /**

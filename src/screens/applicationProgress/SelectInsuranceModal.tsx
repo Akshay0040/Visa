@@ -12,6 +12,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import type { InsuranceOption } from './types';
 import { styles } from './styles';
 import { t } from 'i18next';
+import { InsuranceOptionsList } from './InsuranceOptionsList';
 
 export function SelectInsuranceModal({
   visible,
@@ -76,37 +77,12 @@ export function SelectInsuranceModal({
                   {t('insurance_helps_manage_risk_cover_unexpected_costs_keep_you_secure')}
                 </Text>
               </View>
-              <ScrollView>
-                {options.map(opt => {
-                  const isSelected = selectedId === opt.id;
-                  return (
-                    <TouchableOpacity
-                      key={opt.id}
-                      activeOpacity={0.8}
-                      onPress={() => handleSelect(opt.id)}
-                      style={styles.insuranceOptionCard}
-                    >
-                      <View style={styles.insuranceOptionLeft}>
-                        <View style={styles.insuranceOptionTitleRow}>
-                          <Text style={styles.insuranceOptionTitle}>{opt.title}</Text>
-                          <View style={styles.insuranceInfoIconWrap}>
-                            <Icon name="info-outline" size={ScaleFont(14)} color="#54595E" />
-                          </View>
-                          {opt.recommended && (
-                            <View style={styles.insuranceRecommendedBadge}>
-                              <Text style={styles.insuranceRecommendedBadgeText}>{t('recommended')}</Text>
-                            </View>
-                          )}
-                        </View>
-                        <Text style={styles.insuranceOptionPrice}>{opt.price}</Text>
-                      </View>
-                      <View style={[styles.insuranceRadioOuter, isSelected && styles.insuranceRadioOuterSelected]}>
-                        {isSelected && <View style={styles.insuranceRadioInner} />}
-                      </View>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
+              <InsuranceOptionsList
+                variant="modal"
+                options={options}
+                selectedId={selectedId}
+                onSelect={handleSelect}
+              />
             </View>
             <View style={styles.insuranceSectionDivider} />
             <View style={styles.insurancePopularityBar}>

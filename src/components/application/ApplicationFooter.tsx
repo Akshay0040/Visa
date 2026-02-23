@@ -17,6 +17,12 @@ interface ApplicationFooterProps {
   onNextPress: () => void;
   isNextEnabled: boolean;
   nextButtonText?: string;
+  topBannerText?: string;
+  variant?: 'default' | 'insurance';
+  secondaryButtonText?: string;
+  onSecondaryPress?: () => void;
+  bottomLinkText?: string;
+  onBottomLinkPress?: () => void;
   isConfirmationChecked?: boolean;
   onConfirmationCheckChange?: (checked: boolean) => void;
   onSaveDraftPress?: () => void;
@@ -29,6 +35,12 @@ const ApplicationFooter: React.FC<ApplicationFooterProps> = ({
   onNextPress,
   isNextEnabled,
   nextButtonText = 'Next',
+  topBannerText,
+  variant = 'default',
+  secondaryButtonText,
+  onSecondaryPress,
+  bottomLinkText,
+  onBottomLinkPress,
   showNextButton = true,
   isConfirmationChecked: controlledChecked,
   onConfirmationCheckChange,
@@ -45,8 +57,79 @@ const ApplicationFooter: React.FC<ApplicationFooterProps> = ({
     else setInternalChecked(next);
   };
 
+  if (variant === 'insurance') {
+    const insuranceBannerText =
+      topBannerText ??
+      t('bought_by_number_people_in_the_last_month', {
+        number: '9,38,175+',
+      });
+    return (
+      <SafeAreaView
+        style={[styles.container, styles.insuranceContainer]}
+        edges={['bottom']}
+      >
+        <View style={styles.insuranceInner}>
+          {!!insuranceBannerText && (
+            <View style={styles.topBanner}>
+              <Text style={styles.topBannerText}>{insuranceBannerText}</Text>
+            </View>
+          )}
+
+          <View style={styles.insuranceButtonsRow}>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={onSecondaryPress ?? onNextPress}
+              style={styles.insuranceSecondaryButton}
+            >
+              <Text style={styles.insuranceSecondaryText}>
+                {secondaryButtonText ?? t('add_later')}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={isNextEnabled ? 0.85 : 1}
+              onPress={onNextPress}
+              disabled={!isNextEnabled}
+              style={[
+                styles.insurancePrimaryButton,
+                !isNextEnabled && styles.insurancePrimaryButtonDisabled,
+              ]}
+            >
+              <Text style={styles.insurancePrimaryText}>{nextButtonText}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+        {/* TODO: This ui needs to be implemented later according to the condition*/}
+        {/* <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={onBottomLinkPress ?? onNextPress}
+          style={styles.insuranceBottomLink}
+        >
+          <Text style={styles.insuranceBottomLinkText}>
+            {bottomLinkText ??
+              t('i_already_have_an_insurance')}
+          </Text>
+        </TouchableOpacity> */}
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={onBottomLinkPress ?? onNextPress}
+          style={styles.insuranceBottomLink}
+        >
+          <Text style={styles.insuranceBottomLinkText}>
+              {t('continue_without_insurance')}
+          </Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container} edges={['bottom']} >
+      {!!topBannerText && (
+        <View style={styles.topBanner}>
+          <Text style={styles.topBannerText}>{topBannerText}</Text>
+        </View>
+      )}
       {showNextButton ? (
         !showNextButtonOnly ? (
           <View style={styles.ifBranchContainer}>
@@ -171,7 +254,88 @@ const styles = StyleSheet.create({
     paddingBottom: Platform.OS === 'android' ? ScaleFont(10) : 0,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: ScaleFont(30),
-    // paddingBottom: Platform.OS === 'ios' ? ScaleFont(35) : ScaleFont(20),
+  },
+  insuranceContainer: {
+    borderTopWidth: 1,
+    borderTopColor: '#E6F2FF',
+    paddingBottom: ScaleFont(20),
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: ScaleFont(14),
+  },
+  insuranceInner: {
+    width: '100%',
+    gap: ScaleFont(10),
+  },
+  insuranceButtonsRow: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ScaleFont(14),
+  },
+  insuranceSecondaryButton: {
+    flex: 1,
+    height: ScaleFont(50),
+    borderRadius: ScaleFont(10),
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#BDBFC1',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: ScaleFont(16),
+    borderBottomWidth: ScaleFont(4),
+    borderBottomColor: '#BDBFC1',
+  },
+  insuranceSecondaryText: {
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(14),
+    color: '#00366B',
+  },
+  insurancePrimaryButton: {
+    flex: 1,
+    height: ScaleFont(50),
+    borderRadius: ScaleFont(10),
+    backgroundColor: '#0087FA',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: ScaleFont(16),
+    borderBottomWidth: ScaleFont(4),
+    borderBottomColor: 'rgba(0,0,0,0.25)',
+  },
+  insurancePrimaryButtonDisabled: {
+    backgroundColor: '#BDBFC1',
+    borderBottomColor: '#0000001c',
+  },
+  insurancePrimaryText: {
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(14),
+    color: '#FFFFFF',
+  },
+  insuranceBottomLink: {
+    paddingVertical: ScaleFont(4),
+    paddingHorizontal: ScaleFont(8),
+  },
+  insuranceBottomLinkText: {
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(14),
+    color: '#0087FA',
+    textAlign: 'center',
+  },
+  topBanner: {
+    width: '100%',
+    backgroundColor: '#FFF9E6',
+    borderRadius: ScaleFont(6),
+    paddingHorizontal: ScaleFont(10),
+    paddingVertical: ScaleFont(6),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: ScaleFont(10),
+  },
+  topBannerText: {
+    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(10),
+    color: '#E8B100',
+    textAlign: 'center',
   },
   nextButton: {
     width: '100%',
