@@ -17,6 +17,7 @@ import CountryHeader from '../components/countryscreen/CountryHeader';
 import VisaInfoCard from '../components/countryscreen/VisaInfoCard';
 import DocumentsRequiredCard from '../components/countryscreen/DocumentsRequiredCard';
 import SecurityNote from '../components/countryscreen/SecurityNote';
+import ImportantThingsToKnowCard from '../components/countryscreen/ImportantThingsToKnowCard';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
 import FaqSection from '../components/homescreen/FaqSection';
@@ -93,6 +94,7 @@ const CountryScreen: React.FC = () => {
   const SECTIONS = [
     { key: 'about', label: t('about_visa') },
     { key: 'documents', label: t('documents') },
+    { key: 'importantThingsToKnow', label: t('important_things_to_know') },
     { key: 'howToGet', label: `${t('how_to_get')} ${t('small_visa')}?` },
     { key: 'companyHighlights', label: t('why_us') },
     { key: 'sampleVisa', label: t('sample_visa') },
@@ -768,6 +770,9 @@ const CountryScreen: React.FC = () => {
 
             <SecurityNote />
 
+            <View onLayout={handleSectionLayout('importantThingsToKnow')}>
+              <ImportantThingsToKnowCard />
+            </View>
             {/* How to Get */}
             <View onLayout={handleSectionLayout('howToGet')}>
               <HowToGetVisaSection
