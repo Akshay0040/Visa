@@ -27,6 +27,7 @@ interface ApplicationHeaderProps {
   isSaving?: boolean; // Saving state
   isSaved?: boolean; // Saved state
   travelerName?: string; // Traveler name for Review passport details pill
+  showTravelerPill?: boolean;
 }
 
 const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
@@ -39,6 +40,7 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
   isSaving = false,
   isSaved = false,
   travelerName,
+  showTravelerPill = false,
 }) => {
   const { t } = useTranslation();
   return (
@@ -83,7 +85,7 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
         {/* Step Title and Progress Info */}
         <View style={styles.stepInfoContainer}>
           <Text style={styles.stepTitle}>{stepTitle==='Review passport details' ? 'Passsport details' : stepTitle}</Text>
-          {stepTitle === 'Review passport details' && (
+          {showTravelerPill && (
             <View style={[styles.travelerPill, I18nManager.isRTL && styles.travelerPillRTL]}>
               <Image
                 source={Images.applicationUserIcon}
@@ -152,6 +154,7 @@ const styles = StyleSheet.create({
   stepRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    bottom: ScaleFont(5),
   },
   stepIndicatorContainer: {
     alignItems: 'center',
