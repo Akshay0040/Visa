@@ -14,6 +14,7 @@ import { Fonts } from '../../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../../assets/images';
 import { openDocumentInExternalApp } from '../../../utils/misc';
+import { AppColors } from '../../../common/Colors';
 
 interface UploadCardProps {
   title: string;
@@ -334,13 +335,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     borderWidth: ScaleFont(1),
-    borderColor: '#BDBFC1',
+    borderColor: AppColors.blue_012,
     borderStyle: 'dashed',
     borderRadius: ScaleFont(10),
     paddingVertical: ScaleFont(15),
     paddingHorizontal: ScaleFont(15),
     marginBottom: ScaleFont(15),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   cardLeft: {
     flexDirection: 'row',
@@ -357,55 +358,55 @@ const styles = StyleSheet.create({
   textContainer: { flex: 1 },
   cardTitle: {
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsMedium,
   },
   cardSubtitle: {
     fontSize: ScaleFont(12),
-    color: '#707478',
+    color: AppColors.white_004,
     fontFamily: Fonts.PoppinsRegular,
     marginTop: ScaleFont(2),
   },
-  required: { color: '#BB0F0C' },
+  required: { color: AppColors.red_002 },
   uploadButton: {
-    backgroundColor: '#2979FF',
+    backgroundColor: AppColors.blue_027,
     borderRadius: ScaleFont(8),
     paddingVertical: ScaleFont(8),
     paddingHorizontal: ScaleFont(18),
     alignSelf: 'flex-end',
     borderBottomWidth: ScaleFont(5),
-    borderColor: '#0868cf',
+    borderColor: AppColors.blue_023,
   },
   uploadButtonText: {
-    color: '#FFF',
+    color: AppColors.white,
     marginBottom: -ScaleFont(4),
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsMedium,
   },
 
-  // ✅ Uploaded State Styles
+  // Uploaded State Styles
   uploadedCard: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     borderWidth: ScaleFont(1),
-    borderColor: '#C7CCD6',
+    borderColor: AppColors.white_011,
     borderStyle: 'dashed',
     borderRadius: ScaleFont(10),
     paddingVertical: ScaleFont(15),
     paddingHorizontal: ScaleFont(15),
     marginBottom: ScaleFont(15),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   leftSection: { flexDirection: 'row', alignItems: 'flex-start', flex: 1 },
   uploadIcon: {
     width: ScaleFont(20),
     height: ScaleFont(20),
-    tintColor: '#1976D2',
+    tintColor: AppColors.blue_028,
     marginRight: ScaleFont(8),
   },
   successText: {
-    color: '#07A654',
+    color: AppColors.green_002,
     fontSize: ScaleFont(14),
     marginBottom: ScaleFont(6),
     fontFamily: Fonts.PoppinsMedium,
@@ -415,23 +416,23 @@ const styles = StyleSheet.create({
     width: ScaleFont(45),
     height: ScaleFont(45),
     borderRadius: ScaleFont(6),
-    backgroundColor: '#F3F4F6',
+    backgroundColor: AppColors.white_005,
   },
   previewPlaceholder: {
     width: ScaleFont(45),
     height: ScaleFont(45),
     borderRadius: ScaleFont(6),
-    backgroundColor: '#E5E7EB',
+    backgroundColor: AppColors.white_010,
   },
   removeText: {
-    color: '#BB0F0C',
+    color: AppColors.red_002,
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
   },
   fileActionRow: {
-    backgroundColor: '#E6F6EE',
+    backgroundColor: AppColors.green_001,
     borderWidth: ScaleFont(1),
-    borderColor: '#B2E3CA',
+    borderColor: AppColors.green_005,
     borderRadius: ScaleFont(10),
     paddingHorizontal: ScaleFont(14),
     paddingVertical: ScaleFont(12),
@@ -441,9 +442,9 @@ const styles = StyleSheet.create({
     marginBottom: ScaleFont(15),
   },
   fileActionCompactRow: {
-    backgroundColor: '#E6F6EE',
+    backgroundColor: AppColors.green_001,
     borderWidth: ScaleFont(1),
-    borderColor: '#B2E3CA',
+    borderColor: AppColors.green_005,
     borderRadius: ScaleFont(10),
     paddingHorizontal: ScaleFont(14),
     paddingVertical: ScaleFont(12),
@@ -455,7 +456,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginRight: ScaleFont(8),
   },
   fileActionButtons: {
@@ -467,7 +468,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(26),
     height: ScaleFont(26),
     borderRadius: ScaleFont(6),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -478,12 +479,12 @@ const styles = StyleSheet.create({
   pdfPreview: {
     width: ScaleFont(45),
     height: ScaleFont(45),
-    backgroundColor: '#F5F5F5',
+    backgroundColor: AppColors.white_012,
     borderRadius: ScaleFont(6),
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: ScaleFont(1),
-    borderColor: '#E0E0E0',
+    borderColor: AppColors.white_001,
     borderStyle: 'dashed',
   },
   pdfIcon: {
@@ -493,14 +494,14 @@ const styles = StyleSheet.create({
   pdfFileName: {
     fontSize: ScaleFont(8),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#374151',
+    color: AppColors.black_019,
     textAlign: 'center',
     maxWidth: ScaleFont(40),
   },
   documentCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: ScaleFont(1),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(20),
     padding: ScaleFont(14),
     marginBottom: ScaleFont(20),
@@ -523,7 +524,7 @@ const styles = StyleSheet.create({
   },
   documentTitle: {
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsMedium,
   },
   documentHeaderRight: {
@@ -534,7 +535,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
     fontStyle: 'italic',
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   requirementInfoIcon: {
     width: ScaleFont(14),
@@ -545,7 +546,7 @@ const styles = StyleSheet.create({
   documentUploadRow: {
     backgroundColor: 'rgba(0,0,0,0.02)',
     borderWidth: ScaleFont(1),
-    borderColor: '#BDBFC1',
+    borderColor: AppColors.blue_012,
     borderStyle: 'dashed',
     borderRadius: ScaleFont(10),
     paddingVertical: ScaleFont(12),
@@ -558,13 +559,13 @@ const styles = StyleSheet.create({
   documentUploadLabel: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#0087FA',
+    color: AppColors.blue_001,
   },
   documentUploadIconWrapper: {
     width: ScaleFont(26),
     height: ScaleFont(26),
     borderRadius: ScaleFont(8),
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -581,7 +582,7 @@ const styles = StyleSheet.create({
   documentSupportText: {
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#BDBFC1',
+    color: AppColors.blue_012,
   },
   documentUploadedRow: {
     flexDirection: 'row',
@@ -589,7 +590,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: 'rgba(0,0,0,0.02)',
     borderWidth: ScaleFont(1),
-    borderColor: '#BDBFC1',
+    borderColor: AppColors.blue_012,
     borderStyle: 'dashed',
     borderRadius: ScaleFont(10),
     paddingVertical: ScaleFont(12),
@@ -602,7 +603,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: 'rgba(0,0,0,0.02)',
     borderWidth: ScaleFont(1),
-    borderColor: '#BDBFC1',
+    borderColor: AppColors.blue_012,
     borderStyle: 'dashed',
     borderRadius: ScaleFont(10),
     paddingVertical: ScaleFont(12),
@@ -620,19 +621,19 @@ const styles = StyleSheet.create({
   },
   documentUploadedLabel: {
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsMedium,
     marginBottom: ScaleFont(2),
   },
   documentUploadedName: {
     fontSize: ScaleFont(10),
-    color: '#707478',
+    color: AppColors.white_004,
     fontFamily: Fonts.PoppinsRegular,
   },
   documentUploadRowCompact: {
     backgroundColor: 'rgba(0,0,0,0.02)',
     borderWidth: ScaleFont(1),
-    borderColor: '#BDBFC1',
+    borderColor: AppColors.blue_012,
     borderStyle: 'dashed',
     borderRadius: ScaleFont(10),
     paddingVertical: ScaleFont(12),
@@ -644,7 +645,7 @@ const styles = StyleSheet.create({
   },
   documentRemoveText: {
     fontSize: ScaleFont(10),
-    color: '#BB0F0C',
+    color: AppColors.red_002,
     fontFamily: Fonts.PoppinsMedium,
   },
 });

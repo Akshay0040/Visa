@@ -4,11 +4,12 @@ import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 
 import { ScaleFont } from '../../common/ScaleFonts';
+import { AppColors } from '../../common/Colors';
 
 const baseSkeletonProps = {
   borderRadius: 12,
-  backgroundColor: '#E1E9EE',
-  highlightColor: '#F2F8FC',
+  backgroundColor: AppColors.blue_047,
+  highlightColor: AppColors.blue_048,
   speed: 1200,
 };
 
@@ -16,7 +17,7 @@ const NotificationSettingsSkeleton = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={['#E6F2FF', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_002, 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
         style={styles.topShadow}
       />
       <StatusBar barStyle="dark-content" />
@@ -56,7 +57,7 @@ const NotificationSettingsSkeleton = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   topShadow: {
     position: 'absolute',

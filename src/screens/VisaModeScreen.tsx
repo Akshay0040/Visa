@@ -26,6 +26,7 @@ import { getUserData } from "../utils/onBoardStorage";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Images } from "../assets/images";
+import { AppColors } from "../common/Colors";
 
 interface VisaMode {
     code: string;
@@ -293,7 +294,7 @@ export default VisaModeScreen;
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: AppColors.white,
     },
     headerContainer: {
         flexDirection: "row",
@@ -309,7 +310,7 @@ const styles = StyleSheet.create({
     },
     noDataText: {
         fontSize: ScaleFont(14),
-        color: '#707478',
+        color: AppColors.white_004,
         fontFamily: Fonts.PoppinsMedium,
     },
 
@@ -322,7 +323,7 @@ const styles = StyleSheet.create({
         flex: 1,
         textAlign: "center",
         fontSize: ScaleFont(16),
-        color: "#000000",
+        color: AppColors.black,
         fontFamily: Fonts.PoppinsMedium
     },
     loadingContainer: {
@@ -331,7 +332,7 @@ const styles = StyleSheet.create({
     },
     loadingText: {
         fontSize: ScaleFont(14),
-        color: "#707478",
+        color: AppColors.white_004,
         fontFamily: Fonts.PoppinsRegular,
     },
     tabsSkeletonContainer: {

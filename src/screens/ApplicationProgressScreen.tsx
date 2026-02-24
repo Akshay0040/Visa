@@ -51,6 +51,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import ApplicationDetailsReviewModal from '../components/application/applicationComponents/ApplicationDetailsReviewModal';
 import CommonToast from '../common/CommonToast';
 import { BannerVariant, TabStatus } from './applicationProgress/ApplicationTabs';
+import { AppColors } from '../common/Colors';
 
 type NavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -144,16 +145,16 @@ export default function ApplicationProgressScreen() {
           title: t('live_chat'),
           subtitle: t('chat_with_our_virtual_assistant'),
           icon: Images.liveChatIcon,
-          backgroundColor: '#E8ECFF',
-          iconwrapperColor: '#F4F6FF',
+          backgroundColor: AppColors.blue_078,
+          iconwrapperColor: AppColors.white_032,
         },
         {
           id: 'whatsapp',
           title: t('whatsapp'),
           subtitle: t('get_help_on_click'),
           icon: Images.whatsappIcon,
-          backgroundColor: '#E6F6EE',
-          iconwrapperColor: '#F0FFF1',
+          backgroundColor: AppColors.green_001,
+          iconwrapperColor: AppColors.green_006,
           phoneNumber: '918000123456',
         },
         {
@@ -161,8 +162,8 @@ export default function ApplicationProgressScreen() {
           title: t('email'),
           subtitle: 'support@musafir.com',
           icon: Images.emailIcon,
-          backgroundColor: '#F8E7E7',
-          iconwrapperColor: '#FFF5F5',
+          backgroundColor: AppColors.red_001,
+          iconwrapperColor: AppColors.red_014,
           email: 'support@musafir.com',
         },
         {
@@ -170,8 +171,8 @@ export default function ApplicationProgressScreen() {
           title: t('call'),
           subtitle: '+91 8000-123-456',
           icon: Images.phoneIcon,
-          backgroundColor: '#E6F2FF',
-          iconwrapperColor: '#EFF8FF',
+          backgroundColor: AppColors.blue_002,
+          iconwrapperColor: AppColors.blue_044,
           phoneNumber: '+918000123456',
         },
       ],
@@ -212,16 +213,16 @@ export default function ApplicationProgressScreen() {
           title: t('live_chat'),
           subtitle: t('chat_with_our_virtual_assistant'),
           icon: Images.liveChatIcon,
-          backgroundColor: '#E8ECFF',
-          iconwrapperColor: '#F4F6FF',
+          backgroundColor: AppColors.blue_078,
+          iconwrapperColor: AppColors.white_032,
         },
         {
           id: 'whatsapp',
           title: t('whatsapp'),
           subtitle: t('get_help_on_click'),  
           icon: Images.whatsappIcon,
-          backgroundColor: '#E6F6EE',
-          iconwrapperColor: '#F0FFF1',
+          backgroundColor: AppColors.green_001,
+          iconwrapperColor: AppColors.green_006,
           phoneNumber: '918000123456',
         },
         {
@@ -229,8 +230,8 @@ export default function ApplicationProgressScreen() {
           title: t('email'),
           subtitle: 'support@musafir.com',
           icon: Images.emailIcon,
-          backgroundColor: '#F8E7E7',
-          iconwrapperColor: '#FFF5F5',
+          backgroundColor: AppColors.red_001,
+          iconwrapperColor: AppColors.red_014,
           email: 'support@musafir.com',
         },
         {
@@ -238,8 +239,8 @@ export default function ApplicationProgressScreen() {
           title: t('call'),
           subtitle: '+91 8000-123-456',
           icon: Images.phoneIcon,
-          backgroundColor: '#E6F2FF',
-          iconwrapperColor: '#EFF8FF',
+          backgroundColor: AppColors.blue_002,
+          iconwrapperColor: AppColors.blue_044,
           phoneNumber: '+918000123456',
         },
       ],
@@ -387,7 +388,7 @@ export default function ApplicationProgressScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={['#E9F2F6', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_006, 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
         style={styles.topShadow}
       />
       <View style={{backgroundColor: 'transparent'}}>
@@ -622,7 +623,7 @@ export default function ApplicationProgressScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFFFFF', paddingBottom: ScaleFont(60) },
+  container: { flex: 1, backgroundColor: AppColors.white, paddingBottom: ScaleFont(60) },
   topShadow: {
     position: 'absolute',
     top: 0,
@@ -643,7 +644,7 @@ const styles = StyleSheet.create({
   backIcon: { width: ScaleFont(24), height: ScaleFont(24), resizeMode: 'contain' },
   headerTitle: {
     fontFamily: Fonts.PoppinsSemiBold,
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontSize: ScaleFont(16),
   },
   scrollContent: {

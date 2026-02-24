@@ -6,6 +6,7 @@ import { Images } from '../../../assets/images';
 import type { InsuranceOption } from '../../../screens/applicationProgress/types';
 import { InsuranceOptionsList } from '../../../screens/applicationProgress/InsuranceOptionsList';
 import { t } from 'i18next';
+import { AppColors } from '../../../common/Colors';
 
 type Props = {
   travelerName?: string;
@@ -62,14 +63,14 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   travelerPill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: ScaleFont(6),
-    backgroundColor: '#E6F2FF',
+    backgroundColor: AppColors.blue_002,
     paddingHorizontal: ScaleFont(8),
     paddingVertical: ScaleFont(2),
     borderRadius: ScaleFont(6),
@@ -78,15 +79,15 @@ const styles = StyleSheet.create({
     width: ScaleFont(10),
     height: ScaleFont(10),
     resizeMode: 'contain',
-    tintColor: '#00366B',
+    tintColor: AppColors.blue_003,
   },
   travelerText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   banner: {
-    backgroundColor: '#E6F2FF',
+    backgroundColor: AppColors.blue_002,
     borderRadius: ScaleFont(12),
     padding: ScaleFont(10),
     flexDirection: 'row',
@@ -99,17 +100,17 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#292F36',
+    color: AppColors.black_012,
   },
   companyLogoText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(10),
-    color: '#E8B100',
+    color: AppColors.yellow_003,
   },
   sectionLabel: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(12),
   },
   bottomSpacer: {

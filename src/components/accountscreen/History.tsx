@@ -25,6 +25,7 @@ import {
 } from './components/MyApplication';
 import CommonToast from '../../common/CommonToast';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppColors } from '../../common/Colors';
 
 type HistoryNavigation = NativeStackNavigationProp<RootStackParamList, 'History'>;
 
@@ -163,7 +164,7 @@ const History = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={['#E9F2F6', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_006, 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
         style={styles.topShadow}
       />
 
@@ -193,7 +194,7 @@ const History = () => {
         <TextInput
           style={styles.searchInput}
           placeholder={t('search_by_country_or_applicant_name')}
-          placeholderTextColor="#B5B5B5"
+          placeholderTextColor={AppColors.black_005}
           value={search}
           onChangeText={setSearch}
         />
@@ -264,7 +265,7 @@ export default History;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     paddingBottom: ScaleFont(10),
   },
   topShadow: {
@@ -292,7 +293,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(16),
     textAlign: 'center',
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   headerRightPlaceholder: {
     width: ScaleFont(24),
@@ -312,7 +313,7 @@ const styles = StyleSheet.create({
     paddingVertical: Platform.OS === 'ios' ? ScaleFont(15) : ScaleFont(5),
     borderRadius: ScaleFont(14),
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     backgroundColor: 'transparent',
     zIndex: 2,
     marginHorizontal: ScaleFont(28),
@@ -325,7 +326,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsRegular,
   },
   scrollView: {
@@ -346,7 +347,7 @@ const styles = StyleSheet.create({
   },
   infoNote: {
     marginHorizontal: ScaleFont(28),
-    backgroundColor: '#EAEAEB',
+    backgroundColor: AppColors.black_003,
     borderRadius: ScaleFont(6),
     padding: ScaleFont(6),
     flexDirection: 'row',
@@ -359,12 +360,12 @@ const styles = StyleSheet.create({
     width: ScaleFont(12),
     height: ScaleFont(12),
     resizeMode: 'contain',
-    tintColor: '#9D9FA3',
+    tintColor: AppColors.black_004,
   },
   infoText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(10),
-    color: '#9D9FA3',
+    color: AppColors.black_004,
     textAlign: 'center',
   },
   noResultsContainer: {
@@ -376,14 +377,14 @@ const styles = StyleSheet.create({
   noResultsTitle: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(8),
     textAlign: 'center',
   },
   noResultsSubtitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#7B8794',
+    color: AppColors.black_007,
     textAlign: 'center',
   },
 });

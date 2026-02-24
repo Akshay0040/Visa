@@ -39,6 +39,7 @@ import ChatbotLauncher from '../components/homescreen/ChatbotLauncher';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigations/AppNavigator';
+import { AppColors } from '../common/Colors';
 
 const { width } = Dimensions.get('window');
 const CORNER_RADIUS = 30;
@@ -115,9 +116,9 @@ const VisaInfoSection: React.FC = () => {
                     x2="100%"
                     y2="0%"
                   >
-                    <Stop offset="0%" stopColor="#eec1f8ff" stopOpacity="0.2" />
-                    <Stop offset="35%" stopColor="#75ECF3" stopOpacity="0.4" />
-                    <Stop offset="150%" stopColor="#D536F6" stopOpacity="0.2" />
+                    <Stop offset="0%" stopColor={AppColors.purple_003} stopOpacity="0.2" />
+                    <Stop offset="35%" stopColor={AppColors.cyan_001} stopOpacity="0.4" />
+                    <Stop offset="150%" stopColor={AppColors.purple_001} stopOpacity="0.2" />
                   </LinearGradient>
                   <LinearGradient
                     id="inspireBorderGrad"
@@ -126,8 +127,8 @@ const VisaInfoSection: React.FC = () => {
                     x2="100%"
                     y2="0%"
                   >
-                    <Stop offset="0%" stopColor="#D536F6" />
-                    <Stop offset="100%" stopColor="#0AB1BA" />
+                    <Stop offset="0%" stopColor={AppColors.purple_001} />
+                    <Stop offset="100%" stopColor={AppColors.blue_034} />
                   </LinearGradient>
                 </Defs>
                 {/* White background first */}
@@ -137,7 +138,7 @@ const VisaInfoSection: React.FC = () => {
                     navbarHeight || 100,
                     CORNER_RADIUS,
                   )}
-                  fill="#fff"
+                  fill={AppColors.white}
                 />
                 {/* Gradient overlay */}
                 <Path
@@ -238,10 +239,10 @@ const VisaInfoSection: React.FC = () => {
 const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
   },
   container: {
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
   },
   stickyNavbar: {
     position: 'absolute',
@@ -250,7 +251,7 @@ const styles = StyleSheet.create({
     right: 0,
     zIndex: 1000,
     paddingHorizontal: ScaleFont(12),
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     paddingBottom: 0,
   },
   gradientContainer: {

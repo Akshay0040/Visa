@@ -3,13 +3,14 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const InspireSkeleton = () => {
     return (
         <SkeletonPlaceholder
             borderRadius={20}
-            backgroundColor="#E1E9EE"
-            highlightColor="#F2F8FC"
+            backgroundColor={AppColors.blue_047}
+            highlightColor={AppColors.blue_048}
             speed={1200}
         >
             <View style={styles.wrapper}>

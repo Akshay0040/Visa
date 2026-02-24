@@ -15,6 +15,7 @@ import { getTimelineColors } from './utils';
 import { InfoBannerBlue } from './InfoBannerBlue';
 import { styles } from './styles';
 import { t } from 'i18next';
+import { AppColors } from '../../common/Colors';
 
 export function TrackingDetailsBottomSheet({
   visible,
@@ -40,7 +41,7 @@ export function TrackingDetailsBottomSheet({
         <View style={styles.modalStack}>
           <View style={styles.modalCloseCircle}>
             <TouchableOpacity activeOpacity={0.8} onPress={onClose} style={styles.modalCloseButton}>
-              <Icon name="close" size={ScaleFont(16)} color="#00366B" />
+              <Icon name="close" size={ScaleFont(16)} color={AppColors.blue_003} />
             </TouchableOpacity>
           </View>
 

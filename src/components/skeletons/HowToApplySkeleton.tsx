@@ -3,6 +3,7 @@ import { View, StyleSheet, Dimensions } from "react-native";
 import Svg, { Defs, LinearGradient, Stop, Rect } from "react-native-svg";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const { width } = Dimensions.get("window");
 
@@ -15,9 +16,9 @@ const HowToApplySkeleton = () => {
             <Svg height="100%" width={width} style={styles.gradient}>
                 <Defs>
                     <LinearGradient id="grad" x1="0%" y1="100%" x2="100%" y2="0%">
-                        <Stop offset="0%" stopColor="#C7E2FF" stopOpacity="0.95" />
-                        <Stop offset="50%" stopColor="#A6D3FF" stopOpacity="0.9" />
-                        <Stop offset="100%" stopColor="#7CC2FF" stopOpacity="0.85" />
+                        <Stop offset="0%" stopColor={AppColors.blue_049} stopOpacity="0.95" />
+                        <Stop offset="50%" stopColor={AppColors.blue_050} stopOpacity="0.9" />
+                        <Stop offset="100%" stopColor={AppColors.blue_051} stopOpacity="0.85" />
                     </LinearGradient>
                 </Defs>
                 <Rect x="0" y="0" width={width} height="100%" fill="url(#grad)" />
@@ -27,8 +28,8 @@ const HowToApplySkeleton = () => {
             <View style={styles.sectionContainer}>
                 {/* Section Title */}
                 <SkeletonPlaceholder
-                    backgroundColor="#E3E7EC"
-                    highlightColor="#F6F8FA"
+                    backgroundColor={AppColors.white_030}
+                    highlightColor={AppColors.white_031}
                     borderRadius={8}
                     speed={1400}
                 >
@@ -39,8 +40,8 @@ const HowToApplySkeleton = () => {
                 {cards.map((_, index) => (
                     <View key={index} style={styles.card}>
                         <SkeletonPlaceholder
-                            backgroundColor="#E3E7EC"
-                            highlightColor="#F6F8FA"
+                            backgroundColor={AppColors.white_030}
+                            highlightColor={AppColors.white_031}
                             borderRadius={8}
                             speed={1400}
                         >
@@ -75,13 +76,13 @@ const styles = StyleSheet.create({
         bottom: ScaleFont(0),
         zIndex: 0,
     },
-    // ✅ Light blue section overlay (for padding consistency)
+    // Light blue section overlay (for padding consistency)
     sectionContainer: {
         zIndex: 1,
         paddingHorizontal: ScaleFont(24),
         paddingVertical: ScaleFont(20),
     },
-    // ✅ Section title shimmer
+    // Section title shimmer
     headerTitle: {
         width: ScaleFont(100),
         height: ScaleFont(16),
@@ -89,18 +90,18 @@ const styles = StyleSheet.create({
         marginBottom: ScaleFont(20),
         marginLeft: ScaleFont(5),
     },
-    // ✅ PURE WHITE cards
+    // PURE WHITE cards
     card: {
-        backgroundColor: "#FFFFFF",
+        backgroundColor: AppColors.white,
         borderRadius: ScaleFont(20),
         paddingVertical: ScaleFont(18),
         paddingHorizontal: ScaleFont(16),
         borderWidth: ScaleFont(1),
-        borderColor: "#D9E5F4",
+        borderColor: AppColors.blue_077,
         marginBottom: ScaleFont(16),
         overflow: "hidden",
     },
-    // ✅ Inside shimmer shapes
+    // Inside shimmer shapes
     icon: {
         width: ScaleFont(24),
         height: ScaleFont(24),

@@ -4,12 +4,13 @@ import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { ScaleFont } from '../../common/ScaleFonts';
 import LinearGradient from 'react-native-linear-gradient';
 import ApplicationCardSkeleton from './ApplicationCardSkeleton';
+import { AppColors } from '../../common/Colors';
 
 const MyApplicationSkeleton: React.FC = () => {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#E9F2F6', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_006, 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
         style={styles.topShadow}
       />
 
@@ -17,8 +18,8 @@ const MyApplicationSkeleton: React.FC = () => {
       <View style={styles.header}>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.backIcon} />
@@ -26,8 +27,8 @@ const MyApplicationSkeleton: React.FC = () => {
 
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.headerTitle} />
@@ -35,8 +36,8 @@ const MyApplicationSkeleton: React.FC = () => {
 
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.historyIcon} />
@@ -47,16 +48,16 @@ const MyApplicationSkeleton: React.FC = () => {
       <View style={styles.searchContainer}>
         <SkeletonPlaceholder
           borderRadius={14}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.searchInput} />
         </SkeletonPlaceholder>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.searchIcon} />
@@ -67,16 +68,16 @@ const MyApplicationSkeleton: React.FC = () => {
       <View style={styles.tabRow}>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.tabButton} />
         </SkeletonPlaceholder>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.tabButton} />
@@ -94,7 +95,7 @@ const MyApplicationSkeleton: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     paddingBottom: ScaleFont(10),
   },
   topShadow: {
@@ -138,7 +139,7 @@ const styles = StyleSheet.create({
     paddingVertical: Platform.OS === 'ios' ? ScaleFont(15) : ScaleFont(5),
     borderRadius: ScaleFont(14),
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     backgroundColor: 'transparent',
     zIndex: 2,
     marginHorizontal: ScaleFont(28),
@@ -158,7 +159,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginBottom: ScaleFont(25),
     borderBottomWidth: 1,
-    borderColor: '#E1E6EE',
+    borderColor: AppColors.blue_079,
     paddingHorizontal: ScaleFont(28),
     justifyContent: 'flex-start',
     gap: ScaleFont(25),

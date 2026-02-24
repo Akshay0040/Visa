@@ -15,6 +15,7 @@ import Icon from "react-native-vector-icons/MaterialIcons";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import { useTranslation } from "react-i18next";
+import { AppColors } from "../../common/Colors";
 
 interface DocumentItem {
     id: string;
@@ -59,7 +60,7 @@ const DocumentsModal: React.FC<Props> = ({
                             {/* Floating Close Button */}
                             <View style={styles.closeWrapper}>
                                 <TouchableOpacity style={styles.closeCircle} onPress={handleClose}>
-                                    <Icon name="close" size={24} color="#000000" />
+                                    <Icon name="close" size={24} color={AppColors.black} />
                                 </TouchableOpacity>
                             </View>
 
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
     },
 
     sheet: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         borderTopLeftRadius: ScaleFont(30),
         borderTopRightRadius: ScaleFont(30),
         paddingHorizontal: ScaleFont(20),
@@ -130,13 +131,13 @@ const styles = StyleSheet.create({
         zIndex: 10,
     },
     closeCircle: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         width: ScaleFont(33.67),
         height: ScaleFont(33.67),
         borderRadius: ScaleFont(21),
         alignItems: "center",
         justifyContent: "center",
-        shadowColor: "#000",
+        shadowColor: AppColors.black,
         shadowOffset: { width: 0, height: 3 },
         shadowOpacity: 0.3,
         shadowRadius: 3,
@@ -153,11 +154,11 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: ScaleFont(16),
-        color: "#003669",
+        color: AppColors.blue_004,
         fontFamily: Fonts.PoppinsMedium,
     },
     resetText: {
-        color: "#0080FF",
+        color: AppColors.blue_015,
         fontFamily: Fonts.PoppinsMedium,
         fontSize: ScaleFont(12),
     },
@@ -180,13 +181,13 @@ const styles = StyleSheet.create({
     },
     docName: {
         fontSize: ScaleFont(12),
-        color: "#00366B",
+        color: AppColors.blue_003,
         fontFamily: Fonts.PoppinsMedium,
          textAlign:'left'
     },
     docDesc: {
         fontSize: ScaleFont(12),
-        color: "#54595E",
+        color: AppColors.black_011,
         fontFamily: Fonts.PoppinsRegular,
         // width:"50%",
         width:ScaleFont(250),
@@ -196,8 +197,8 @@ const styles = StyleSheet.create({
     // Got It Button
     gotItButton: {
         width: "100%",
-        backgroundColor: "#0080FF",
-        borderColor: "#0868cf",
+        backgroundColor: AppColors.blue_015,
+        borderColor: AppColors.blue_023,
         paddingVertical: ScaleFont(16),
         borderRadius: ScaleFont(10),
         marginTop: -ScaleFont(10),
@@ -205,7 +206,7 @@ const styles = StyleSheet.create({
         elevation: ScaleFont(3),
     },
     gotItText: {
-        color: "#fff",
+        color: AppColors.white,
         textAlign: "center",
         fontSize: ScaleFont(14),
         fontFamily: Fonts.PoppinsMedium,

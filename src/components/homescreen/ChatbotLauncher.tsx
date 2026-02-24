@@ -13,6 +13,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 type NavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -53,7 +54,7 @@ const ChatbotLauncher: React.FC<ChatbotLauncherProps> = ({
     <View style={styles.wrapper}>
       {/* Lighter Gradient Glow */}
       <LinearGradient
-        colors={['#D536F6', '#75ECF3']}
+        colors={[AppColors.purple_001, AppColors.cyan_001]}
         style={styles.glowCircle}
       />
 
@@ -70,7 +71,7 @@ const ChatbotLauncher: React.FC<ChatbotLauncherProps> = ({
           activeOpacity={1}
         >
           <LinearGradient
-            colors={['#D536F6', '#75ECF3']}
+            colors={[AppColors.purple_001, AppColors.cyan_001]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.gradientBorder}
@@ -102,7 +103,7 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(35),
     opacity: Platform.OS === 'ios' ? 0.3 : 0.2,
     ...(Platform.OS === 'ios'
-      ? { shadowColor: '#D536F6', shadowRadius: 20 }
+      ? { shadowColor: AppColors.purple_001, shadowRadius: 20 }
       : {}),
     shadowOpacity: 0.5,
     shadowOffset: { width: 0, height: 0 },
@@ -123,7 +124,7 @@ const styles = StyleSheet.create({
     width: '99%',
     height: '99%',
     borderRadius: ScaleFont(28),
-    backgroundColor: '#ffffff',
+    backgroundColor: AppColors.white,
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',

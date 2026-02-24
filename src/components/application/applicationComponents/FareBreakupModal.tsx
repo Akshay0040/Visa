@@ -5,6 +5,7 @@ import { Fonts } from "../../../common/Fonts";
 import { Traveler } from "../../../utils/travelers";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { useTranslation } from "react-i18next";
+import { AppColors } from "../../../common/Colors";
 
 interface Props {
     visible: boolean;
@@ -42,7 +43,7 @@ const FareBreakupModal: React.FC<Props> = ({ visible, onClose, payment }) => {
                     {/* Close Button */}
                     <View style={styles.closeWrapper}>
                         <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
-                            <Icon name="close" size={24} color="#000000" />
+                            <Icon name="close" size={24} color={AppColors.black} />
                         </TouchableOpacity>
                     </View>
 
@@ -105,7 +106,7 @@ const styles = StyleSheet.create({
         justifyContent: "flex-end"
     },
     sheet: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         borderTopLeftRadius: ScaleFont(30),
         borderTopRightRadius: ScaleFont(30),
         paddingHorizontal: ScaleFont(30),
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
         alignItems: "center"
     },
     closeCircle: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         width: ScaleFont(32),
         height: ScaleFont(32),
         borderRadius: ScaleFont(16),
@@ -131,7 +132,7 @@ const styles = StyleSheet.create({
     title: {
         fontSize: ScaleFont(16),
         fontFamily: Fonts.PoppinsSemiBold,
-        color: "#00366B",
+        color: AppColors.blue_003,
         marginBottom: ScaleFont(20)
     },
     row: {
@@ -142,47 +143,47 @@ const styles = StyleSheet.create({
     label: {
         fontSize: ScaleFont(14),
         fontFamily: Fonts.PoppinsMedium,
-        color: "#707478"
+        color: AppColors.white_004,
     },
     value: {
         fontSize: ScaleFont(14),
         fontFamily: Fonts.PoppinsMedium,
-        color: "#00366B"
+        color: AppColors.blue_003,
     },
     dottedLine: {
         borderBottomWidth: 1,
-        borderBottomColor: "#9D9FA3",
+        borderBottomColor: AppColors.black_004,
         borderStyle: "dashed",
         marginBottom: ScaleFont(20)
     },
     separator: {
         height: 1,
-        backgroundColor: "#00366B",
+        backgroundColor: AppColors.blue_003,
         marginVertical: ScaleFont(15),
     },
     totalLabel: {
         fontFamily: Fonts.PoppinsMedium,
         fontSize: ScaleFont(20),
-        color: "#707478"
+        color: AppColors.white_004,
     },
     totalValue: {
         fontSize: ScaleFont(20),
         fontFamily: Fonts.PoppinsSemiBold,
-        color: "#00366B"
+        color: AppColors.blue_003,
     },
     button: {
-        backgroundColor: "#0087FA",
+        backgroundColor: AppColors.blue_001,
         paddingVertical: ScaleFont(14),
         borderRadius: ScaleFont(10),
         borderWidth: ScaleFont(1),
-        borderColor: "#0087FA",
+        borderColor: AppColors.blue_001,
         alignItems: "center",
         marginTop: ScaleFont(10),
         borderBottomWidth: ScaleFont(6),
-        borderBottomColor: "#0868cf",
+        borderBottomColor: AppColors.blue_023,
     },
     buttonText: {
-        color: "#fff",
+        color: AppColors.white,
         fontFamily: Fonts.PoppinsMedium,
         fontSize: ScaleFont(14)
     }

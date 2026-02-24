@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import ImageViewer from 'react-native-image-zoom-viewer';
 import ApiService, { ENTITY_ID } from '../../services/ApiService';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -143,7 +144,7 @@ const WhatWillYouGetSection: React.FC<Props> = ({ code }) => {
         <View style={styles.widgetContainer}>
           <Text style={styles.heading}>{t('what_you_will_get')}</Text>
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#0080FF" />
+            <ActivityIndicator size="large" color={AppColors.blue_015} />
           </View>
         </View>
       </View>
@@ -223,16 +224,16 @@ const styles = StyleSheet.create({
   },
   widgetContainer: {
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(20),
     paddingVertical: ScaleFont(20),
     paddingHorizontal: ScaleFont(20),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   heading: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(16),
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(10),
   },
   visaContainer: {

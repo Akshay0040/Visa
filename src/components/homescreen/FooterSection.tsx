@@ -7,6 +7,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import type { FooterData } from '../../services/visaInfoService';
 import { useTranslation } from "react-i18next";
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 type Props = { data: FooterData };
 
@@ -131,7 +132,7 @@ const styles = StyleSheet.create({
   },
   powered: {
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontSize: ScaleFont(13),
   },
   mainLogo: {

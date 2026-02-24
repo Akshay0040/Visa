@@ -16,6 +16,7 @@ import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { Images } from '../../../assets/images';
 import { t } from 'i18next';
+import { AppColors } from '../../../common/Colors';
 
 export type TravelerType = 'adult' | 'child' | 'senior_citizen';
 
@@ -168,19 +169,19 @@ const AddTravelerModal: React.FC<AddTravelerModalProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Close"
           >
-            <Icon name="close" size={ScaleFont(24)} color="#000000" />
+            <Icon name="close" size={ScaleFont(24)} color={AppColors.black} />
           </TouchableOpacity>
 
           <View style={styles.sheet}>
             <View style={styles.summaryCard}>
               <LinearGradient
-                colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
+                colors={[AppColors.green_004, AppColors.blue_016, AppColors.blue_017, AppColors.blue_018]}
                 start={{ x: 0, y: 0.4 }}
                 end={{ x: 1, y: 0.6 }}
                 style={StyleSheet.absoluteFill}
               />
               <LinearGradient
-                colors={['rgba(255,255,255,0)', '#FFFFFF']}
+                colors={['rgba(255,255,255,0)', AppColors.white]}
                 start={{ x: 0.5, y: 0 }}
                 end={{ x: 0.5, y: 1 }}
                 style={styles.summaryFade}
@@ -280,14 +281,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   closeButton: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(100),
     padding: ScaleFont(10),
     marginBottom: ScaleFont(10),
   },
   sheet: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderTopLeftRadius: ScaleFont(30),
     borderTopRightRadius: ScaleFont(30),
     padding: ScaleFont(30),
@@ -297,7 +298,7 @@ const styles = StyleSheet.create({
   summaryCard: {
     width: '100%',
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(12),
     overflow: 'hidden',
     paddingVertical: ScaleFont(14),
@@ -313,7 +314,7 @@ const styles = StyleSheet.create({
   countryName: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(20),
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'left',
   },
   subtitlesRow: {
@@ -326,18 +327,18 @@ const styles = StyleSheet.create({
   subtitleText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   dot: {
     width: ScaleFont(3),
     height: ScaleFont(3),
     borderRadius: ScaleFont(3),
-    backgroundColor: '#00366B',
+    backgroundColor: AppColors.blue_003,
   },
   dashedDivider: {
     marginTop: ScaleFont(12),
     borderBottomWidth: ScaleFont(1),
-    borderBottomColor: '#C7D7E6',
+    borderBottomColor: AppColors.blue_022,
     borderStyle: 'dashed',
   },
   summaryBottomRow: {
@@ -359,10 +360,10 @@ const styles = StyleSheet.create({
   guaranteeText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#07A654',
+    color: AppColors.green_002,
   },
   validityPill: {
-    backgroundColor: '#E6F2FF',
+    backgroundColor: AppColors.blue_002,
     paddingVertical: ScaleFont(4),
     paddingLeft: ScaleFont(12),
     paddingRight: ScaleFont(14),
@@ -373,13 +374,13 @@ const styles = StyleSheet.create({
   validityText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(10),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   title: {
     marginTop: ScaleFont(20),
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(16),
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'left',
     width: '100%',
   },
@@ -415,16 +416,16 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   cardSubtitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(10),
-    color: '#54595E',
+    color: AppColors.black_011,
   },
   cardDivider: {
     height: ScaleFont(1),
-    backgroundColor: '#F2F2F8',
+    backgroundColor: AppColors.blue_007,
     width: '100%',
   },
   cardBottomRow: {
@@ -435,12 +436,12 @@ const styles = StyleSheet.create({
   priceText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   chevron: {
     width: ScaleFont(7),
     height: ScaleFont(12),
-    tintColor: '#00366B',
+    tintColor: AppColors.blue_003,
   },
 });
 

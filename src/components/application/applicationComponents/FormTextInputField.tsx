@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TextInput, I18nManager } from 'react-native';
+import { AppColors } from '../../../common/Colors';
 
 type FieldBaseProps = {
   label: string;
@@ -35,7 +36,7 @@ const FormTextInputField: React.FC<Props> = ({
           onChangeText={onChangeText}
           onBlur={onBlur}
           placeholder={placeholder}
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={AppColors.black_017}
         />
       </View>
       {error && touched && <Text style={styles.errorText}>{error}</Text>}

@@ -13,6 +13,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 interface ApplicationHeaderProps {
   countryName: string;
@@ -68,7 +69,7 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
             size={ScaleFont(45)}
             width={ScaleFont(3)}
             fill={progressPercentage}
-            tintColor="#0080FF"
+            tintColor={AppColors.blue_015}
             rotation={-90}
             lineCap="round"
           >
@@ -131,7 +132,7 @@ export default ApplicationHeader;
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     paddingHorizontal: ScaleFont(30),
   },
   header: {
@@ -148,7 +149,7 @@ const styles = StyleSheet.create({
   applicationTitle: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#000',
+    color: AppColors.black,
     flex: 1,
   },
   stepRow: {
@@ -159,7 +160,7 @@ const styles = StyleSheet.create({
   stepIndicatorContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#E6F2FF',
+    backgroundColor: AppColors.blue_002,
     borderRadius: ScaleFont(24), // Half of the CircularProgress size for perfect round shape
     padding: ScaleFont(2),
     width: ScaleFont(48),
@@ -173,12 +174,12 @@ const styles = StyleSheet.create({
   stepNumber: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#0080FF',
+    color: AppColors.blue_015,
   },
   stepCount: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#0080FF',
+    color: AppColors.blue_015,
   },
   stepInfoContainer: {
     flex: 1,
@@ -187,7 +188,7 @@ const styles = StyleSheet.create({
   stepTitle: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   statusContainer: {
     marginTop: ScaleFont(4),
@@ -199,12 +200,12 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#292F36',
+    color: AppColors.black_012,
   },
   savedText: {
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#07A654',
+    color: AppColors.green_002,
   },
   saveIcon: {
     width: ScaleFont(10),
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: '#EBF2FC',
+    backgroundColor: AppColors.blue_021,
     borderRadius: ScaleFont(8),
     paddingVertical: ScaleFont(3),
     paddingHorizontal: ScaleFont(8),
@@ -236,7 +237,7 @@ const styles = StyleSheet.create({
   travelerPillText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     maxWidth: ScaleFont(160),
     marginTop: ScaleFont(3),
   },

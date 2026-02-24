@@ -20,6 +20,7 @@ import { RootStackParamList } from '../../navigations/AppNavigator';
 import { storeVerifiedRegistration, clearVerifiedRegistration } from '../../utils/registrationStorage';
 import { saveLoginStatus, saveTempEmail, getAndClearTempEmail, saveTempPhone, getAndClearTempPhone } from '../../utils/loginStorage';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 type OTPVerificationScreenRouteProp = RouteProp<RootStackParamList, 'OTPVerificationScreen'>;
 type OTPVerificationScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'OTPVerificationScreen'>;
@@ -462,8 +463,8 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
             style={[
               styles.sendButton,
               {
-                backgroundColor: isOtpComplete ? "#0080FF" : "#BDBFC1",
-                borderColor: isOtpComplete ? "#0868cf" : "#7e7e7e",
+                backgroundColor: isOtpComplete ? AppColors.blue_015 : AppColors.blue_012,
+                borderColor: isOtpComplete ? AppColors.blue_023 : AppColors.black_016,
               },
             ]}
             disabled={!isOtpComplete}
@@ -480,7 +481,7 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
   },
   keyboardView: {
     flex: 1,
@@ -513,7 +514,7 @@ const styles = StyleSheet.create({
   },
   backArrow: {
     fontSize: 24,
-    color: '#007AFF',
+    color: AppColors.blue_031,
   },
   sendButton: {
     width: "100%",
@@ -530,20 +531,20 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   logoBlue: {
-    color: '#007AFF',
+    color: AppColors.blue_031,
   },
   sendButtonText: {
-    color: '#fff',
+    color: AppColors.white,
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium
   },
   logoOrange: {
-    color: '#FF9500',
+    color: AppColors.orange_006,
   },
   title: {
     fontSize: ScaleFont(18),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: 16,
   },
   emailContainer: {
@@ -553,7 +554,7 @@ const styles = StyleSheet.create({
   emailText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#292F36',
+    color: AppColors.black_012,
     lineHeight: 20,
     marginBottom: ScaleFont(8),
   },
@@ -563,13 +564,13 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   email: {
-    color: '#000',
+    color: AppColors.black,
     fontWeight: '500',
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
   },
   editText: {
-    color: '#0080FF',
+    color: AppColors.blue_015,
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium
   },
@@ -582,26 +583,24 @@ const styles = StyleSheet.create({
     width: 48,
     height: ScaleFont(55),
     borderWidth: 2,
-    borderColor: '#E5E5E5',
+    borderColor: AppColors.white_016,
     borderRadius: 14,
     textAlign: 'center',
     fontSize: 24,
     fontWeight: '600',
   },
   otpInputFilled: {
-    // borderColor: '#007AFF',
-    // backgroundColor: '#F0F8FF',
-    color: "#00366B",
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(16)
   },
   otpInputError: {
-    borderColor: '#BB0F0C',
+    borderColor: AppColors.red_002,
   },
   errorText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#BB0F0C',
+    color: AppColors.red_002,
     marginTop: ScaleFont(8),
     marginBottom: ScaleFont(16),
     textAlign: 'center',
@@ -614,19 +613,19 @@ const styles = StyleSheet.create({
   },
   resendText: {
     fontSize: ScaleFont(14),
-    color: '#292F36',
+    color: AppColors.black_012,
     fontFamily: Fonts.PoppinsRegular
   },
   resendLink: {
     fontSize: ScaleFont(14),
-    color: '#0080FF',
+    color: AppColors.blue_015,
     fontFamily: Fonts.PoppinsRegular
   },
   resendLinkDisabled: {
     opacity: 0.5,
   },
   verifyButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: AppColors.blue_031,
     borderRadius: 8,
     paddingVertical: 16,
     alignItems: 'center',
@@ -637,7 +636,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   verifyButtonText: {
-    color: '#fff',
+    color: AppColors.white,
     fontSize: 16,
     fontWeight: '600',
   },

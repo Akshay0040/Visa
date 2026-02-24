@@ -2,6 +2,7 @@ import React from "react";
 import { View, StyleSheet, Dimensions, Platform } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const { width } = Dimensions.get("window");
 
@@ -9,8 +10,8 @@ const CountryHeaderSkeleton = () => {
     return (
         <View style={styles.backgroundContainer}>
             <SkeletonPlaceholder
-                backgroundColor="#E3E8EF"   // keep field color same
-                highlightColor="#F2F4F8"   // shimmer color same
+                backgroundColor={AppColors.blue_074}   // keep field color same
+                highlightColor={AppColors.white_019}   // shimmer color same
                 borderRadius={8}
             >
                 <View style={styles.container}>
@@ -46,7 +47,7 @@ export default CountryHeaderSkeleton;
 const styles = StyleSheet.create({
     // 👇 Light brown background behind skeletons
     backgroundContainer: {
-        backgroundColor: "#F4E5D0", // light brown/beige background
+        backgroundColor: AppColors.brown_001, // light brown/beige background
         width: "100%",
     },
     container: {

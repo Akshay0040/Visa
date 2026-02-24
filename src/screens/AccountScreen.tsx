@@ -24,6 +24,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import AccountScreenSkeleton from '../components/skeletons/AccountScreenSkeleton';
 import { Images } from '../assets/images';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppColors } from '../common/Colors';
 
 type AccountScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -169,7 +170,7 @@ const AccountScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={['#E6F2FF', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_002, 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
         style={styles.topShadow}
       />
       <StatusBar barStyle="dark-content" />
@@ -392,7 +393,7 @@ export default AccountScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   loadingContainer: {
     flex: 1,
@@ -412,7 +413,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'center',
     marginStart: ScaleFont(-20),
   },
@@ -435,7 +436,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(80),
     height: ScaleFont(80),
     borderRadius: ScaleFont(40),
-    backgroundColor: '#E6F2FF',
+    backgroundColor: AppColors.blue_002,
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
@@ -443,7 +444,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: ScaleFont(32),
     fontFamily: Fonts.PoppinsSemiBold,
-    color: '#0087FA',
+    color: AppColors.blue_001,
     textAlign: 'center',
     includeFontPadding: false, // removes Android font padding
     textAlignVertical: 'center', // helps vertical centering
@@ -452,7 +453,7 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: ScaleFont(18),
     fontFamily: Fonts.PoppinsSemiBold,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(2),
   },
   emailContainer: {
@@ -463,7 +464,7 @@ const styles = StyleSheet.create({
   emailText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginRight: ScaleFont(3),
   },
   verifiedIcon: {
@@ -476,13 +477,13 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(10),
     borderRadius: ScaleFont(10),
     borderWidth: ScaleFont(1),
-    borderColor: '#EAEAEB',
+    borderColor: AppColors.black_003,
     width: '100%',
   },
   editProfileText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#0087FA',
+    color: AppColors.blue_001,
     textAlign: 'center',
   },
   // Branding Section (Guest)
@@ -496,7 +497,7 @@ const styles = StyleSheet.create({
   brandingTextLine1: {
     fontSize: ScaleFont(24),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(4),
   },
   brandingTextLine2Container: {
@@ -507,7 +508,7 @@ const styles = StyleSheet.create({
   brandingTextLine2: {
     fontSize: ScaleFont(36),
     fontFamily: Fonts.PoppinsBold,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   airplaneContainer: {
     position: 'absolute',
@@ -530,36 +531,36 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(12),
     borderRadius: ScaleFont(10),
     borderWidth: ScaleFont(1),
-    borderColor: '#BDBFC1',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.blue_012,
+    backgroundColor: AppColors.white,
     alignItems: 'center',
     justifyContent: 'center',
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#BDBFC1',
+    borderBottomColor: AppColors.blue_012,
   },
   registerButtonText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   loginButton: {
     flex: 1,
     paddingVertical: ScaleFont(12),
     borderRadius: ScaleFont(10),
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     alignItems: 'center',
     justifyContent: 'center',
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0868cfff',
+    borderBottomColor: AppColors.blue_010,
   },
   loginButtonText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
   // Menu Container
   menuContainer: {
@@ -568,7 +569,7 @@ const styles = StyleSheet.create({
     marginBottom: ScaleFont(20),
     overflow: 'hidden',
     borderWidth: ScaleFont(1),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     paddingVertical: ScaleFont(10),
   },
   menuItem: {
@@ -596,7 +597,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(40),
     height: ScaleFont(40),
     borderRadius: ScaleFont(20),
-    backgroundColor: '#E6F2FF',
+    backgroundColor: AppColors.blue_002,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: ScaleFont(12),
@@ -611,14 +612,14 @@ const styles = StyleSheet.create({
   menuItemTitle: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(2),
     textAlign: 'left',
   },
   menuItemSubtitle: {
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#9D9FA3',
+    color: AppColors.black_004,
     textAlign: 'left',
   },
   // Footer Links
@@ -635,13 +636,13 @@ const styles = StyleSheet.create({
   footerLinkText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   // Footer Meta
   appVersion: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#9D9FA3',
+    color: AppColors.black_004,
     marginTop: ScaleFont(12),
   },
   // Toggle Button (for testing - remove in production)
@@ -649,14 +650,14 @@ const styles = StyleSheet.create({
     marginHorizontal: ScaleFont(20),
     marginTop: ScaleFont(20),
     paddingVertical: ScaleFont(12),
-    backgroundColor: '#F0F0F0',
+    backgroundColor: AppColors.white_006,
     borderRadius: ScaleFont(8),
     alignItems: 'center',
   },
   toggleButtonText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#0080FF',
+    color: AppColors.blue_015,
   },
   backIcon: {
     width: ScaleFont(20),
@@ -690,7 +691,7 @@ const styles = StyleSheet.create({
   nationalityResidencyText: {
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   topShadow: {
     position: 'absolute',

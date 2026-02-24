@@ -4,14 +4,15 @@ import { View, StyleSheet } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
 import SearchBarSkeleton from "./SearchBarSkeleton";
+import { AppColors } from "../../common/Colors";
 
 const TabSelectorSkeleton = () => {
     return (
         <View style={styles.container}>
             <SkeletonPlaceholder
                 borderRadius={8}
-                backgroundColor="#E1E9EE"
-                highlightColor="#F2F8FC"
+                backgroundColor={AppColors.blue_047}
+                highlightColor={AppColors.blue_048}
             >
                 {/* Top tabs row */}
                 <View style={styles.tabsRow}>

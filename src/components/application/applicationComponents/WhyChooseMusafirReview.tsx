@@ -4,6 +4,7 @@ import { ScaleFont } from "../../../common/ScaleFonts";
 import { Fonts } from "../../../common/Fonts";
 import { useTranslation } from "react-i18next";
 import { Images } from "../../../assets/images";
+import { AppColors } from "../../../common/Colors";
 
 const WhyChooseReviewGrid = ({ items = [] }) => {
     const { t } = useTranslation();
@@ -58,7 +59,7 @@ const styles = StyleSheet.create({
     heading: {
         fontFamily: Fonts.PoppinsSemiBold,
         fontSize: ScaleFont(16),
-        color: "#003669",
+        color: AppColors.blue_004,
         marginBottom: ScaleFont(16),
     },
     grid: {
@@ -68,15 +69,15 @@ const styles = StyleSheet.create({
     },
     card: {
         width: "47%",
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         borderRadius: ScaleFont(14),
         borderWidth: ScaleFont(1),
-        borderColor: "#F2F2F8",
+        borderColor: AppColors.blue_007,
         paddingVertical: ScaleFont(18),
         paddingHorizontal: ScaleFont(14),
         marginBottom: ScaleFont(14),
 
-        shadowColor: "#000",
+        shadowColor: AppColors.black,
         shadowOpacity: 0.08,
         shadowRadius: 6,
         shadowOffset: { width: 0, height: 2 },
@@ -91,7 +92,7 @@ const styles = StyleSheet.create({
     iconWrapper: {
         width: ScaleFont(40),
         height: ScaleFont(40),
-        backgroundColor: "#F9F9F9",
+        backgroundColor: AppColors.white_013,
         borderRadius: ScaleFont(20),
         justifyContent: "center",
         alignItems: "center",
@@ -104,6 +105,6 @@ const styles = StyleSheet.create({
     title: {
         fontFamily: Fonts.PoppinsSemiBold,
         fontSize: ScaleFont(12),
-        color: "#003669",
+        color: AppColors.blue_004,
     },
 });

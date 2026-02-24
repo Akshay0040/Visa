@@ -19,6 +19,7 @@ import { Images } from '../../../assets/images';
 import FormTextInputField from '../applicationComponents/FormTextInputField';
 import NationalitySelectField from '../applicationComponents/NationalitySelectField';
 import DatePickerField from '../applicationComponents/DatePickerField';
+import { AppColors } from '../../../common/Colors';
 
 
 interface Props {
@@ -414,7 +415,7 @@ const ReviewPassportStep: React.FC<Props> = ({
           value={details.passportExpiry}
           placeholder={t('select_expiry_date')}
           onPress={() => setIsExpiryModalVisible(true)}
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={AppColors.black_017}
           error={errors.passportExpiry}
           touched={touched.passportExpiry}
           styles={styles}
@@ -425,7 +426,7 @@ const ReviewPassportStep: React.FC<Props> = ({
           value={details.dateOfBirth}
           placeholder={t('select_date_of_birth')}
           onPress={() => setIsDobModalVisible(true)}
-          placeholderTextColor="#707478"
+          placeholderTextColor={AppColors.white_004}
           error={errors.dateOfBirth}
           touched={touched.dateOfBirth}
           styles={styles}
@@ -491,7 +492,7 @@ const styles = StyleSheet.create({
   },
   successBanner: {
     flexDirection: 'row',
-    backgroundColor: '#E6F6EE',
+    backgroundColor: AppColors.green_001,
     paddingHorizontal: ScaleFont(16),
     paddingVertical: ScaleFont(12),
     borderRadius: ScaleFont(12),
@@ -508,13 +509,13 @@ const styles = StyleSheet.create({
   successBannerTitle: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#07A654',
+    color: AppColors.green_002,
     marginBottom: ScaleFont(2),
   },
   successSubtitle: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#07A654',
+    color: AppColors.green_002,
 
   },
   formContainer: { width: '100%' },
@@ -522,7 +523,7 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#707478',
+    color: AppColors.white_004,
     marginBottom: ScaleFont(8),
     textAlign: 'left'
 
@@ -530,22 +531,22 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: ScaleFont(1),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(14),
     paddingHorizontal: ScaleFont(12),
     minHeight: ScaleFont(48),
   },
   inputError: {
-    borderColor: '#BB0F0C',
+    borderColor: AppColors.red_002,
     borderWidth: ScaleFont(1),
   },
   textInput: {
     flex: 1,
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     paddingVertical: 0,
     textAlignVertical: 'center',
     textAlign: 'left'
@@ -570,7 +571,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#BB0F0C',
+    color: AppColors.red_002,
     marginTop: ScaleFont(4),
   },
 });

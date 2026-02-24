@@ -21,6 +21,7 @@ import CommonToast from '../common/CommonToast';
 import ApiService from '../services/ApiService';
 import { Images } from '../assets/images';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppColors } from '../common/Colors';
 
 type RequestCallbackScreenRouteProp = RouteProp<
   RootStackParamList,
@@ -354,9 +355,9 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
           {/* Full Name */}
           <Text style={styles.inputLabel}>{t('Full name')}</Text>
           <TextInput
-            style={[styles.input, errors.fullName && { borderColor: '#BB0F0C' }]}
+            style={[styles.input, errors.fullName && { borderColor: AppColors.red_002 }]}
             placeholder={t('Full name')}
-            placeholderTextColor="#B5B5B5"
+            placeholderTextColor={AppColors.black_005}
             value={fullName}
             onChangeText={value => {
               setFullName(value);
@@ -383,7 +384,7 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
           <View
             style={[
               styles.singlePhoneInputContainer,
-              errors.phone && { borderColor: '#BB0F0C' },
+              errors.phone && { borderColor: AppColors.red_002 },
             ]}
           >
             <View style={styles.countryCodeWrapper}>
@@ -393,7 +394,7 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
             <TextInput
               style={styles.singlePhoneInput}
               placeholder={t('Phone number')}
-              placeholderTextColor="#B5B5B5"
+              placeholderTextColor={AppColors.black_005}
               keyboardType="phone-pad"
               value={phone}
               onChangeText={value => {
@@ -461,9 +462,9 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
           {/* Email */}
           <Text style={styles.inputLabel}>{t('Email ID')}</Text>
           <TextInput
-            style={[styles.input, errors.email && { borderColor: '#BB0F0C' }]}
+            style={[styles.input, errors.email && { borderColor: AppColors.red_002 }]}
             placeholder={t('Email ID')}
-            placeholderTextColor="#B5B5B5"
+            placeholderTextColor={AppColors.black_005}
             value={email}
             onChangeText={value => {
               setEmail(value);
@@ -486,10 +487,10 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
           <TextInput
             style={[
               styles.messageBox,
-              errors.message && { borderColor: '#BB0F0C' },
+              errors.message && { borderColor: AppColors.red_002 },
             ]}
             placeholder={t('Eg: Need help applying for schengen visa')}
-            placeholderTextColor="#B5B5B5"
+            placeholderTextColor={AppColors.black_005}
             value={message}
             onChangeText={value => {
               setMessage(value);
@@ -584,7 +585,7 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
             onPress={handleSubmit}
           >
             {isSubmitting ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={AppColors.white} />
             ) : (
               <Text style={styles.buttonText}>
                 {t('Request a call back')}
@@ -609,7 +610,7 @@ export default RequestCallbackScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(10),
   },
@@ -622,7 +623,7 @@ const styles = StyleSheet.create({
   icon: {
     width: ScaleFont(24),
     height: ScaleFont(24),
-    tintColor: '#000000',
+    tintColor: AppColors.black,
   },
   backBtn: {
     marginRight: ScaleFont(12),
@@ -633,39 +634,39 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     fontSize: ScaleFont(16),
-    color: '#000000',
+    color: AppColors.black,
     fontFamily: Fonts.PoppinsMedium,
     textAlign: 'center',
   },
   heading: {
     fontSize: ScaleFont(18),
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(6),
     marginTop: ScaleFont(20),
     fontFamily: Fonts.PoppinsMedium,
   },
   subText: {
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(10),
     lineHeight: ScaleFont(18),
     fontFamily: Fonts.PoppinsRegular,
   },
   inputLabel: {
     fontSize: ScaleFont(14),
-    color: '#707478',
+    color: AppColors.white_004,
     marginBottom: ScaleFont(6),
     marginTop: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
   },
   input: {
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.blue_007,
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(14),
     padding: ScaleFont(10),
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsRegular,
     marginBottom: ScaleFont(10),
   },
@@ -678,36 +679,36 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(12),
     paddingVertical: ScaleFont(10),
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.blue_007,
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(14),
     marginRight: ScaleFont(8),
   },
   countryCode: {
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsRegular,
   },
   phoneInput: {
     flex: 1,
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.blue_007,
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(14),
     padding: ScaleFont(10),
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsRegular,
   },
   messageBox: {
     height: ScaleFont(90),
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.blue_007,
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(14),
     padding: ScaleFont(12),
     fontSize: 14,
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlignVertical: 'top',
     marginBottom: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
@@ -728,12 +729,12 @@ const styles = StyleSheet.create({
     borderWidth: ScaleFont(1),
   },
   modalCheckboxChecked: {
-    backgroundColor: '#0080FF',
-    borderColor: '#0080FF',
+    backgroundColor: AppColors.blue_015,
+    borderColor: AppColors.blue_015,
   },
   modalCheckboxUnchecked: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EAEAEB',
+    backgroundColor: AppColors.white,
+    borderColor: AppColors.black_003,
   },
   modalCheckmark: {
     width: ScaleFont(8),
@@ -742,43 +743,43 @@ const styles = StyleSheet.create({
   },
   checkboxText: {
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     flex: 1,
     lineHeight: ScaleFont(18),
     fontFamily: Fonts.PoppinsRegular,
   },
   button: {
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     paddingVertical: ScaleFont(15),
     borderRadius: ScaleFont(10),
     alignItems: 'center',
     marginTop: ScaleFont(20),
     marginBottom: ScaleFont(10),
     borderWidth: ScaleFont(1),
-    borderColor: '#0087FA',
+    borderColor: AppColors.blue_001,
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#033c78d3',
+    borderBottomColor: AppColors.blue_069,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: AppColors.white,
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
   },
   buttonDisabled: {
-    backgroundColor: '#B7C3D1',
-    borderColor: '#B7C3D1',
+    backgroundColor: AppColors.black_044,
+    borderColor: AppColors.black_044,
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#8f9396ff',
+    borderBottomColor: AppColors.black_045,
   },
   errorText: {
-    color: '#BB0F0C',
+    color: AppColors.red_002,
     fontSize: ScaleFont(12),
     marginTop: ScaleFont(-4),
     marginBottom: ScaleFont(6),
     fontFamily: Fonts.PoppinsRegular,
   },
   checkboxErrorText: {
-    color: '#BB0F0C',
+    color: AppColors.red_002,
     fontSize: ScaleFont(12),
     marginTop: ScaleFont(-4),
     marginBottom: ScaleFont(6),
@@ -787,14 +788,14 @@ const styles = StyleSheet.create({
   },
   // Country Picker Styles
   pickerContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: AppColors.blue_062,
     borderRadius: ScaleFont(14),
     marginTop: ScaleFont(8),
     marginBottom: ScaleFont(10),
     maxHeight: ScaleFont(300),
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -806,12 +807,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(12),
     paddingVertical: ScaleFont(8),
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: AppColors.blue_062,
   },
   searchInput: {
     flex: 1,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     paddingVertical: ScaleFont(8),
     paddingHorizontal: ScaleFont(8),
     fontFamily: Fonts.PoppinsRegular,
@@ -821,7 +822,7 @@ const styles = StyleSheet.create({
   },
   closeButtonText: {
     fontSize: ScaleFont(18),
-    color: '#718096',
+    color: AppColors.black_038,
     fontWeight: 'bold',
   },
   countryList: {
@@ -833,7 +834,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(16),
     paddingVertical: ScaleFont(12),
     borderBottomWidth: 1,
-    borderBottomColor: '#F7FAFC',
+    borderBottomColor: AppColors.white_024,
   },
   countryFlag: {
     fontSize: ScaleFont(24),
@@ -842,27 +843,27 @@ const styles = StyleSheet.create({
   countryNameText: {
     flex: 1,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsRegular,
   },
   dialCodeText: {
     fontSize: ScaleFont(14),
-    color: '#718096',
+    color: AppColors.black_038,
     fontFamily: Fonts.PoppinsMedium,
   },
   emptyText: {
     textAlign: 'center',
     padding: ScaleFont(20),
     fontSize: ScaleFont(14),
-    color: '#A0AEC0',
+    color: AppColors.black_037,
     fontFamily: Fonts.PoppinsRegular,
   },
   singlePhoneInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.blue_007,
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(14),
     paddingHorizontal: ScaleFont(10),
     marginBottom: ScaleFont(10),
@@ -875,13 +876,13 @@ const styles = StyleSheet.create({
   },
   countryCodeText: {
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsRegular,
   },
   singlePhoneInput: {
     flex: 1,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsRegular,
     paddingVertical: ScaleFont(10), // Add sufficient vertical padding
     minHeight: ScaleFont(40),

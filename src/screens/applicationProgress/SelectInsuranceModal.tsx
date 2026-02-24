@@ -13,6 +13,7 @@ import type { InsuranceOption } from './types';
 import { styles } from './styles';
 import { t } from 'i18next';
 import { InsuranceOptionsList } from './InsuranceOptionsList';
+import { AppColors } from '../../common/Colors';
 
 export function SelectInsuranceModal({
   visible,
@@ -66,7 +67,7 @@ export function SelectInsuranceModal({
         <View style={styles.insuranceModalStack}>
           <View style={styles.modalCloseCircle}>
             <TouchableOpacity activeOpacity={0.8} onPress={onClose} style={styles.modalCloseButton}>
-              <Icon name="close" size={ScaleFont(16)} color="#00366B" />
+              <Icon name="close" size={ScaleFont(16)} color={AppColors.blue_003} />
             </TouchableOpacity>
           </View>
           <View style={styles.insuranceSheet}>

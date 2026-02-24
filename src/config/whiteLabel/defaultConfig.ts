@@ -6,6 +6,7 @@
  */
 
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 import { WhiteLabelConfig } from './types';
 
 const defaultConfig: WhiteLabelConfig = {
@@ -24,7 +25,7 @@ const defaultConfig: WhiteLabelConfig = {
     appIcon: Images.logoIcon, // App icon for display
     splashScreen: {
       logo: Images.logoIcon,
-      backgroundColor: '#FFFFFF',
+      backgroundColor: AppColors.white,
     },
     footer: {
       mainLogo: Images.logoIcon,
@@ -42,54 +43,54 @@ const defaultConfig: WhiteLabelConfig = {
   
   // Colors & Theme
   colors: {
-    primary: '#0087FA',
-    primaryDark: '#0066CC',
-    primaryLight: '#4DA3FF',
-    secondary: '#B794F6',
-    secondaryDark: '#9B7AE6',
-    secondaryLight: '#D4B8FF',
-    accent: '#7DD3FC',
-    accentDark: '#5BB8E8',
-    accentLight: '#A3E0FF',
+    primary: AppColors.blue_001,
+    primaryDark: AppColors.blue_054,
+    primaryLight: AppColors.blue_055,
+    secondary: AppColors.purple_008,
+    secondaryDark: AppColors.purple_009,
+    secondaryLight: AppColors.purple_010,
+    accent: AppColors.blue_053,
+    accentDark: AppColors.blue_056,
+    accentLight: AppColors.blue_057,
     
     // Background colors
-    background: '#FFFFFF',
-    backgroundSecondary: '#F5F7FA',
-    backgroundTertiary: '#F8F9FA',
+    background: AppColors.white,
+    backgroundSecondary: AppColors.white_015,
+    backgroundTertiary: AppColors.white_023,
     
     // Text colors
-    text: '#000000',
-    textSecondary: '#424242',
-    textTertiary: '#666666',
-    textLight: '#999999',
-    textInverse: '#FFFFFF',
+    text: AppColors.black,
+    textSecondary: AppColors.black_020,
+    textTertiary: AppColors.black_031,
+    textLight: AppColors.black_032,
+    textInverse: AppColors.white,
     
     // Status colors
-    success: '#10B981',
-    error: '#EF4444',
-    warning: '#F59E0B',
-    info: '#3B82F6',
+    success: AppColors.green_008,
+    error: AppColors.red_005,
+    warning: AppColors.yellow_006,
+    info: AppColors.blue_058,
     
     // Border colors
-    border: '#E5E7EB',
-    borderLight: '#F3F4F6',
-    borderDark: '#D1D5DB',
+    border: AppColors.white_010,
+    borderLight: AppColors.white_005,
+    borderDark: AppColors.white_008,
     
     // Gradient colors
     gradient: {
-      primary: ['#B794F6', '#7DD3FC'],
-      secondary: ['#F5F3FF', '#F0F9FF', '#F5F3FF'],
-      background: ['#FFFFFF', '#F8F9FA'],
+      primary: [AppColors.purple_008, AppColors.blue_053],
+      secondary: [AppColors.purple_007, AppColors.blue_052, AppColors.purple_007],
+      background: [AppColors.white, AppColors.white_023],
     },
     
     // Calendar colors
     calendar: {
-      today: '#007AFF',
-      selected: '#003669',
-      monthText: '#003669',
-      weekday: '#424242',
-      arrow: '#003669',
-      headerBackground: '#F5F7FA',
+      today: AppColors.blue_031,
+      selected: AppColors.blue_004,
+      monthText: AppColors.blue_004,
+      weekday: AppColors.black_020,
+      arrow: AppColors.blue_004,
+      headerBackground: AppColors.white_015,
     },
   },
   

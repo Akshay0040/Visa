@@ -4,6 +4,7 @@ import * as DocumentPicker from '@react-native-documents/picker';
 import { Fonts } from '../common/Fonts';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Images } from '../assets/images';
+import { AppColors } from '../common/Colors';
 
 export type TrackingDocAction = 'view' | 'edit';
 
@@ -112,8 +113,8 @@ const styles = StyleSheet.create({
     marginHorizontal: ScaleFont(30),
     borderRadius: ScaleFont(20),
     borderWidth: 2,
-    borderColor: '#F2F2F8',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.blue_007,
+    backgroundColor: AppColors.white,
     overflow: 'hidden',
   },
   header: {
@@ -126,18 +127,18 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(16),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   headerAction: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#0087FA',
+    color: AppColors.blue_001,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
     borderBottomWidth: 1,
     borderStyle: 'dashed',
-    borderColor: '#E6F2FF',
+    borderColor: AppColors.blue_002,
   },
   body: {
     paddingHorizontal: ScaleFont(20),
@@ -155,13 +156,13 @@ const styles = StyleSheet.create({
   docTitle: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     alignSelf: 'flex-start',
   },
   docReason: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#BB0F0C',
+    color: AppColors.red_002,
     lineHeight: ScaleFont(18),
     alignSelf: 'flex-start',
   },
@@ -175,7 +176,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(34),
     height: ScaleFont(34),
     borderRadius: ScaleFont(10),
-    backgroundColor: '#F2F2F8',
+    backgroundColor: AppColors.blue_007,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -185,7 +186,7 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   banner: {
-    backgroundColor: '#E6F6EE',
+    backgroundColor: AppColors.green_001,
     paddingHorizontal: ScaleFont(16),
     paddingVertical: ScaleFont(12),
     flexDirection: 'row',
@@ -207,7 +208,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#07A654',
+    color: AppColors.green_002,
     lineHeight: ScaleFont(18),
   },
 });

@@ -13,6 +13,7 @@ import { Fonts } from "../../common/Fonts";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { useTranslation } from "react-i18next";
 import { Images } from "../../assets/images";
+import { AppColors } from "../../common/Colors";
 
 const { width } = Dimensions.get("window");
 
@@ -170,23 +171,23 @@ const styles = StyleSheet.create({
         flexShrink: 1,
     },
     label: {
-        color: "#00366B",
+        color: AppColors.blue_003,
         fontSize: ScaleFont(10),
         fontFamily: Fonts.PoppinsRegular
     },
     count: {
-        color: "#707478",
+        color: AppColors.white_004,
         fontSize: ScaleFont(10),
         fontFamily: Fonts.PoppinsRegular
     },
     dot: {
-        color: "#EAEAEB",
+        color: AppColors.black_003,
         transform: [{ translateY: -2 }],
         marginHorizontal: -ScaleFont(2),
         fontSize: ScaleFont(24),
     },
     flagDot: {
-        color: "#00366B",
+        color: AppColors.blue_003,
         marginHorizontal: ScaleFont(1),
         fontSize: ScaleFont(15),
     },
@@ -203,14 +204,14 @@ const styles = StyleSheet.create({
     text: {
         fontSize: ScaleFont(10),
         marginTop: ScaleFont(2),
-        color: "#00366B",
+        color: AppColors.blue_003,
         fontFamily: Fonts.PoppinsRegular
     },
     pencilIcon: {
         width: ScaleFont(13),
         height: ScaleFont(13),
         marginRight: ScaleFont(5),
-        tintColor: "#0080FF",
+        tintColor: AppColors.blue_015,
     },
     cardContainer: {
         marginBottom: ScaleFont(10),

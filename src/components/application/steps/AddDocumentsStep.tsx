@@ -5,6 +5,7 @@ import PhotographInstructionsModal from '../applicationComponents/PhotographInst
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../../assets/images';
+import { AppColors } from '../../../common/Colors';
 
 interface AddDocumentsStepProps {
   fields: any[];
@@ -53,14 +54,14 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
   > = {
     'passport-photo': {
       requirementLabel: 'Required now',
-      requirementColor: '#BB0F0C',
+      requirementColor: AppColors.red_002,
       uploadLabel: 'Add a photo',
       supportText: 'File supported .png, .jpg & jpeg',
       maxSizeText: 'Max size: 1 MB',
     },
     'bank-statement': {
       requirementLabel: 'Required later',
-      requirementColor: '#00366B',
+      requirementColor: AppColors.blue_003,
       showRequirementInfo: true,
       uploadLabel: 'Add a bank statement',
       supportText: 'File supported .pdf',
@@ -68,14 +69,14 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
     },
     'emirates-id-front': {
       requirementLabel: 'Optional',
-      requirementColor: '#00366B',
+      requirementColor: AppColors.blue_003,
       uploadLabel: 'Add front side of ID',
       supportText: 'File supported .png, .jpg & jpeg',
       maxSizeText: 'Max size: 1 MB each',
     },
     'emirates-id-back': {
       requirementLabel: 'Optional',
-      requirementColor: '#00366B',
+      requirementColor: AppColors.blue_003,
       uploadLabel: 'Add back side of ID',
       supportText: 'File supported .png, .jpg & jpeg',
       maxSizeText: 'Max size: 1 MB each',
@@ -85,7 +86,7 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
   const getDocumentMeta = (field: any) => {
     const defaultMeta = {
       requirementLabel: field?.required ? 'Required now' : 'Optional',
-      requirementColor: field?.required ? '#BB0F0C' : '#00366B',
+      requirementColor: field?.required ? AppColors.red_002 : AppColors.blue_003,
       uploadLabel: field?.label || t('upload'),
       supportText: 'File supported .png, .jpg & jpeg',
       maxSizeText: 'Max size: 1 MB',
@@ -110,7 +111,7 @@ const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
     groupTitle: field?.groupTitle || 'Emirates ID',
     groupIcon: field?.groupIcon || Images.documentTextIcon,
     groupRequirementLabel: field?.groupRequirementLabel || 'Optional',
-    groupRequirementColor: field?.groupRequirementColor || '#00366B',
+    groupRequirementColor: field?.groupRequirementColor || AppColors.blue_003,
     groupSupportText:
       field?.groupSupportText || 'File supported .png, .jpg & jpeg',
     groupMaxSizeText: field?.groupMaxSizeText || 'Max size: 1 MB each',
@@ -317,10 +318,10 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     paddingHorizontal: ScaleFont(30),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   infoBanner: {
-    backgroundColor: '#E6F2FF',
+    backgroundColor: AppColors.blue_002,
     borderRadius: ScaleFont(12),
     paddingHorizontal: ScaleFont(14),
     paddingVertical: ScaleFont(10),
@@ -338,13 +339,13 @@ const styles = StyleSheet.create({
   infoText: {
     flex: 1,
     fontSize: ScaleFont(12),
-    color: '#292F36',
+    color: AppColors.black_012,
     fontFamily: 'Poppins-Regular',
   },
   groupCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: ScaleFont(1),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(20),
     padding: ScaleFont(14),
     marginBottom: ScaleFont(20),
@@ -367,7 +368,7 @@ const styles = StyleSheet.create({
   },
   groupTitle: {
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: 'Poppins-Medium',
   },
   groupRequirement: {
@@ -386,6 +387,6 @@ const styles = StyleSheet.create({
   groupSupportText: {
     fontSize: ScaleFont(10),
     fontFamily: 'Poppins-Regular',
-    color: '#BDBFC1',
+    color: AppColors.blue_012,
   },
 });

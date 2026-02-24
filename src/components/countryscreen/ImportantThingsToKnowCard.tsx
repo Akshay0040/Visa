@@ -5,6 +5,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { Images } from '../../assets/images';
 import ImportantThingsToKnowModal from './ImportantThingsToKnowModal';
+import { AppColors } from '../../common/Colors';
 
 type Props = {
   onPressViewAllTerms?: () => void;
@@ -100,10 +101,10 @@ const styles = StyleSheet.create({
     marginVertical: ScaleFont(10),
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(26),
     borderWidth: 2,
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     overflow: 'hidden',
   },
   cardInner: {
@@ -130,19 +131,19 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(16),
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'center',
   },
   subtitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
     lineHeight: ScaleFont(16),
-    color: '#8C8C8C',
+    color: AppColors.black_015,
     textAlign: 'center',
   },
   cards: { gap: ScaleFont(14) },
   infoCard: {
-    backgroundColor: '#F2F8FF',
+    backgroundColor: AppColors.blue_036,
     borderRadius: ScaleFont(14),
     padding: ScaleFont(14),
     overflow: 'hidden',
@@ -154,7 +155,7 @@ const styles = StyleSheet.create({
     top: ScaleFont(15),
     width: ScaleFont(4),
     height: ScaleFont(16),
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     borderTopRightRadius: ScaleFont(100),
     borderBottomRightRadius: ScaleFont(100),
   },
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
     lineHeight: ScaleFont(16),
-    color: '#54595E',
+    color: AppColors.black_011,
   },
   footer: {
     backgroundColor: 'rgba(230,242,255,0.3)',
@@ -179,12 +180,12 @@ const styles = StyleSheet.create({
     right: 0,
     top: -1,
     height: 1,
-    backgroundColor: '#EAEAEB',
+    backgroundColor: AppColors.black_003,
   },
   footerText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#0087FA',
+    color: AppColors.blue_001,
     textAlign: 'center',
   },
 });

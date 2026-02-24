@@ -2,6 +2,7 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const OfferSkeleton = () => {
     return (
@@ -9,8 +10,8 @@ const OfferSkeleton = () => {
             {/* Section Title */}
             <SkeletonPlaceholder
                 borderRadius={8}
-                backgroundColor="#E1E9EE"
-                highlightColor="#F2F8FC"
+                backgroundColor={AppColors.blue_047}
+                highlightColor={AppColors.blue_048}
                 speed={1200}
             >
                 <View style={styles.header} />
@@ -19,8 +20,8 @@ const OfferSkeleton = () => {
             {/* Offer Banner */}
             <SkeletonPlaceholder
                 borderRadius={16}
-                backgroundColor="#E1E9EE"
-                highlightColor="#F2F8FC"
+                backgroundColor={AppColors.blue_047}
+                highlightColor={AppColors.blue_048}
                 speed={1000}
             >
                 <View style={styles.banner} />
@@ -32,7 +33,7 @@ const OfferSkeleton = () => {
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         paddingHorizontal: ScaleFont(16),
         paddingVertical: ScaleFont(12),
         marginTop: -ScaleFont(80),

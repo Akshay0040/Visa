@@ -7,6 +7,7 @@ import VisaSelectionModal from './VisaSelectionModal';
 import { useTranslation } from 'react-i18next';
 import IcDivider from '../../assets/svg/ic_divider.svg'
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 interface VisaDetails {
   price: string;
@@ -126,7 +127,7 @@ const VisaInfoCard: React.FC<Props> = ({
       <View style={styles.cardContainer}>
         {/* Gradient only at top section */}
         <LinearGradient
-          colors={['#E9F3FF', '#F7FBFF', '#FFFFFF']}
+          colors={[AppColors.blue_039, AppColors.white_018, AppColors.white]}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
           style={styles.gradientTop}
@@ -219,13 +220,13 @@ const styles = StyleSheet.create({
   cardContainer: {
     borderRadius: ScaleFont(12),
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     overflow: 'hidden',
     position: 'relative',
   },
   editVisa: {
     fontSize: ScaleFont(12),
-    color: '#0080FF',
+    color: AppColors.blue_015,
     fontFamily: Fonts.PoppinsMedium,
     marginStart:ScaleFont(8),
     fontWeight: '500',
@@ -250,7 +251,7 @@ const styles = StyleSheet.create({
   },
   priceText: {
     fontSize: ScaleFont(20),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsSemiBold,
   },
   editIconWrapper: {
@@ -273,13 +274,13 @@ const styles = StyleSheet.create({
   },
   visaTypeText: {
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsRegular,
     fontWeight: '400',
   },
   subVisaInfoText: {
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsRegular,
     marginTop: ScaleFont(Platform.OS === 'ios' ? 6 : 2),
   },
@@ -302,13 +303,13 @@ const styles = StyleSheet.create({
     height: ScaleFont(16),
   },
   getVisaText: {
-    color: '#07A654',
+    color: AppColors.green_002,
     marginLeft: ScaleFont(8),
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
   },
   validityBadge: {
-    backgroundColor: '#E8F1FF',
+    backgroundColor: AppColors.blue_040,
     marginLeft: ScaleFont(40),
     borderTopLeftRadius: ScaleFont(20),
     borderBottomLeftRadius: ScaleFont(20),
@@ -319,7 +320,7 @@ const styles = StyleSheet.create({
 
   },
   validityText: {
-    color: '#003366',
+    color: AppColors.blue_041,
     fontSize: ScaleFont(10),
     marginRight: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,

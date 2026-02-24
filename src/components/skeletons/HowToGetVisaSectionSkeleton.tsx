@@ -2,13 +2,14 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const HowToGetVisaSectionSkeleton = () => {
     return (
         <View style={styles.backgroundContainer}>
             <SkeletonPlaceholder
-                backgroundColor="#E3E8EF"
-                highlightColor="#F2F4F8"
+                backgroundColor={AppColors.blue_074}
+                highlightColor={AppColors.white_019}
                 borderRadius={8}
             >
                 <View style={styles.card}>
@@ -41,17 +42,17 @@ export default HowToGetVisaSectionSkeleton;
 
 const styles = StyleSheet.create({
     backgroundContainer: {
-        backgroundColor: "#ffffff",
+        backgroundColor: AppColors.white,
         borderRadius: ScaleFont(20),
         marginTop: ScaleFont(20),
         paddingHorizontal: ScaleFont(16),
         paddingBottom: ScaleFont(20),
     },
     card: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         borderRadius: ScaleFont(20),
         borderWidth: ScaleFont(2),
-        borderColor: "#F2F2F8",
+        borderColor: AppColors.blue_007,
         overflow: "hidden",
         paddingHorizontal: ScaleFont(16),
         paddingTop: ScaleFont(20),
@@ -102,7 +103,7 @@ const styles = StyleSheet.create({
     // === Bottom Link ===
     viewAllContainer: {
         borderTopWidth: ScaleFont(2),
-        borderTopColor: "#F2F2F8",
+        borderTopColor: AppColors.blue_007,
         marginTop: ScaleFont(8),
         paddingTop: ScaleFont(14),
         marginBottom: ScaleFont(10),

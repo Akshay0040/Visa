@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Fonts } from "../../common/Fonts";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 interface TabItem {
     id: string;
@@ -137,16 +138,16 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         borderWidth: ScaleFont(1),
-        borderColor: "#F2F2F8",
+        borderColor: AppColors.blue_007,
         borderRadius: ScaleFont(10),
         paddingHorizontal: ScaleFont(14),
         paddingVertical: ScaleFont(8),
         marginRight: ScaleFont(10),
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
     },
     selectedTab: {
-        backgroundColor: "#E6F2FF",
-        borderColor: "#0080FF",
+        backgroundColor: AppColors.blue_002,
+        borderColor: AppColors.blue_015,
     },
     tabContent: {
         flexDirection: "row",
@@ -157,19 +158,19 @@ const styles = StyleSheet.create({
         width: ScaleFont(16),
         height: ScaleFont(16),
         marginRight: ScaleFont(6),
-        tintColor: "#7C8DA6",
+        tintColor: AppColors.black_014,
     },
     activeIcon: {
-        tintColor: "#003669", // same tone as active text
+        tintColor: AppColors.blue_004, // same tone as active text
     },
     tabText: {
         marginTop: ScaleFont(2),
-        color: "#003669",
+        color: AppColors.blue_004,
         fontSize: ScaleFont(12),
         fontFamily: Fonts.PoppinsRegular,
     },
     selectedText: {
         fontFamily: Fonts.PoppinsMedium,
-        color: "#003669",
+        color: AppColors.blue_004,
     },
 });

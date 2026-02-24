@@ -6,6 +6,7 @@ import { Fonts } from '../../common/Fonts';
 import type { HowToApplyItem } from '../../services/visaInfoService';
 import { useTranslation } from "react-i18next";
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 type Props = { items: HowToApplyItem[] };
 
 const HowToApplySection: React.FC<Props> = ({ items }) => {
@@ -52,13 +53,13 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(20),
-    backgroundColor: '#EBF2FF',
+    backgroundColor: AppColors.blue_011,
     marginVertical: ScaleFont(10)
   },
   heading: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(16),
-    color: '#003669',
+    color: AppColors.blue_004,
     marginBottom: ScaleFont(12),
   },
   grid: {
@@ -66,9 +67,9 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: ScaleFont(25),
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     borderWidth: ScaleFont(1),
-    borderColor: "#DBE9F8"
+    borderColor: AppColors.blue_024,
   },
   row: {
     flexDirection: 'column',
@@ -79,7 +80,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(36),
     height: ScaleFont(36),
     borderRadius: ScaleFont(18),
-    backgroundColor: '#EBF2FF',
+    backgroundColor: AppColors.blue_011,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: ScaleFont(12),
@@ -89,13 +90,13 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(14),
-    color: '#003669',
+    color: AppColors.blue_004,
     marginBottom: ScaleFont(2),
   },
   desc: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#003669',
+    color: AppColors.blue_004,
   },
 });
 

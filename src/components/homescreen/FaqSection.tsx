@@ -13,6 +13,7 @@ import type { FaqItem } from '../../services/visaInfoService';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 
 type Props = { items: FaqItem[] };
@@ -100,11 +101,11 @@ const styles = StyleSheet.create({
   heading: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(16),
-    color: '#003669',
+    color: AppColors.blue_004,
     marginBottom: ScaleFont(8),
   },
   accordionItem: {
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
   },
   header: {
     flexDirection: 'row',
@@ -117,7 +118,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#003669',
+    color: AppColors.blue_004,
     paddingRight: ScaleFont(8),
   },
   arrowContainer: {
@@ -135,12 +136,12 @@ const styles = StyleSheet.create({
   answer: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#003669',
+    color: AppColors.blue_004,
     lineHeight: ScaleFont(18),
   },
   bottomBorder: {
     height: ScaleFont(1),
-    backgroundColor: '#F2F2F2',
+    backgroundColor: AppColors.white_009,
   },
 });
 

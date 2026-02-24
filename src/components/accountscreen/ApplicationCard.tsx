@@ -6,6 +6,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import ApplicationCardSkeleton from '../skeletons/ApplicationCardSkeleton';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 export type JourneyStage = 'applied' | 'draft' | 'history';
 export type ApplicationStatus =
@@ -69,11 +70,11 @@ export interface ApplicationCardData {
 }
 
 export const STATUS_COLOR_MAP: Record<ApplicationStatus, string> = {
-  incomplete: '#E8B100',
-  processing: '#E86C30',
-  action_required: '#BB0F0C',
-  visa_issued: '#07A654',
-  visa_rejected: '#BB0F0C',
+  incomplete: AppColors.yellow_003,
+  processing: AppColors.orange_002,
+  action_required: AppColors.red_002,
+  visa_issued: AppColors.green_002,
+  visa_rejected: AppColors.red_002,
 };
 
 export const getStatusChipStyle = (status: ApplicationStatus) => {
@@ -81,11 +82,11 @@ export const getStatusChipStyle = (status: ApplicationStatus) => {
     ApplicationStatus,
     { backgroundColor: string; color: string }
   > = {
-    incomplete: { backgroundColor: '#FFECB0', color: '#B58A00' },
-    action_required: { backgroundColor: '#F8E7E7', color: '#BB0F0C' },
-    processing: { backgroundColor: '#FDF0EA', color: '#E86C30' },
-    visa_issued: { backgroundColor: '#E6F6EE', color: '#07A654' },
-    visa_rejected: { backgroundColor: '#F8E7E7', color: '#BB0F0C' },
+    incomplete: { backgroundColor: AppColors.yellow_001, color: AppColors.yellow_002 },
+    action_required: { backgroundColor: AppColors.red_001, color: AppColors.red_002 },
+    processing: { backgroundColor: AppColors.orange_001, color: AppColors.orange_002 },
+    visa_issued: { backgroundColor: AppColors.green_001, color: AppColors.green_002 },
+    visa_rejected: { backgroundColor: AppColors.red_001, color: AppColors.red_002 },
   };
   return statusStyleMap[status];
 };
@@ -111,7 +112,7 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
   if (loading) {
     return <ApplicationCardSkeleton />;
   }
-  const gradient = ['#E9F2F6', '#FFFFFF'];
+  const gradient = [AppColors.blue_006, AppColors.white];
   const isDraft = application.journeyStage === 'draft';
   const viewDetailsCTA =
     application.ctas.find(cta => cta.type === 'viewDetails') ||
@@ -611,8 +612,8 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: ScaleFont(20),
     borderWidth: 2,
-    borderColor: '#F2F2F8',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.blue_007,
+    backgroundColor: AppColors.white,
     zIndex: 1,
     overflow: 'hidden',
   },
@@ -628,7 +629,7 @@ const styles = StyleSheet.create({
     gap: ScaleFont(12),
   },
   cardBody: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   headerContent: {
     flex: 1,
@@ -646,13 +647,13 @@ const styles = StyleSheet.create({
   destinationText: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
     lineHeight: ScaleFont(18),
   },
   visaMetaText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     lineHeight: ScaleFont(22),
   },
   deleteImg: {
@@ -665,7 +666,7 @@ const styles = StyleSheet.create({
     marginHorizontal: ScaleFont(18),
     height: 1,
     borderBottomWidth: 0.6,
-    borderColor: '#E4E4F3',
+    borderColor: AppColors.blue_008,
     borderStyle: 'dashed',
     marginVertical: ScaleFont(14),
   },
@@ -689,7 +690,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(8),
     paddingVertical: ScaleFont(6),
     borderRadius: ScaleFont(30),
-    backgroundColor: '#E6F2FF',
+    backgroundColor: AppColors.blue_002,
   },
   userImg: {
     width: ScaleFont(13),
@@ -699,13 +700,13 @@ const styles = StyleSheet.create({
   applicantChipText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     lineHeight: ScaleFont(14),
   },
   applicantMoreText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     lineHeight: ScaleFont(14),
   },
   stepSummaryBlock: {
@@ -713,7 +714,7 @@ const styles = StyleSheet.create({
   },
   stepsLabel: {
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontSize: ScaleFont(10),
   },
   miniStepsRow: {
@@ -725,10 +726,10 @@ const styles = StyleSheet.create({
     width: ScaleFont(15),
     height: ScaleFont(4),
     borderRadius: ScaleFont(2),
-    backgroundColor: '#EAEAEB',
+    backgroundColor: AppColors.black_003,
   },
   miniStepBarActive: {
-    backgroundColor: '#00366B',
+    backgroundColor: AppColors.blue_003,
   },
   segmentFooterRow: {
     flexDirection: 'row',
@@ -793,18 +794,18 @@ const styles = StyleSheet.create({
   dateLabel: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(10),
-    color: '#07A654',
+    color: AppColors.green_002,
   },
   dateValue: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(10),
-    color: '#07A654',
+    color: AppColors.green_002,
   },
   dateLabelApplied: {
-    color: '#9D9FA3',
+    color: AppColors.black_004,
   },
   dateValueApplied: {
-    color: '#9D9FA3',
+    color: AppColors.black_004,
   },
   singleProgress: {
     height: ScaleFont(6),
@@ -814,7 +815,7 @@ const styles = StyleSheet.create({
   },
   singleProgressTrack: {
     height: ScaleFont(6),
-    backgroundColor: '#EAEAEB',
+    backgroundColor: AppColors.black_003,
     borderRadius: ScaleFont(4),
   },
   singleProgressFill: {
@@ -838,7 +839,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(24),
     height: ScaleFont(24),
     borderRadius: ScaleFont(12),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -853,40 +854,40 @@ const styles = StyleSheet.create({
   },
   outlineButton: {
     borderTopWidth: 1,
-    borderColor: '#EAEAEB',
+    borderColor: AppColors.black_003,
     paddingVertical: ScaleFont(14),
     alignItems: 'center',
     marginTop: ScaleFont(4),
-    backgroundColor: '#E6F2FF4D',
+    backgroundColor: AppColors.blue_009,
   },
   outlineButtonText: {
     fontFamily: Fonts.PoppinsMedium,
-    color: '#0087FA',
+    color: AppColors.blue_001,
     fontSize: ScaleFont(12),
   },
   primaryFlatButton: {
     borderTopWidth: 1,
-    borderColor: '#EAEAEB',
+    borderColor: AppColors.black_003,
     paddingVertical: ScaleFont(14),
     alignItems: 'center',
     marginTop: ScaleFont(4),
-    backgroundColor: '#E6F2FF4D',
+    backgroundColor: AppColors.blue_009,
   },
   primaryFlatButtonText: {
     fontFamily: Fonts.PoppinsMedium,
-    color: '#0087FA',
+    color: AppColors.blue_001,
     fontSize: ScaleFont(12),
   },
   actionFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F8E7E7',
+    backgroundColor: AppColors.red_001,
     borderBottomLeftRadius: ScaleFont(20),
     borderBottomRightRadius: ScaleFont(20),
     borderWidth: 1,
     borderTopWidth: 0,
-    borderColor: '#F8E7E7',
+    borderColor: AppColors.red_001,
     paddingTop: ScaleFont(22),
     paddingBottom: ScaleFont(8),
     paddingHorizontal: ScaleFont(16),
@@ -907,22 +908,22 @@ const styles = StyleSheet.create({
   },
   actionMessageText: {
     fontFamily: Fonts.PoppinsRegular,
-    color: '#BB0F0C',
+    color: AppColors.red_002,
     fontSize: ScaleFont(10),
   },
   actionCTA: {
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     paddingHorizontal: ScaleFont(16),
     paddingVertical: ScaleFont(8),
     borderRadius: ScaleFont(6),
     borderStartEndRadius: ScaleFont(6),
     borderEndEndRadius: ScaleFont(6),
     borderBottomWidth: ScaleFont(3),
-    borderBottomColor: '#0868cfff',
+    borderBottomColor: AppColors.blue_010,
   },
   actionCTAText: {
     fontFamily: Fonts.PoppinsMedium,
-    color: '#FFFFFF',
+    color: AppColors.white,
     fontSize: ScaleFont(10),
   },
 });

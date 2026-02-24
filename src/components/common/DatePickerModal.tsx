@@ -15,6 +15,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import MonthYearPickerModal from '../homescreen/MonthYearPickerModal';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 type DatePickerModalProps = {
   isVisible: boolean;
@@ -113,7 +114,7 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
           
           <View style={styles.closeWrapper}>
             <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
-              <Icon name="close" size={24} color="#000000" />
+              <Icon name="close" size={24} color={AppColors.black} />
             </TouchableOpacity>
           </View>
 
@@ -211,26 +212,26 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
                 }
               }}
               theme={{
-                textSectionTitleColor: '#424242',
-                todayTextColor: '#007AFF',
-                monthTextColor: '#003669',
+                textSectionTitleColor: AppColors.black_020,
+                todayTextColor: AppColors.blue_031,
+                monthTextColor: AppColors.blue_004,
                 textDayFontFamily: Fonts.PoppinsRegular,
                 textMonthFontFamily: Fonts.PoppinsMedium,
                 textDayHeaderFontFamily: Fonts.PoppinsMedium,
-                arrowColor: '#003669',
+                arrowColor: AppColors.blue_004,
                 'stylesheet.calendar.header': {
                   week: {
                     marginTop: 0,
                     flexDirection: 'row',
                     justifyContent: 'space-around',
-                    backgroundColor: '#F5F7FA',
+                    backgroundColor: AppColors.white_015,
                     paddingVertical: 8,
                     borderRadius: 6,
                   },
                   dayHeader: {
                     flex: 1,
                     textAlign: 'center',
-                    color: '#424242',
+                    color: AppColors.black_020,
                     fontFamily: Fonts.PoppinsMedium,
                   },
                 },
@@ -251,11 +252,11 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
                 const isInCurrentMonth =
                   new Date(currentMonth).getMonth() === current.getMonth();
 
-                let textColor = '#000';
-                if (!isInCurrentMonth) textColor = '#d9d9d9';
-                if (isToday) textColor = '#0087FA';
+                let textColor = AppColors.black;
+                if (!isInCurrentMonth) textColor = AppColors.black_010;
+                if (isToday) textColor = AppColors.blue_001;
                 if (isSelected) textColor = 'white';
-                if (isDisabled) textColor = '#d9d9d9';
+                if (isDisabled) textColor = AppColors.black_010;
 
                 return (
                   <TouchableOpacity
@@ -338,13 +339,13 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: ScaleFont(16),
-    color: '#003669',
+    color: AppColors.blue_004,
     fontFamily: Fonts.PoppinsSemiBold,
     marginBottom: 20,
   },
   headerTitle1: {
     fontSize: ScaleFont(14),
-    color: '#494E50',
+    color: AppColors.black_021,
     fontFamily: Fonts.PoppinsMedium,
   },
   closeWrapper: {
@@ -355,13 +356,13 @@ const styles = StyleSheet.create({
     right: 0,
   },
   closeCircle: {
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     width: ScaleFont(33.67),
     height: ScaleFont(33.67),
     borderRadius: ScaleFont(21),
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.3,
     shadowRadius: 3,
@@ -391,7 +392,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   daySelected: {
-    backgroundColor: '#007AFF',
+    backgroundColor: AppColors.blue_031,
   },
   dayText: {
     fontFamily: Fonts.PoppinsRegular,
@@ -400,7 +401,7 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 2.5,
-    backgroundColor: '#007AFF',
+    backgroundColor: AppColors.blue_031,
     marginTop: -5,
   },
 });

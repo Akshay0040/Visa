@@ -25,6 +25,7 @@ import { getVerifiedRegistration } from '../../utils/registrationStorage';
 import { parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
 import { getUserData } from '../../utils/onBoardStorage';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 
 const { width: vWidth, height: vHeight } = Dimensions.get('window');
@@ -541,7 +542,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
                   value={fullName}
                   onChangeText={setFullName}
                   placeholder={t('name')}
-                  placeholderTextColor="#A0AEC0"
+                  placeholderTextColor={AppColors.black_037}
                   autoCapitalize="words"
                   autoCorrect={false}
                   textAlign={isRTL ? 'right' : 'left'}
@@ -592,7 +593,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
               </View>
             )}
 
-            {/* ✅ For login mode: show input based on inputType (email, phone, or phoneOrEmail) */}
+            {/* For login mode: show input based on inputType (email, phone, or phoneOrEmail) */}
             {mode === 'login' && isPhoneOrEmail ? (
               // Login mode with phoneOrEmail - show single input that accepts both
               <>
@@ -617,7 +618,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
                     value={value}
                     onChangeText={handleLoginInputChange}
                     placeholder={placeholder}
-                    placeholderTextColor="#A0AEC0"
+                    placeholderTextColor={AppColors.black_037}
                     keyboardType={keyboardType}
                     autoCapitalize="none"
                     textAlign={isRTL ? 'right' : 'left'}
@@ -636,7 +637,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
                         value={searchQuery}
                         onChangeText={setSearchQuery}
                         placeholder={t('search_country_or_code')}
-                        placeholderTextColor="#A0AEC0"
+                        placeholderTextColor={AppColors.black_037}
                         autoFocus
                         textAlign={isRTL ? 'right' : 'left'}
                       />
@@ -696,7 +697,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
                     value={value}
                     onChangeText={handlePhoneNumberChange}
                     placeholder={placeholder}
-                    placeholderTextColor="#A0AEC0"
+                    placeholderTextColor={AppColors.black_037}
                     keyboardType="phone-pad"
                     maxLength={15}
                     textAlign={isRTL ? 'right' : 'left'}
@@ -716,7 +717,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
                         value={searchQuery}
                         onChangeText={setSearchQuery}
                         placeholder={t('search_country_or_code')}
-                        placeholderTextColor="#A0AEC0"
+                        placeholderTextColor={AppColors.black_037}
                         autoFocus
                         textAlign={isRTL ? 'right' : 'left'}
                       />
@@ -752,7 +753,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
                 value={value}
                 onChangeText={setValue}
                 placeholder={placeholder}
-                placeholderTextColor="#A0AEC0"
+                placeholderTextColor={AppColors.black_037}
                 keyboardType={keyboardType}
                 autoCapitalize="none"
                 textAlign={isRTL ? 'right' : 'left'}
@@ -769,8 +770,8 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
             style={[
               vStyles.sendButton,
               {
-                backgroundColor: isValidInput(value) ? "#0080FF" : "#BDBFC1",
-                borderColor: isValidInput(value) ? "#0868cf" : "#7e7e7e",
+                backgroundColor: isValidInput(value) ? AppColors.blue_015 : AppColors.blue_012,
+                borderColor: isValidInput(value) ? AppColors.blue_023 : AppColors.black_016,
               },
             ]}
             disabled={!isValidInput(value)}
@@ -787,7 +788,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
 const vStyles = VS_StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   flex: {
     flex: 1,
@@ -814,7 +815,7 @@ const vStyles = VS_StyleSheet.create({
     opacity: 0.5,
   },
   sendButtonText: {
-    color: '#fff',
+    color: AppColors.white,
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium
   },
@@ -828,7 +829,7 @@ const vStyles = VS_StyleSheet.create({
     paddingHorizontal: ScaleFont(20),
     paddingVertical: ScaleFont(16),
     // backgroundColor: '#F8FAFC',
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: AppColors.blue_062,
     // borderBottomWidth: 1,
     // shadowColor: '#000',
     // shadowOffset: { width: 0, height: 2 },
@@ -852,17 +853,17 @@ const vStyles = VS_StyleSheet.create({
     marginLeft: ScaleFont(8),
   },
   logoBlue: {
-    color: '#0066CC',
+    color: AppColors.blue_054,
   },
   logoOrange: {
-    color: '#FF6B35',
+    color: AppColors.orange_005,
   },
   logoDomain: {
-    color: '#0066CC',
+    color: AppColors.blue_054,
   },
   infoBox: {
     flexDirection: 'row',
-    backgroundColor: '#E6F2FF',
+    backgroundColor: AppColors.blue_002,
     borderRadius: ScaleFont(12),
     padding: ScaleFont(16),
     marginTop: ScaleFont(24),
@@ -886,12 +887,12 @@ const vStyles = VS_StyleSheet.create({
   infoTitle: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#0A2E52',
+    color: AppColors.blue_064,
     marginBottom: ScaleFont(4),
   },
   infoDescription: {
     fontSize: ScaleFont(12),
-    color: '#4A5568',
+    color: AppColors.black_040,
     fontFamily: Fonts.PoppinsRegular,
     lineHeight: ScaleFont(18),
   },
@@ -901,12 +902,12 @@ const vStyles = VS_StyleSheet.create({
   label: {
     fontSize: ScaleFont(18),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#0A2E52',
+    color: AppColors.blue_064,
     marginBottom: ScaleFont(8),
   },
   toggleContainer: {
     flexDirection: 'row',
-    backgroundColor: '#F7FAFC',
+    backgroundColor: AppColors.white_024,
     borderRadius: ScaleFont(8),
     padding: ScaleFont(4),
     marginBottom: ScaleFont(16),
@@ -920,8 +921,8 @@ const vStyles = VS_StyleSheet.create({
     justifyContent: 'center',
   },
   toggleButtonActive: {
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#000',
+    backgroundColor: AppColors.white,
+    shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
@@ -930,35 +931,35 @@ const vStyles = VS_StyleSheet.create({
   toggleButtonText: {
     fontSize: ScaleFont(14),
     fontWeight: '500',
-    color: '#718096',
+    color: AppColors.black_038,
   },
   toggleButtonTextActive: {
-    color: '#0A2E52',
+    color: AppColors.blue_064,
     fontWeight: '600',
   },
   description: {
     fontSize: ScaleFont(12),
-    color: '#292F36',
+    color: AppColors.black_012,
     lineHeight: ScaleFont(18),
     marginBottom: ScaleFont(16),
     fontFamily: Fonts.PoppinsRegular,
   },
   input: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: 2,
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(16),
     paddingHorizontal: ScaleFont(16),
     paddingVertical: ScaleFont(10),
     fontSize: ScaleFont(15),
-    color: '#0A2E52',
+    color: AppColors.blue_064,
     fontFamily: Fonts.PoppinsRegular,
   },
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
     borderWidth: ScaleFont(2),
-    borderColor: "#F2F2F8",
+    borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(14),
     paddingHorizontal: ScaleFont(12),
     marginBottom: ScaleFont(10),
@@ -967,7 +968,7 @@ const vStyles = VS_StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: ScaleFont(14),
-    color: "#3F6B96",
+    color: AppColors.blue_005,
     fontFamily: Fonts.PoppinsRegular,
     paddingVertical: 0,
     margin: 0,
@@ -989,17 +990,17 @@ const vStyles = VS_StyleSheet.create({
   countryBadgeText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   // Country Picker Styles
   pickerContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: AppColors.blue_062,
     borderRadius: ScaleFont(14),
     marginTop: ScaleFont(8),
     maxHeight: ScaleFont(300),
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -1009,12 +1010,12 @@ const vStyles = VS_StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: AppColors.blue_062,
   },
   pickerSearchInput: {
     flex: 1,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     paddingVertical: ScaleFont(10),
     paddingHorizontal: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
@@ -1025,7 +1026,7 @@ const vStyles = VS_StyleSheet.create({
   },
   pickerCloseText: {
     fontSize: ScaleFont(18),
-    color: '#718096',
+    color: AppColors.black_038,
     fontWeight: 'bold',
   },
   countryList: {
@@ -1037,7 +1038,7 @@ const vStyles = VS_StyleSheet.create({
     paddingHorizontal: ScaleFont(16),
     paddingVertical: ScaleFont(12),
     borderBottomWidth: 1,
-    borderBottomColor: '#F7FAFC',
+    borderBottomColor: AppColors.white_024,
   },
   countryFlag: {
     fontSize: ScaleFont(24),
@@ -1046,47 +1047,47 @@ const vStyles = VS_StyleSheet.create({
   countryNameText: {
     flex: 1,
     fontSize: ScaleFont(14),
-    color: '#0A2E52',
+    color: AppColors.blue_064,
     fontFamily: Fonts.PoppinsRegular,
   },
   dialCodeText: {
     fontSize: ScaleFont(14),
-    color: '#718096',
+    color: AppColors.black_038,
     fontFamily: Fonts.PoppinsMedium,
   },
   emptyText: {
     textAlign: 'center',
     padding: ScaleFont(20),
     fontSize: ScaleFont(14),
-    color: '#A0AEC0',
+    color: AppColors.black_037,
     fontFamily: Fonts.PoppinsRegular,
   },
   hint: {
     fontSize: ScaleFont(12),
-    color: '#292F36',
+    color: AppColors.black_012,
     fontFamily: Fonts.PoppinsRegular,
     marginTop: ScaleFont(12),
     lineHeight: ScaleFont(16),
   },
   button: {
-    backgroundColor: '#0066FF',
+    backgroundColor: AppColors.blue_065,
     borderRadius: ScaleFont(8),
     paddingVertical: ScaleFont(16),
     alignItems: 'center',
     marginTop: ScaleFont(32),
-    shadowColor: '#0066FF',
+    shadowColor: AppColors.blue_065,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
     elevation: 4,
   },
   buttonDisabled: {
-    backgroundColor: '#CBD5E0',
+    backgroundColor: AppColors.black_041,
     shadowOpacity: 0,
     elevation: 0,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: AppColors.white,
     fontSize: ScaleFont(16),
     fontWeight: '600',
   },

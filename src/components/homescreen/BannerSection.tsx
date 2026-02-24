@@ -20,6 +20,7 @@ import FastImage from '@d11/react-native-fast-image';
 import BannerSkeleton from '../skeletons/BannerSkeleton';
 import { useTranslation } from 'react-i18next'; // ✅
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 
 const { width } = Dimensions.get('window');
@@ -54,18 +55,18 @@ export default function BannerSection({ loading = false }) {
         <Svg height={contentHeight} width={width} >
           <Defs>
             <LinearGradient id="grad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <Stop offset="0%" stopColor="#eec1f8ff" stopOpacity="0.2" />
-              <Stop offset="35%" stopColor="#75ECF3" stopOpacity="0.4" />
-              <Stop offset="150%" stopColor="#D536F6" stopOpacity="0.2" />
+              <Stop offset="0%" stopColor={AppColors.purple_003} stopOpacity="0.2" />
+              <Stop offset="35%" stopColor={AppColors.cyan_001} stopOpacity="0.4" />
+              <Stop offset="150%" stopColor={AppColors.purple_001} stopOpacity="0.2" />
             </LinearGradient>
 
             <LinearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <Stop offset="0%" stopColor="#D536F6" stopOpacity="0.3" />
-              <Stop offset="100%" stopColor="#75ECF3" stopOpacity="0.2" />
+              <Stop offset="0%" stopColor={AppColors.purple_001} stopOpacity="0.3" />
+              <Stop offset="100%" stopColor={AppColors.cyan_001} stopOpacity="0.2" />
             </LinearGradient>
             <LinearGradient id="inspireBorderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <Stop offset="0%" stopColor="#D536F6" />
-              <Stop offset="100%" stopColor="#0AB1BA" />
+              <Stop offset="0%" stopColor={AppColors.purple_001} />
+              <Stop offset="100%" stopColor={AppColors.blue_034} />
             </LinearGradient>
           </Defs>
 
@@ -115,8 +116,8 @@ export default function BannerSection({ loading = false }) {
                     x2="100%"
                     y2="0%"
                   >
-                    <Stop offset="0%" stopColor="#D536F6" />
-                    <Stop offset="100%" stopColor="#0AB1BA" />
+                    <Stop offset="0%" stopColor={AppColors.purple_001} />
+                    <Stop offset="100%" stopColor={AppColors.blue_034} />
                   </LinearGradient>
                   <LinearGradient
                     id="inspireTextGrad"
@@ -125,8 +126,8 @@ export default function BannerSection({ loading = false }) {
                     x2="100%"
                     y2="0%"
                   >
-                    <Stop offset="0%" stopColor="#D536F6" />
-                    <Stop offset="100%" stopColor="#0AB1BA" />
+                    <Stop offset="0%" stopColor={AppColors.purple_001} />
+                    <Stop offset="100%" stopColor={AppColors.blue_034} />
                   </LinearGradient>
                 </Defs>
 
@@ -137,7 +138,7 @@ export default function BannerSection({ loading = false }) {
                   width={138}
                   height={34}
                   rx={18}
-                  fill="#FFFFFF"
+                  fill={AppColors.white}
                 />
 
                 {/* Gradient border */}

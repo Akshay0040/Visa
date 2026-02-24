@@ -5,6 +5,7 @@ import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 type Testimonial = { name: string; text: string; rating: number };
 
@@ -252,7 +253,7 @@ const styles = StyleSheet.create({
   heading: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(16),
-    color: '#003669',
+    color: AppColors.blue_004,
     marginBottom: ScaleFont(8),
   },
   card: {
@@ -261,13 +262,13 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(10),
     borderStyle: 'dashed',
     borderWidth: ScaleFont(1),
-    borderColor: '#E4E4E4',
+    borderColor: AppColors.black_035,
     padding: ScaleFont(12),
   },
   text: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#003669',
+    color: AppColors.blue_004,
   },
   nameRatingRow: {
     flexDirection: 'row',
@@ -278,7 +279,7 @@ const styles = StyleSheet.create({
   name: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#003669',
+    color: AppColors.blue_004,
   },
   starsContainer: {
     flexDirection: 'row',

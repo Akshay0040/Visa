@@ -3,28 +3,29 @@ import { View, StyleSheet, Platform } from 'react-native';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { ScaleFont } from '../../common/ScaleFonts';
 import LinearGradient from 'react-native-linear-gradient';
+import { AppColors } from '../../common/Colors';
 
 const WishlistSkeleton = () => {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#E6F2FF', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_002, 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
         style={styles.topShadow}
       />
       {/* Header */}
       <View style={styles.header}>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.backIcon} />
         </SkeletonPlaceholder>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.headerTitle} />
@@ -37,8 +38,8 @@ const WishlistSkeleton = () => {
           <View key={item} style={styles.card}>
             <SkeletonPlaceholder
               borderRadius={16}
-              backgroundColor="#E1E9EE"
-              highlightColor="#F2F8FC"
+              backgroundColor={AppColors.blue_047}
+              highlightColor={AppColors.blue_048}
               speed={1200}
             >
               <View style={styles.cardImage} />
@@ -46,24 +47,24 @@ const WishlistSkeleton = () => {
             <View style={styles.cardContent}>
               <SkeletonPlaceholder
                 borderRadius={8}
-                backgroundColor="#E1E9EE"
-                highlightColor="#F2F8FC"
+                backgroundColor={AppColors.blue_047}
+                highlightColor={AppColors.blue_048}
                 speed={1200}
               >
                 <View style={styles.cardTitle} />
               </SkeletonPlaceholder>
               <SkeletonPlaceholder
                 borderRadius={8}
-                backgroundColor="#E1E9EE"
-                highlightColor="#F2F8FC"
+                backgroundColor={AppColors.blue_047}
+                highlightColor={AppColors.blue_048}
                 speed={1200}
               >
                 <View style={styles.cardPrice} />
               </SkeletonPlaceholder>
               <SkeletonPlaceholder
                 borderRadius={8}
-                backgroundColor="#E1E9EE"
-                highlightColor="#F2F8FC"
+                backgroundColor={AppColors.blue_047}
+                highlightColor={AppColors.blue_048}
                 speed={1200}
               >
                 <View style={styles.cardTime} />
@@ -79,7 +80,7 @@ const WishlistSkeleton = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     paddingVertical: ScaleFont(10),
   },
   header: {

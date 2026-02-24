@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 type Props = {
   visible: boolean;
@@ -60,7 +61,7 @@ const ImportantThingsToKnowModal: React.FC<Props> = ({
               onPress={onClose}
               style={styles.closeButton}
             >
-              <Icon name="close" size={ScaleFont(16)} color="#00366B" />
+              <Icon name="close" size={ScaleFont(16)} color={AppColors.blue_003} />
             </TouchableOpacity>
           </View>
 
@@ -128,7 +129,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   closeCircle: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(100),
     padding: ScaleFont(10),
     marginBottom: ScaleFont(10),
@@ -141,7 +142,7 @@ const styles = StyleSheet.create({
   },
   sheet: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderTopLeftRadius: ScaleFont(26),
     borderTopRightRadius: ScaleFont(26),
     overflow: 'hidden',
@@ -178,19 +179,19 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(18),
-    color: '#124370',
+    color: AppColors.blue_037,
     textAlign: 'left',
   },
   subtitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
     lineHeight: ScaleFont(16),
-    color: '#7C8894',
+    color: AppColors.black_025,
     textAlign: 'left',
   },
   cards: { gap: ScaleFont(14) },
   infoCard: {
-    backgroundColor: '#F2F8FF',
+    backgroundColor: AppColors.blue_036,
     borderRadius: ScaleFont(14),
     padding: ScaleFont(14),
     overflow: 'hidden',
@@ -202,7 +203,7 @@ const styles = StyleSheet.create({
     top: ScaleFont(15),
     width: ScaleFont(4),
     height: ScaleFont(16),
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     borderTopRightRadius: ScaleFont(100),
     borderBottomRightRadius: ScaleFont(100),
   },
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
     lineHeight: ScaleFont(16),
-    color: '#54595E',
+    color: AppColors.black_011,
   },
   footer: {
     paddingTop: 0,
@@ -220,7 +221,7 @@ const styles = StyleSheet.create({
   },
   footerDivider: {
     height: 1,
-    backgroundColor: '#EAEAEB',
+    backgroundColor: AppColors.black_003,
     width: '100%',
     marginBottom: ScaleFont(4),
   },
@@ -231,13 +232,13 @@ const styles = StyleSheet.create({
   footerLinkText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#0087FA',
+    color: AppColors.blue_001,
     textAlign: 'center',
   },
   cta: {
     height: ScaleFont(50),
     borderRadius: ScaleFont(10),
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     alignItems: 'center',
     justifyContent: 'center',
     borderBottomWidth: ScaleFont(4),
@@ -247,6 +248,6 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
 });

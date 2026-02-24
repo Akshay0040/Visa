@@ -2,6 +2,7 @@ import React from "react";
 import { View, StyleSheet, Dimensions } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const { width } = Dimensions.get("window");
 
@@ -9,8 +10,8 @@ const CountryFooterSkeleton = () => {
     return (
         <View style={styles.container}>
             <SkeletonPlaceholder
-                backgroundColor="#E3E8EF"
-                highlightColor="#F2F4F8"
+                backgroundColor={AppColors.blue_074}
+                highlightColor={AppColors.white_019}
                 borderRadius={12}
             >
                 {/* Chatbot bubble */}
@@ -21,8 +22,8 @@ const CountryFooterSkeleton = () => {
             <View style={styles.divider} />
 
             <SkeletonPlaceholder
-                backgroundColor="#E3E8EF"
-                highlightColor="#F2F4F8"
+                backgroundColor={AppColors.blue_074}
+                highlightColor={AppColors.white_019}
                 borderRadius={12}
             >
                 {/* Apply now button */}
@@ -38,7 +39,7 @@ const styles = StyleSheet.create({
     container: {
         paddingHorizontal: ScaleFont(20),
         paddingVertical: ScaleFont(15),
-        backgroundColor: "#FFFFFF",
+        backgroundColor: AppColors.white,
     },
     chatBubble: {
         width: width * 0.7,
@@ -50,7 +51,7 @@ const styles = StyleSheet.create({
     divider: {
         width: "100%",
         height: ScaleFont(1.5),
-        backgroundColor: "#F2F2F8",
+        backgroundColor: AppColors.blue_007,
         marginVertical: ScaleFont(10),
         marginBottom: ScaleFont(15),
     },

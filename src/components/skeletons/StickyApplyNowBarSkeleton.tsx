@@ -2,14 +2,15 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { ScaleFont } from '../../common/ScaleFonts';
+import { AppColors } from '../../common/Colors';
 
 const StickyApplyNowBarSkeleton: React.FC = () => {
   return (
     <View style={styles.container}>
       <SkeletonPlaceholder
         borderRadius={8}
-        backgroundColor="#E1E9EE"
-        highlightColor="#F2F8FC"
+        backgroundColor={AppColors.blue_047}
+        highlightColor={AppColors.blue_048}
         speed={1200}
       >
         <View style={styles.content}>
@@ -60,9 +61,9 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: ScaleFont(1),
-    borderColor: '#E6F2FF',
+    borderColor: AppColors.blue_002,
     paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(16),
     paddingBottom: ScaleFont(20),

@@ -18,6 +18,7 @@ import DestinationGrid from "../searchResultsScreen/DestinationGrid";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import { Images } from "../../assets/images";
+import { AppColors } from "../../common/Colors";
 
 const NationalityFullView = () => {
     const navigation = useNavigation();
@@ -132,7 +133,7 @@ export default NationalityFullView;
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: AppColors.white,
         paddingTop: ScaleFont(25)
     },
     headerContainer: {
@@ -149,7 +150,7 @@ const styles = StyleSheet.create({
     },
     noDataText: {
         fontSize: ScaleFont(14),
-        color: '#707478',
+        color: AppColors.white_004,
         fontFamily: Fonts.PoppinsMedium,
     },
 
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
         flex: 1,
         textAlign: "center",
         fontSize: ScaleFont(16),
-        color: "#000000",
+        color: AppColors.black,
         fontFamily: Fonts.PoppinsMedium
     },
     loadingContainer: {
@@ -171,7 +172,7 @@ const styles = StyleSheet.create({
     },
     loadingText: {
         fontSize: ScaleFont(14),
-        color: "#707478",
+        color: AppColors.white_004,
         fontFamily: Fonts.PoppinsRegular,
     },
 });

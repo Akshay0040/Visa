@@ -6,6 +6,7 @@ import { ScaleFont } from "../../common/ScaleFonts";
 import NavbarSkeleton from "./NavbarSkeleton";
 import TabSelectorSkeleton from "./TabSelectorSkeleton";
 import InspireSkeleton from "./InspireSkeleton";
+import { AppColors } from "../../common/Colors";
 
 const { width } = Dimensions.get("window");
 const CORNER_RADIUS = 30;
@@ -30,9 +31,9 @@ const BannerSkeleton = () => {
             <Svg height={height} width={width} style={styles.gradient}>
                 <Defs>
                     <LinearGradient id="grad" x1="0%" y1="100%" x2="100%" y2="0%">
-                        <Stop offset="0%" stopColor="#C7E2FF" stopOpacity="0.9" />
-                        <Stop offset="50%" stopColor="#A6D3FF" stopOpacity="0.8" />
-                        <Stop offset="100%" stopColor="#7CC2FF" stopOpacity="0.7" />
+                        <Stop offset="0%" stopColor={AppColors.blue_049} stopOpacity="0.9" />
+                        <Stop offset="50%" stopColor={AppColors.blue_050} stopOpacity="0.8" />
+                        <Stop offset="100%" stopColor={AppColors.blue_051} stopOpacity="0.7" />
                     </LinearGradient>
                 </Defs>
                 <Path

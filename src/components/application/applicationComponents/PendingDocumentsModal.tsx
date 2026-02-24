@@ -14,6 +14,7 @@ import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { Images } from '../../../assets/images';
 import { useTranslation } from 'react-i18next';
+import { AppColors } from '../../../common/Colors';
 
 type PendingDocument = {
   id: string;
@@ -72,7 +73,7 @@ const PendingDocumentsModal: React.FC<PendingDocumentsModalProps> = ({
       <SafeAreaView style={styles.overlay}>
         <View style={styles.closeWrapper}>
           <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
-            <Icon name="close" size={ScaleFont(18)} color="#000000" />
+            <Icon name="close" size={ScaleFont(18)} color={AppColors.black} />
           </TouchableOpacity>
         </View>
         <View style={styles.sheet}>
@@ -128,7 +129,7 @@ const styles = StyleSheet.create({
     marginBottom: ScaleFont(10),
   },
   closeCircle: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     width: ScaleFont(32),
     height: ScaleFont(32),
     borderRadius: ScaleFont(16),
@@ -136,7 +137,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderTopLeftRadius: ScaleFont(30),
     borderTopRightRadius: ScaleFont(30),
     paddingHorizontal: ScaleFont(30),
@@ -150,7 +151,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsSemiBold,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   documentList: {
     gap: ScaleFont(20),
@@ -165,8 +166,8 @@ const styles = StyleSheet.create({
     height: ScaleFont(40),
     borderRadius: ScaleFont(20),
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
-    backgroundColor: '#F7F7F7',
+    borderColor: AppColors.blue_007,
+    backgroundColor: AppColors.white_007,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -189,15 +190,15 @@ const styles = StyleSheet.create({
   documentTitle: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   documentSubtitle: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#54595E',
+    color: AppColors.black_011,
   },
   infoBanner: {
-    backgroundColor: '#E6F2FF',
+    backgroundColor: AppColors.blue_002,
     borderRadius: ScaleFont(12),
     paddingHorizontal: ScaleFont(14),
     paddingVertical: ScaleFont(10),
@@ -210,8 +211,8 @@ const styles = StyleSheet.create({
     height: ScaleFont(22),
     borderRadius: ScaleFont(11),
     borderWidth: ScaleFont(2),
-    borderColor: '#B0D8FF',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.blue_019,
+    backgroundColor: AppColors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -224,11 +225,11 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#292F36',
+    color: AppColors.black_012,
     lineHeight: ScaleFont(16),
   },
   ctaButton: {
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     borderRadius: ScaleFont(10),
     height: ScaleFont(50),
     alignItems: 'center',
@@ -236,11 +237,11 @@ const styles = StyleSheet.create({
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0868cfff',
+    borderBottomColor: AppColors.blue_010,
   },
   ctaLabel: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
 });

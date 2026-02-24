@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { ScaleFont } from '../../common/ScaleFonts';
+import { AppColors } from '../../common/Colors';
 
 const ApplicationCardSkeleton: React.FC = () => {
   return (
@@ -9,8 +10,8 @@ const ApplicationCardSkeleton: React.FC = () => {
       <View style={styles.card}>
         <SkeletonPlaceholder
           borderRadius={20}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           {/* Header */}
@@ -87,14 +88,14 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: ScaleFont(20),
     borderWidth: 2,
-    borderColor: '#F2F2F8',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.blue_007,
+    backgroundColor: AppColors.white,
     overflow: 'hidden',
   },
   headerGradient: {
     borderTopLeftRadius: ScaleFont(20),
     borderTopRightRadius: ScaleFont(20),
-    backgroundColor: '#E9F2F6',
+    backgroundColor: AppColors.blue_006,
     paddingBottom: ScaleFont(5),
   },
   cardHeader: {
@@ -125,7 +126,7 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(4),
   },
   cardBody: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     paddingHorizontal: ScaleFont(18),
   },
   visaMetaRow: {

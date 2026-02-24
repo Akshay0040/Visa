@@ -5,6 +5,7 @@ import { ScaleFont } from "../../common/ScaleFonts";
 import { useTranslation } from "react-i18next";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { Images } from "../../assets/images";
+import { AppColors } from "../../common/Colors";
 
 interface Props {
     image: string;
@@ -99,9 +100,9 @@ const styles = StyleSheet.create({
         width: ScaleFont(165),
         borderRadius: ScaleFont(20),
         borderWidth: ScaleFont(4),
-        borderColor: "#F2F2F8",
+        borderColor: AppColors.blue_007,
         overflow: "hidden",
-        backgroundColor: "#E0E0E0",
+        backgroundColor: AppColors.white_001,
     },
     skeleton: {
         height: "100%",
@@ -129,13 +130,13 @@ const styles = StyleSheet.create({
         marginTop: ScaleFont(90),
     },
     name: {
-        color: "#fff",
+        color: AppColors.white,
         fontSize: ScaleFont(14),
         textAlign: "center",
         fontFamily: Fonts.PoppinsMedium,
     },
     price: {
-        color: "#fff",
+        color: AppColors.white,
         fontSize: ScaleFont(12),
         textAlign: "center",
         fontFamily: Fonts.PoppinsRegular,
@@ -156,12 +157,12 @@ const styles = StyleSheet.create({
         marginTop: ScaleFont(8),
     },
     tagText: {
-        color: "#fff",
+        color: AppColors.white,
         fontSize: ScaleFont(10),
         fontFamily: Fonts.PoppinsRegular,
     },
     earliestText: {
-        color: "#3F6B96",
+        color: AppColors.blue_005,
         fontSize: ScaleFont(10),
         fontFamily: Fonts.PoppinsRegular,
     },

@@ -20,6 +20,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import { useLocalizedUserData } from '../../hooks/useLocalizedUserData';
 import FastImage from '@d11/react-native-fast-image';
+import { AppColors } from '../../common/Colors';
 
 interface DestinationItem {
   id: string;
@@ -311,7 +312,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     paddingHorizontal: ScaleFont(10),
     paddingVertical: ScaleFont(10),
     marginVertical: ScaleFont(10),
@@ -345,7 +346,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 10,
   },
   visaText: {
-    color: '#3F6B96',
+    color: AppColors.blue_005,
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
     textAlign: 'left',
@@ -377,51 +378,45 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   country: {
-    // fontSize: ScaleFont(14),
-    // color: '#fff',
     fontFamily: Fonts.PoppinsMedium,
     width: ScaleFont(90),
     fontWeight: '500',
     fontSize: 14,
-    color: '#ffffff',
+    color: AppColors.white,
     marginBottom: 4,
     textAlign: 'left',
   },
   price: {
-    color: '#fff',
+    color: AppColors.white,
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
     textAlign: 'left',
   },
   duration: {
-    color: '#fff',
+    color: AppColors.white,
     fontSize: ScaleFont(12),
-    // backgroundColor: 'rgba(255, 255, 255, 0.53)',
-    // paddingHorizontal: 8,
     paddingVertical: 6,
     borderTopLeftRadius: 20,
     borderBottomLeftRadius: 20,
-    // fontFamily: Fonts.PoppinsRegular,
   },
   card: {
     width: Platform.OS === 'ios' ? ScaleFont(180) : ScaleFont(175),
     height: ScaleFont(212),
     borderRadius: 20,
     borderWidth: 3,
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     overflow: 'hidden',
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
-    // shadowRadius: 4,
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
   },
   header: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsSemiBold,
     marginBottom: ScaleFont(16),
-    color: '#003669',
+    color: AppColors.blue_004,
     paddingHorizontal: 16,
     textAlign: 'left',
   },

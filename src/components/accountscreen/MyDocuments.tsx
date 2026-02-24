@@ -20,6 +20,7 @@ import * as DocumentPicker from '@react-native-documents/picker';
 import CommonToast from '../../common/CommonToast';
 import MyDocumentsSkeleton from '../skeletons/MyDocumentsSkeleton';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 interface Document {
   id: string;
@@ -41,7 +42,7 @@ export const CustomToggle = ({ value, onToggle }: CustomToggleProps) => {
       onPress={() => onToggle(!value)}
       style={[
         styles.toggleContainer,
-        { backgroundColor: value ? '#0087FA' : '#BDBFC1' },
+        { backgroundColor: value ? AppColors.blue_001 : AppColors.blue_012 },
         I18nManager.isRTL && { transform: [{ scaleX: -1 }] },
       ]}
     >
@@ -171,7 +172,7 @@ const MyDocuments = () => {
     <View style={styles.container}>
       {/* 🔵 ADD TOP SHADOW HERE */}
       <LinearGradient
-        colors={['#E9F2F6', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_006, 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
         style={styles.topShadow}
       />
       {/* Header */}
@@ -196,7 +197,7 @@ const MyDocuments = () => {
         <TextInput
           style={styles.searchInput}
           placeholder={t('search_document_name')}
-          placeholderTextColor="#B5B5B5"
+          placeholderTextColor={AppColors.black_005}
           value={searchQuery}
           onChangeText={setSearchQuery}
         />
@@ -235,7 +236,7 @@ const MyDocuments = () => {
               style={{
                 fontSize: ScaleFont(14),
                 fontFamily: Fonts.PoppinsMedium,
-                color: '#00366B',
+                color: AppColors.blue_003,
                 marginBottom: ScaleFont(6),
               }}
             >
@@ -246,7 +247,7 @@ const MyDocuments = () => {
               style={{
                 fontSize: ScaleFont(12),
                 fontFamily: Fonts.PoppinsRegular,
-                color: '#707478',
+                color: AppColors.blue_003,
               }}
             >
               {t('try_adjusting_your_search')}
@@ -299,7 +300,7 @@ export default MyDocuments;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(10),
   },
@@ -319,7 +320,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(16),
     textAlign: 'center',
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   searchContainer: {
     flexDirection: 'row',
@@ -329,7 +330,7 @@ const styles = StyleSheet.create({
     paddingVertical: Platform.OS === 'ios' ? ScaleFont(15) : ScaleFont(5),
     borderRadius: ScaleFont(14),
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     backgroundColor: 'transparent',
     zIndex: 2,
   },
@@ -341,7 +342,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsRegular,
   },
   scrollView: {
@@ -356,11 +357,11 @@ const styles = StyleSheet.create({
   },
   offlineToggleText: {
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsMedium,
   },
   documentCard: {
-    backgroundColor: '#F8F8F8',
+    backgroundColor: AppColors.white_003,
     marginBottom: ScaleFont(20),
     paddingVertical: ScaleFont(16),
     paddingHorizontal: ScaleFont(20),
@@ -369,13 +370,13 @@ const styles = StyleSheet.create({
   documentType: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(4),
   },
   documentDate: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#707478',
+    color: AppColors.white_004,
     marginBottom: ScaleFont(4),
   },
   syncedContainer: {
@@ -386,7 +387,7 @@ const styles = StyleSheet.create({
   syncedText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#707478',
+    color: AppColors.white_004,
     marginLeft: 6,
   },
   buttonContainer: {
@@ -398,36 +399,36 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(8),
     borderRadius: ScaleFont(6),
     borderWidth: ScaleFont(1),
-    borderColor: '#BDBFC1',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.blue_012,
+    backgroundColor: AppColors.white,
     alignItems: 'center',
     justifyContent: 'center',
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#BDBFC1',
+    borderBottomColor: AppColors.blue_012,
   },
   replaceButtonText: {
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   downloadButton: {
     flex: 1,
     paddingVertical: ScaleFont(8),
     borderRadius: ScaleFont(6),
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     alignItems: 'center',
     justifyContent: 'center',
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0868cfff',
+    borderBottomColor: AppColors.blue_010,
   },
   downloadButtonText: {
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
   icon: {
     width: ScaleFont(24),
@@ -457,7 +458,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(16),
     height: ScaleFont(16),
     borderRadius: ScaleFont(20),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     position: 'absolute',
   },
   toggleOff: {

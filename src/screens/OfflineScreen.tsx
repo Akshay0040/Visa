@@ -1,6 +1,7 @@
 // src/screens/NoInternetScreen.tsx
 import React from "react";
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
+import { AppColors } from "../common/Colors";
 
 const OfflineScreen = ({ onRetry }: { onRetry: () => void }) => {
     return (
@@ -27,7 +28,7 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         padding: 20,
     },
     image: {
@@ -43,17 +44,17 @@ const styles = StyleSheet.create({
     },
     subtitle: {
         textAlign: "center",
-        color: "#555",
+        color: AppColors.black_034,
         marginBottom: 20,
     },
     retryButton: {
-        backgroundColor: "#007bff",
+        backgroundColor: AppColors.blue_059,
         paddingHorizontal: 20,
         paddingVertical: 10,
         borderRadius: 10,
     },
     retryText: {
-        color: "#fff",
+        color: AppColors.white,
         fontSize: 16,
         fontWeight: "600",
     },

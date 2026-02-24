@@ -26,6 +26,7 @@ import {
 import { OrdersEmptyState } from './components/MyApplication';
 import type { RootStackParamList } from '../../navigations/AppNavigator';
 import LinearGradient from 'react-native-linear-gradient';
+import { AppColors } from '../../common/Colors';
 
 type DraftsNavigation = NativeStackNavigationProp<RootStackParamList, 'Drafts'>;
 
@@ -149,7 +150,7 @@ const Drafts = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={['#E9F2F6', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_006, 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
         style={styles.topShadow}
         pointerEvents="none"
       />
@@ -183,7 +184,7 @@ const Drafts = () => {
             value={search}
             onChangeText={setSearch}
             placeholder={t('search_by_country_or_applicant')}
-            placeholderTextColor="#B5B5B5"
+            placeholderTextColor={AppColors.black_005}
             style={styles.searchInput}
             returnKeyType="search"
           />
@@ -243,7 +244,7 @@ export default Drafts;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     paddingBottom: ScaleFont(10),
   },
   topShadow: {
@@ -279,7 +280,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(22),
     height: ScaleFont(22),
     resizeMode: 'contain',
-    tintColor: '#00366B',
+    tintColor: AppColors.blue_003,
   },
   headerIconRtl: {
     transform: [{ rotate: '180deg' }],
@@ -287,7 +288,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(16),
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'center',
   },
   searchContainer: {
@@ -298,7 +299,7 @@ const styles = StyleSheet.create({
     paddingVertical: Platform.OS === 'ios' ? ScaleFont(15) : ScaleFont(5),
     borderRadius: ScaleFont(14),
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     backgroundColor: 'transparent',
     zIndex: 2,
     marginHorizontal: ScaleFont(28),
@@ -307,7 +308,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'left',
   },
   searchIcon: {
@@ -334,7 +335,7 @@ const styles = StyleSheet.create({
     paddingTop: 0,
   },
   draftsIconWrapper: {
-    backgroundColor: '#EBF2FF',
+    backgroundColor: AppColors.blue_011,
   },
   noResultsContainer: {
     paddingHorizontal: ScaleFont(30),
@@ -344,12 +345,12 @@ const styles = StyleSheet.create({
   noResultsTitle: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(18),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   noResultsSubtitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#667085',
+    color: AppColors.black_006,
   },
 });
 

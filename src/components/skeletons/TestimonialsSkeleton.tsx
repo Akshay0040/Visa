@@ -2,6 +2,7 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const TestimonialsSkeleton = () => {
     return (
@@ -9,8 +10,8 @@ const TestimonialsSkeleton = () => {
             {/* Heading shimmer */}
             <SkeletonPlaceholder
                 borderRadius={8}
-                backgroundColor="#E1E9EE"
-                highlightColor="#F2F8FC"
+                backgroundColor={AppColors.blue_047}
+                highlightColor={AppColors.blue_048}
                 speed={1200}
             >
                 <View style={styles.header} />
@@ -20,8 +21,8 @@ const TestimonialsSkeleton = () => {
             <View style={styles.card}>
                 <SkeletonPlaceholder
                     borderRadius={10}
-                    backgroundColor="#E1E9EE"
-                    highlightColor="#F2F8FC"
+                    backgroundColor={AppColors.blue_047}
+                    highlightColor={AppColors.blue_048}
                     speed={1000}
                 >
                     <View style={styles.cardInner}>
@@ -41,7 +42,7 @@ const TestimonialsSkeleton = () => {
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: "#FFFFFF",
+        backgroundColor: AppColors.white,
         paddingHorizontal: ScaleFont(28),
         paddingVertical: ScaleFont(10),
         marginVertical: ScaleFont(10),
@@ -60,9 +61,9 @@ const styles = StyleSheet.create({
         width: "100%",
         borderRadius: ScaleFont(10),
         borderWidth: ScaleFont(1),
-        borderColor: "#E4E4E4",
+        borderColor: AppColors.black_035,
         borderStyle: "dashed",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: AppColors.white,
         padding: ScaleFont(16),
     },
 

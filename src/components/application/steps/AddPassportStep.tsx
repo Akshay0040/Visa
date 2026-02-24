@@ -28,6 +28,7 @@ import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../../assets/images';
+import { AppColors } from '../../../common/Colors';
 
 interface AddPassportStepProps {
   initialValues?: any;
@@ -833,7 +834,7 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         {/* Verifying Loader */}
         {isVerifying && (
           <View style={styles.verifyingContainer}>
-            <ActivityIndicator size="large" color="#0080FF" />
+            <ActivityIndicator size="large" color={AppColors.blue_015} />
             <Text style={styles.verifyingText}>
               {t('add_passport_verifying_text')}
             </Text>
@@ -926,11 +927,11 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(26),
     paddingHorizontal: ScaleFont(18),
     borderWidth: ScaleFont(1),
-    borderColor: '#BDBFC1',
+    borderColor: AppColors.blue_012,
     borderStyle: 'dashed',
     borderRadius: ScaleFont(10),
     alignItems: 'center',
-    backgroundColor: '#fafafa',
+    backgroundColor: AppColors.white_014,
   },
   iconContainer: {
     marginBottom: ScaleFont(10),
@@ -943,21 +944,21 @@ const styles = StyleSheet.create({
   title: {
     fontSize: ScaleFont(18),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(20),
     textAlign: 'center',
   },
   sucessTitle: {
     fontSize: ScaleFont(18),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#07A654',
+    color: AppColors.green_002,
     marginBottom: ScaleFont(20),
     textAlign: 'center',
   },
   helperText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'center',
     marginBottom: ScaleFont(20),
     lineHeight: ScaleFont(20),
@@ -965,7 +966,7 @@ const styles = StyleSheet.create({
   instructionText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#707478',
+    color: AppColors.white_004,
     textAlign: 'center',
     marginBottom: ScaleFont(20),
     lineHeight: ScaleFont(20),
@@ -977,7 +978,7 @@ const styles = StyleSheet.create({
   verifyingText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#0080FF',
+    color: AppColors.blue_015,
     marginTop: ScaleFont(10),
   },
   buttonContainer: {
@@ -988,7 +989,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0080FF',
+    backgroundColor: AppColors.blue_015,
     paddingVertical: ScaleFont(12),
     paddingHorizontal: ScaleFont(20),
     borderRadius: ScaleFont(6),
@@ -996,18 +997,18 @@ const styles = StyleSheet.create({
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0868cfff',
+    borderBottomColor: AppColors.blue_010,
   },
   secondaryButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     paddingVertical: ScaleFont(12),
     paddingHorizontal: ScaleFont(20),
     borderRadius: ScaleFont(6),
     borderWidth: ScaleFont(1),
-    borderColor: '#BDBFC1',
+    borderColor: AppColors.blue_012,
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
@@ -1027,17 +1028,17 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
   secondaryButtonText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   fileTypesText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#BDBFC1',
+    color: AppColors.blue_012,
     textAlign: 'center',
   },
   filePreviewContainer: {
@@ -1049,17 +1050,17 @@ const styles = StyleSheet.create({
     width: ScaleFont(200),
     height: ScaleFont(120),
     borderRadius: ScaleFont(8),
-    backgroundColor: '#F5F5F5',
+    backgroundColor: AppColors.white_012,
   },
   pdfPreview: {
     width: ScaleFont(200),
     height: ScaleFont(120),
-    backgroundColor: '#F5F5F5',
+    backgroundColor: AppColors.white_012,
     borderRadius: ScaleFont(8),
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: ScaleFont(1),
-    borderColor: '#E0E0E0',
+    borderColor: AppColors.white_001,
     borderStyle: 'dashed',
   },
   pdfIcon: {
@@ -1069,7 +1070,7 @@ const styles = StyleSheet.create({
   pdfFileName: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#374151',
+    color: AppColors.black_019,
     textAlign: 'center',
   },
   removeButton: {
@@ -1078,13 +1079,13 @@ const styles = StyleSheet.create({
   removeText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#EF4444',
+    color: AppColors.red_005,
     textAlign: 'center',
     textDecorationLine: 'underline',
   },
   securityBanner: {
     flexDirection: 'row',
-    backgroundColor: '#E6F2FF',
+    backgroundColor: AppColors.blue_002,
     borderRadius: ScaleFont(12),
     paddingVertical: ScaleFont(12),
     paddingHorizontal: ScaleFont(14),
@@ -1108,6 +1109,6 @@ const styles = StyleSheet.create({
   securityBannerLine: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#292F36',
+    color: AppColors.black_012,
   },
 });

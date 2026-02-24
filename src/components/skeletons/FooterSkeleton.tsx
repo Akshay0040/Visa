@@ -2,14 +2,15 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const FooterSkeleton = () => {
   return (
     <View style={styles.container}>
       <SkeletonPlaceholder
         borderRadius={8}
-        backgroundColor="#E1E9EE"
-        highlightColor="#F2F8FC"
+        backgroundColor={AppColors.blue_047}
+        highlightColor={AppColors.blue_048}
         speed={1200}
       >
         {/* Main Logo */}
@@ -27,7 +28,7 @@ const FooterSkeleton = () => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: AppColors.white,
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: ScaleFont(30),

@@ -3,12 +3,13 @@ import { View, StyleSheet, Platform, SafeAreaView, StatusBar } from 'react-nativ
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { ScaleFont } from '../../common/ScaleFonts';
 import LinearGradient from 'react-native-linear-gradient';
+import { AppColors } from '../../common/Colors';
 
 const AccountScreenSkeleton = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={['#E6F2FF', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_002, 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
         style={styles.topShadow}
       />
       <StatusBar barStyle="dark-content" />
@@ -17,16 +18,16 @@ const AccountScreenSkeleton = () => {
       <View style={styles.header}>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.backIcon} />
         </SkeletonPlaceholder>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.headerTitle} />
@@ -38,8 +39,8 @@ const AccountScreenSkeleton = () => {
         {/* Avatar */}
         <SkeletonPlaceholder
           borderRadius={40}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.avatar} />
@@ -48,8 +49,8 @@ const AccountScreenSkeleton = () => {
         {/* User Name */}
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.userName} />
@@ -58,8 +59,8 @@ const AccountScreenSkeleton = () => {
         {/* Email */}
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.email} />
@@ -68,8 +69,8 @@ const AccountScreenSkeleton = () => {
         {/* Edit Profile Button */}
         <SkeletonPlaceholder
           borderRadius={10}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.editButton} />
@@ -89,8 +90,8 @@ const AccountScreenSkeleton = () => {
           >
             <SkeletonPlaceholder
               borderRadius={20}
-              backgroundColor="#E1E9EE"
-              highlightColor="#F2F8FC"
+              backgroundColor={AppColors.blue_047}
+              highlightColor={AppColors.blue_048}
               speed={1200}
             >
               <View style={styles.menuIcon} />
@@ -98,16 +99,16 @@ const AccountScreenSkeleton = () => {
             <View style={styles.menuTextContainer}>
               <SkeletonPlaceholder
                 borderRadius={8}
-                backgroundColor="#E1E9EE"
-                highlightColor="#F2F8FC"
+                backgroundColor={AppColors.blue_047}
+                highlightColor={AppColors.blue_048}
                 speed={1200}
               >
                 <View style={styles.menuTitle} />
               </SkeletonPlaceholder>
               <SkeletonPlaceholder
                 borderRadius={8}
-                backgroundColor="#E1E9EE"
-                highlightColor="#F2F8FC"
+                backgroundColor={AppColors.blue_047}
+                highlightColor={AppColors.blue_048}
                 speed={1200}
               >
                 <View style={styles.menuSubtitle} />
@@ -115,8 +116,8 @@ const AccountScreenSkeleton = () => {
             </View>
             <SkeletonPlaceholder
               borderRadius={8}
-              backgroundColor="#E1E9EE"
-              highlightColor="#F2F8FC"
+              backgroundColor={AppColors.blue_047}
+              highlightColor={AppColors.blue_048}
               speed={1200}
             >
               <View style={styles.chevron} />
@@ -129,24 +130,24 @@ const AccountScreenSkeleton = () => {
       <View style={styles.footerLinks}>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.footerLink} />
         </SkeletonPlaceholder>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.footerLink} />
         </SkeletonPlaceholder>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.appVersion} />
@@ -160,7 +161,7 @@ const AccountScreenSkeleton = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   content: {
     flex: 1,
@@ -225,7 +226,7 @@ const styles = StyleSheet.create({
     marginBottom: ScaleFont(20),
     overflow: 'hidden',
     borderWidth: ScaleFont(1),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     paddingVertical: ScaleFont(10),
   },
   menuItem: {

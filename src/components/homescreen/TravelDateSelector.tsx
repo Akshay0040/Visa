@@ -20,6 +20,7 @@ import MonthYearPickerModal from './MonthYearPickerModal';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../assets/i18n/i18n';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 
 
@@ -114,7 +115,7 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                 style={styles.closeCircle}
                 onPress={onClose} // ✅ Add this
               >
-                <Icon name="close" size={24} color="#000000" />
+                <Icon name="close" size={24} color={AppColors.black} />
               </TouchableOpacity>
             </View>
             <View style={styles.calendarView}>
@@ -265,27 +266,27 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                 // }}
 
                 theme={{
-                  textSectionTitleColor: '#424242', // weekday letters color
-                  textSectionTitleDisabledColor: '#ccc',
-                  todayTextColor: '#007AFF',
-                  monthTextColor: '#003669',
+                  textSectionTitleColor: AppColors.black_020, // weekday letters color
+                  textSectionTitleDisabledColor: AppColors.black_022,
+                  todayTextColor: AppColors.blue_031,
+                  monthTextColor: AppColors.blue_004,
                   textDayFontFamily: Fonts.PoppinsRegular,
                   textMonthFontFamily: Fonts.PoppinsMedium,
                   textDayHeaderFontFamily: Fonts.PoppinsMedium,
-                  arrowColor: '#003669',
+                  arrowColor: AppColors.blue_004,
                   'stylesheet.calendar.header': {
                     week: {
                       marginTop: 0,
                       flexDirection: 'row',
                       justifyContent: 'space-around',
-                      backgroundColor: '#F5F7FA', // background color for header row
+                      backgroundColor: AppColors.white_015, // background color for header row
                       paddingVertical: 8,
                       borderRadius: 6,
                     },
                     dayHeader: {
                       flex: 1,                // make each weekday take equal space
                       textAlign: 'center',    // center the text horizontally
-                      color: '#424242',          // text color
+                      color: AppColors.black_020,          // text color
                       fontFamily: Fonts.PoppinsMedium,
                     },
                   },
@@ -302,7 +303,7 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                 //   if (isSelected) {
                 //     textColor = 'white';
                 //   } else if (state === 'disabled') {
-                //     textColor = '#d9d9d9';
+                //     textColor = AppColors.black_010;
                 //   }
                 //   return (
                 //     <TouchableOpacity
@@ -369,11 +370,11 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                     new Date(currentMonth).getMonth() === current.getMonth();
 
                   // ✅ default color logic
-                  let textColor = "#000";
-                  if (!isInCurrentMonth) textColor = "#d9d9d9"; // next or prev month dates gray
-                  if (isToday) textColor = "#0087FA";
+                  let textColor = AppColors.black;
+                  if (!isInCurrentMonth) textColor = AppColors.black_010; // next or prev month dates gray
+                  if (isToday) textColor = AppColors.blue_001;
                   if (isSelected) textColor = "white";
-                  if (isPast) textColor = "#d9d9d9";
+                  if (isPast) textColor = AppColors.black_010;
 
                   return (
                     <TouchableOpacity
@@ -397,7 +398,7 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                         style={{
                           width: 36,
                           height: 36,
-                          backgroundColor: isSelected ? "#007AFF" : "transparent",
+                          backgroundColor: isSelected ? AppColors.blue_031 : "transparent",
                           justifyContent: "center",
                           alignItems: "center",
                           borderRadius: 4,
@@ -414,7 +415,7 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                             width: 5,
                             height: 5,
                             borderRadius: 2.5,
-                            backgroundColor: "#007AFF",
+                            backgroundColor: AppColors.blue_031,
                             marginTop: -5,
                           }}
                         />
@@ -435,8 +436,8 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
               style={[
                 styles.confirmButton,
                 {
-                  backgroundColor: tempSelectedDate ? "#0080FF" : "#BDBFC1",
-                  borderColor: tempSelectedDate ? "#0868cf" : "#7e7e7e",
+                  backgroundColor: tempSelectedDate ? AppColors.blue_015 : AppColors.blue_012,
+                  borderColor: tempSelectedDate ? AppColors.blue_023 : AppColors.black_016,
                 },
               ]}
               onPress={() => {
@@ -501,13 +502,13 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: ScaleFont(16),
-    color: '#003669',
+    color: AppColors.blue_004,
     fontFamily: Fonts.PoppinsSemiBold,
     textAlign:'left'
   },
   headerTitle1: {
     fontSize: ScaleFont(14),
-    color: '#494E50',
+    color: AppColors.black_021,
     fontFamily: Fonts.PoppinsMedium,
   },
   closeButton: {
@@ -523,17 +524,17 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: AppColors.black_036,
     borderRadius: 5,
   },
   closeCircle: {
-    backgroundColor: "#fff",
+    backgroundColor: AppColors.white,
     width: 33.67,
     height: 33.67,
     borderRadius: 21,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
+    shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.3,
     shadowRadius: 3,
@@ -559,7 +560,7 @@ const styles = StyleSheet.create({
     elevation: ScaleFont(3),
   },
   confirmButtonText: {
-    color: "#fff",
+    color: AppColors.white,
     textAlign: "center",
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,

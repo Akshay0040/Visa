@@ -20,6 +20,7 @@ import { Fonts } from '../common/Fonts';
 import { ScaleFont } from '../common/ScaleFonts';
 import { RootStackParamList } from '../navigations/AppNavigator';
 import { Images } from '../assets/images';
+import { AppColors } from '../common/Colors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -63,9 +64,9 @@ const buildHelpSections = (t: (key: string) => string): HelpSection[] => [
         title: t('get_help.whatsapp_title'),
         subtitle: t('get_help.whatsapp_subtitle'),
         icon: 'logo-whatsapp',
-        iconColor: '#0FA958',
-        backgroundColor: '#E6F6EE',
-        accentColor: '#F0FFF1',
+        iconColor: AppColors.green_014,
+        backgroundColor: AppColors.green_001,
+        accentColor: AppColors.green_006,
         iconImage: Images.whatsappIcon,
         meta: '+971 8000-123-456',
         action: {
@@ -79,9 +80,9 @@ const buildHelpSections = (t: (key: string) => string): HelpSection[] => [
         title: t('get_help.live_chat_title'),
         subtitle: t('get_help.live_chat_subtitle'),
         icon: 'chatbubble-ellipses-outline',
-        iconColor: '#5D5FEF',
-        backgroundColor: '#E6EAFF',
-        accentColor: '#F5F7FF',
+        iconColor: AppColors.blue_070,
+        backgroundColor: AppColors.blue_043,
+        accentColor: AppColors.white_020,
         iconImage: Images.liveChatIcon,
         action: {
           type: 'screen',
@@ -95,9 +96,9 @@ const buildHelpSections = (t: (key: string) => string): HelpSection[] => [
         subtitle: t('get_help.call_subtitle'),
         meta: '+91 8000-123-456',
         icon: 'call',
-        iconColor: '#1579FF',
-        backgroundColor: '#E6F2FF',
-        accentColor: '#EFF8FF',
+        iconColor: AppColors.blue_071,
+        backgroundColor: AppColors.blue_002,
+        accentColor: AppColors.blue_044,
         iconImage: Images.phoneIcon,
         action: {
           type: 'phone',
@@ -115,9 +116,9 @@ const buildHelpSections = (t: (key: string) => string): HelpSection[] => [
         title: t('get_help.contact_form_title'),
         subtitle: t('get_help.contact_form_subtitle'),
         icon: 'document-text-outline',
-        iconColor: '#7B65D8',
-        backgroundColor: '#F3ECFF',
-        accentColor: '#E6D9FF',
+        iconColor: AppColors.purple_011,
+        backgroundColor: AppColors.purple_012,
+        accentColor: AppColors.purple_013,
         iconImage: Images.documentIcon,
         action: {
           type: 'screen',
@@ -134,9 +135,9 @@ const buildHelpSections = (t: (key: string) => string): HelpSection[] => [
         subtitle: 'visa@musafir.com',
         meta: t('get_help.email_meta'),
         icon: 'mail-outline',
-        iconColor: '#FF6B6E',
-        backgroundColor: '#FFECEC',
-        accentColor: '#FFDADA',
+        iconColor: AppColors.red_018,
+        backgroundColor: AppColors.red_019,
+        accentColor: AppColors.red_020,
         iconImage: Images.emailIcon,
         action: {
           type: 'email',
@@ -237,7 +238,7 @@ const GetHelpScreen: React.FC = () => {
         style={StyleSheet.absoluteFill}
       /> */}
        <LinearGradient
-              colors={['#E6F2FF', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+              colors={[AppColors.blue_002, 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
               style={styles.topShadow}
             />
       <View style={styles.container}>
@@ -357,7 +358,7 @@ const GetHelpScreen: React.FC = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: AppColors.white,
   },
   topShadow: {
     position: 'absolute',
@@ -402,7 +403,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(16),
-    color: '#0E2D52',
+    color: AppColors.blue_072,
   },
   headerRightSpacer: {
     width: ScaleFont(40),
@@ -414,14 +415,14 @@ const styles = StyleSheet.create({
   },
   heroCard: {
     padding: ScaleFont(18),
-    backgroundColor: '#0E2D52',
+    backgroundColor: AppColors.blue_072,
     borderRadius: ScaleFont(24),
     marginBottom: ScaleFont(20),
   },
   heroTitle: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(18),
-    color: '#FFFFFF',
+    color: AppColors.white,
     marginBottom: ScaleFont(8),
   },
   heroSubtitle: {
@@ -431,23 +432,23 @@ const styles = StyleSheet.create({
     lineHeight: ScaleFont(18),
   },
   quickWrapper: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(26),
     paddingVertical: ScaleFont(18),
     paddingHorizontal: ScaleFont(16),
     borderWidth: 2,
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     marginBottom: ScaleFont(20),
   },
   otherWrapper: {
     marginBottom: ScaleFont(20),
   },
   sectionCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(26),
     paddingVertical: ScaleFont(18),
     paddingHorizontal: ScaleFont(16),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     borderWidth: 2,
     marginTop: ScaleFont(-20)
     // shadowColor: '#0E1F44',
@@ -459,7 +460,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(16),
-    color: '#0E2D52',
+    color: AppColors.blue_072,
     marginBottom: ScaleFont(12),
   },
   detachedTitle: {
@@ -468,7 +469,7 @@ const styles = StyleSheet.create({
   },
   sectionDivider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: '#E2E7F4',
+    backgroundColor: AppColors.blue_073,
     alignSelf: 'stretch',
     marginBottom: -StyleSheet.hairlineWidth,
   },
@@ -506,18 +507,18 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(14),
-    color: '#0E2D52',
+    color: AppColors.blue_072,
   },
   cardSubtitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#4F5B72',
+    color: AppColors.black_046,
     marginTop: ScaleFont(2),
   },
   cardMeta: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#0E2D52',
+    color: AppColors.blue_072,
     marginTop: ScaleFont(6),
   },
 });

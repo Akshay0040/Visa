@@ -17,6 +17,7 @@ import { ScaleFont } from "../../common/ScaleFonts";
 import { useTranslation } from "react-i18next";
 import i18n from "../../assets/i18n/i18n";
 import { Images } from "../../assets/images";
+import { AppColors } from "../../common/Colors";
 
 type MonthYearPickerModalProps = {
     isVisible: boolean;
@@ -213,7 +214,7 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
                         {/* Floating Close Button */}
                         <View style={styles.closeWrapper}>
                             <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
-                                <Icon name="close" size={24} color="#000000" />
+                                <Icon name="close" size={24} color={AppColors.black} />
                             </TouchableOpacity>
                         </View>
 
@@ -285,7 +286,7 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
                                                 style={[
                                                     styles.monthText,
                                                     {
-                                                        color: isDisabled ? "#A0A5B6" : "#494E50",
+                                                        color: isDisabled ? AppColors.black_026 : AppColors.black_021,
                                                     },
                                                 ]}
                                             >
@@ -321,7 +322,7 @@ const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
                                             <Text
                                                 style={[
                                                     styles.yearText,
-                                                    { color: isDisabled ? "#A0A5B6" : "#494E50" },
+                                                    { color: isDisabled ? AppColors.black_026 : AppColors.black_021 },
                                                 ]}
                                             >
                                                 {item}
@@ -347,7 +348,7 @@ const styles = StyleSheet.create({
         justifyContent: "flex-end",
     },
     modalContent: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         borderTopLeftRadius: ScaleFont(20),
         borderTopRightRadius: ScaleFont(20),
         paddingVertical: ScaleFont(25),
@@ -357,7 +358,7 @@ const styles = StyleSheet.create({
     arrowIcon: {
         width: 30,
         height: 30,
-        tintColor: "#003669",
+        tintColor: AppColors.blue_004,
     },
     closeWrapper: {
         alignItems: "center",
@@ -367,13 +368,13 @@ const styles = StyleSheet.create({
         right: ScaleFont(0),
     },
     closeCircle: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         width: ScaleFont(33.67),
         height: ScaleFont(33.67),
         borderRadius: ScaleFont(21),
         alignItems: "center",
         justifyContent: "center",
-        shadowColor: "#000",
+        shadowColor: AppColors.black,
         shadowOffset: { width: ScaleFont(0), height: ScaleFont(3) },
         shadowOpacity: ScaleFont(0.3),
         shadowRadius: ScaleFont(3),
@@ -382,7 +383,7 @@ const styles = StyleSheet.create({
     headerMainTitle: {
         fontFamily: Fonts.PoppinsSemiBold,
         fontSize: ScaleFont(16),
-        color: "#003669",
+        color: AppColors.blue_004,
         marginLeft: ScaleFont(8),
         marginBottom: ScaleFont(30),
         textAlign:'left'
@@ -397,7 +398,7 @@ const styles = StyleSheet.create({
     headerTitle: {
         fontFamily: Fonts.PoppinsMedium,
         fontSize: ScaleFont(14),
-        color: "#494E50",
+        color: AppColors.black_021,
     },
     monthGrid: {
         flexDirection: "row",
@@ -448,14 +449,14 @@ const styles = StyleSheet.create({
         borderRadius: ScaleFont(10),
         marginTop: ScaleFont(25),
         borderBottomWidth: ScaleFont(6),
-        borderColor:"#7e7e7e",
+        borderColor:AppColors.black_016,
         elevation: ScaleFont(3),
     },
     continueText: {
-        color: "#fff",
-            textAlign: "center",
-            fontSize: ScaleFont(14),
-            fontFamily: Fonts.PoppinsMedium,
+        color: AppColors.white,
+        textAlign: "center",
+        fontSize: ScaleFont(14),
+        fontFamily: Fonts.PoppinsMedium,
     },
 });
 

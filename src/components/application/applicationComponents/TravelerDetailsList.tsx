@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Images } from '../../../assets/images';
 import PendingDocumentsModal from './PendingDocumentsModal';
 import AddTravelerModal, { DEFAULT_TRAVELER_TYPES } from './AddTravelerModal';
+import { AppColors } from '../../../common/Colors';
 
 interface TravelerDetailsListProps {
   travelers: Traveler[];
@@ -152,12 +153,12 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(14),
-    color: '#707478',
+    color: AppColors.white_004,
     marginBottom: ScaleFont(12),
     textAlign:'left'
   },
   travelerCard: {
-    backgroundColor: '#E6F2FF66',
+    backgroundColor: AppColors.blue_029,
     borderRadius: ScaleFont(6),
     padding: ScaleFont(12),
   },
@@ -169,7 +170,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(22),
     height: ScaleFont(22),
     borderRadius: ScaleFont(4),
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: ScaleFont(10),
@@ -178,14 +179,13 @@ const styles = StyleSheet.create({
     width: ScaleFont(4),
     height: ScaleFont(4),
     borderRadius: ScaleFont(4),
-    backgroundColor: '#D1D5DB',
+    backgroundColor: AppColors.white_008,
   },
   travelerName: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign:'left'
-    // marginBottom: ScaleFont(2),
   },
   nameContainer: {
     flex: 1,
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     height: ScaleFont(16),
   },
   addTraveler: {
-    color: '#0087FA',
+    color: AppColors.blue_001,
     fontFamily: Fonts.PoppinsMedium,
     marginTop: ScaleFont(8),
     fontSize: ScaleFont(14),
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#E6F2FF',
+    backgroundColor: AppColors.blue_002,
     borderBottomLeftRadius: ScaleFont(6),
     borderBottomRightRadius: ScaleFont(6),
     paddingVertical: ScaleFont(0),
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   insuredBannerText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginRight: ScaleFont(5),
     paddingTop: ScaleFont(2),
   },
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(26),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(6),
   },
   iconImg: {

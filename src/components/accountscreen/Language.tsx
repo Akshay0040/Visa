@@ -20,6 +20,7 @@ import CommonToast from '../../common/CommonToast';
 import RNRestart from 'react-native-restart';
 import LanguageSkeleton from '../skeletons/LanguageSkeleton';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 const LANGUAGES = [
   { code: 'en-US', label: 'English (US)' },
@@ -139,7 +140,7 @@ const Language = ({ languageData = LANGUAGES }: LanguageProps) => {
     <View style={styles.container}>
       {/* Top Shadow */}
       <LinearGradient
-        colors={['#E9F2F6', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_006, 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
         style={styles.topShadow}
       />
 
@@ -169,7 +170,7 @@ const Language = ({ languageData = LANGUAGES }: LanguageProps) => {
         <TextInput
           style={styles.searchInput}
           placeholder={t('search_preferred_language')}
-          placeholderTextColor="#B5B5B5"
+          placeholderTextColor={AppColors.black_005}
           value={search}
           onChangeText={setSearch}
         />
@@ -195,7 +196,7 @@ const Language = ({ languageData = LANGUAGES }: LanguageProps) => {
                 style={{
                   fontSize: ScaleFont(14),
                   fontFamily: Fonts.PoppinsMedium,
-                  color: '#00366B',
+                  color: AppColors.blue_003,
                   marginBottom: ScaleFont(6),
                 }}
               >
@@ -206,7 +207,7 @@ const Language = ({ languageData = LANGUAGES }: LanguageProps) => {
                 style={{
                   fontSize: ScaleFont(12),
                   fontFamily: Fonts.PoppinsRegular,
-                  color: '#707478',
+                  color: AppColors.blue_003,
                 }}
               >
                 {t('try_adjusting_your_search')}
@@ -233,7 +234,7 @@ const Language = ({ languageData = LANGUAGES }: LanguageProps) => {
                 style={[
                   styles.title,
                   { marginLeft: ScaleFont(10) },
-                  selectedLang === item.code && { color: '#0087FA' },
+                  selectedLang === item.code && { color: AppColors.blue_001 },
                 ]}
               >
                 {item.label}
@@ -266,7 +267,7 @@ export default Language;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(10),
   },
@@ -286,7 +287,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(16),
     textAlign: 'center',
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   topShadow: {
     position: 'absolute',
@@ -309,7 +310,7 @@ const styles = StyleSheet.create({
     paddingVertical: Platform.OS === 'ios' ? ScaleFont(15) : ScaleFont(5),
     borderRadius: ScaleFont(14),
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     backgroundColor: 'transparent',
     zIndex: 2,
   },
@@ -321,7 +322,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsRegular,
   },
   // Language list
@@ -334,7 +335,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   checkIcon: {
     width: ScaleFont(20),

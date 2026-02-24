@@ -2,13 +2,14 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const DocumentsRequiredCardSkeleton = () => {
     return (
         <View style={styles.backgroundContainer}>
             <SkeletonPlaceholder
-                backgroundColor="#E3E8EF"
-                highlightColor="#F2F4F8"
+                backgroundColor={AppColors.blue_074}
+                highlightColor={AppColors.white_019}
                 borderRadius={8}
             >
                 <View style={styles.docsCard}>
@@ -40,15 +41,15 @@ export default DocumentsRequiredCardSkeleton;
 
 const styles = StyleSheet.create({
     backgroundContainer: {
-        backgroundColor: "#ffffff",
+        backgroundColor: AppColors.white,
         paddingHorizontal: ScaleFont(16),
         paddingBottom: ScaleFont(20),
     },
     docsCard: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         borderRadius: ScaleFont(20),
         borderWidth: ScaleFont(2),
-        borderColor: "#F2F2F8",
+        borderColor: AppColors.blue_007,
         overflow: "hidden",
         paddingBottom: ScaleFont(6),
         marginTop: ScaleFont(4),
@@ -91,7 +92,7 @@ const styles = StyleSheet.create({
         width: "100%",
         height: ScaleFont(50),
         borderTopWidth: ScaleFont(2),
-        borderTopColor: "#F2F2F8",
+        borderTopColor: AppColors.blue_007,
         marginTop: ScaleFont(16),
         justifyContent: "center",
         alignItems: "center",

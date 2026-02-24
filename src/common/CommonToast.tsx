@@ -4,6 +4,7 @@ import { ScaleFont } from "../common/ScaleFonts";
 import { Fonts } from "../common/Fonts";
 import LinearGradient from "react-native-linear-gradient";
 import { Images } from "../assets/images";
+import { AppColors } from "./Colors";
 
 type ToastType = "success" | "error" | "info";
 
@@ -33,20 +34,20 @@ const CustomToast: React.FC<Props> = ({
     switch (toastType) {
       case "success":
         return {
-          backgroundColor: "#E6F6EE",
-          textColor: "#06974C",
+          backgroundColor: AppColors.green_001,
+          textColor: AppColors.green_003,
           defaultIcon: Images.successToastIcon,
         };
       case "error":
         return {
-          backgroundColor: "#F8E7E7",
-          textColor: "#AA0E0B",
+          backgroundColor: AppColors.red_001,
+          textColor: AppColors.red_003,
           defaultIcon: Images.errorToastIcon,
         };
       default:
         return {
-          backgroundColor: "#E6F2FF",
-          textColor: "#00366B",
+          backgroundColor: AppColors.blue_002,
+          textColor: AppColors.blue_003,
           defaultIcon: Images.infoToastIcon,
         };
     }
@@ -127,7 +128,7 @@ const CustomToast: React.FC<Props> = ({
         ]}
       >
         <LinearGradient
-          colors={["#000000", "rgba(0,0,0,0)"]}
+          colors={[AppColors.black, "rgba(0,0,0,0)"]}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -164,7 +165,7 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(12),
     paddingHorizontal: ScaleFont(15),
     zIndex: 9999,
-    shadowColor: "#000",
+    shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 3,

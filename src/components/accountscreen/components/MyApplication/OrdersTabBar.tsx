@@ -9,6 +9,7 @@ import {
 import { ScaleFont } from '../../../../common/ScaleFonts';
 import { Fonts } from '../../../../common/Fonts';
 import type { OrdersTabKey } from './types';
+import { AppColors } from '../../../../common/Colors';
 
 export type OrdersTabConfig = {
   key: OrdersTabKey;
@@ -70,7 +71,7 @@ const styles = StyleSheet.create({
   tabRow: {
     marginBottom: ScaleFont(25),
     borderBottomWidth: 1,
-    borderColor: '#EAECF0',
+    borderColor: AppColors.white_002,
     position: 'relative',
   },
   scrollContent: {
@@ -86,11 +87,11 @@ const styles = StyleSheet.create({
   },
   tabText: {
     fontFamily: Fonts.PoppinsRegular,
-    color: '#667085',
+    color: AppColors.black_006,
     fontSize: ScaleFont(14),
   },
   tabTextActive: {
-    color: '#0087FA',
+    color: AppColors.blue_001,
   },
   tabIndicator: {
     height: ScaleFont(2),
@@ -102,7 +103,7 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(40),
   },
   tabIndicatorActive: {
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
   },
 });
 

@@ -19,6 +19,7 @@ import { RootStackParamList } from "../../navigations/AppNavigator";
 import { useLocalizedUserData } from "../../hooks/useLocalizedUserData";
 import { Country } from "../../common/CountrySelectorModal";
 import { Images } from "../../assets/images";
+import { AppColors } from "../../common/Colors";
 
 export default function Navbar({ username = "A", loading = false, isScrolled = false }) {
   if (loading) {
@@ -253,7 +254,7 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
       >
         <View style={styles.restartOverlay}>
           <View style={styles.restartContent}>
-            <ActivityIndicator size="large" color="#0087FA" />
+            <ActivityIndicator size="large" color={AppColors.blue_001} />
             <Text style={styles.restartText}>{t('changing_language')}</Text>
           </View>
         </View>
@@ -287,7 +288,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: ScaleFont(30),
     left: -25,
-    backgroundColor: "#fff",
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(6),
     zIndex: 10,
     width: ScaleFont(80)
@@ -308,7 +309,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(30),
     height: ScaleFont(30),
     borderRadius: ScaleFont(16),
-    backgroundColor: "#fff",
+    backgroundColor: AppColors.white,
     alignItems: "center",
     justifyContent: "center",
     elevation: ScaleFont(3),
@@ -329,7 +330,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   profileText: {
-    color: "#0087FA",
+    color: AppColors.blue_001,
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
     marginTop: 2,
@@ -341,7 +342,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(5),
     height: ScaleFont(5),
     borderRadius: ScaleFont(5),
-    backgroundColor: "#0087FA",
+    backgroundColor: AppColors.blue_001,
   },
   searchIcon: {
     width: ScaleFont(16),
@@ -361,7 +362,7 @@ const styles = StyleSheet.create({
     marginTop: ScaleFont(16),
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   bottomRowWrapper: {
     alignItems: "center",
@@ -374,7 +375,7 @@ const styles = StyleSheet.create({
   bottomRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: '#FFFFFF4D',
+    backgroundColor: AppColors.white,
     paddingHorizontal: ScaleFont(8),
     paddingVertical: ScaleFont(4),
     borderRadius: ScaleFont(5),
@@ -400,18 +401,18 @@ const styles = StyleSheet.create({
   text: {
     fontSize: ScaleFont(10),
     marginTop: ScaleFont(2),
-    color: "#00366B",
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsRegular
   },
   pencilIcon: {
     width: ScaleFont(13),
     height: ScaleFont(13),
     marginLeft: ScaleFont(5),
-    tintColor: "#0080FF",
+    tintColor: AppColors.blue_015,
   },
 
   flagDot: {
-    color: "#00366B",
+    color: AppColors.blue_003,
     marginHorizontal: ScaleFont(1),
     fontSize: ScaleFont(15),
   },

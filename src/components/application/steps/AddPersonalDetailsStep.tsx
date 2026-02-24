@@ -13,6 +13,7 @@ import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../../assets/images';
+import { AppColors } from '../../../common/Colors';
 
 interface AddPersonalStepProps {
   fields: any[];
@@ -259,31 +260,30 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     paddingHorizontal: ScaleFont(30),
-    backgroundColor: '#FFF',
+    backgroundColor: AppColors.white,
   },
   fieldContainer: { marginBottom: ScaleFont(20) },
   label: {
     fontSize: ScaleFont(14),
-    color: '#707478',
+    color: AppColors.white_004,
     marginBottom: ScaleFont(8),
     fontFamily: Fonts.PoppinsRegular,
   },
   input: {
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(14),
     padding: ScaleFont(12),
     fontSize: ScaleFont(14),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
-  errorText: { color: '#E53935', fontSize: 12, marginTop: 4 },
+  errorText: { color: AppColors.red_006, fontSize: 12, marginTop: 4 },
   footerText: {
     fontSize: ScaleFont(12),
-    color: '#BDBFC1',
+    color: AppColors.blue_012,
     textAlign: 'center',
-    // marginTop: ScaleFont(4),
     fontFamily: Fonts.PoppinsMedium,
   },
 });
