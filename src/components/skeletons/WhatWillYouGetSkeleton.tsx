@@ -2,6 +2,7 @@ import React from "react";
 import { View, StyleSheet, Dimensions } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const { width: screenWidth } = Dimensions.get("window");
 
@@ -9,8 +10,8 @@ const WhatWillYouGetSkeleton = () => {
     return (
         <View style={styles.container}>
             <SkeletonPlaceholder
-                backgroundColor="#E3E8EF"
-                highlightColor="#F2F4F8"
+                backgroundColor={AppColors.blue_074}
+                highlightColor={AppColors.white_019}
                 borderRadius={12}
             >
                 <View style={styles.card}>
@@ -36,9 +37,9 @@ const styles = StyleSheet.create({
     },
     card: {
         borderWidth: ScaleFont(2),
-        borderColor: "#F2F2F8",
+        borderColor: AppColors.blue_007,
         borderRadius: ScaleFont(20),
-        backgroundColor: "#FFFFFF",
+        backgroundColor: AppColors.white,
         paddingVertical: ScaleFont(20),
         paddingHorizontal: ScaleFont(20),
         alignItems: "center",

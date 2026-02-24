@@ -18,6 +18,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import WishlistSkeleton from '../skeletons/WishlistSkeleton';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 const mockWishlist = [
   {
@@ -126,7 +127,7 @@ const Wishlist = (props: WishlistProps) => {
     <View style={styles.container}>
       {/* 🔵 ADD TOP SHADOW HERE */}
       <LinearGradient
-        colors={['#E9F2F6', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_006, AppColors.white_033, AppColors.black_051]}
         style={styles.topShadow}
       />
       {/* Header */}
@@ -226,7 +227,7 @@ export default Wishlist;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     paddingVertical: ScaleFont(10),
   },
   header: {
@@ -245,7 +246,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(16),
     textAlign: 'center',
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   topShadow: {
     position: 'absolute',
@@ -270,7 +271,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(100),
     height: ScaleFont(100),
     borderRadius: ScaleFont(50),
-    backgroundColor: '#EBF2FF',
+    backgroundColor: AppColors.blue_011,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: ScaleFont(20),
@@ -279,50 +280,50 @@ const styles = StyleSheet.create({
   heartIcon: {
     width: ScaleFont(40),
     height: ScaleFont(40),
-    tintColor: '#0080FF',
+    tintColor: AppColors.blue_015,
   },
   emptyTitle: {
     fontSize: ScaleFont(20),
     fontFamily: Fonts.PoppinsSemiBold,
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'center',
     marginBottom: ScaleFont(10),
   },
   emptySubtitle: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'center',
     marginBottom: ScaleFont(25),
     lineHeight: ScaleFont(20),
   },
   startExploringButton: {
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     paddingVertical: ScaleFont(12),
     borderRadius: ScaleFont(10),
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0868cfff',
+    borderBottomColor: AppColors.blue_010,
     alignItems: 'center',
   },
   startExploringButtonText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
   // Toggle Button (for testing - remove in production)
   toggleButton: {
     marginHorizontal: ScaleFont(20),
     marginVertical: ScaleFont(20),
     paddingVertical: ScaleFont(12),
-    backgroundColor: '#F0F0F0',
+    backgroundColor: AppColors.white_006,
     borderRadius: ScaleFont(8),
     alignItems: 'center',
   },
   toggleButtonText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#0080FF',
+    color: AppColors.blue_015,
   },
 });

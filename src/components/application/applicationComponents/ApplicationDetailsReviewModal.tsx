@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { viewDocument } from '@react-native-documents/viewer'
 import { ReviewSectionEnum } from '../../../types/enum';
+import { AppColors } from '../../../common/Colors';
 
 interface ApplicationDetailsReviewModalProps {
   visible: boolean;
@@ -146,7 +147,7 @@ const ApplicationDetailsReviewModal: React.FC<
         <View style={styles.overlay}>
           <View style={styles.closeWrapper}>
             <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
-              <Icon name="close" size={ScaleFont(20)} color="#000000" />
+              <Icon name="close" size={ScaleFont(20)} color={AppColors.black} />
             </TouchableOpacity>
           </View>
           <View style={styles.sheet}>
@@ -295,7 +296,7 @@ const ApplicationDetailsReviewModal: React.FC<
             </TouchableOpacity>)}
           </View>
         </View>
-        <SafeAreaView style={{backgroundColor: '#fff'}} edges={['bottom']}/>
+        <SafeAreaView style={{backgroundColor: AppColors.white}} edges={['bottom']}/>
     </Modal>
   );
 };
@@ -305,7 +306,7 @@ export default ApplicationDetailsReviewModal;
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: AppColors.black_050,
     justifyContent: 'flex-end',
   },
   closeWrapper: {
@@ -313,7 +314,7 @@ const styles = StyleSheet.create({
     marginBottom: ScaleFont(10),
   },
   closeCircle: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     width: ScaleFont(32),
     height: ScaleFont(32),
     borderRadius: ScaleFont(16),
@@ -322,7 +323,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderTopLeftRadius: ScaleFont(30),
     borderTopRightRadius: ScaleFont(30),
     paddingHorizontal: ScaleFont(30),
@@ -336,7 +337,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsSemiBold,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(20),
   },
   section: {
@@ -351,15 +352,15 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   sectionEdit: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#0087FA',
+    color: AppColors.blue_001,
   },
   sectionCard: {
-    backgroundColor: 'rgba(230,242,255,0.32)',
+    backgroundColor: AppColors.black_058,
     borderRadius: ScaleFont(10),
     padding: ScaleFont(20),
     gap: ScaleFont(16),
@@ -370,12 +371,12 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#707478',
+    color: AppColors.white_004,
   },
   fieldBox: {
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: AppColors.black_052,
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(14),
     minHeight: ScaleFont(46),
     paddingHorizontal: ScaleFont(12),
@@ -398,19 +399,19 @@ const styles = StyleSheet.create({
   fieldValue: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     flexShrink: 1,
   },
   trailingIcon: {
     width: ScaleFont(20),
     height: ScaleFont(20),
-    tintColor: '#00366B',
+    tintColor: AppColors.blue_003,
   },
   actionIconBox: {
     width: ScaleFont(26),
     height: ScaleFont(26),
     borderRadius: ScaleFont(6),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: ScaleFont(10),
@@ -420,17 +421,17 @@ const styles = StyleSheet.create({
     height: ScaleFont(14),
   },
   gotItButton: {
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     borderRadius: ScaleFont(10),
     height: ScaleFont(50),
     alignItems: 'center',
     justifyContent: 'center',
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0868cf',
+    borderBottomColor: AppColors.blue_023,
   },
   gotItButtonText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
 });

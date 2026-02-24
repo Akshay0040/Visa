@@ -966,7 +966,7 @@
 //     marginBottom: 16,
 //     shadowColor: '#000',
 //     borderWidth: 1,
-//     borderColor: '#F2F2F8'
+//     borderColor: AppColors.blue_007'
     
 //   },
 //   cardHeader: {
@@ -1342,6 +1342,7 @@ import { ScaleFont } from '../common/ScaleFonts';
 import ApiService, { ENTITY_ID } from '../services/ApiService';
 import CompareVisaSkeleton from '../components/skeletons/CompareVisaSkeleton';
 import { Images } from '../assets/images';
+import { AppColors } from '../common/Colors';
 
 
 // Types
@@ -1664,7 +1665,7 @@ const CompareVisaScreen = () => {
             <Text style={styles.modalTitle}>{title}</Text>
             <View style={styles.closeWrapper}>
               <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
-                <Icon name="close" size={24} color="#000000" />
+                <Icon name="close" size={24} color={AppColors.black} />
               </TouchableOpacity>
             </View>
           </View>
@@ -2060,7 +2061,7 @@ const CompareVisaScreen = () => {
             <Icon
               name="format-list-bulleted"
               size={ScaleFont(20)}
-              color={viewMode === 'table' ? '#FFFFFF' : '#00366B'}
+              color={viewMode === 'table' ? AppColors.white : AppColors.blue_003}
             />
           </TouchableOpacity>
           <TouchableOpacity
@@ -2134,7 +2135,7 @@ const CompareVisaScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   icon: {
     width: ScaleFont(20),
@@ -2152,13 +2153,13 @@ const styles = StyleSheet.create({
     right: 0,
   },
   closeCircle: {
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     width: ScaleFont(33.67),
     height: ScaleFont(33.67),
     borderRadius: ScaleFont(21),
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.3,
     shadowRadius: 3,
@@ -2170,17 +2171,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     marginTop:ScaleFont(30)
   },
   backButton: {
     fontSize: 24,
-    color: '#000',
+    color: AppColors.black,
   },
   headerTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#000',
+    color: AppColors.black,
     flex: 1,
     marginLeft: 12,
     textAlign: 'center',
@@ -2189,12 +2190,12 @@ const styles = StyleSheet.create({
   },
   viewToggleContainer: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(8),
     borderWidth: 1,
-    borderColor: '#B3D9FF',
+    borderColor: AppColors.blue_033,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
@@ -2205,7 +2206,7 @@ const styles = StyleSheet.create({
     height: ScaleFont(25),
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   viewToggleLeft: {
     borderTopLeftRadius: ScaleFont(7),
@@ -2216,7 +2217,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: ScaleFont(7),
   },
   viewToggleActive: {
-    backgroundColor: '#0080FF',
+    backgroundColor: AppColors.blue_015,
   },
   viewToggleIcon: {
     width: ScaleFont(20),
@@ -2229,13 +2230,13 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   viewToggleIconInactive: {
-    tintColor: '#00366B',
+    tintColor: AppColors.blue_003,
   },
   viewToggleIconActive: {
-    tintColor: '#FFFFFF',
+    tintColor: AppColors.white,
   },
   filtersContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 12,
@@ -2256,18 +2257,18 @@ const styles = StyleSheet.create({
   dropdownLabel: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginRight: 4,
   },
   infoIcon: {
     fontSize: ScaleFont(15),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   dropdown: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#EAEAEB',
+    backgroundColor: AppColors.black_003,
     borderRadius: ScaleFont(10),
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -2275,27 +2276,27 @@ const styles = StyleSheet.create({
   dropdownText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   dropdownArrow: {
     fontSize: 10,
-    color: '#666',
+    color: AppColors.black_031,
   },
 
   // List View Styles
   listContainer: {
     flex: 1,
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     borderWidth: 1,
-    borderColor: '#F2F2F8'
+    borderColor: AppColors.blue_007
     
   },
   cardHeader: {
@@ -2307,12 +2308,12 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: 6,
     textAlign: 'left'
   },
   cardTag: {
-    backgroundColor: '#B0D8FF',
+    backgroundColor: AppColors.blue_019,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
@@ -2321,7 +2322,7 @@ const styles = StyleSheet.create({
   cardTagText: {
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#007AFF',
+    color: AppColors.blue_031,
     textAlign: 'left'
   },
   priceContainer: {
@@ -2329,7 +2330,7 @@ const styles = StyleSheet.create({
   cardPrice: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#0087FA',
+    color: AppColors.blue_001,
     alignItems: 'flex-start',
     marginBottom: 4,
   },
@@ -2346,7 +2347,7 @@ const styles = StyleSheet.create({
   cardFeeLabelText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   detailsGrid: {
     marginBottom: 16,
@@ -2356,7 +2357,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     borderBottomWidth: 1,
     borderStyle: 'dashed',
-    borderColor: '#9D9FA3',
+    borderColor: AppColors.black_004,
     marginVertical: ScaleFont(2),
     marginHorizontal: ScaleFont(4),
   },
@@ -2374,28 +2375,28 @@ const styles = StyleSheet.create({
   detailLabel: {
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#54595E',
+    color: AppColors.black_011,
     marginBottom: 4,
   },
   detailValue: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   cardSelectButton: {
     width: "100%",
     paddingVertical: ScaleFont(7),
     borderRadius: ScaleFont(10),
-    backgroundColor: "#0087FA",
+    backgroundColor: AppColors.blue_001,
     borderBottomWidth: ScaleFont(6),
-    borderColor: "#0868cf",
+    borderColor: AppColors.blue_023,
     elevation: ScaleFont(3),
     alignItems: 'center',
     marginBottom: ScaleFont(10),
     marginTop: 'auto',
   },
   cardSelectButtonText: {
-    color: '#FFFFFF',
+    color: AppColors.white,
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsMedium
   },
@@ -2409,20 +2410,20 @@ const styles = StyleSheet.create({
     // so the table appears within a boxed area with border
     height: ScaleFont(500),
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     margin: 16,
     borderRadius: 16,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E6F2FF',
+    borderColor: AppColors.blue_002,
   },
   fixedColumnContainer: {
     zIndex: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRightWidth: 1,
-    borderRightColor: '#fff',
+    borderRightColor: AppColors.white,
     elevation: 5,
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOffset: { width: 2, height: 0 },
     shadowOpacity: 0.1,
     shadowRadius: 3,
@@ -2431,16 +2432,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   fixedColumn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   fixedCell: {
     width: 80,
     paddingHorizontal: 12,
     paddingVertical: 12,
     justifyContent: 'center',
-    backgroundColor: '#E6F3FF',
+    backgroundColor: AppColors.blue_032,
     borderBottomWidth: 1,
-    borderBottomColor: '#fff',
+    borderBottomColor: AppColors.white,
   },
   firstRowCell: {
     borderTopLeftRadius: 16,
@@ -2450,12 +2451,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0,
   },
   scrollbarPlaceholder: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderBottomWidth: 0,
   },
   scrollableContainer: {
     flex: 1,
-    backgroundColor: '#E6E6E6',
+    backgroundColor: AppColors.black_024,
   },
   scrollableContentWrapper: {
     flex: 1,
@@ -2472,13 +2473,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     justifyContent: 'center',
     borderRightWidth: 1,
-    borderRightColor: '#EEEEEE',
-    backgroundColor: '#FFFFFF',
+    borderRightColor: AppColors.white_017,
+    backgroundColor: AppColors.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEEEEE',
+    borderBottomColor: AppColors.white_017,
   },
   headerCellData: {
-    backgroundColor: '#E6F3FF',
+    backgroundColor: AppColors.blue_032,
   },
   lastCell: {
     borderRightWidth: 0,
@@ -2508,13 +2509,13 @@ const styles = StyleSheet.create({
   visaTitle: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: 4,
     textAlign: 'left'
 
   },
   tagContainer: {
-    backgroundColor: '#B0D8FF',
+    backgroundColor: AppColors.blue_019,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 10,
@@ -2523,24 +2524,24 @@ const styles = StyleSheet.create({
   tagText: {
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#007AFF',
+    color: AppColors.blue_031,
   },
   labelText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   cellText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'left'
 
   },
   priceText: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#0087FA',
+    color: AppColors.blue_001,
     marginBottom: 4,
     textAlign: 'left'
 
@@ -2557,21 +2558,21 @@ const styles = StyleSheet.create({
   feeLabel: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   tableSelectButton: {
     paddingHorizontal: ScaleFont(30),
     paddingVertical: ScaleFont(6),
     borderRadius: ScaleFont(8),
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     borderBottomWidth: ScaleFont(5),
-    borderColor: '#0868cf',
+    borderColor: AppColors.blue_023,
     elevation: ScaleFont(2),
     alignItems: 'center',
     justifyContent: 'center',
   },
   tableSelectButtonText: {
-    color: '#FFFFFF',
+    color: AppColors.white,
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
     marginTop:ScaleFont(3),
@@ -2579,7 +2580,7 @@ const styles = StyleSheet.create({
   // Custom scrollbar styles
   customScrollbarContainer: {
     height: 6,
-    backgroundColor: '#E6E6E6',
+    backgroundColor: AppColors.black_024,
     marginHorizontal: 96, // Match left margin with table (80px fixed column + 16px padding)
     marginBottom: 16,
     marginTop: -8,
@@ -2588,19 +2589,19 @@ const styles = StyleSheet.create({
   },
   customScrollbar: {
     height: '100%',
-    backgroundColor: '#D9D9D9',
+    backgroundColor: AppColors.black_010,
     borderRadius: 3,
   },
   customScrollbarInline: {
     height: 8,
     width:110,
-    backgroundColor: '#D9D9D9',
+    backgroundColor: AppColors.black_010,
     borderRadius: 6,
     marginStart:ScaleFont(20)
   },
   customScrollbarTrack: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRadius: 3,
     overflow: 'hidden',
   },
@@ -2615,11 +2616,11 @@ const styles = StyleSheet.create({
   // Modal Styles
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: AppColors.black_064,
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: ScaleFont(30),
@@ -2634,7 +2635,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsSemiBold,
-    color: '#003669',
+    color: AppColors.blue_004,
   },
   modalOptionsContainer: {
     flexDirection: 'row',
@@ -2645,22 +2646,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingVertical: 10,
     borderRadius: 15,
-    // backgroundColor: '#F0F0F0',
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     marginRight: 12,
     marginBottom: 12,
     marginHorizontal: 6,
   },
   modalOptionSelected: {
-    borderColor: '#0080FF',
-    backgroundColor: '#E6F3FF',
+    borderColor: AppColors.blue_015,
+    backgroundColor: AppColors.blue_032,
   },
   modalOptionDisabled: {
-    borderColor: '#CCCCCC',
-    backgroundColor: '#F5F5F5',
+    borderColor: AppColors.black_022,
+    backgroundColor: AppColors.white_012,
   },
   optionIcon: {
     width: 16,
@@ -2669,16 +2669,16 @@ const styles = StyleSheet.create({
   },
   modalOptionText: {
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsMedium,
 
   },
   modalOptionTextSelected: {
-    color: '#0080FF',
+    color: AppColors.blue_015,
     fontFamily: Fonts.PoppinsMedium,
   },
   modalOptionTextDisabled: {
-    color: '#A0A0A0',
+    color: AppColors.black_023,
     fontFamily: Fonts.PoppinsRegular,
   },
   emptyContainer: {
@@ -2690,7 +2690,7 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'center',
   },
 });

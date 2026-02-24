@@ -14,6 +14,7 @@ import { Fonts } from '../../../../common/Fonts';
 import type { OrdersCardData } from './types';
 import OrdersApplicantRow from './OrdersApplicantRow';
 import { getFlagUrl } from './utils';
+import { AppColors } from '../../../../common/Colors';
 
 type Props = {
   card: OrdersCardData;
@@ -56,14 +57,14 @@ const OrdersCard: React.FC<Props> = ({
 
   const cardBody = (
     <LinearGradient
-      colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
+      colors={[AppColors.green_004, AppColors.blue_016, AppColors.blue_017, AppColors.blue_018]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.card}
     >
       <LinearGradient
         pointerEvents="none"
-        colors={['rgba(255,255,255,0.6)', '#FFFFFF', '#FFFFFF']}
+        colors={[AppColors.white_034, AppColors.white, AppColors.white]}
         locations={[0, 0.3212, 1]}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
@@ -204,7 +205,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: ScaleFont(16),
     borderWidth: ScaleFont(1),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     overflow: 'hidden',
   },
   cardFadeOverlay: {
@@ -226,14 +227,14 @@ const styles = StyleSheet.create({
     height: ScaleFont(16),
     borderRadius: ScaleFont(8),
     overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   flag: { width: '100%', height: '100%' },
-  flagPlaceholder: { flex: 1, backgroundColor: '#EAEAEB' },
+  flagPlaceholder: { flex: 1, backgroundColor: AppColors.black_003 },
   destination: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   metaWrap: {
     flexDirection: 'row',
@@ -245,17 +246,17 @@ const styles = StyleSheet.create({
   metaText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   dot: {
     width: ScaleFont(3),
     height: ScaleFont(3),
     borderRadius: ScaleFont(2),
-    backgroundColor: '#00366B',
+    backgroundColor: AppColors.blue_003,
   },
   cardDivider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: '#EAECF0',
+    backgroundColor: AppColors.white_002,
   },
   applicantsWrap: {
     paddingHorizontal: ScaleFont(20),
@@ -290,15 +291,15 @@ const styles = StyleSheet.create({
   scrollThumb: {
     width: ScaleFont(4),
     borderRadius: ScaleFont(100),
-    backgroundColor: '#D9D9D9',
+    backgroundColor: AppColors.black_010,
   },
   footer: {
-    backgroundColor: 'rgba(230,242,255,0.3)',
+    backgroundColor: AppColors.black_053,
     paddingBottom: ScaleFont(12),
   },
   footerDivider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: '#B0D8FF',
+    backgroundColor: AppColors.blue_019,
     opacity: 0.8,
   },
   footerRow: {
@@ -317,13 +318,13 @@ const styles = StyleSheet.create({
   footerActionText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#0087FA',
+    color: AppColors.blue_001,
     textAlign: 'center',
   },
   footerMidDivider: {
     width: StyleSheet.hairlineWidth,
     height: ScaleFont(22),
-    backgroundColor: '#B0D8FF',
+    backgroundColor: AppColors.blue_019,
   },
 });
 

@@ -6,6 +6,7 @@ import { styles as modalStyles } from './styles';
 import type { InsuranceOption } from './types';
 import { t } from 'i18next';
 import { InsuranceInfoModal } from './InsuranceInfoModal';
+import { AppColors } from '../../common/Colors';
 
 type Variant = 'modal' | 'screen';
 
@@ -48,7 +49,7 @@ export function InsuranceOptionsList({
                     <Icon
                       name="info-outline"
                       size={ScaleFont(14)}
-                      color={variant === 'modal' ? '#54595E' : '#00366B'}
+                      color={variant === 'modal' ? AppColors.black_011 : AppColors.blue_003}
                     />
                   </TouchableOpacity>
 
@@ -89,10 +90,10 @@ const screenStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: AppColors.black_052,
     borderRadius: ScaleFont(10),
     borderWidth: 1,
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     paddingHorizontal: ScaleFont(20),
     paddingVertical: ScaleFont(14),
     marginBottom: ScaleFont(12),
@@ -108,7 +109,7 @@ const screenStyles = StyleSheet.create({
   insuranceOptionTitle: {
     fontFamily: modalStyles.insuranceOptionTitle.fontFamily,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   insuranceInfoIconWrap: {
     width: ScaleFont(14),
@@ -117,7 +118,7 @@ const screenStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   insuranceRecommendedBadge: {
-    backgroundColor: '#B0D8FF',
+    backgroundColor: AppColors.blue_019,
     borderRadius: ScaleFont(50),
     paddingHorizontal: ScaleFont(10),
     paddingVertical: ScaleFont(4),
@@ -126,32 +127,32 @@ const screenStyles = StyleSheet.create({
   insuranceRecommendedBadgeText: {
     fontFamily: modalStyles.insuranceRecommendedBadgeText.fontFamily,
     fontSize: ScaleFont(10),
-    color: '#0087FA',
+    color: AppColors.blue_001,
   },
   insuranceOptionPrice: {
     fontFamily: modalStyles.insuranceOptionPrice.fontFamily,
     fontSize: ScaleFont(12),
-    color: '#707478',
+    color: AppColors.white_004,
   },
   insuranceRadioOuter: {
     width: ScaleFont(20),
     height: ScaleFont(20),
     borderRadius: ScaleFont(10),
     borderWidth: 2,
-    borderColor: '#D1D1D6',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.black_013,
+    backgroundColor: AppColors.white,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: ScaleFont(12),
   },
   insuranceRadioOuterSelected: {
-    borderColor: '#0087FA',
+    borderColor: AppColors.blue_001,
   },
   insuranceRadioInner: {
     width: ScaleFont(12),
     height: ScaleFont(12),
     borderRadius: ScaleFont(6),
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
   },
 });
 

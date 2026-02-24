@@ -3,6 +3,7 @@ import { Image, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { splitVisaInfo } from './utils';
 import { styles } from './styles';
+import { AppColors } from '../../common/Colors';
 
 export function OrderDetailsTopCard({
   countryCode,
@@ -21,7 +22,7 @@ export function OrderDetailsTopCard({
       <View style={styles.topCard}>
         <View style={styles.topCardInner}>
           <LinearGradient
-            colors={['#E5F1F6', '#fff']}
+            colors={[AppColors.blue_068, AppColors.white]}
             style={styles.topCardGradientBand}
           />
           <View style={styles.topCardHeader}>

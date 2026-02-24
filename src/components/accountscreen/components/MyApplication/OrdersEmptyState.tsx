@@ -11,6 +11,7 @@ import {
 import { ScaleFont } from '../../../../common/ScaleFonts';
 import { Fonts } from '../../../../common/Fonts';
 import { Images } from '../../../../assets/images';
+import { AppColors } from '../../../../common/Colors';
 
 type Props = {
   iconSource?: ImageSourcePropType;
@@ -75,7 +76,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(100),
     height: ScaleFont(100),
     borderRadius: ScaleFont(50),
-    backgroundColor: '#E9F2FF',
+    backgroundColor: AppColors.blue_020,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -88,13 +89,13 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(20),
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'center',
   },
   subtitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'center',
     lineHeight: ScaleFont(16),
   },
@@ -102,17 +103,17 @@ const styles = StyleSheet.create({
     height: ScaleFont(50),
     width: ScaleFont(315),
     borderRadius: ScaleFont(10),
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: ScaleFont(16),
     borderBottomWidth: ScaleFont(4),
-    borderBottomColor: 'rgba(0,0,0,0.25)',
+    borderBottomColor: AppColors.black_055,
   },
   ctaText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#FFFFFF',
+    color: AppColors.white,
     textAlign: 'center',
   },
 });

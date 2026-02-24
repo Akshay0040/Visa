@@ -50,14 +50,15 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 export default function TopDestinationCardSkeleton() {
     return (
         <View style={styles.card}>
             <SkeletonPlaceholder
                 borderRadius={8}
-                backgroundColor="#E1E9EE"
-                highlightColor="#F2F8FC"
+                backgroundColor={AppColors.blue_047}
+                highlightColor={AppColors.blue_048}
                 speed={1200}
             >
                 <View>
@@ -77,7 +78,7 @@ const styles = StyleSheet.create({
         width: ScaleFont(180),
         height: ScaleFont(215),
         borderRadius: 20,
-        backgroundColor: "#F5F5F5",
+        backgroundColor: AppColors.white_012,
         overflow: "hidden",
         marginBottom: 16,
     },

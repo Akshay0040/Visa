@@ -3,28 +3,29 @@ import { View, StyleSheet, Platform } from 'react-native';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { ScaleFont } from '../../common/ScaleFonts';
 import LinearGradient from 'react-native-linear-gradient';
+import { AppColors } from '../../common/Colors';
 
 const LanguageSkeleton = () => {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#E6F2FF', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_002, AppColors.white_033, AppColors.black_051]}
         style={styles.topShadow}
       />
       {/* Header */}
       <View style={styles.header}>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.backIcon} />
         </SkeletonPlaceholder>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.headerTitle} />
@@ -34,8 +35,8 @@ const LanguageSkeleton = () => {
       {/* Search Bar */}
       <SkeletonPlaceholder
         borderRadius={14}
-        backgroundColor="#E1E9EE"
-        highlightColor="#F2F8FC"
+        backgroundColor={AppColors.blue_047}
+        highlightColor={AppColors.blue_048}
         speed={1200}
       >
         <View style={styles.searchBar} />
@@ -47,16 +48,16 @@ const LanguageSkeleton = () => {
           <View style={styles.languageTextContainer}>
             <SkeletonPlaceholder
               borderRadius={8}
-              backgroundColor="#E1E9EE"
-              highlightColor="#F2F8FC"
+              backgroundColor={AppColors.blue_047}
+              highlightColor={AppColors.blue_048}
               speed={1200}
             >
               <View style={styles.languageTitle} />
             </SkeletonPlaceholder>
             <SkeletonPlaceholder
               borderRadius={8}
-              backgroundColor="#E1E9EE"
-              highlightColor="#F2F8FC"
+              backgroundColor={AppColors.blue_047}
+              highlightColor={AppColors.blue_048}
               speed={1200}
             >
               <View style={styles.languageSubtitle} />
@@ -64,8 +65,8 @@ const LanguageSkeleton = () => {
           </View>
           <SkeletonPlaceholder
             borderRadius={10}
-            backgroundColor="#E1E9EE"
-            highlightColor="#F2F8FC"
+            backgroundColor={AppColors.blue_047}
+            highlightColor={AppColors.blue_048}
             speed={1200}
           >
             <View style={styles.checkIcon} />
@@ -79,7 +80,7 @@ const LanguageSkeleton = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(10),
   },

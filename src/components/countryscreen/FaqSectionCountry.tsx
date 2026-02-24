@@ -29,6 +29,7 @@ import Svg, {
   Text as SvgText,
 } from 'react-native-svg';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 type Props = { items: any[] };
 
@@ -135,7 +136,7 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
             <View style={styles.buttonContainer}>
               {/* Soft glow shadow - single layer with blur effect */}
               <LinearGradient
-                colors={['rgba(213,54,246,0.25)', 'rgba(117,236,243,0.25)']}
+                colors={[AppColors.purple_014, AppColors.cyan_003]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.glowShadow}
@@ -161,8 +162,8 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
                         x2="1"
                         y2="1"
                       >
-                        <Stop offset="0" stopColor="#D536F6" stopOpacity="1" />
-                        <Stop offset="1" stopColor="#75ECF3" stopOpacity="1" />
+                        <Stop offset="0" stopColor={AppColors.purple_001} stopOpacity="1" />
+                        <Stop offset="1" stopColor={AppColors.cyan_001} stopOpacity="1" />
                       </SvgLinearGradient>
                     </Defs>
                       <Rect
@@ -226,12 +227,12 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
                           >
                             <Stop
                               offset="0"
-                              stopColor="#D536F6"
+                              stopColor={AppColors.purple_001}
                               stopOpacity="1"
                             />
                             <Stop
                               offset="1"
-                              stopColor="#0AB1BA"
+                              stopColor={AppColors.blue_034}
                               stopOpacity="1"
                             />
                           </SvgLinearGradient>
@@ -321,11 +322,11 @@ const styles = StyleSheet.create({
   heading: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(16),
-    color: '#003669',
+    color: AppColors.blue_004,
     marginBottom: ScaleFont(8),
   },
   accordionItem: {
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
   },
   header: {
     flexDirection: 'row',
@@ -338,7 +339,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#003669',
+    color: AppColors.blue_004,
     paddingRight: ScaleFont(8),
   },
   arrowContainer: {
@@ -357,12 +358,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
     fontWeight: '500',
     fontSize: ScaleFont(12),
-    color: '#003669',
+    color: AppColors.blue_004,
     lineHeight: ScaleFont(18),
   },
   bottomBorder: {
     height: ScaleFont(1),
-    backgroundColor: '#F2F2F2',
+    backgroundColor: AppColors.white_009,
   },
   buttonContainer: {
     position: 'relative',
@@ -395,7 +396,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     ...Platform.select({
       ios: {
-        shadowColor: '#D536F6',
+        shadowColor: AppColors.purple_001,
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.08,
         shadowRadius: 2,
@@ -415,11 +416,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF', // white background
+    backgroundColor: AppColors.white, // white background
     borderRadius: ScaleFont(30),
     paddingVertical: ScaleFont(2),
     paddingHorizontal: ScaleFont(10),
-    // backgroundColor:"red"
   },
 
   rowIcon: {
@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
   rowText: {
     fontSize: ScaleFont(13),
     fontFamily: Fonts.PoppinsSemiBold,
-    color: '#003669',
+    color: AppColors.blue_004,
   },
   textWrapper: {
     flexShrink: 1, // prevent overflow

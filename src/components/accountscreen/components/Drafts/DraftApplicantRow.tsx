@@ -4,6 +4,7 @@ import { ScaleFont } from '../../../../common/ScaleFonts';
 import { Fonts } from '../../../../common/Fonts';
 import { Images } from '../../../../assets/images';
 import type { DraftApplicant } from './types';
+import { AppColors } from '../../../../common/Colors';
 
 type Props = {
   applicant: DraftApplicant;
@@ -86,7 +87,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: ScaleFont(10),
     borderRadius: ScaleFont(10),
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: AppColors.black_052,
   },
   left: {
     flexDirection: 'row',
@@ -96,9 +97,9 @@ const styles = StyleSheet.create({
     paddingRight: ScaleFont(10),
   },
   avatar: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: ScaleFont(1.5),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     padding: ScaleFont(10),
     borderRadius: ScaleFont(100),
     alignItems: 'center',
@@ -108,7 +109,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(24),
     height: ScaleFont(24),
     resizeMode: 'contain',
-    tintColor: '#00366B',
+    tintColor: AppColors.blue_003,
   },
   textBlock: {
     flex: 1,
@@ -118,7 +119,7 @@ const styles = StyleSheet.create({
   name: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'left',
   },
   progressWrap: {
@@ -127,11 +128,11 @@ const styles = StyleSheet.create({
   progressText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(10),
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'left',
   },
   progressTextCompleted: {
-    color: '#07A654',
+    color: AppColors.green_002,
   },
   barsRow: {
     flexDirection: 'row',
@@ -144,19 +145,19 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(50),
   },
   barFilled: {
-    backgroundColor: '#00366B',
+    backgroundColor: AppColors.blue_003,
   },
   barFilledCompleted: {
-    backgroundColor: '#07A654',
+    backgroundColor: AppColors.green_002,
   },
   barEmpty: {
-    backgroundColor: '#EAEAEB',
+    backgroundColor: AppColors.black_003,
   },
   rowChevron: {
     width: ScaleFont(10),
     height: ScaleFont(10),
     resizeMode: 'contain',
-    tintColor: '#00366B',
+    tintColor: AppColors.blue_003,
   },
 });
 

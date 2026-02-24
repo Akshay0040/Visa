@@ -14,6 +14,7 @@ import ImageViewer from 'react-native-image-zoom-viewer';
 import { Fonts } from '../../../common/Fonts';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Images } from '../../../assets/images';
+import { AppColors } from '../../../common/Colors';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -63,7 +64,7 @@ const WhatWillYouGetReviewSection: React.FC = () => {
             enableSwipeDown
             onSwipeDown={() => setIsModalVisible(false)}
             onClick={() => setIsModalVisible(false)}
-            backgroundColor="rgba(0,0,0,0.9)"
+            backgroundColor={AppColors.black_060}
             saveToLocalByLongPress={false}
             renderIndicator={() => null}
             enablePreload
@@ -87,16 +88,16 @@ const styles = StyleSheet.create({
   },
   widgetContainer: {
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(20),
     paddingVertical: ScaleFont(20),
     paddingHorizontal: ScaleFont(20),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   heading: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(16),
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(10),
   },
   visaContainer: {
@@ -107,9 +108,9 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: ScaleFont(15),
     overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: ScaleFont(1),
-    borderColor: '#EAEAEB',
+    borderColor: AppColors.black_003,
   },
   visaImage: {
     width: '100%',
@@ -119,7 +120,7 @@ const styles = StyleSheet.create({
     marginTop: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#BDBFC1',
+    color: AppColors.blue_012,
     fontStyle: 'italic',
     alignSelf: 'flex-start',
   },

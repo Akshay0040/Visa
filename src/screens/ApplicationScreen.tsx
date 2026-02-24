@@ -51,6 +51,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { getLoginStatus } from '../utils/loginStorage';
 import { Images } from '../assets/images';
+import { AppColors } from '../common/Colors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'ApplicationScreen'>;
 
@@ -3128,7 +3129,7 @@ const ApplicationScreen = ({route}: any) => {
               </Text>
             </View>
             <TouchableOpacity
-                style={[styles.primaryButton, !isTermsAccepted && { backgroundColor: '#BDBFC1', borderBottomColor: '#0000001c' }]}
+                style={[styles.primaryButton, !isTermsAccepted && { backgroundColor: AppColors.blue_012, borderBottomColor: AppColors.black_001 }]}
                 onPress={handleTermsToggle}
                 activeOpacity={0.8}
                 disabled={!isTermsAccepted}>
@@ -3184,7 +3185,7 @@ export default ApplicationScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   loadingContainer: {
     flex: 1,
@@ -3193,7 +3194,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 16,
-    color: '#666',
+    color: AppColors.black_031,
   },
   headerContainer: {
     position: 'absolute',
@@ -3210,9 +3211,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   footerContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     elevation: 8,
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: -2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -3224,7 +3225,7 @@ const styles = StyleSheet.create({
   screenDescription: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#707478',
+    color: AppColors.white_004,
     marginBottom: ScaleFont(20),
     lineHeight: ScaleFont(20),
   },
@@ -3237,23 +3238,23 @@ const styles = StyleSheet.create({
   summaryTitle: {
     fontSize: ScaleFont(20),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(12),
     textAlign: 'center',
   },
   summaryText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#707478',
+    color: AppColors.white_004,
     textAlign: 'center',
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: AppColors.black_050,
     justifyContent: 'flex-end',
   },
   modalContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderTopLeftRadius: ScaleFont(20),
     borderTopRightRadius: ScaleFont(20),
     paddingHorizontal: ScaleFont(20),
@@ -3275,12 +3276,12 @@ const styles = StyleSheet.create({
     borderWidth: ScaleFont(1),
   },
   modalCheckboxChecked: {
-    backgroundColor: '#0080FF',
-    borderColor: '#0080FF',
+    backgroundColor: AppColors.blue_015,
+    borderColor: AppColors.blue_015,
   },
   modalCheckboxUnchecked: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#D1D5DB',
+    backgroundColor: AppColors.white,
+    borderColor: AppColors.white_008,
   },
   modalCheckmark: {
     width: ScaleFont(16),
@@ -3290,7 +3291,7 @@ const styles = StyleSheet.create({
   modalTermsText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     lineHeight: ScaleFont(20),
     flex: 1,
     marginTop: ScaleFont(2),
@@ -3298,12 +3299,12 @@ const styles = StyleSheet.create({
   modalLinkText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#0080FF',
+    color: AppColors.blue_001,
     textDecorationLine: 'underline',
   },
   successBanner: {
     flexDirection: 'row',
-    backgroundColor: '#E6F6EE',
+    backgroundColor: AppColors.green_001,
     paddingHorizontal: ScaleFont(16),
     paddingVertical: ScaleFont(12),
     borderRadius: ScaleFont(12),
@@ -3320,20 +3321,20 @@ const styles = StyleSheet.create({
   successBannerTitle: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#07A654',
+    color: AppColors.green_002,
     marginBottom: ScaleFont(2),
   },
   successSubtitle: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#07A654',
+    color: AppColors.green_002,
   },
   reviewFooterContainer: {
-    backgroundColor: "#fff",
+    backgroundColor: AppColors.white,
     paddingHorizontal: ScaleFont(30),
     paddingTop: ScaleFont(20),
     borderTopWidth: 1,
-    borderTopColor: "#E6F2FF",
+    borderTopColor: AppColors.blue_002,
   },
   fareRow: {
     flexDirection: "row",
@@ -3343,39 +3344,39 @@ const styles = StyleSheet.create({
   },
   fareLabel: {
     fontSize: ScaleFont(14),
-    color: "#707478",
+    color: AppColors.white_004,
     fontFamily: Fonts.PoppinsRegular,
   },
   fareValue: {
     fontSize: ScaleFont(20),
-    color: "#00366B",
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsSemiBold,
   },
   breakupLink: {
     fontSize: ScaleFont(12),
-    color: "#0080FF",
+    color: AppColors.blue_015,
     textAlign: "right",
     marginBottom: ScaleFont(10),
     fontFamily: Fonts.PoppinsMedium,
   },
   payButton: {
-    backgroundColor: "#0087FA",
+    backgroundColor: AppColors.blue_001,
     borderWidth: ScaleFont(1),
-    borderColor: "#0087FA",
+    borderColor: AppColors.blue_001,
     paddingVertical: ScaleFont(14),
     borderRadius: ScaleFont(10),
     alignItems: "center",
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: "#0868cf",
+    borderBottomColor: AppColors.blue_023,
     marginBottom: Platform.OS === 'android' ? ScaleFont(20) : 0,
 
   },
   payButtonText: {
     fontSize: ScaleFont(14),
-    color: "#FFF",
+    color: AppColors.white,
     fontFamily: Fonts.PoppinsMedium,
   },
-  // ✅ Edit mode footer styles
+  // Edit mode footer styles
   editFooterContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -3388,41 +3389,41 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(10),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: ScaleFont(1),
-    borderColor: '#BDBFC1',
+    borderColor: AppColors.blue_012,
     marginRight: ScaleFont(6),
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: "#BDBFC1",
+    borderBottomColor: AppColors.blue_012,
   },
   nextButtonEditText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   skipToPaymentButton: {
     flex: 1,
     height: ScaleFont(48),
     borderRadius: ScaleFont(10),
     borderWidth: ScaleFont(1),
-    borderColor: "#0087FA",
+    borderColor: AppColors.blue_001,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0868cf',
+    borderBottomColor: AppColors.blue_023,
     marginLeft: ScaleFont(6),
   },
   skipToPaymentButtonText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
   primaryButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0080FF',
+    backgroundColor: AppColors.blue_001,
     paddingVertical: ScaleFont(12),
     paddingHorizontal: ScaleFont(20),
     borderRadius: ScaleFont(6),
@@ -3430,7 +3431,7 @@ const styles = StyleSheet.create({
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0868cfff',
+    borderBottomColor: AppColors.blue_010,
   },
   uploadIcon: {
     width: ScaleFont(20),
@@ -3441,6 +3442,6 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
 });

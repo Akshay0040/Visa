@@ -3,19 +3,20 @@ import { View, StyleSheet } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import Svg, { Defs, LinearGradient, Stop, Rect } from "react-native-svg";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const VisaInfoCardSkeleton = () => {
     return (
-        <View style={{ backgroundColor: "#fff", paddingHorizontal: 20 }}>
+        <View style={{ backgroundColor: AppColors.white, paddingHorizontal: 20 }}>
             <View style={styles.backgroundContainer}>
                 {/* Gradient Background */}
                 <View style={styles.cardWrapper}>
                     <Svg height="100%" width="100%" style={StyleSheet.absoluteFill}>
                         <Defs>
                             <LinearGradient id="cardGradient" x1="0%" y1="100%" x2="100%" y2="0%">
-                                <Stop offset="0%" stopColor="#C7E2FF" stopOpacity="0.9" />
-                                <Stop offset="50%" stopColor="#A6D3FF" stopOpacity="0.8" />
-                                <Stop offset="100%" stopColor="#7CC2FF" stopOpacity="0.7" />
+                                <Stop offset="0%" stopColor={AppColors.blue_049} stopOpacity="0.9" />
+                                <Stop offset="50%" stopColor={AppColors.blue_050} stopOpacity="0.8" />
+                                <Stop offset="100%" stopColor={AppColors.blue_051} stopOpacity="0.7" />
                             </LinearGradient>
                         </Defs>
                         <Rect
@@ -31,8 +32,8 @@ const VisaInfoCardSkeleton = () => {
                     {/* Skeleton Placeholder Content */}
                     <View style={styles.cardContainer}>
                         <SkeletonPlaceholder
-                            backgroundColor="#E3E8EF"
-                            highlightColor="#F2F4F8"
+                            backgroundColor={AppColors.blue_074}
+                            highlightColor={AppColors.white_019}
                             borderRadius={8}
                         >
                             {/* ===== Top Row ===== */}
@@ -71,7 +72,7 @@ export default VisaInfoCardSkeleton;
 
 const styles = StyleSheet.create({
     backgroundContainer: {
-        backgroundColor: "#F4E5D0", // outer container background
+        backgroundColor: AppColors.brown_001, // outer container background
         borderRadius: ScaleFont(20),
         marginTop: ScaleFont(14),
         marginBottom: ScaleFont(20),

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, TextInput, Image, I18nManager } from 'react-native';
 import { Images } from '../../../assets/images';
+import { AppColors } from '../../../common/Colors';
 
 type FieldBaseProps = {
   label: string;
@@ -39,7 +40,7 @@ const DatePickerField: React.FC<Props> = ({
           value={value}
           editable={false}
           placeholder={placeholder}
-          placeholderTextColor={placeholderTextColor ?? '#9CA3AF'}
+          placeholderTextColor={placeholderTextColor ?? AppColors.black_017}
         />
         <Image source={Images.calendarIcon} style={styles.calendarIcon} />
       </TouchableOpacity>

@@ -24,6 +24,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../navigations/AppNavigator";
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 
 
@@ -193,14 +194,14 @@ export default function TabSelector() {
           <View
             style={{
               flex: 1,
-              backgroundColor: 'rgba(0,0,0,0.5)',
+              backgroundColor: AppColors.black_066,
               justifyContent: 'flex-end', // bottom sheet
             }}
           >
             <TouchableWithoutFeedback>
               <View
                 style={{
-                  backgroundColor: 'white',
+                  backgroundColor: AppColors.white,
                   borderTopLeftRadius: 16,
                   borderTopRightRadius: 16,
                   // maxHeight: '80%',
@@ -213,7 +214,7 @@ export default function TabSelector() {
 
                 <View style={styles.closeWrapper}>
                   <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
-                    <Icon name="close" size={ScaleFont(22)} color="#000" />
+                    <Icon name="close" size={ScaleFont(22)} color={AppColors.black} />
                   </TouchableOpacity>
                 </View>
 
@@ -281,7 +282,7 @@ export default function TabSelector() {
                           {item.Name}
                         </Text>
                         <MaterialIcons style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }}
-                          name="chevron-right" size={18} color="#003669" />
+                          name="chevron-right" size={18} color={AppColors.blue_004} />
                       </View>
                     </TouchableOpacity>
                   )}
@@ -400,7 +401,7 @@ export default function TabSelector() {
                         <Image source={{ uri: item.Url }} style={styles.visaChipIcon}
                           resizeMode="contain" />
                         <Text style={styles.visaChipText}>{item.Name}</Text>
-                        <MaterialIcons style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }} name="chevron-right" size={18} color="#003669" />
+                        <MaterialIcons style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }} name="chevron-right" size={18} color={AppColors.blue_004} />
                       </View>
                     </TouchableOpacity>
                   ))}
@@ -414,7 +415,7 @@ export default function TabSelector() {
                         <Image source={Images.othersIcon} style={styles.visaChipIcon} />
                         <Text style={styles.visaChipText}>{t('others')}</Text>
                         <MaterialIcons style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }}
-                          name="chevron-right" size={18} color="#003669" />
+                          name="chevron-right" size={18} color={AppColors.blue_004} />
                       </View>
                     </TouchableOpacity>
                   )}
@@ -527,7 +528,7 @@ const styles = StyleSheet.create({
   },
   noVisaText: {
     fontSize: ScaleFont(12),
-    color: '#555',
+    color: AppColors.black_034,
     textAlign: 'center',
     marginTop: 10,
     fontFamily: Fonts.PoppinsMedium,
@@ -541,13 +542,13 @@ const styles = StyleSheet.create({
     right: ScaleFont(0),
   },
   closeCircle: {
-    backgroundColor: "#fff",
+    backgroundColor: AppColors.white,
     width: ScaleFont(34),
     height: ScaleFont(34),
     borderRadius: ScaleFont(17),
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
+    shadowColor: AppColors.black,
     shadowOffset: { width: ScaleFont(0), height: ScaleFont(3) },
     shadowOpacity: ScaleFont(0.3),
     shadowRadius: ScaleFont(3),
@@ -567,14 +568,14 @@ const styles = StyleSheet.create({
     height: ScaleFont(60),
     padding: ScaleFont(8),
     borderRadius: ScaleFont(10),
-    backgroundColor: '#DDE9FF',
+    backgroundColor: AppColors.blue_060,
     borderWidth: ScaleFont(1),
-    borderColor: '#fff',
+    borderColor: AppColors.white,
     justifyContent: 'center',
     alignItems: 'center',
   },
   tabButtonActive: {
-    borderColor: '#0087FA',
+    borderColor: AppColors.blue_001,
   },
   tabIcon: {
     width: ScaleFont(56),
@@ -583,7 +584,7 @@ const styles = StyleSheet.create({
   },
   tabTitle: {
     fontSize: ScaleFont(12),
-    color: '#003669',
+    color: AppColors.blue_004,
     textAlign: 'center',
     fontFamily: Fonts.PoppinsRegular,
   },
@@ -592,9 +593,9 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(14),
     paddingVertical: ScaleFont(12),
     paddingHorizontal: ScaleFont(12),
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     borderWidth: ScaleFont(1),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     height: 46,
   },
   arrow: {
@@ -606,7 +607,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   searchInput: {
-    color: '#B5B5B5',
+    color: AppColors.black_005,
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
     width: "93%",
@@ -622,7 +623,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#003669',
+    color: AppColors.blue_004,
   },
   visaChipsWrap: {
     marginTop: ScaleFont(15),
@@ -635,13 +636,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#ffffff',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(10),
     paddingVertical: ScaleFont(8),
     paddingHorizontal: ScaleFont(5),
     columnGap: ScaleFont(12),
     borderWidth: ScaleFont(1),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
   },
   visaChipLeft: {
     flexDirection: 'row',
@@ -655,14 +656,14 @@ const styles = StyleSheet.create({
   visaChipText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#003669',
+    color: AppColors.blue_004,
   },
   dateFieldCard: {
     marginTop: ScaleFont(20),
     borderRadius: ScaleFont(14),
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     borderWidth: ScaleFont(1),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
   },
   dateFieldRow: {
     flex: 1,
@@ -672,10 +673,9 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(12),
     paddingHorizontal: ScaleFont(14),
     minHeight: ScaleFont(40),
-    // backgroundColor:'red'
   },
   dateFieldPlaceholder: {
-    color: '#B5B5B5',
+    color: AppColors.black_005,
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
     includeFontPadding: false,
@@ -688,7 +688,7 @@ const styles = StyleSheet.create({
   dateOptionsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'center', // ✅ centers items if 1 row
+    justifyContent: 'center', // centers items if 1 row
     marginTop: ScaleFont(14),
     columnGap: ScaleFont(8),
     rowGap: ScaleFont(10),
@@ -697,13 +697,13 @@ const styles = StyleSheet.create({
   dateChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(10),
     paddingHorizontal: ScaleFont(4),
     paddingVertical: ScaleFont(10),
     alignSelf: 'flex-start',
     borderWidth: ScaleFont(1),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
   },
   dateChipLeft: {
     flexDirection: 'row',
@@ -718,7 +718,7 @@ const styles = StyleSheet.create({
   },
   dateChipText: {
     fontSize: ScaleFont(12),
-    color: '#003669',
+    color: AppColors.blue_004,
     fontFamily: Fonts.PoppinsRegular,
     includeFontPadding: false,
     textAlignVertical: 'center',

@@ -5,6 +5,7 @@ import { ScaleFont } from "../../common/ScaleFonts";
 import { useTranslation } from "react-i18next";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { Images } from "../../assets/images";
+import { AppColors } from "../../common/Colors";
 
 interface Props {
     image: string;
@@ -99,9 +100,9 @@ const styles = StyleSheet.create({
         width: ScaleFont(165),
         borderRadius: ScaleFont(20),
         borderWidth: ScaleFont(4),
-        borderColor: "#F2F2F8",
+        borderColor: AppColors.blue_007,
         overflow: "hidden",
-        backgroundColor: "#E0E0E0",
+        backgroundColor: AppColors.white_001,
     },
     skeleton: {
         height: "100%",
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
     },
     overlay: {
         flex: 1,
-        backgroundColor: "rgba(0, 0, 0, 0.25)",
+        backgroundColor: AppColors.black_054,
         justifyContent: "center",
         alignItems: "center",
     },
@@ -129,26 +130,26 @@ const styles = StyleSheet.create({
         marginTop: ScaleFont(90),
     },
     name: {
-        color: "#fff",
+        color: AppColors.white,
         fontSize: ScaleFont(14),
         textAlign: "center",
         fontFamily: Fonts.PoppinsMedium,
     },
     price: {
-        color: "#fff",
+        color: AppColors.white,
         fontSize: ScaleFont(12),
         textAlign: "center",
         fontFamily: Fonts.PoppinsRegular,
     },
     tag: {
-        backgroundColor: "rgba(255,255,255,0.45)",
+        backgroundColor: AppColors.white_037,
         borderRadius: ScaleFont(20),
         paddingHorizontal: ScaleFont(10),
         paddingVertical: ScaleFont(4),
         marginTop: ScaleFont(8),
     },
     earliesttag: {
-        backgroundColor: "rgba(255, 255, 255, 0.62)",
+        backgroundColor: AppColors.white_036,
         borderBottomEndRadius: ScaleFont(10),
         borderBottomStartRadius: ScaleFont(10),
         paddingHorizontal: ScaleFont(10),
@@ -156,12 +157,12 @@ const styles = StyleSheet.create({
         marginTop: ScaleFont(8),
     },
     tagText: {
-        color: "#fff",
+        color: AppColors.white,
         fontSize: ScaleFont(10),
         fontFamily: Fonts.PoppinsRegular,
     },
     earliestText: {
-        color: "#3F6B96",
+        color: AppColors.blue_005,
         fontSize: ScaleFont(10),
         fontFamily: Fonts.PoppinsRegular,
     },

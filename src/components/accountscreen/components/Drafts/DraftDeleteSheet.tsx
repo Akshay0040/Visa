@@ -12,6 +12,7 @@ import { ScaleFont } from '../../../../common/ScaleFonts';
 import { Fonts } from '../../../../common/Fonts';
 import { Images } from '../../../../assets/images';
 import { t } from 'i18next';
+import { AppColors } from '../../../../common/Colors';
 
 type Props = {
   visible: boolean;
@@ -81,13 +82,13 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: AppColors.black_050,
   },
   sheetArea: {
     alignItems: 'center',
   },
   closeFloating: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(100),
     padding: ScaleFont(10),
     marginBottom: ScaleFont(10),
@@ -96,11 +97,11 @@ const styles = StyleSheet.create({
     width: ScaleFont(12),
     height: ScaleFont(12),
     resizeMode: 'contain',
-    tintColor: '#000000',
+    tintColor: AppColors.black,
   },
   sheet: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     padding: ScaleFont(30),
     borderTopLeftRadius: ScaleFont(30),
     borderTopRightRadius: ScaleFont(30),
@@ -108,7 +109,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(16),
-    color: '#00366B',
+    color: AppColors.blue_003,
     lineHeight: ScaleFont(22),
     textAlign: 'left',
   },
@@ -121,37 +122,37 @@ const styles = StyleSheet.create({
     flex: 1,
     height: ScaleFont(50),
     borderRadius: ScaleFont(10),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderColor: '#0000001c'
+    borderColor: AppColors.black_001
   },
   cancelText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   removeBtn: {
     flex: 1,
     height: ScaleFont(50),
     borderRadius: ScaleFont(10),
-    backgroundColor: '#BB0F0C',
+    backgroundColor: AppColors.red_002,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderColor: 'rgba(0, 0, 0, 0.25)'
+    borderColor: AppColors.black_054,
   },
   removeText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
 });
 

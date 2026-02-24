@@ -2,6 +2,7 @@ import React from "react";
 import { View, StyleSheet, FlatList } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const TopDestinationsSkeleton = () => {
     const skeletonColumns = [1, 2, 3]; // simulate 3 scroll groups
@@ -11,8 +12,8 @@ const TopDestinationsSkeleton = () => {
             {/* Section Title */}
             <SkeletonPlaceholder
                 borderRadius={8}
-                backgroundColor="#E1E9EE"
-                highlightColor="#F2F8FC"
+                backgroundColor={AppColors.blue_047}
+                highlightColor={AppColors.blue_048}
                 speed={1200}
             >
                 <View style={styles.header} />
@@ -32,8 +33,8 @@ const TopDestinationsSkeleton = () => {
                                 {/* Each card skeleton */}
                                 <SkeletonPlaceholder
                                     borderRadius={12}
-                                    backgroundColor="#E1E9EE"
-                                    highlightColor="#F2F8FC"
+                                    backgroundColor={AppColors.blue_047}
+                                    highlightColor={AppColors.blue_048}
                                     speed={1000}
                                 >
                                     <View style={styles.imageBox} />
@@ -42,8 +43,8 @@ const TopDestinationsSkeleton = () => {
                                 {/* Overlay content (text shimmer) */}
                                 <SkeletonPlaceholder
                                     borderRadius={12}
-                                    backgroundColor="#E1E9EE"
-                                    highlightColor="#F2F8FC"
+                                    backgroundColor={AppColors.blue_047}
+                                    highlightColor={AppColors.blue_048}
                                     speed={1000}
                                 >
                                     <View style={styles.overlay}>
@@ -65,7 +66,7 @@ const TopDestinationsSkeleton = () => {
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         paddingTop: ScaleFont(10),
         paddingBottom: 0,
         height: ScaleFont(550),

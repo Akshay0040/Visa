@@ -3,12 +3,13 @@ import { View, StyleSheet, Platform } from 'react-native';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { ScaleFont } from '../../common/ScaleFonts';
 import LinearGradient from 'react-native-linear-gradient';
+import { AppColors } from '../../common/Colors';
 
 const ApplicationProgressScreenSkeleton: React.FC = () => {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#E9F2F6', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_006, AppColors.white_033, AppColors.black_051]}
         style={styles.topShadow}
       />
 
@@ -16,8 +17,8 @@ const ApplicationProgressScreenSkeleton: React.FC = () => {
       <View style={styles.header}>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.backIcon} />
@@ -25,8 +26,8 @@ const ApplicationProgressScreenSkeleton: React.FC = () => {
 
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.headerTitle} />
@@ -39,8 +40,8 @@ const ApplicationProgressScreenSkeleton: React.FC = () => {
         {/* Alert Banner */}
         <SkeletonPlaceholder
           borderRadius={14}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.alertBanner} />
@@ -49,8 +50,8 @@ const ApplicationProgressScreenSkeleton: React.FC = () => {
         {/* Hero Card */}
         <SkeletonPlaceholder
           borderRadius={20}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.heroCard}>
@@ -63,7 +64,7 @@ const ApplicationProgressScreenSkeleton: React.FC = () => {
         {/* Overview Card */}
         <View style={styles.shadowCard}>
           <LinearGradient
-            colors={['#E9F2F6', '#FFFFFF']}
+            colors={[AppColors.blue_006, AppColors.white]}
             style={styles.headerGradient}
           >
             <View style={styles.cardHeader}>
@@ -76,8 +77,8 @@ const ApplicationProgressScreenSkeleton: React.FC = () => {
           <View style={styles.cardBody}>
             <SkeletonPlaceholder
               borderRadius={8}
-              backgroundColor="#E1E9EE"
-              highlightColor="#F2F8FC"
+              backgroundColor={AppColors.blue_047}
+              highlightColor={AppColors.blue_048}
               speed={1200}
             >
               <View style={styles.visaInfoRow}>
@@ -110,8 +111,8 @@ const ApplicationProgressScreenSkeleton: React.FC = () => {
         <View style={styles.card}>
           <SkeletonPlaceholder
             borderRadius={8}
-            backgroundColor="#E1E9EE"
-            highlightColor="#F2F8FC"
+            backgroundColor={AppColors.blue_047}
+            highlightColor={AppColors.blue_048}
             speed={1200}
           >
             <View style={styles.cardHeaderRow}>
@@ -136,8 +137,8 @@ const ApplicationProgressScreenSkeleton: React.FC = () => {
         <View style={styles.card}>
           <SkeletonPlaceholder
             borderRadius={8}
-            backgroundColor="#E1E9EE"
-            highlightColor="#F2F8FC"
+            backgroundColor={AppColors.blue_047}
+            highlightColor={AppColors.blue_048}
             speed={1200}
           >
             <View style={styles.cardHeaderRow}>
@@ -159,8 +160,8 @@ const ApplicationProgressScreenSkeleton: React.FC = () => {
         <View style={styles.card}>
           <SkeletonPlaceholder
             borderRadius={8}
-            backgroundColor="#E1E9EE"
-            highlightColor="#F2F8FC"
+            backgroundColor={AppColors.blue_047}
+            highlightColor={AppColors.blue_048}
             speed={1200}
           >
             <View style={styles.cardTitle} />
@@ -179,8 +180,8 @@ const ApplicationProgressScreenSkeleton: React.FC = () => {
         <View style={styles.card}>
           <SkeletonPlaceholder
             borderRadius={8}
-            backgroundColor="#E1E9EE"
-            highlightColor="#F2F8FC"
+            backgroundColor={AppColors.blue_047}
+            highlightColor={AppColors.blue_048}
             speed={1200}
           >
             <View style={styles.cardTitle} />
@@ -204,8 +205,8 @@ const ApplicationProgressScreenSkeleton: React.FC = () => {
             <SkeletonPlaceholder
               key={item}
               borderRadius={4}
-              backgroundColor="#E1E9EE"
-              highlightColor="#F2F8FC"
+              backgroundColor={AppColors.blue_047}
+              highlightColor={AppColors.blue_048}
               speed={1200}
             >
               <View style={styles.footerLink} />
@@ -218,8 +219,8 @@ const ApplicationProgressScreenSkeleton: React.FC = () => {
       <View style={styles.stickyButtonContainer}>
         <SkeletonPlaceholder
           borderRadius={10}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.stickyButton} />
@@ -232,7 +233,7 @@ const ApplicationProgressScreenSkeleton: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
   },
   topShadow: {
     position: 'absolute',
@@ -300,11 +301,11 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(4),
   },
   shadowCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(20),
     marginBottom: ScaleFont(18),
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     overflow: 'hidden',
   },
   headerGradient: {
@@ -331,7 +332,7 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(4),
   },
   cardBody: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     paddingHorizontal: ScaleFont(18),
     paddingTop: ScaleFont(5),
   },
@@ -398,11 +399,11 @@ const styles = StyleSheet.create({
   card: {
     paddingHorizontal: ScaleFont(18),
     paddingVertical: ScaleFont(15),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(20),
     marginBottom: ScaleFont(18),
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
   },
   cardHeaderRow: {
     flexDirection: 'row',
@@ -525,9 +526,9 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(4),
   },
   stickyButtonContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     borderTopWidth: ScaleFont(1),
-    borderTopColor: '#E6F2FF',
+    borderTopColor: AppColors.blue_002,
     paddingHorizontal: ScaleFont(28),
     paddingTop: ScaleFont(15),
     paddingBottom: ScaleFont(25),

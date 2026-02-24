@@ -28,6 +28,7 @@ import { parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
 import { countryCodes } from 'react-native-country-codes-picker';
 import { getUserData } from '../utils/onBoardStorage';
 import { Images } from '../assets/images';
+import { AppColors } from '../common/Colors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'LoginMainScreen'>;
 type LoginMainScreenRouteProp = RouteProp<RootStackParamList, 'LoginMainScreen'>;
@@ -430,7 +431,7 @@ const LoginScreen = () => {
                         />
                         <LinearGradient
                             pointerEvents="none"
-                            colors={['rgba(0, 0, 0, 0)', '#fff']}
+                            colors={[AppColors.black_063, AppColors.white]}
                             locations={[0.35, 1]}
                             style={styles.backgroundWhiteFade}
                         />
@@ -562,7 +563,7 @@ const LoginScreen = () => {
                                 onChangeText={handleInputChange}
                                 onFocus={handleInputFocus}
                                 placeholder={t('enter_phone_or_email')}
-                                placeholderTextColor="#B5B5B5"
+                                placeholderTextColor={AppColors.black_005}
                                 keyboardType="default"
                                 autoCapitalize="none"
                                 textAlign={isRTL ? 'right' : 'left'}
@@ -580,7 +581,7 @@ const LoginScreen = () => {
                                         value={searchQuery}
                                         onChangeText={setSearchQuery}
                                         placeholder={t('search_country_or_code')}
-                                        placeholderTextColor="#A0AEC0"
+                                        placeholderTextColor={AppColors.black_037}
                                         autoFocus
                                         textAlign={isRTL ? 'right' : 'left'}
                                     />
@@ -620,8 +621,8 @@ const LoginScreen = () => {
                                 style={[
                                     styles.button,
                                     {
-                                        backgroundColor: (isValid && isChecked) ? "#0080FF" : "#BDBFC1",
-                                        borderColor: (isValid && isChecked) ? "#0868cf" : "#7e7e7e",
+                                        backgroundColor: (isValid && isChecked) ? AppColors.blue_015 : AppColors.blue_012,
+                                        borderColor: (isValid && isChecked) ? AppColors.blue_023 : AppColors.black_016,
                                     },
                                 ]}
                                 disabled={!isValid || !isChecked}
@@ -699,8 +700,8 @@ const LoginScreen = () => {
                                 styles.button,
                                 styles.buttonFixed,
                                 {
-                                    backgroundColor: (isValid && isChecked) ? "#0080FF" : "#BDBFC1",
-                                    borderColor: (isValid && isChecked) ? "#0868cf" : "#7e7e7e",
+                                    backgroundColor: (isValid && isChecked) ? AppColors.blue_015 : AppColors.blue_012,
+                                    borderColor: (isValid && isChecked) ? AppColors.blue_023 : AppColors.black_016,
                                 },
                             ]}
                             disabled={!isValid || !isChecked}
@@ -718,7 +719,7 @@ const LoginScreen = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
+        backgroundColor: AppColors.white,
     },
     keyboardView: {
         flex: 1,
@@ -729,7 +730,7 @@ const styles = StyleSheet.create({
         // left: 0,
         // right: 0,
         height: 90,
-        backgroundColor: 'red'
+        backgroundColor: AppColors.red_001,
     },
     logoSection: { alignItems: "center" },
     logoImage: { width: ScaleFont(160), height: ScaleFont(60), marginBottom: ScaleFont(15) },
@@ -812,7 +813,7 @@ const styles = StyleSheet.create({
         paddingBottom: Platform.OS === 'ios' ? 20 : 10,
         paddingTop: 10,
         marginBottom: ScaleFont(30),
-        backgroundColor: '#fff',
+        backgroundColor: AppColors.white,
     },
     buttonFixed: {
         marginBottom: 0,
@@ -821,7 +822,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         borderWidth: ScaleFont(2),
-        borderColor: "#F2F2F8",
+        borderColor: AppColors.blue_007,
         borderRadius: ScaleFont(14),
         paddingHorizontal: ScaleFont(12),
         marginBottom: ScaleFont(10),
@@ -831,7 +832,7 @@ const styles = StyleSheet.create({
     searchInput: {
         flex: 1,
         fontSize: ScaleFont(14),
-        color: "#3F6B96",
+        color: AppColors.blue_005,
         fontFamily: Fonts.PoppinsRegular,
         paddingVertical: 0,
         margin: 0,
@@ -857,14 +858,14 @@ const styles = StyleSheet.create({
         marginBottom: 8,
     },
     logoBlue: {
-        color: '#0066CC',
+        color: AppColors.blue_054,
     },
     logoOrange: {
-        color: '#FF9933',
+        color: AppColors.orange_004,
     },
     tagline: {
         fontSize: 18,
-        color: '#0066CC',
+        color: AppColors.blue_054,
         fontWeight: '500',
     },
     formContainer: {
@@ -873,26 +874,26 @@ const styles = StyleSheet.create({
     title: {
         fontSize: ScaleFont(18),
         fontFamily: Fonts.PoppinsMedium,
-        color: '#00366B',
+        color: AppColors.blue_003,
         marginBottom: 20,
     },
     input: {
-        backgroundColor: '#F5F5F5',
+        backgroundColor: AppColors.white_012,
         borderRadius: 8,
         paddingHorizontal: 16,
         paddingVertical: 16,
         fontSize: 16,
-        color: '#333',
+        color: AppColors.black_039,
         marginBottom: 12,
     },
     helperText: {
         fontSize: ScaleFont(11),
         fontFamily: Fonts.PoppinsRegular,
-        color: '#292F36',
+        color: AppColors.black_012,
         marginBottom: 20,
     },
     sendButton: {
-        backgroundColor: '#0080FF',
+        backgroundColor: AppColors.blue_015,
         borderRadius: ScaleFont(10),
         paddingVertical: 16,
         alignItems: 'center',
@@ -908,10 +909,10 @@ const styles = StyleSheet.create({
         marginBottom: ScaleFont(40)
     },
     sendButtonDisabled: {
-        backgroundColor: '#BDBFC1',
+        backgroundColor: AppColors.blue_012,
     },
     sendButtonText: {
-        color: '#fff',
+        color: AppColors.white,
         fontSize: ScaleFont(14),
         fontFamily: Fonts.PoppinsMedium,
     },
@@ -925,11 +926,11 @@ const styles = StyleSheet.create({
     dividerLine: {
         width: ScaleFont(50),
         height: 2,
-        backgroundColor: '#E0E0E0',
+        backgroundColor: AppColors.white_001,
     },
     dividerText: {
         marginHorizontal: 16,
-        color: '#BDBFC1',
+        color: AppColors.blue_012,
         fontSize: ScaleFont(14),
         fontFamily: Fonts.PoppinsMedium
     },
@@ -938,27 +939,27 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 1,
-        borderColor: '#707478',
+        borderColor: AppColors.white_004,
         borderRadius: ScaleFont(10),
         paddingVertical: ScaleFont(6),
         marginBottom: ScaleFont(12),
-        backgroundColor: '#fff',
+        backgroundColor: AppColors.white,
     },
     googleIcon: {
         fontSize: 20,
         fontWeight: 'bold',
-        color: '#4285F4',
+        color: AppColors.blue_063,
         marginRight: 8,
     },
     appleIcon: {
         fontSize: 20,
         fontWeight: 'bold',
-        color: '#000',
+        color: AppColors.black,
         marginRight: 8,
     },
     socialButtonText: {
         fontSize: ScaleFont(14),
-        color: '#333',
+        color: AppColors.black_039,
         fontFamily: Fonts.PoppinsMedium
     },
     checkboxContainer: {
@@ -970,7 +971,7 @@ const styles = StyleSheet.create({
         width: 20,
         height: 20,
         borderWidth: 2,
-        borderColor: '#0066CC',
+        borderColor: AppColors.blue_054,
         borderRadius: 4,
         marginRight: 10,
         justifyContent: 'center',
@@ -978,10 +979,10 @@ const styles = StyleSheet.create({
         marginTop: 2,
     },
     checkboxChecked: {
-        backgroundColor: '#0066CC',
+        backgroundColor: AppColors.blue_054,
     },
     checkmark: {
-        color: '#fff',
+        color: AppColors.white,
         fontSize: 12,
         fontWeight: 'bold',
     },
@@ -989,11 +990,11 @@ const styles = StyleSheet.create({
         flex: 1,
         fontSize: ScaleFont(12),
         fontFamily: Fonts.PoppinsRegular,
-        color: '#00000',
+        color: AppColors.black,
         lineHeight: 20,
     },
     link: {
-        color: '#0066CC',
+        color: AppColors.blue_054,
         textDecorationLine: 'underline',
     },
     countryBadgeContainer: {
@@ -1010,16 +1011,16 @@ const styles = StyleSheet.create({
     countryBadgeText: {
         fontSize: ScaleFont(14),
         fontFamily: Fonts.PoppinsMedium,
-        color: '#00366B',
+        color: AppColors.blue_003,
     },
     pickerContainer: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: AppColors.white,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: AppColors.blue_062,
         borderRadius: ScaleFont(14),
         marginTop: ScaleFont(8),
         maxHeight: ScaleFont(300),
-        shadowColor: '#000',
+        shadowColor: AppColors.black,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
         shadowRadius: 4,
@@ -1029,12 +1030,12 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         borderBottomWidth: 1,
-        borderBottomColor: '#E2E8F0',
+        borderBottomColor: AppColors.blue_062,
     },
     pickerSearchInput: {
         flex: 1,
         fontSize: ScaleFont(14),
-        color: '#00366B',
+        color: AppColors.blue_003,
         paddingVertical: ScaleFont(10),
         paddingHorizontal: ScaleFont(12),
         fontFamily: Fonts.PoppinsRegular,
@@ -1045,7 +1046,7 @@ const styles = StyleSheet.create({
     },
     pickerCloseText: {
         fontSize: ScaleFont(18),
-        color: '#718096',
+        color: AppColors.black_038,
         fontWeight: 'bold',
     },
     countryList: {
@@ -1057,7 +1058,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: ScaleFont(16),
         paddingVertical: ScaleFont(12),
         borderBottomWidth: 1,
-        borderBottomColor: '#F7FAFC',
+        borderBottomColor: AppColors.white_024,
     },
     countryFlag: {
         fontSize: ScaleFont(22),
@@ -1066,19 +1067,19 @@ const styles = StyleSheet.create({
     countryNameText: {
         flex: 1,
         fontSize: ScaleFont(14),
-        color: '#00366B',
+        color: AppColors.blue_003,
         fontFamily: Fonts.PoppinsRegular,
     },
     dialCodeText: {
         fontSize: ScaleFont(14),
-        color: '#718096',
+        color: AppColors.black_038,
         fontFamily: Fonts.PoppinsMedium,
     },
     emptyText: {
         textAlign: 'center',
         padding: ScaleFont(20),
         fontSize: ScaleFont(14),
-        color: '#A0AEC0',
+        color: AppColors.black_037,
         fontFamily: Fonts.PoppinsRegular,
     },
 

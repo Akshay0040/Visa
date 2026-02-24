@@ -14,6 +14,7 @@ import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { Images } from '../../../assets/images';
 import { useTranslation } from 'react-i18next';
+import { AppColors } from '../../../common/Colors';
 
 interface PhotographInstructionsModalProps {
   visible: boolean;
@@ -35,7 +36,7 @@ const PhotographInstructionsModal: React.FC<PhotographInstructionsModalProps> = 
       <SafeAreaView style={styles.overlay}>
         <View style={styles.closeWrapper}>
           <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
-            <Icon name="close" size={ScaleFont(18)} color="#000000" />
+            <Icon name="close" size={ScaleFont(18)} color={AppColors.black} />
           </TouchableOpacity>
         </View>
         <View style={styles.sheet}>
@@ -86,7 +87,7 @@ export default PhotographInstructionsModal;
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: AppColors.black_050,
     justifyContent: 'flex-end',
   },
   closeWrapper: {
@@ -94,7 +95,7 @@ const styles = StyleSheet.create({
     marginBottom: ScaleFont(10),
   },
   closeCircle: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     width: ScaleFont(32),
     height: ScaleFont(32),
     borderRadius: ScaleFont(16),
@@ -102,7 +103,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderTopLeftRadius: ScaleFont(30),
     borderTopRightRadius: ScaleFont(30),
     paddingHorizontal: ScaleFont(30),
@@ -119,12 +120,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsSemiBold,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   subtitle: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#8C8C8C',
+    color: AppColors.black_015,
   },
   list: {
     gap: ScaleFont(12),
@@ -137,17 +138,17 @@ const styles = StyleSheet.create({
     width: ScaleFont(16),
     fontSize: ScaleFont(14),
     lineHeight: ScaleFont(24),
-    color: '#003669',
+    color: AppColors.blue_004,
   },
   listText: {
     flex: 1,
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#003669',
+    color: AppColors.blue_004,
     lineHeight: ScaleFont(24),
   },
   tip: {
-    backgroundColor: '#FFF9E6',
+    backgroundColor: AppColors.yellow_004,
     borderRadius: ScaleFont(10),
     paddingHorizontal: ScaleFont(8),
     paddingVertical: ScaleFont(4),
@@ -165,18 +166,18 @@ const styles = StyleSheet.create({
     width: ScaleFont(14),
     height: ScaleFont(14),
     resizeMode: 'contain',
-    tintColor: '#B58A00',
+    tintColor: AppColors.yellow_002,
   },
   tipText: {
     flex: 1,
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#B58A00',
+    color: AppColors.yellow_002,
     lineHeight: ScaleFont(24),
     textAlign: 'center',
   },
   ctaButton: {
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     borderRadius: ScaleFont(10),
     height: ScaleFont(50),
     alignItems: 'center',
@@ -184,11 +185,11 @@ const styles = StyleSheet.create({
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0868cfff',
+    borderBottomColor: AppColors.blue_010,
   },
   ctaLabel: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
 });

@@ -57,6 +57,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import type { Destination } from './RequestDestinationModal';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 const NationalityWidget: React.FC = () => {
   const panResponder = useRef(
@@ -562,8 +563,8 @@ const NationalityWidget: React.FC = () => {
         <View style={styles.halfCircleWrapper}>
           <SkeletonPlaceholder
             borderRadius={8}
-            backgroundColor="#E1E9EE"
-            highlightColor="#F2F8FC"
+            backgroundColor={AppColors.blue_047}
+            highlightColor={AppColors.blue_048}
             speed={1200}
           >
             <View style={styles.countryRow}>
@@ -693,9 +694,9 @@ const NationalityWidget: React.FC = () => {
                       {/* Gradient overlay at the bottom */}
                       <LinearGradient
                         colors={[
-                          'rgba(0,0,0,0)',
-                          'rgba(0,0,0,0.5)',
-                          'rgba(0,0,0,0.7)',
+                          AppColors.black_049,
+                          AppColors.black_066,
+                          AppColors.black_067,
                         ]}
                         locations={[0, 0.4878, 1]}
                         style={styles.gradientOverlay}
@@ -787,7 +788,7 @@ const styles = StyleSheet.create({
   },
   widgetContainer: {
     borderWidth: ScaleFont(4),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(20),
     paddingTop: ScaleFont(15),
   },
@@ -795,7 +796,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsSemiBold,
     textAlign: 'center',
-    color: '#003669',
+    color: AppColors.blue_004,
   },
   subtitleRow: {
     flexDirection: 'row',
@@ -810,7 +811,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: ScaleFont(12),
     textAlign: 'center',
-    color: '#003669',
+    color: AppColors.blue_004,
     fontFamily: Fonts.PoppinsRegular,
   },
   contentWrapper: {
@@ -845,13 +846,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: ScaleFont(2),
-    borderColor: '#E9EDEF',
+    borderColor: AppColors.white_021,
     paddingVertical: ScaleFont(10),
     paddingHorizontal: ScaleFont(16),
     borderRadius: ScaleFont(14),
     marginBottom: ScaleFont(20),
 
-    shadowColor: "#000",
+    shadowColor: AppColors.black,
     shadowOffset: {
       width: 0,
       height: 0.1,
@@ -864,7 +865,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(14),
     lineHeight: ScaleFont(22),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#000',
+    color: AppColors.black,
     textAlign: 'left',
   },
   continentOuter: {
@@ -918,18 +919,18 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   continentPill: {
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     paddingVertical: ScaleFont(3),
     borderRadius: ScaleFont(100),
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: ScaleFont(2),
-    borderColor: '#fff',
+    borderColor: AppColors.white,
     width: ScaleFont(85),
     height: ScaleFont(50),
   },
   continentPillText: {
-    color: '#fff',
+    color: AppColors.white,
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsBold,
     textAlign: 'center',
@@ -947,7 +948,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginHorizontal: ScaleFont(10),
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOpacity: 0.15,
     shadowOffset: { width: 0, height: 5 },
     shadowRadius: 10,
@@ -959,8 +960,8 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(20),
     overflow: 'hidden',
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
-    backgroundColor: '#fff',
+    borderColor: AppColors.blue_007,
+    backgroundColor: AppColors.white,
   },
   countryImage: {
     width: '100%',
@@ -972,11 +973,11 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.25)',
+    backgroundColor: AppColors.black_054,
     zIndex: 0,
   },
   countryName: {
-    color: '#fff',
+    color: AppColors.white,
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
     textAlign: 'center',
@@ -991,13 +992,13 @@ const styles = StyleSheet.create({
   visaBadge: {
     paddingHorizontal: ScaleFont(10),
     paddingVertical: ScaleFont(4),
-    backgroundColor: 'rgba(255, 255, 255, 0.73)',
+    backgroundColor: AppColors.white_042,
     borderTopLeftRadius: 0,
     borderBottomLeftRadius: ScaleFont(10),
     borderBottomRightRadius: ScaleFont(10),
   },
   visaText: {
-    color: '#3F6B96',
+    color: AppColors.blue_005,
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
   },
@@ -1028,20 +1029,20 @@ const styles = StyleSheet.create({
   },
   country: {
     fontSize: ScaleFont(14),
-    color: '#fff',
+    color: AppColors.white,
     fontFamily: Fonts.PoppinsMedium,
     paddingHorizontal: ScaleFont(10)
   },
   price: {
-    color: '#fff',
+    color: AppColors.white,
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
   },
   duration: {
-    color: '#fff',
+    color: AppColors.white,
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
-    backgroundColor: 'rgba(255, 255, 255, 0.53)',
+    backgroundColor: AppColors.white_041,
     paddingHorizontal: ScaleFont(8),
     paddingVertical: ScaleFont(5),
     borderRadius: ScaleFont(12),
@@ -1062,7 +1063,7 @@ const styles = StyleSheet.create({
 
   },
   showAllText: {
-    color: '#0087FA',
+    color: AppColors.blue_001,
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsSemiBold,
   },
@@ -1100,7 +1101,7 @@ const styles = StyleSheet.create({
   errorBannerText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#000',
+    color: AppColors.black,
     textAlign: 'center',
   },
   emptyStateContainer: {
@@ -1113,7 +1114,7 @@ const styles = StyleSheet.create({
   emptyStateText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#0000',
+    color: AppColors.black,
     textAlign: 'center',
   },
 });

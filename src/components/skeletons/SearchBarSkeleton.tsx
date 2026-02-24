@@ -3,13 +3,14 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const SearchBarSkeleton = () => {
     return (
         <SkeletonPlaceholder
             borderRadius={8}
-            backgroundColor="#E1E9EE"
-            highlightColor="#F2F8FC"
+            backgroundColor={AppColors.blue_047}
+            highlightColor={AppColors.blue_048}
         >
             <View style={styles.searchBar} />
         </SkeletonPlaceholder>

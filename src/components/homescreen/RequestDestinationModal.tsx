@@ -18,6 +18,7 @@ import { Fonts } from "../../common/Fonts";
 import SearchDestinationModal from "./SearchDestinationModal";
 import { useTranslation } from "react-i18next";
 import { Images } from "../../assets/images";
+import { AppColors } from "../../common/Colors";
 
 export type Destination = {
     popularCities: never[];
@@ -171,7 +172,7 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                                     style={styles.closeCircle}
                                     onPress={onClose}
                                 >
-                                    <Icon name="close" size={24} color="#000000" />
+                                    <Icon name="close" size={24} color={AppColors.black} />
                                 </TouchableOpacity>
                             </View>
 
@@ -211,10 +212,10 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                                 <TextInput
                                     style={[
                                         styles.searchInput,
-                                        { borderColor: emailError ? "red" : "#E0E0E0" },
+                                        { borderColor: emailError ? "red" : AppColors.white_001 },
                                     ]}
                                     placeholder={t("enter_your_email_to_be_notified")}
-                                    placeholderTextColor="#7A7A7A"
+                                    placeholderTextColor={AppColors.black_002}
                                     value={email}
                                     onChangeText={handleEmailChange}
                                     onBlur={validateEmailIfNeeded}
@@ -235,7 +236,7 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                                 <TextInput
                                     style={styles.searchMessageInput}
                                     placeholder={t('tell_us_more')}
-                                    placeholderTextColor="#7A7A7A"
+                                    placeholderTextColor={AppColors.black_002}
                                     value={message}
                                     onChangeText={handleMessageChange}
                                     maxLength={MAX_MESSAGE_LENGTH}
@@ -249,8 +250,8 @@ const RequestDestinationModal: React.FC<Props> = ({ visible, onClose, onSubmit, 
                                 style={[
                                     styles.saveButton,
                                     {
-                                        backgroundColor: !isButtonDisabled ? "#0084FF" : "#B5B5B5",
-                                        borderBottomColor: !isButtonDisabled ? '#0868cfff' : '#7a7878',
+                                        backgroundColor: !isButtonDisabled ? AppColors.blue_045 : AppColors.black_005,
+                                        borderBottomColor: !isButtonDisabled ? AppColors.blue_010 : AppColors.black_027,
                                     },
                                 ]}
                                 onPress={handleSubmit}
@@ -288,19 +289,19 @@ const styles = StyleSheet.create({
     overlay: {
         flex: 1,
         justifyContent: "flex-end",
-        backgroundColor: "rgba(0,0,0,0.4)",
+        backgroundColor: AppColors.black_059,
     },
     customToast: {
         position: "absolute",
         top: Platform.OS === "ios" ? 60 : 40,
         left: 20,
         right: 20,
-        backgroundColor: "#28a745",
+        backgroundColor: AppColors.green_007,
         padding: ScaleFont(12),
         borderRadius: ScaleFont(12),
         alignItems: "center",
         zIndex: 9999,
-        shadowColor: "#000",
+        shadowColor: AppColors.black,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.3,
         shadowRadius: 3,
@@ -316,7 +317,7 @@ const styles = StyleSheet.create({
     inputText: {
         fontSize: ScaleFont(14),
         fontFamily: Fonts.PoppinsRegular,
-        color: "#00366B",
+        color: AppColors.blue_003,
         marginTop: ScaleFont(4),
         width: "87%",
     },
@@ -328,7 +329,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         borderWidth: 1,
-        borderColor: "#E0E0E0",
+        borderColor: AppColors.white_001,
         justifyContent: 'space-between',
         borderRadius: ScaleFont(12),
         paddingHorizontal: ScaleFont(12),
@@ -360,12 +361,12 @@ const styles = StyleSheet.create({
         marginBottom: ScaleFont(30),
     },
     submitButtonText: {
-        color: "#fff",
+        color: AppColors.white,
         fontFamily: Fonts.PoppinsSemiBold,
         fontSize: ScaleFont(14),
     },
     sheet: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         borderTopLeftRadius: ScaleFont(30),
         borderTopRightRadius: ScaleFont(30),
         paddingHorizontal: ScaleFont(20),
@@ -380,13 +381,13 @@ const styles = StyleSheet.create({
         right: ScaleFont(0),
     },
     closeCircle: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         width: ScaleFont(33.67),
         height: ScaleFont(33.67),
         borderRadius: ScaleFont(21),
         alignItems: "center",
         justifyContent: "center",
-        shadowColor: "#000",
+        shadowColor: AppColors.black,
         shadowOffset: { width: 0, height: 3 },
         shadowOpacity: ScaleFont(0.3),
         shadowRadius: ScaleFont(3),
@@ -398,23 +399,23 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: ScaleFont(16),
-        color: "#003669",
+        color: AppColors.blue_004,
         fontFamily: Fonts.PoppinsSemiBold,
     },
     searchContainer: {
         flexDirection: "row",
         alignItems: "center",
         borderWidth: ScaleFont(1),
-        borderColor: "#E0E0E0",
+        borderColor: AppColors.white_001,
         borderRadius: ScaleFont(12),
         paddingHorizontal: ScaleFont(12),
         height: ScaleFont(42),
     },
     searchInput: {
         fontSize: ScaleFont(14),
-        color: "#00000",
+        color: AppColors.black,
         borderWidth: ScaleFont(1),
-        borderColor: "#E0E0E0",
+        borderColor: AppColors.white_001,
          fontFamily: Fonts.PoppinsRegular,
         borderRadius: ScaleFont(12),
         paddingHorizontal: ScaleFont(10),
@@ -423,10 +424,10 @@ const styles = StyleSheet.create({
     },
     searchMessageInput: {
         fontSize: ScaleFont(14),
-        color: "#00000",
+        color: AppColors.black,
         fontFamily: Fonts.PoppinsRegular,
         borderWidth: ScaleFont(1),
-        borderColor: "#E0E0E0",
+        borderColor: AppColors.white_001,
         borderRadius: ScaleFont(12),
         paddingHorizontal: ScaleFont(10),
         paddingVertical: ScaleFont(10),
@@ -436,20 +437,20 @@ const styles = StyleSheet.create({
     },
     characterCount: {
         fontSize: ScaleFont(12),
-        color: "#7A7A7A",
+        color: AppColors.black_002,
         fontFamily: Fonts.PoppinsRegular,
         textAlign: "right",
         marginTop: ScaleFont(4),
     },
     errorText: {
         fontSize: ScaleFont(12),
-        color: "red",
+        color: AppColors.red,
         fontFamily: Fonts.PoppinsRegular,
         marginTop: ScaleFont(4),
     },
     titleText: {
         fontFamily: Fonts.PoppinsRegular,
-        color: "#00366B",
+        color: AppColors.blue_003,
     },
     messageInputContainer: {
         marginVertical: ScaleFont(10),

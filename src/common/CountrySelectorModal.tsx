@@ -18,6 +18,7 @@ import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../assets/images';
+import { AppColors } from './Colors';
 
 export type Country = {
   id?: string;
@@ -107,7 +108,7 @@ const CountrySelectorModal: React.FC<Props> = ({
                 style={styles.closeCircle}
                 onPress={handleClose}
               >
-                <Icon name="close" size={24} color="#000000" />
+                <Icon name="close" size={24} color={AppColors.black} />
               </TouchableOpacity>
             </View>
 
@@ -138,7 +139,7 @@ const CountrySelectorModal: React.FC<Props> = ({
                 placeholder={`${t('search')} ${
                   isNationalityMode ? t('nationality') : t('residency')
                 }...`}
-                placeholderTextColor="#7A7A7A"
+                placeholderTextColor={AppColors.black_002}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 textAlign={I18nManager.isRTL ? 'right' : 'left'}
@@ -207,10 +208,10 @@ const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: AppColors.black_050,
   },
   sheet: {
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     borderTopLeftRadius: ScaleFont(30),
     borderTopRightRadius: ScaleFont(30),
     paddingHorizontal: ScaleFont(20),
@@ -225,13 +226,13 @@ const styles = StyleSheet.create({
     right: ScaleFont(0),
   },
   closeCircle: {
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     width: ScaleFont(33.67),
     height: ScaleFont(33.67),
     borderRadius: ScaleFont(21),
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.3,
     shadowRadius: 3,
@@ -250,14 +251,14 @@ const styles = StyleSheet.create({
   title: {
     fontSize: ScaleFont(16),
     marginLeft: ScaleFont(15),
-    color: '#003669',
+    color: AppColors.blue_004,
     fontFamily: Fonts.PoppinsSemiBold,
   },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: ScaleFont(1),
-    borderColor: '#E0E0E0',
+    borderColor: AppColors.white_001,
     borderRadius: ScaleFont(12),
     paddingHorizontal: ScaleFont(12),
     marginBottom: ScaleFont(10),
@@ -269,7 +270,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: ScaleFont(14),
-    color: '#3F6B96',
+    color: AppColors.blue_005,
   },
   searchIcon: {
     width: ScaleFont(14),
@@ -281,7 +282,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: ScaleFont(12),
     borderBottomWidth: ScaleFont(0.5),
-    borderColor: '#FFFFFF',
+    borderColor: AppColors.white,
   },
   countryRow: {
     flexDirection: 'row',
@@ -297,7 +298,7 @@ const styles = StyleSheet.create({
   },
   optionText: {
     fontSize: ScaleFont(12),
-    color: '#3F6B96',
+    color: AppColors.blue_005,
     fontFamily: Fonts.PoppinsRegular,
   },
   arrowTopRightIcon: {

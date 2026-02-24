@@ -10,6 +10,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { styles } from './styles';
 import { t } from 'i18next';
+import { AppColors } from '../../common/Colors';
 
 export function PaymentSummaryModal({
   visible,
@@ -40,7 +41,7 @@ export function PaymentSummaryModal({
         <View style={styles.modalStack}>
           <View style={styles.modalCloseCircle}>
             <TouchableOpacity activeOpacity={0.8} onPress={onClose} style={styles.modalCloseButton}>
-              <Icon name="close" size={ScaleFont(16)} color="#00366B" />
+              <Icon name="close" size={ScaleFont(16)} color={AppColors.blue_003} />
             </TouchableOpacity>
           </View>
           <View style={styles.paymentSummarySheet}>

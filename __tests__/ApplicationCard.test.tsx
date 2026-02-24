@@ -5,6 +5,7 @@ import ApplicationCard, {
   getStatusChipStyle,
   STATUS_COLOR_MAP,
 } from '../src/components/accountscreen/ApplicationCard';
+import { AppColors } from '../src/common/Colors';
 
 const mockOnCtaPress = jest.fn();
 const mockOnDelete = jest.fn();
@@ -419,54 +420,54 @@ describe('ApplicationCard', () => {
   describe('getStatusChipStyle', () => {
     it('returns correct style for incomplete status', () => {
       const style = getStatusChipStyle('incomplete');
-      expect(style.backgroundColor).toBe('#FFECB0');
-      expect(style.color).toBe('#B58A00');
+      expect(style.backgroundColor).toBe(AppColors.yellow_001);
+      expect(style.color).toBe(AppColors.yellow_002);
     });
 
     it('returns correct style for processing status', () => {
       const style = getStatusChipStyle('processing');
-      expect(style.backgroundColor).toBe('#FDF0EA');
-      expect(style.color).toBe('#E86C30');
+      expect(style.backgroundColor).toBe(AppColors.orange_001);
+      expect(style.color).toBe(AppColors.orange_002);
     });
 
     it('returns correct style for action_required status', () => {
       const style = getStatusChipStyle('action_required');
-      expect(style.backgroundColor).toBe('#F8E7E7');
-      expect(style.color).toBe('#BB0F0C');
+      expect(style.backgroundColor).toBe(AppColors.red_001);
+      expect(style.color).toBe(AppColors.red_002);
     });
 
     it('returns correct style for visa_issued status', () => {
       const style = getStatusChipStyle('visa_issued');
-      expect(style.backgroundColor).toBe('#E6F6EE');
-      expect(style.color).toBe('#07A654');
+      expect(style.backgroundColor).toBe(AppColors.green_001);
+      expect(style.color).toBe(AppColors.green_002);
     });
 
     it('returns correct style for visa_rejected status', () => {
       const style = getStatusChipStyle('visa_rejected');
-      expect(style.backgroundColor).toBe('#F8E7E7');
-      expect(style.color).toBe('#BB0F0C');
+      expect(style.backgroundColor).toBe(AppColors.red_001);
+      expect(style.color).toBe(AppColors.red_002);
     });
   });
 
   describe('STATUS_COLOR_MAP', () => {
     it('has correct color for incomplete', () => {
-      expect(STATUS_COLOR_MAP.incomplete).toBe('#E8B100');
+      expect(STATUS_COLOR_MAP.incomplete).toBe(AppColors.yellow_003);
     });
 
     it('has correct color for processing', () => {
-      expect(STATUS_COLOR_MAP.processing).toBe('#E86C30');
+      expect(STATUS_COLOR_MAP.processing).toBe(AppColors.orange_002);
     });
 
     it('has correct color for action_required', () => {
-      expect(STATUS_COLOR_MAP.action_required).toBe('#BB0F0C');
+      expect(STATUS_COLOR_MAP.action_required).toBe(AppColors.red_002);
     });
 
     it('has correct color for visa_issued', () => {
-      expect(STATUS_COLOR_MAP.visa_issued).toBe('#07A654');
+      expect(STATUS_COLOR_MAP.visa_issued).toBe(AppColors.green_002);
     });
 
     it('has correct color for visa_rejected', () => {
-      expect(STATUS_COLOR_MAP.visa_rejected).toBe('#BB0F0C');
+      expect(STATUS_COLOR_MAP.visa_rejected).toBe(AppColors.red_002);
     });
   });
 

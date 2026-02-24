@@ -22,6 +22,7 @@ import { useTranslation } from "react-i18next";
 import ApiService, { ENTITY_ID } from "../services/ApiService";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { Images } from "../assets/images";
+import { AppColors } from "../common/Colors";
 
 const TravelDateScreen = () => {
     const navigation = useNavigation();
@@ -453,7 +454,7 @@ export default TravelDateScreen;
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: AppColors.white,
         paddingTop: ScaleFont(25)
     },
     headerContainer: {
@@ -486,7 +487,7 @@ const styles = StyleSheet.create({
     },
     noDataText: {
         fontSize: ScaleFont(14),
-        color: '#707478',
+        color: AppColors.white_004,
         fontFamily: Fonts.PoppinsMedium,
     },
     loadingContainer: {
@@ -495,7 +496,7 @@ const styles = StyleSheet.create({
     },
     loadingText: {
         fontSize: ScaleFont(14),
-        color: "#707478",
+        color: AppColors.white_004,
         fontFamily: Fonts.PoppinsRegular,
     },
     gridSkeletonContainer: {
@@ -526,7 +527,7 @@ const styles = StyleSheet.create({
         // textAlign: "center",
         textAlign: 'right',
         fontSize: ScaleFont(16),
-        color: "#000000",
+        color: AppColors.black,
         fontFamily: Fonts.PoppinsMedium,
         // backgroundColor:'red'
 
@@ -542,20 +543,20 @@ const styles = StyleSheet.create({
     calendarIcon: {
         width: ScaleFont(14),
         height: ScaleFont(14),
-        tintColor: "#00366B",
+        tintColor: AppColors.blue_003,
         marginRight: ScaleFont(4),
     },
 
     dateText: {
         fontSize: ScaleFont(12),
-        color: "#00366B",
+        color: AppColors.blue_003,
         fontFamily: Fonts.PoppinsMedium,
     },
 
     editIcon: {
         width: ScaleFont(13),
         height: ScaleFont(13),
-        tintColor: "#0080FF",
+        tintColor: AppColors.blue_015,
         marginLeft: ScaleFont(4),
     },
 });

@@ -4,6 +4,7 @@ import Svg, { Defs, LinearGradient, Stop, Rect } from "react-native-svg";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
 import SearchBarSkeleton from "./SearchBarSkeleton";
+import { AppColors } from "../../common/Colors";
 
 const { width } = Dimensions.get("window");
 
@@ -16,9 +17,9 @@ const NationalityWidgetSkeleton = () => {
             <Svg height="100%" width={width} style={styles.gradient}>
                 <Defs>
                     <LinearGradient id="grad" x1="0%" y1="100%" x2="100%" y2="0%">
-                        <Stop offset="0%" stopColor="#C7E2FF" stopOpacity="0.95" />
-                        <Stop offset="50%" stopColor="#A6D3FF" stopOpacity="0.9" />
-                        <Stop offset="100%" stopColor="#7CC2FF" stopOpacity="0.85" />
+                        <Stop offset="0%" stopColor={AppColors.blue_049} stopOpacity="0.95" />
+                        <Stop offset="50%" stopColor={AppColors.blue_050} stopOpacity="0.9" />
+                        <Stop offset="100%" stopColor={AppColors.blue_051} stopOpacity="0.85" />
                     </LinearGradient>
                 </Defs>
                 <Rect x="0" y="0" width={width} height="100%" fill="url(#grad)" />
@@ -28,8 +29,8 @@ const NationalityWidgetSkeleton = () => {
             <View style={styles.content}>
                 <SkeletonPlaceholder
                     borderRadius={8}
-                    backgroundColor="#E1E9EE"
-                    highlightColor="#F2F8FC"
+                    backgroundColor={AppColors.blue_047}
+                    highlightColor={AppColors.blue_048}
                     speed={1200}
                 >
                     <View style={styles.title} />
@@ -43,8 +44,8 @@ const NationalityWidgetSkeleton = () => {
 
                 <SkeletonPlaceholder
                     borderRadius={8}
-                    backgroundColor="#E1E9EE"
-                    highlightColor="#F2F8FC"
+                    backgroundColor={AppColors.blue_047}
+                    highlightColor={AppColors.blue_048}
                     speed={1200}
                 >
                     {/* Continent Pill */}

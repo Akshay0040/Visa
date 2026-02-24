@@ -243,7 +243,7 @@
 //             blurRadius={3}
 //           >
 //             <LinearGradient
-//               colors={['rgba(0,0,0,0.4)', 'rgba(0,0,0,0.1)', 'transparent']}
+//               colors={[AppColors.black_050, 'rgba(0,0,0,0.1)', 'transparent']}
 //               style={styles.overlay}
 //             />
 //           </ImageBackground>
@@ -581,6 +581,7 @@ import type { RootStackParamList } from '../../navigations/AppNavigator';
 import { useTranslation } from 'react-i18next';
 import CommonToast from '../../common/CommonToast';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 interface SubHeaderBarProps {
   countryName: string;
@@ -638,7 +639,7 @@ const CountryHeaderBar: React.FC<SubHeaderBarProps> = ({
           <Icon
             name={isFavorite ? 'favorite' : 'favorite-border'}
             size={26}
-            color={isFavorite ? '#FF4B4B' : '#000'}
+            color={isFavorite ? AppColors.red_007 : AppColors.black}
             style={{ marginRight: 10 }}
           />
         </TouchableOpacity>
@@ -647,7 +648,7 @@ const CountryHeaderBar: React.FC<SubHeaderBarProps> = ({
           <Icon
             name="share"
             size={26}
-            color="#000"
+            color={AppColors.black}
             style={I18nManager.isRTL && { transform: [{ scaleX: -1 }] }}
           />
         </TouchableOpacity>
@@ -756,7 +757,7 @@ const CountryHeader: React.FC<CountryHeaderProps> = ({
               blurRadius={3}
             >
               <LinearGradient
-                colors={['rgba(0,0,0,0.4)', 'rgba(0,0,0,0.1)', 'transparent']}
+                colors={[AppColors.black_050, AppColors.black_069, 'transparent']}
                 style={styles.overlay}
               />
               {/* Header Top - Back, Like, Share Buttons */}
@@ -784,7 +785,7 @@ const CountryHeader: React.FC<CountryHeaderProps> = ({
                     <Icon
                       name={isFavorite ? 'favorite' : 'favorite-border'}
                       size={28}
-                      color={isFavorite ? '#FF4B4B' : '#fff'}
+                      color={isFavorite ? AppColors.red_007 : AppColors.white}
                       style={{ marginRight: ScaleFont(20) }}
                     />
                   </TouchableOpacity>
@@ -866,16 +867,16 @@ export default CountryHeader;
 
 const styles = StyleSheet.create({
   headerContainer: {
-    backgroundColor: '#000',
+    backgroundColor: AppColors.black,
     position: 'relative',
   },
   subHeaderWrapper: {
     position: 'relative',
     width: '100%',
     zIndex: 1000,
-    backgroundColor: '#ffffff',
+    backgroundColor: AppColors.white,
     elevation: Platform.OS === 'android' ? 4 : 0,
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -886,9 +887,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: ScaleFont(20),
     paddingVertical: ScaleFont(10),
-    backgroundColor: '#ffffff',
+    backgroundColor: AppColors.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
+    borderBottomColor: AppColors.white_016,
   },
   leftContainer: {
     flexDirection: 'row',
@@ -909,7 +910,7 @@ const styles = StyleSheet.create({
   subHeaderTitle: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(16),
-    color: '#000',
+    color: AppColors.black,
     flex: 1,
     textAlign: 'center',
     marginHorizontal: ScaleFont(10),
@@ -922,7 +923,7 @@ const styles = StyleSheet.create({
     height: Platform.OS === 'android' ? ScaleFont(260) : ScaleFont(250),
     width: '100%',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
+    borderBottomColor: AppColors.white_016,
   },
   headerImage: {
     height: '100%',
@@ -960,13 +961,13 @@ const styles = StyleSheet.create({
     pointerEvents: 'box-none',
   },
   countryText: {
-    color: '#ffffff',
+    color: AppColors.white,
     fontSize: ScaleFont(26),
     fontFamily: Fonts.PoppinsRegular,
     fontWeight: '500',
   },
   badge: {
-    backgroundColor: 'rgba(255,255,255,0.40)',
+    backgroundColor: AppColors.white_045,
     borderRadius: ScaleFont(20),
     alignItems: 'center',
     justifyContent: 'center',
@@ -975,13 +976,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScaleFont(14),
   },
   badgeText: {
-    color: '#fff',
+    color: AppColors.white,
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
     fontWeight: '400',
   },
   subText: {
-    color: '#fff',
+    color: AppColors.white,
     marginTop: ScaleFont(8),
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
@@ -1000,7 +1001,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: ScaleFont(10),
     paddingVertical: ScaleFont(6),
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: AppColors.black_068,
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
     gap: ScaleFont(6),
@@ -1010,7 +1011,7 @@ const styles = StyleSheet.create({
     height: ScaleFont(14),
   },
   bannerText: {
-    color: '#FFD754',
+    color: AppColors.yellow_005,
     fontSize: ScaleFont(10),
     textAlign: 'center',
     fontFamily: Fonts.PoppinsMedium,

@@ -5,6 +5,7 @@ import { Fonts } from '../../../../common/Fonts';
 import { Images } from '../../../../assets/images';
 import type { OrdersApplicant } from './types';
 import { getStatusColor } from './utils';
+import { AppColors } from '../../../../common/Colors';
 
 type Props = {
   applicant: OrdersApplicant;
@@ -46,7 +47,7 @@ export default OrdersApplicantRow;
 
 const styles = StyleSheet.create({
   row: {
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: AppColors.black_052,
     borderRadius: ScaleFont(10),
     padding: ScaleFont(10),
     flexDirection: 'row',
@@ -61,9 +62,9 @@ const styles = StyleSheet.create({
     paddingRight: ScaleFont(10),
   },
   rowIconWrap: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: ScaleFont(1.5),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(999),
     padding: ScaleFont(10),
     justifyContent: 'center',
@@ -73,7 +74,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(18),
     height: ScaleFont(18),
     resizeMode: 'contain',
-    tintColor: '#00366B',
+    tintColor: AppColors.blue_003,
   },
   rowTextCol: {
     flex: 1,
@@ -82,7 +83,7 @@ const styles = StyleSheet.create({
   rowName: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'left',
   },
   rowStatus: {
@@ -95,7 +96,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(10),
     height: ScaleFont(10),
     resizeMode: 'contain',
-    tintColor: '#00366B',
+    tintColor: AppColors.blue_003,
   },
 });
 

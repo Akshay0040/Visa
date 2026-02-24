@@ -19,6 +19,7 @@ import CompanyHighlightSkeleton from '../skeletons/CompanyHighlightSkeleton';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 const CompanyHighlight = () => {
   const [brandingData, setBrandingData] = useState<any>(null);
@@ -118,7 +119,7 @@ const CompanyHighlight = () => {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
+        colors={[AppColors.green_004, AppColors.blue_016, AppColors.blue_017, AppColors.blue_018]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.gradientContainer}
@@ -222,7 +223,7 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(24),
     overflow: 'hidden',
     borderWidth: ScaleFont(1),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
   },
   brandingSection: {
     paddingHorizontal: ScaleFont(24),
@@ -232,7 +233,7 @@ const styles = StyleSheet.create({
   mainBrandingText: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(16),
     textAlign: 'center',
   },
@@ -246,7 +247,7 @@ const styles = StyleSheet.create({
     zIndex: 5,
   },
   trustBanner: {
-    backgroundColor: '#E3E3FF',
+    backgroundColor: AppColors.blue_042,
     paddingHorizontal: ScaleFont(85),
     paddingVertical: ScaleFont(6),
     flexDirection: 'row',
@@ -285,7 +286,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
     fontWeight: '400',
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'center',
     paddingHorizontal: 0,
     lineHeight: ScaleFont(18),
@@ -306,7 +307,7 @@ const styles = StyleSheet.create({
     paddingRight: 0,
   },
   valueCard: {
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(6),
     padding: ScaleFont(10),
     width: ScaleFont(180),
@@ -319,7 +320,7 @@ const styles = StyleSheet.create({
     marginLeft: ScaleFont(16),
   },
   cardImageContainer: {
-    backgroundColor: '#f2f4f899',
+    backgroundColor: AppColors.white_019,
     width: ScaleFont(40),
     height: ScaleFont(40),
     borderRadius: ScaleFont(30),
@@ -336,7 +337,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(8),
     textAlign: 'center',
   },
@@ -344,7 +345,7 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
     fontWeight: '400',
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'center',
   },
   communicationButtons: {
@@ -357,7 +358,7 @@ const styles = StyleSheet.create({
     marginTop: I18nManager.isRTL ? Platform.OS === "ios" ? ScaleFont(25) : ScaleFont(15) : 0
   },
   iconButton: {
-    backgroundColor: '#F0FFF1',
+    backgroundColor: AppColors.green_006,
     borderRadius: ScaleFont(6),
     padding: ScaleFont(10),
     width: ScaleFont(40),
@@ -373,7 +374,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: 'red',
+    color: AppColors.red,
   },
 });
 

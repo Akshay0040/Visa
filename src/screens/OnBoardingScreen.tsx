@@ -20,6 +20,7 @@ import { Fonts } from "../common/Fonts";
 import ApiService from "../services/ApiService";
 import { useTranslation } from 'react-i18next';
 import { Images } from "../assets/images";
+import { AppColors } from "../common/Colors";
 
 const OnBoardingScreen: React.FC = () => {
     const [countries, setCountries] = useState<any[]>([]);
@@ -170,7 +171,7 @@ const OnBoardingScreen: React.FC = () => {
     const canContinue = nationality && residency;
 
     return (
-        <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: AppColors.white }}>
             {/* ---- Top Images ---- */}
             <View style={styles.topImageGrid}>
                 <View style={styles.row}>
@@ -183,7 +184,7 @@ const OnBoardingScreen: React.FC = () => {
                         <Image key={img.id} source={{ uri: img.url }} style={styles.gridImage} />
                     ))}
                 </View>
-                <LinearGradient colors={["transparent", "#fff"]} style={styles.fadeOverlay} />
+                <LinearGradient colors={["transparent", AppColors.white]} style={styles.fadeOverlay} />
             </View>
 
             {/* ---- Main Content ---- */}
@@ -241,7 +242,7 @@ const OnBoardingScreen: React.FC = () => {
                         <View style={styles.flagRow}>
                             {loadingResidency ? (
                                 <>
-                                    <ActivityIndicator size="small" color="#007BFF" />
+                                    <ActivityIndicator size="small" color={AppColors.blue_059} />
                                     <Text style={[styles.placeholderText, { marginLeft: 8 }]}>
                                         {t('detecting_residency')}
                                     </Text>
@@ -271,8 +272,8 @@ const OnBoardingScreen: React.FC = () => {
                     style={[
                         styles.button,
                         {
-                            backgroundColor: canContinue ? "#0080FF" : "#BDBFC1",
-                            borderColor: canContinue ? "#0868cf" : "#7e7e7e",
+                            backgroundColor: canContinue ? AppColors.blue_015 : AppColors.blue_012,
+                            borderColor: canContinue ? AppColors.blue_023 : AppColors.black_016,
                         },
                     ]}
                     disabled={!canContinue}
@@ -310,7 +311,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     topImageGrid: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         transform: [{ rotate: "-15deg" }],
         height: ScaleFont(375),
         justifyContent: "center",
@@ -339,7 +340,7 @@ const styles = StyleSheet.create({
     logoSection: { alignItems: "center" },
     logoImage: { width: ScaleFont(160), height: ScaleFont(60), marginBottom: ScaleFont(15) },
     desc: {
-        color: "#003669",
+        color: AppColors.blue_004,
         fontSize: ScaleFont(12),
         textAlign: "center",
         marginTop: ScaleFont(10),
@@ -348,7 +349,7 @@ const styles = StyleSheet.create({
     },
     inputSection: { width: "100%" },
     label: {
-        color: "#003669",
+        color: AppColors.blue_004,
         fontSize: ScaleFont(14),
         fontFamily: Fonts.PoppinsRegular,
         textAlign:"left"
@@ -358,14 +359,14 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "space-between",
         borderWidth: ScaleFont(1),
-        borderColor: "#F2F2F8",
+        borderColor: AppColors.blue_007,
         borderRadius: ScaleFont(14),
         paddingHorizontal: ScaleFont(16),
         paddingVertical: ScaleFont(10),
     },
     placeholderText: {
         fontSize: ScaleFont(14),
-        color: "#B5B5B5",
+        color: AppColors.black_005,
         fontFamily: Fonts.PoppinsRegular,
     },
     pencilIcon: { width: ScaleFont(14), height: ScaleFont(14) },
@@ -378,7 +379,7 @@ const styles = StyleSheet.create({
     },
     inputText: {
         fontSize: ScaleFont(14),
-        color: "#3F6B96",
+        color: AppColors.blue_005,
         fontFamily: Fonts.PoppinsRegular,
     },
     button: {
@@ -390,7 +391,7 @@ const styles = StyleSheet.create({
         elevation: ScaleFont(3),
     },
     buttonText: {
-        color: "#fff",
+        color: AppColors.white,
         textAlign: "center",
         fontSize: ScaleFont(14),
         fontFamily: Fonts.PoppinsMedium,

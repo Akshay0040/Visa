@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import LinearGradient from 'react-native-linear-gradient';
 import MaskedView from '@react-native-masked-view/masked-view';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 const SecurityNote: React.FC = () => {
   const { t } = useTranslation();
@@ -83,7 +84,7 @@ const SecurityNote: React.FC = () => {
           }
         >
           <LinearGradient
-            colors={['#68C8DD', '#66B6E6', '#8E9ADF', '#9892E2']}
+            colors={[AppColors.cyan_002, AppColors.blue_038, AppColors.purple_004, AppColors.purple_005]}
             locations={[0, 0.2837, 0.6442, 1]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0.03 }}
@@ -165,7 +166,7 @@ const SecurityNote: React.FC = () => {
                     }
                   >
                     <LinearGradient
-                      colors={['#68C8DD', '#66B6E6', '#8E9ADF', '#9892E2']}
+                      colors={[AppColors.cyan_002, AppColors.blue_038, AppColors.purple_004, AppColors.purple_005]}
                       locations={[0, 0.2837, 0.6442, 1]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 0.03 }}

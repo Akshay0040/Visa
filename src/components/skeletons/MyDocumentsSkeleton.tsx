@@ -3,28 +3,29 @@ import { View, StyleSheet, Platform } from 'react-native';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { ScaleFont } from '../../common/ScaleFonts';
 import LinearGradient from 'react-native-linear-gradient';
+import { AppColors } from '../../common/Colors';
 
 const MyDocumentsSkeleton = () => {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#E6F2FF', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_002, AppColors.white_033, AppColors.black_051]}
         style={styles.topShadow}
       />
       {/* Header */}
       <View style={styles.header}>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.backIcon} />
         </SkeletonPlaceholder>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.headerTitle} />
@@ -34,8 +35,8 @@ const MyDocumentsSkeleton = () => {
       {/* Search Bar */}
       <SkeletonPlaceholder
         borderRadius={14}
-        backgroundColor="#E1E9EE"
-        highlightColor="#F2F8FC"
+        backgroundColor={AppColors.blue_047}
+        highlightColor={AppColors.blue_048}
         speed={1200}
       >
         <View style={styles.searchBar} />
@@ -44,8 +45,8 @@ const MyDocumentsSkeleton = () => {
       {/* Info Banner */}
       <SkeletonPlaceholder
         borderRadius={8}
-        backgroundColor="#E1E9EE"
-        highlightColor="#F2F8FC"
+        backgroundColor={AppColors.blue_047}
+        highlightColor={AppColors.blue_048}
         speed={1200}
       >
         <View style={styles.infoBanner} />
@@ -55,16 +56,16 @@ const MyDocumentsSkeleton = () => {
       <View style={styles.offlineToggleContainer}>
         <SkeletonPlaceholder
           borderRadius={8}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.toggleText} />
         </SkeletonPlaceholder>
         <SkeletonPlaceholder
           borderRadius={20}
-          backgroundColor="#E1E9EE"
-          highlightColor="#F2F8FC"
+          backgroundColor={AppColors.blue_047}
+          highlightColor={AppColors.blue_048}
           speed={1200}
         >
           <View style={styles.toggle} />
@@ -76,24 +77,24 @@ const MyDocumentsSkeleton = () => {
         <View key={item} style={styles.documentCard}>
           <SkeletonPlaceholder
             borderRadius={8}
-            backgroundColor="#E1E9EE"
-            highlightColor="#F2F8FC"
+            backgroundColor={AppColors.blue_047}
+            highlightColor={AppColors.blue_048}
             speed={1200}
           >
             <View style={styles.documentType} />
           </SkeletonPlaceholder>
           <SkeletonPlaceholder
             borderRadius={8}
-            backgroundColor="#E1E9EE"
-            highlightColor="#F2F8FC"
+            backgroundColor={AppColors.blue_047}
+            highlightColor={AppColors.blue_048}
             speed={1200}
           >
             <View style={styles.documentDate} />
           </SkeletonPlaceholder>
           <SkeletonPlaceholder
             borderRadius={8}
-            backgroundColor="#E1E9EE"
-            highlightColor="#F2F8FC"
+            backgroundColor={AppColors.blue_047}
+            highlightColor={AppColors.blue_048}
             speed={1200}
           >
             <View style={styles.syncedText} />
@@ -101,16 +102,16 @@ const MyDocumentsSkeleton = () => {
           <View style={styles.buttonContainer}>
             <SkeletonPlaceholder
               borderRadius={6}
-              backgroundColor="#E1E9EE"
-              highlightColor="#F2F8FC"
+              backgroundColor={AppColors.blue_047}
+              highlightColor={AppColors.blue_048}
               speed={1200}
             >
               <View style={styles.button} />
             </SkeletonPlaceholder>
             <SkeletonPlaceholder
               borderRadius={6}
-              backgroundColor="#E1E9EE"
-              highlightColor="#F2F8FC"
+              backgroundColor={AppColors.blue_047}
+              highlightColor={AppColors.blue_048}
               speed={1200}
             >
               <View style={styles.button} />
@@ -125,7 +126,7 @@ const MyDocumentsSkeleton = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(10),
   },
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(20),
   },
   documentCard: {
-    backgroundColor: '#F8F8F8',
+    backgroundColor: AppColors.white_003,
     marginBottom: ScaleFont(20),
     paddingVertical: ScaleFont(16),
     paddingHorizontal: ScaleFont(20),

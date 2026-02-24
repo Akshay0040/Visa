@@ -7,6 +7,7 @@ import { Fonts } from '../../common/Fonts';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import CommonToast from '../../common/CommonToast';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 type Props = {
   visible: boolean;
@@ -105,7 +106,7 @@ export function InsuranceInfoModal({
         <View style={styles.stack}>
           <View style={styles.closeCircle}>
             <TouchableOpacity activeOpacity={0.8} onPress={onClose} style={styles.closeButton}>
-              <Icon name="close" size={ScaleFont(16)} color="#00366B" />
+              <Icon name="close" size={ScaleFont(16)} color={AppColors.blue_003} />
             </TouchableOpacity>
           </View>
 
@@ -137,7 +138,7 @@ export function InsuranceInfoModal({
                   {t('policy_wording')}
                 </Text>
                 <View style={styles.downloadButton}>
-                  <Icon name="file-download" size={ScaleFont(18)} color="#FFFFFF" />
+                  <Icon name="file-download" size={ScaleFont(18)} color={AppColors.white} />
                 </View>
               </TouchableOpacity>
             </ScrollView>
@@ -158,7 +159,7 @@ export function InsuranceInfoModal({
 
 const styles = StyleSheet.create({
   modalRoot: { flex: 1 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
+  backdrop: { flex: 1, backgroundColor: AppColors.black_050 },
   stack: {
     position: 'absolute',
     left: 0,
@@ -168,7 +169,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   closeCircle: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(100),
     padding: ScaleFont(10),
     marginBottom: ScaleFont(10),
@@ -181,7 +182,7 @@ const styles = StyleSheet.create({
   },
   sheet: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderTopLeftRadius: ScaleFont(30),
     borderTopRightRadius: ScaleFont(30),
     overflow: 'hidden',
@@ -196,7 +197,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(16),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   bullets: { gap: ScaleFont(16) },
   bulletRow: {
@@ -212,11 +213,11 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   policyRow: {
     marginTop: ScaleFont(6),
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: AppColors.black_052,
     borderRadius: ScaleFont(10),
     paddingHorizontal: ScaleFont(12),
     paddingVertical: ScaleFont(10),
@@ -227,37 +228,37 @@ const styles = StyleSheet.create({
   policyText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   downloadButton: {
     width: ScaleFont(30),
     height: ScaleFont(30),
     borderRadius: ScaleFont(6),
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     alignItems: 'center',
     justifyContent: 'center',
   },
   footer: {
     borderTopWidth: 1,
-    borderTopColor: '#E6F2FF',
+    borderTopColor: AppColors.blue_002,
     paddingHorizontal: ScaleFont(30),
     paddingTop: ScaleFont(10),
     paddingBottom: ScaleFont(20),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   cta: {
     height: ScaleFont(50),
     borderRadius: ScaleFont(10),
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     alignItems: 'center',
     justifyContent: 'center',
     borderBottomWidth: ScaleFont(4),
-    borderBottomColor: 'rgba(0,0,0,0.25)',
+    borderBottomColor: AppColors.black_055,
   },
   ctaText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
 });
 

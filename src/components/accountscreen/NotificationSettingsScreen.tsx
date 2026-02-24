@@ -33,6 +33,7 @@ import {
 } from '../../utils/permissions';
 import NotificationSettingsSkeleton from '../skeletons/NotificationSettingsSkeleton';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 // type NotificationsNavProp = NativeStackNavigationProp<
 //   RootStackParamList,
@@ -276,7 +277,7 @@ const NotificationSettingsScreen: React.FC = () => {
             disabled={isSyncing}
           >
             {isSyncing ? (
-              <ActivityIndicator size="small" color="#1C6DD0" />
+              <ActivityIndicator size="small" color={AppColors.blue_013} />
             ) : (
               <Image
                 source={
@@ -323,7 +324,7 @@ const NotificationSettingsScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={['#E6F2FF', 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_002, AppColors.white_033, AppColors.black_051]}
         style={styles.topShadow}
       />
       <StatusBar barStyle="dark-content" />
@@ -351,7 +352,7 @@ export default NotificationSettingsScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   headerTitleContainer: {
     flex: 1,
@@ -388,7 +389,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#002855',
+    color: AppColors.blue_014,
     position: 'absolute',
     left: 0,
     right: 0,
@@ -414,12 +415,12 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   systemInfo: {
     marginTop: ScaleFont(6),
     fontSize: ScaleFont(13),
-    color: '#64748B',
+    color: AppColors.black_008,
     fontFamily: Fonts.PoppinsRegular,
     maxWidth: ScaleFont(220),
   },
@@ -430,7 +431,7 @@ const styles = StyleSheet.create({
   },
   helperText: {
     fontSize: ScaleFont(12),
-    color: '#9D9FA3',
+    color: AppColors.black_004,
     fontFamily: Fonts.PoppinsRegular,
     width: "70%"
   },
@@ -438,12 +439,12 @@ const styles = StyleSheet.create({
     marginTop: ScaleFont(16),
     paddingHorizontal: ScaleFont(12),
     paddingVertical: ScaleFont(10),
-    backgroundColor: '#F3F4F6',
+    backgroundColor: AppColors.white_005,
     borderRadius: ScaleFont(8),
   },
   statusLabel: {
     fontSize: ScaleFont(12),
-    color: '#6B7280',
+    color: AppColors.black_009,
     fontFamily: Fonts.PoppinsRegular,
   },
   statusValue: {
@@ -454,7 +455,7 @@ const styles = StyleSheet.create({
   errorText: {
     marginTop: ScaleFont(12),
     fontSize: ScaleFont(13),
-    color: '#DC2626',
+    color: AppColors.red_004,
     fontFamily: Fonts.PoppinsMedium,
   },
 });

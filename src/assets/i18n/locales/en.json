@@ -734,5 +734,8 @@
   "policy_wording_saved_to_device": "Policy wording saved to your device.",
   "download_failed_please_try_again": "Download failed. Please try again.",
   "medical_insurance": "Medical Insurance",
-  "policy_wording": "Policy wording"
+  "policy_wording": "Policy wording",
+  "important_things_to_know": "Important things to know",
+  "important_things_subtitle": "A few things to know before you continue",
+  "view_all_terms": "View all terms"
 }

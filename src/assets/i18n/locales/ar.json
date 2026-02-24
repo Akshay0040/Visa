@@ -748,5 +748,8 @@
   "policy_wording_saved_to_device": "تم حفظ نص السياسة على جهازك.",
   "download_failed_please_try_again": "فشل التنزيل. يرجى المحاولة مرة أخرى.",
   "medical_insurance": "التأمين الطبي",
-  "policy_wording": "صياغة السياسة"
+  "policy_wording": "صياغة السياسة",
+  "important_things_to_know": "أشياء مهمة يجب معرفتها",
+  "important_things_subtitle": "بعض الأمور التي يجب معرفتها قبل المتابعة",
+  "view_all_terms": "عرض جميع الشروط"
 }

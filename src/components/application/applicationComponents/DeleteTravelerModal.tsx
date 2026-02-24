@@ -11,6 +11,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { useTranslation } from 'react-i18next';
+import { AppColors } from '../../../common/Colors';
 
 interface DeleteTravelerModalProps {
   visible: boolean;
@@ -39,7 +40,7 @@ const DeleteTravelerModal: React.FC<DeleteTravelerModalProps> = ({
       <View style={styles.overlay}>
         <View style={styles.closeWrapper}>
           <TouchableOpacity style={styles.closeCircle} onPress={onCancel}>
-            <Icon name="close" size={ScaleFont(20)} color="#000000" />
+            <Icon name="close" size={ScaleFont(20)} color={AppColors.black} />
           </TouchableOpacity>
         </View>
         <View style={styles.sheet}>
@@ -72,7 +73,7 @@ const styles = StyleSheet.create({
     marginBottom: ScaleFont(10),
   },
   closeCircle: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     width: ScaleFont(32),
     height: ScaleFont(32),
     borderRadius: ScaleFont(16),
@@ -82,11 +83,11 @@ const styles = StyleSheet.create({
   },
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: AppColors.black_050,
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderTopLeftRadius: ScaleFont(30),
     borderTopRightRadius: ScaleFont(30),
     paddingHorizontal: ScaleFont(30),
@@ -96,7 +97,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsSemiBold,
-    color: '#003669',
+    color: AppColors.blue_004,
     textAlign: 'center',
     width: '100%',
   },
@@ -111,8 +112,8 @@ const styles = StyleSheet.create({
     height: ScaleFont(50),
     borderRadius: ScaleFont(10),
     borderWidth: 1,
-    borderColor: '#BDBFC1',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.blue_012,
+    backgroundColor: AppColors.white,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -120,13 +121,13 @@ const styles = StyleSheet.create({
   cancelText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   deleteButton: {
     flex: 1,
     height: ScaleFont(50),
     borderRadius: ScaleFont(10),
-    backgroundColor: '#BB0F0C',
+    backgroundColor: AppColors.red_002,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -134,7 +135,7 @@ const styles = StyleSheet.create({
   deleteText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
   cancelInsetShadow: {
     position: 'absolute',
@@ -142,7 +143,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: ScaleFont(4),
-    backgroundColor: '#BDBFC1',
+    backgroundColor: AppColors.blue_012,
     borderBottomLeftRadius: ScaleFont(10),
     borderBottomRightRadius: ScaleFont(10),
   },
@@ -152,7 +153,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: ScaleFont(4),
-    backgroundColor: 'rgba(0,0,0,0.25)',
+    backgroundColor: AppColors.black_055,
     borderBottomLeftRadius: ScaleFont(10),
     borderBottomRightRadius: ScaleFont(10),
   },

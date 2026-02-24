@@ -13,6 +13,7 @@ import { FieldConfig } from '../../data/mockApplicationData';
 import CountrySelectorModal from '../../common/CountrySelectorModal';
 import AddPersonalDetailsStep from './steps/AddPersonalDetailsStep';
 import { useTranslation } from 'react-i18next';
+import { AppColors } from '../../common/Colors';
 
 interface DynamicFormRendererProps {
   fields: FieldConfig[];
@@ -125,7 +126,7 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
                 placeholder={
                   field.placeholder || `${t('enter')} ${field.label.toLowerCase()}`
                 }
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={AppColors.black_017}
                 keyboardType={
                   field.fieldType === 'email'
                     ? 'email-address'
@@ -158,7 +159,7 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
                 }}
                 onBlur={() => onFieldBlur?.(field.id)}
                 placeholder={field.placeholder || t('select_date')}
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={AppColors.black_017}
               />
               {/* <Image
                 source={require('../../../assets/calendar.png')}
@@ -324,35 +325,35 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#707478',
+    color: AppColors.white_004,
     marginBottom: ScaleFont(8),
   },
   required: {
-    color: '#EF4444',
+    color: AppColors.red_005,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: ScaleFont(1),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(14),
     paddingHorizontal: ScaleFont(12),
     minHeight: ScaleFont(48),
   },
   inputError: {
-    borderColor: '#EF4444',
+    borderColor: AppColors.red_005,
   },
   textInput: {
     flex: 1,
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     paddingVertical: 0,
     textAlignVertical: 'center',
   },
   placeholderText: {
-    color: '#9CA3AF',
+    color: AppColors.black_017,
   },
   flagIcon: {
     width: ScaleFont(20),
@@ -373,7 +374,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#EF4444',
+    color: AppColors.red_005,
     marginTop: ScaleFont(4),
   },
   optionsContainer: {
@@ -381,13 +382,13 @@ const styles = StyleSheet.create({
     top: ScaleFont(80),
     left: 0,
     right: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(8),
     borderWidth: ScaleFont(1),
-    borderColor: '#E5E7EB',
+    borderColor: AppColors.white_010,
     zIndex: 1000,
     elevation: 5,
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -396,11 +397,11 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(12),
     paddingHorizontal: ScaleFont(16),
     borderBottomWidth: ScaleFont(1),
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: AppColors.white_005,
   },
   optionText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
 });

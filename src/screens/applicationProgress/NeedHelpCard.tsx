@@ -6,6 +6,7 @@ import { RootStackParamList } from '../../navigations/AppNavigator';
 import type { HelpChannel } from './types';
 import { styles } from './styles';
 import { t } from 'i18next';
+import { AppColors } from '../../common/Colors';
 
 function toWhatsAppNumber(phone: string): string {
   return phone.replace(/\D/g, '');
@@ -18,10 +19,10 @@ export function NeedHelpCard({ channels }: { channels: HelpChannel[] }) {
   const ordered = order.map(id => byId.get(id)).filter(Boolean) as HelpChannel[];
 
   const paletteById: Record<string, { bg: string; iconBg: string }> = {
-    live_chat: { bg: '#E6EAFF', iconBg: '#F5F7FF' },
-    whatsapp: { bg: '#E6F6EE', iconBg: '#F0FFF1' },
-    email: { bg: '#F8E7E7', iconBg: '#FFF1F0' },
-    call: { bg: '#E6F2FF', iconBg: '#EFF8FF' },
+    live_chat: { bg: AppColors.blue_043, iconBg: AppColors.white_020 },
+    whatsapp: { bg: AppColors.green_001, iconBg: AppColors.green_006 },
+    email: { bg: AppColors.red_001, iconBg: AppColors.red_010 },
+    call: { bg: AppColors.blue_002, iconBg: AppColors.blue_044 },
   };
 
   const handleChannelPress = (c: HelpChannel) => {

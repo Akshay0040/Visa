@@ -2,13 +2,14 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const SecurityNoteSkeleton = () => {
     return (
         <View style={styles.backgroundContainer}>
             <SkeletonPlaceholder
-                backgroundColor="#E3E8EF"
-                highlightColor="#F2F4F8"
+                backgroundColor={AppColors.blue_074}
+                highlightColor={AppColors.white_019}
                 borderRadius={8}
             >
                 <View style={styles.container}>
@@ -29,7 +30,7 @@ export default SecurityNoteSkeleton;
 
 const styles = StyleSheet.create({
     backgroundContainer: {
-        backgroundColor: "ffffff",
+        backgroundColor: AppColors.white,
         paddingVertical: ScaleFont(20),
         alignItems: "center",
     },

@@ -17,6 +17,7 @@ import CountryHeader from '../components/countryscreen/CountryHeader';
 import VisaInfoCard from '../components/countryscreen/VisaInfoCard';
 import DocumentsRequiredCard from '../components/countryscreen/DocumentsRequiredCard';
 import SecurityNote from '../components/countryscreen/SecurityNote';
+import ImportantThingsToKnowCard from '../components/countryscreen/ImportantThingsToKnowCard';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
 import FaqSection from '../components/homescreen/FaqSection';
@@ -37,6 +38,7 @@ import CommonToast from '../common/CommonToast'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CountryHeaderBar } from '../components/countryscreen/CountryHeader';
 import { Images } from '../assets/images';
+import { AppColors } from '../common/Colors';
 
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -93,6 +95,7 @@ const CountryScreen: React.FC = () => {
   const SECTIONS = [
     { key: 'about', label: t('about_visa') },
     { key: 'documents', label: t('documents') },
+    { key: 'importantThingsToKnow', label: t('important_things_to_know') },
     { key: 'howToGet', label: `${t('how_to_get')} ${t('small_visa')}?` },
     { key: 'companyHighlights', label: t('why_us') },
     { key: 'sampleVisa', label: t('sample_visa') },
@@ -711,11 +714,11 @@ const CountryScreen: React.FC = () => {
               {
                 borderTopLeftRadius: borderRadius,
                 borderTopRightRadius: borderRadius,
-                backgroundColor: '#fff',
+                backgroundColor: AppColors.white,
                 overflow: 'hidden',
                 marginTop: -ScaleFont(30),
                 borderTopWidth: 1,
-                borderTopColor: '#E5E5E5',
+                borderTopColor: AppColors.white_016,
                 zIndex: 10,
               }
             ]}
@@ -768,6 +771,11 @@ const CountryScreen: React.FC = () => {
 
             <SecurityNote />
 
+            {/* Important Things To Know Section */}
+            <View onLayout={handleSectionLayout('importantThingsToKnow')}>
+              <ImportantThingsToKnowCard />
+            </View>
+            
             {/* How to Get */}
             <View onLayout={handleSectionLayout('howToGet')}>
               <HowToGetVisaSection
@@ -833,7 +841,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
   },
   stickySubHeader: {
     position: 'absolute',
@@ -848,10 +856,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    backgroundColor: '#ffffff',
+    backgroundColor: AppColors.white,
     zIndex: 1000,
     elevation: Platform.OS === 'android' ? 4 : 0,
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -860,14 +868,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    backgroundColor: 'white',
+    backgroundColor: AppColors.white,
     paddingTop: ScaleFont(5),
     paddingBottom: ScaleFont(8),
     zIndex: 99,
     elevation: 100,
     borderBottomWidth: 1,
     marginTop:-2,
-    borderBottomColor: '#E5E5E5',
+    borderBottomColor: AppColors.white_016,
   },
   scrollContent: {
     paddingBottom: ScaleFont(100),
@@ -892,23 +900,23 @@ const styles = StyleSheet.create({
   },
   aboutText: {
     fontSize: ScaleFont(16),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsMedium,
   },
   compareText: {
     fontSize: ScaleFont(12),
-    color: '#0080FF',
+    color: AppColors.blue_015,
     fontFamily: Fonts.PoppinsMedium,
     marginStart: ScaleFont(5),
     marginTop: ScaleFont(2)
   },
   tabsContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     paddingTop: ScaleFont(15),
     paddingBottom: ScaleFont(8),
     borderBottomWidth: 1,
     marginTop:-2,
-    borderBottomColor: '#E5E5E5',
+    borderBottomColor: AppColors.white_016,
   },
   tabsScrollContent: {
     paddingHorizontal: ScaleFont(14),
@@ -924,11 +932,11 @@ const styles = StyleSheet.create({
   },
   tabText: {
     fontSize: ScaleFont(12),
-    color: '#A7A7A7',
+    color: AppColors.black_047,
     fontFamily: Fonts.PoppinsRegular,
   },
   activeTabText: {
-    color: '#0080FF',
+    color: AppColors.blue_015,
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
   },
@@ -938,7 +946,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 10,
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     elevation: 8,
   },
   stickyChatBotContainer: {

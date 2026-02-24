@@ -24,6 +24,7 @@ import RequestDestinationModal from "./RequestDestinationModal";
 import CustomToast from "../../common/CommonToast";
 import { useTranslation } from "react-i18next";
 import { Images } from "../../assets/images";
+import { AppColors } from "../../common/Colors";
 
 export type Destination = {
     popularCities: never[];
@@ -189,7 +190,7 @@ const SearchDestinationModal: React.FC<Props> = ({
                             {/* Floating Close Button */}
                             <View style={styles.closeWrapper}>
                                 <TouchableOpacity style={styles.closeCircle} onPress={handleClose}>
-                                    <Icon name="close" size={24} color="#000000" />
+                                    <Icon name="close" size={24} color={AppColors.black} />
                                 </TouchableOpacity>
                             </View>
 
@@ -213,7 +214,7 @@ const SearchDestinationModal: React.FC<Props> = ({
                                 <TextInput
                                     style={styles.searchInput}
                                     placeholder={t("search_by_country_or_city")}
-                                    placeholderTextColor="#B5B5B5"
+                                    placeholderTextColor={AppColors.black_005}
                                     value={searchQuery}
                                     onChangeText={setSearchQuery}
                                     textAlign={I18nManager.isRTL ? 'right' : 'left'}
@@ -301,10 +302,10 @@ const styles = StyleSheet.create({
     overlay: {
         flex: 1,
         justifyContent: "flex-end",
-        backgroundColor: "rgba(0,0,0,0.4)",
+        backgroundColor: AppColors.black_059,
     },
     sheet: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         borderTopLeftRadius: ScaleFont(30),
         borderTopRightRadius: ScaleFont(30),
         paddingHorizontal: ScaleFont(20),
@@ -319,13 +320,13 @@ const styles = StyleSheet.create({
         right: ScaleFont(0),
     },
     closeCircle: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         width: ScaleFont(33.67),
         height: ScaleFont(33.67),
         borderRadius: ScaleFont(21),
         alignItems: "center",
         justifyContent: "center",
-        shadowColor: "#000",
+        shadowColor: AppColors.black,
         shadowOffset: { width: 0, height: 3 },
         shadowOpacity: ScaleFont(0.3),
         shadowRadius: ScaleFont(3),
@@ -337,7 +338,7 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: ScaleFont(16),
-        color: "#003669",
+        color: AppColors.blue_004,
         fontFamily: Fonts.PoppinsSemiBold,
         textAlign:'left'
     },
@@ -345,7 +346,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         borderWidth: ScaleFont(1),
-        borderColor: "#E0E0E0",
+        borderColor: AppColors.white_001,
         borderRadius: ScaleFont(12),
         paddingHorizontal: ScaleFont(12),
         marginBottom: ScaleFont(10),
@@ -357,7 +358,7 @@ const styles = StyleSheet.create({
     searchInput: {
         flex: 1,
         fontSize: ScaleFont(14),
-        color: "#3F6B96",
+        color: AppColors.blue_005,
     },
     searchIcon: {
         width: ScaleFont(14),
@@ -365,7 +366,7 @@ const styles = StyleSheet.create({
     },
     sectionTitle: {
         fontSize: ScaleFont(12),
-        color: "#BDBFC1",
+        color: AppColors.blue_012,
         fontFamily: Fonts.PoppinsRegular,
         marginTop: ScaleFont(10),
         marginBottom: ScaleFont(4),
@@ -391,7 +392,7 @@ const styles = StyleSheet.create({
     },
     optionText: {
         fontSize: ScaleFont(13),
-        color: "#003669",
+        color: AppColors.blue_004,
         fontFamily: Fonts.PoppinsRegular,
         width: "87%",
          textAlign:'left'
@@ -403,7 +404,7 @@ const styles = StyleSheet.create({
     },
     noResultsText: {
         textAlign: "center",
-        color: "#3F6B96",
+        color: AppColors.blue_005,
         marginTop: ScaleFont(10),
         fontFamily: Fonts.PoppinsItalic,
         fontSize: ScaleFont(13),
@@ -411,7 +412,7 @@ const styles = StyleSheet.create({
     },
      noDestiationText: {
         textAlign: "center",
-        color: "#757779ff",
+        color: AppColors.white_022,
         marginTop: ScaleFont(10),
         fontFamily: Fonts.PoppinsRegular,
         fontSize: ScaleFont(10),

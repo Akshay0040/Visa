@@ -30,6 +30,7 @@ import History from '../components/accountscreen/History';
 import Drafts from '../components/accountscreen/Drafts';
 import ApplicationProgressScreen from '../screens/ApplicationProgressScreen';
 import GetHelpScreen from '../screens/GetHelpScreen';
+import { AppColors } from '../common/Colors';
 
 export type RootStackParamList = {
   OnBoarding: undefined;
@@ -111,7 +112,7 @@ const AppNavigator = () => {
     // While loading AsyncStorage
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#007BFF" />
+        <ActivityIndicator size="large" color={AppColors.blue_059} />
       </View>
     );
   }
@@ -119,8 +120,8 @@ const AppNavigator = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName={initialRoute as keyof RootStackParamList}
-        // initialRouteName={"AccountScreen"}
+        // initialRouteName={initialRoute as keyof RootStackParamList}
+        initialRouteName={"CountryScreen"}
         screenOptions={{ headerShown: false }}
       >
         <Stack.Screen name="OnBoarding" component={OnBoardingScreen} />

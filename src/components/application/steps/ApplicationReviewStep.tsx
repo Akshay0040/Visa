@@ -9,6 +9,7 @@ import { Traveler } from '../../../utils/travelers';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../../assets/images';
 import WhatWillYouGetReviewSection from '../applicationComponents/WhatWillYouGetReviewSection';
+import { AppColors } from '../../../common/Colors';
 interface ApplicationReviewStepProps {
   travelers: Traveler[];
   itinerary: {
@@ -133,7 +134,7 @@ const styles = StyleSheet.create({
 
   successBox: {
     flexDirection: 'row',
-    backgroundColor: '#E6F6EE',
+    backgroundColor: AppColors.green_001,
     padding: ScaleFont(12),
     borderRadius: ScaleFont(12),
     marginBottom: ScaleFont(20),
@@ -145,7 +146,7 @@ const styles = StyleSheet.create({
     marginRight: ScaleFont(8),
   },
   successText: {
-    color: '#07A654',
+    color: AppColors.green_002,
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(14),
     marginTop: ScaleFont(2),
@@ -154,14 +155,14 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(10),
   },
 
   travelerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: '#F1F7FF',
+    backgroundColor: AppColors.blue_030,
     padding: ScaleFont(12),
     borderRadius: ScaleFont(10),
     marginBottom: ScaleFont(10),
@@ -169,10 +170,10 @@ const styles = StyleSheet.create({
   travelerName: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(13),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   addTraveler: {
-    color: '#0080FF',
+    color: AppColors.blue_015,
     fontFamily: Fonts.PoppinsMedium,
     marginTop: 4,
     marginBottom: 20,
@@ -180,10 +181,10 @@ const styles = StyleSheet.create({
   },
 
   infoBox: {
-    backgroundColor: '#F1F7FF',
+    backgroundColor: AppColors.blue_030,
     padding: ScaleFont(15),
     borderRadius: ScaleFont(10),
   },
-  label: { color: '#707478', fontFamily: Fonts.PoppinsRegular, marginTop: 6 },
-  value: { color: '#00366B', fontFamily: Fonts.PoppinsMedium },
+  label: { color: AppColors.white_004, fontFamily: Fonts.PoppinsRegular, marginTop: 6 },
+  value: { color: AppColors.blue_003, fontFamily: Fonts.PoppinsMedium },
 });

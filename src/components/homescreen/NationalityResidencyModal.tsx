@@ -17,6 +17,7 @@ import { getUserData, storeUserData } from "../../utils/onBoardStorage";
 import ApiService from "../../services/ApiService"; // ✅ Import ApiService
 import { useTranslation } from "react-i18next";
 import { Images } from "../../assets/images";
+import { AppColors } from "../../common/Colors";
 
 type Props = {
     visible: boolean;
@@ -147,7 +148,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                         {/* Floating Close Button */}
                         <View style={styles.closeWrapper}>
                             <TouchableOpacity style={styles.closeCircle} onPress={onClose}>
-                                <Icon name="close" size={ScaleFont(22)} color="#000" />
+                                <Icon name="close" size={ScaleFont(22)} color={AppColors.black} />
                             </TouchableOpacity>
                         </View>
 
@@ -253,10 +254,10 @@ const styles = StyleSheet.create({
     overlay: {
         flex: 1,
         justifyContent: "flex-end",
-        backgroundColor: "rgba(0,0,0,0.4)",
+        backgroundColor: AppColors.black_059,
     },
     sheet: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         borderTopLeftRadius: ScaleFont(30),
         borderTopRightRadius: ScaleFont(30),
         paddingHorizontal: ScaleFont(20),
@@ -271,13 +272,13 @@ const styles = StyleSheet.create({
         right: ScaleFont(0),
     },
     closeCircle: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         width: ScaleFont(34),
         height: ScaleFont(34),
         borderRadius: ScaleFont(17),
         alignItems: "center",
         justifyContent: "center",
-        shadowColor: "#000",
+        shadowColor: AppColors.black,
         shadowOffset: { width: ScaleFont(0), height: ScaleFont(3) },
         shadowOpacity: ScaleFont(0.3),
         shadowRadius: ScaleFont(3),
@@ -295,20 +296,20 @@ const styles = StyleSheet.create({
     title: {
         fontSize: ScaleFont(24),
         fontFamily: Fonts.PoppinsMedium,
-        color: "#003669",
+        color: AppColors.blue_004,
         marginBottom: ScaleFont(8),
     },
     subtitle: {
         fontSize: ScaleFont(12),
         fontFamily: Fonts.PoppinsRegular,
-        color: "#003669",
+        color: AppColors.blue_004,
         marginBottom: ScaleFont(20),
         textAlign:'left'
     },
     label: {
         fontSize: ScaleFont(14),
         fontFamily: Fonts.PoppinsRegular,
-        color: "#003669",
+        color: AppColors.blue_004,
         marginBottom: ScaleFont(6),
         textAlign:'left'
 
@@ -319,7 +320,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
         // justifyContent: "flex-start",
         borderWidth: 1,
-        borderColor: "#E0E0E0",
+        borderColor: AppColors.white_001,
         borderRadius: ScaleFont(12),
         paddingHorizontal: ScaleFont(12),
         paddingVertical: ScaleFont(10),
@@ -338,7 +339,7 @@ const styles = StyleSheet.create({
     inputText: {
         fontSize: ScaleFont(14),
         fontFamily: Fonts.PoppinsRegular,
-        color: "#00366B",
+        color: AppColors.blue_003,
         marginTop: ScaleFont(4),
         width: "87%",
         textAlign:'left'
@@ -349,7 +350,7 @@ const styles = StyleSheet.create({
         height: ScaleFont(14),
     },
     saveButton: {
-        backgroundColor: "#0084FF",
+        backgroundColor: AppColors.blue_045,
         paddingVertical: ScaleFont(14),
         borderRadius: ScaleFont(12),
         borderStartEndRadius: 10,
@@ -358,10 +359,10 @@ const styles = StyleSheet.create({
         alignItems: "center",
         marginTop: ScaleFont(25),
         marginBottom: ScaleFont(30),
-        borderBottomColor: '#0868cfff',
+        borderBottomColor: AppColors.blue_010,
     },
     saveText: {
-        color: "#fff",
+        color: AppColors.white,
         fontSize: ScaleFont(16),
         fontFamily: Fonts.PoppinsMedium,
     },

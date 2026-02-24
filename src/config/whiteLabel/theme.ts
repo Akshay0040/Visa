@@ -8,6 +8,7 @@
  *   import { Colors, Fonts, AppConfig, getGradientColors } from '../config/whiteLabel/theme';
  */
 
+import { AppColors } from '../../common/Colors';
 import { whiteLabelConfig } from './whiteLabel';
 
 // Export colors directly for easy access
@@ -64,7 +65,7 @@ export const AppConfig = {
 
 // Common style presets
 const shadowStyle = {
-  shadowColor: '#000',
+  shadowColor: AppColors.black,
   shadowOffset: {
     width: 0,
     height: 2,

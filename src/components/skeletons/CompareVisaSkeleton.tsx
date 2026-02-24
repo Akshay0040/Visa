@@ -2,6 +2,7 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 // import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 // import { ScaleFont } from "../../common/ScaleFonts";
 // import SkeletonPlaceholder from "react-native-skeleton-placeholder";
@@ -15,8 +16,8 @@ const CompareVisaSkeleton = () => {
         <View style={styles.container}>
             <SkeletonPlaceholder
                 borderRadius={8}
-                backgroundColor="#E1E9EE"
-                highlightColor="#c0c6cbd7"
+                backgroundColor={AppColors.blue_047}
+                highlightColor={AppColors.black_048}
                 speed={1200}
             >
                 {/* Header */}
@@ -107,7 +108,7 @@ const CompareVisaSkeleton = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: AppColors.white,
         paddingBottom: ScaleFont(20),
     },
 });

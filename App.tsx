@@ -75,6 +75,7 @@ import WhyChooseSkeleton from './src/components/skeletons/WhyChooseSkeleton';
 import TestimonialsSkeleton from './src/components/skeletons/TestimonialsSkeleton';
 import FaqSkeleton from './src/components/skeletons/FaqSkeleton';
 import FooterSkeleton from './src/components/skeletons/FooterSkeleton';
+import { AppColors } from './src/common/Colors';
 
 function App() {
   const [isRTLReady, setIsRTLReady] = useState(false);
@@ -184,8 +185,8 @@ function App() {
   // Wait for RTL to be set before rendering
   if (!isRTLReady) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF' }}>
-        <ActivityIndicator size="large" color="#0087FA" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: AppColors.white }}>
+        <ActivityIndicator size="large" color={AppColors.blue_001} />
       </View>
     );
   }
@@ -196,7 +197,7 @@ function App() {
       <View
         style={{
           flex: 1,
-          backgroundColor: '#FFFFFF',
+          backgroundColor: AppColors.white,
         }}
       >
         {isConnected ? (
@@ -212,7 +213,7 @@ function App() {
 const styles = StyleSheet.create({
   skeletonContainer: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
   },
   skeletonContent: {
     paddingBottom: 20,

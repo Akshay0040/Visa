@@ -2,6 +2,7 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const WhyChooseSkeleton = () => {
     const cards = [1, 2, 3, 4]; // 4 cards for grid
@@ -11,8 +12,8 @@ const WhyChooseSkeleton = () => {
             {/* Section Heading */}
             <SkeletonPlaceholder
                 borderRadius={8}
-                backgroundColor="#E1E9EE"
-                highlightColor="#F2F8FC"
+                backgroundColor={AppColors.blue_047}
+                highlightColor={AppColors.blue_048}
                 speed={1200}
             >
                 <View style={styles.header} />
@@ -25,8 +26,8 @@ const WhyChooseSkeleton = () => {
                         {/* Icon shimmer */}
                         <SkeletonPlaceholder
                             borderRadius={18}
-                            backgroundColor="#E1E9EE"
-                            highlightColor="#F2F8FC"
+                            backgroundColor={AppColors.blue_047}
+                            highlightColor={AppColors.blue_048}
                             speed={1000}
                         >
                             <View style={styles.icon} />
@@ -36,8 +37,8 @@ const WhyChooseSkeleton = () => {
                         <View style={styles.textBlock}>
                             <SkeletonPlaceholder
                                 borderRadius={4}
-                                backgroundColor="#E1E9EE"
-                                highlightColor="#F2F8FC"
+                                backgroundColor={AppColors.blue_047}
+                                highlightColor={AppColors.blue_048}
                                 speed={1000}
                             >
                                 <View style={styles.line1} />
@@ -55,7 +56,7 @@ const WhyChooseSkeleton = () => {
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: "#FFFFFF",
+        backgroundColor: AppColors.white,
         paddingHorizontal: ScaleFont(28),
         paddingVertical: ScaleFont(10),
         marginVertical: ScaleFont(10),
@@ -76,9 +77,9 @@ const styles = StyleSheet.create({
     card: {
         width: "47%",
         borderRadius: ScaleFont(25),
-        backgroundColor: "#FFFFFF",
+        backgroundColor: AppColors.white,
         borderWidth: ScaleFont(1),
-        borderColor: "#F2F2F8",
+        borderColor: AppColors.blue_007,
         paddingVertical: ScaleFont(20),
         paddingHorizontal: ScaleFont(16),
     },

@@ -3,6 +3,7 @@ import { View, StyleSheet } from "react-native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import Svg, { Defs, LinearGradient, Stop, Rect } from "react-native-svg";
 import { ScaleFont } from "../../common/ScaleFonts";
+import { AppColors } from "../../common/Colors";
 
 const CompanyHighlightSkeleton = () => {
     return (
@@ -12,9 +13,9 @@ const CompanyHighlightSkeleton = () => {
                 <Svg height="100%" width="100%" style={StyleSheet.absoluteFill}>
                     <Defs>
                         <LinearGradient id="cardGradient" x1="0%" y1="100%" x2="100%" y2="0%">
-                            <Stop offset="0%" stopColor="#C7E2FF" stopOpacity="0.9" />
-                            <Stop offset="50%" stopColor="#A6D3FF" stopOpacity="0.8" />
-                            <Stop offset="100%" stopColor="#7CC2FF" stopOpacity="0.7" />
+                            <Stop offset="0%" stopColor={AppColors.blue_049} stopOpacity="0.9" />
+                            <Stop offset="50%" stopColor={AppColors.blue_050} stopOpacity="0.8" />
+                            <Stop offset="100%" stopColor={AppColors.blue_051} stopOpacity="0.7" />
                         </LinearGradient>
                     </Defs>
                     <Rect
@@ -31,8 +32,8 @@ const CompanyHighlightSkeleton = () => {
                 <View style={styles.card}>
                     {/* === Title === */}
                     <SkeletonPlaceholder
-                        backgroundColor="#E3E8EF"
-                        highlightColor="#F2F4F8"
+                        backgroundColor={AppColors.blue_074}
+                        highlightColor={AppColors.white_019}
                         borderRadius={12}
                     >
                         <View style={styles.title} />
@@ -41,8 +42,8 @@ const CompanyHighlightSkeleton = () => {
                     {/* === White Banner Row === */}
                     <View style={styles.bannerRow}>
                         <SkeletonPlaceholder
-                            backgroundColor="#E3E8EF"
-                            highlightColor="#F2F4F8"
+                            backgroundColor={AppColors.blue_074}
+                            highlightColor={AppColors.white_019}
                             borderRadius={12}
                         >
                             <View style={styles.bannerInner}>
@@ -59,8 +60,8 @@ const CompanyHighlightSkeleton = () => {
                     {/* === White Feature Card === */}
                     <View style={styles.featureCard}>
                         <SkeletonPlaceholder
-                            backgroundColor="#E3E8EF"
-                            highlightColor="#F2F4F8"
+                            backgroundColor={AppColors.blue_074}
+                            highlightColor={AppColors.white_019}
                             borderRadius={12}
                         >
                             <View style={styles.featureContent}>
@@ -73,8 +74,8 @@ const CompanyHighlightSkeleton = () => {
 
                     {/* === Contact Icons === */}
                     <SkeletonPlaceholder
-                        backgroundColor="#E3E8EF"
-                        highlightColor="#F2F4F8"
+                        backgroundColor={AppColors.blue_074}
+                        highlightColor={AppColors.white_019}
                         borderRadius={12}
                     >
                         <View style={styles.contactRow}>
@@ -93,7 +94,7 @@ export default CompanyHighlightSkeleton;
 
 const styles = StyleSheet.create({
     backgroundContainer: {
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         borderRadius: ScaleFont(20),
         marginTop: ScaleFont(20),
         paddingHorizontal: ScaleFont(16),
@@ -112,7 +113,7 @@ const styles = StyleSheet.create({
         paddingBottom: ScaleFont(20),
         paddingHorizontal: ScaleFont(16),
         borderWidth: ScaleFont(2),
-        borderColor: "#C3D7FF",
+        borderColor: AppColors.blue_075,
     },
 
     // === Title ===
@@ -127,9 +128,9 @@ const styles = StyleSheet.create({
     // === Banner Row ===
     bannerRow: {
         width: "115%",
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         borderWidth: ScaleFont(1),
-        borderColor: "#E6EAF2",
+        borderColor: AppColors.blue_076,
         paddingVertical: ScaleFont(8),
         marginBottom: ScaleFont(20),
         justifyContent: "center",
@@ -165,15 +166,15 @@ const styles = StyleSheet.create({
     // === Feature Card ===
     featureCard: {
         width: "80%",
-        backgroundColor: "#fff",
+        backgroundColor: AppColors.white,
         borderRadius: ScaleFont(14),
         borderWidth: ScaleFont(1.5),
-        borderColor: "#E6EAF2",
+        borderColor: AppColors.blue_076,
         alignItems: "center",
         paddingVertical: ScaleFont(20),
         paddingHorizontal: ScaleFont(10),
         marginBottom: ScaleFont(25),
-        shadowColor: "#000",
+        shadowColor: AppColors.black,
         shadowOpacity: 0.05,
         shadowRadius: 5,
         elevation: 2,

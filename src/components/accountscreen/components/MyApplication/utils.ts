@@ -1,3 +1,4 @@
+import { AppColors } from '../../../../common/Colors';
 import type { ApplicantStatusVariant } from './types';
 
 export const getFlagUrl = (countryCode?: string) => {
@@ -8,13 +9,13 @@ export const getFlagUrl = (countryCode?: string) => {
 export const getStatusColor = (variant: ApplicantStatusVariant) => {
   switch (variant) {
     case 'action_required':
-      return '#BB0F0C';
+      return AppColors.red_002;
     case 'processing':
-      return '#E86C30';
+      return AppColors.orange_002;
     case 'approved':
-      return '#07A654';
+      return AppColors.green_002;
     default:
-      return '#667085';
+      return AppColors.black_006;
   }
 };
 

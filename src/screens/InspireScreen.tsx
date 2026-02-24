@@ -33,6 +33,7 @@ import { KeyboardAvoidingView, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Images } from '../assets/images';
+import { AppColors } from '../common/Colors';
 
 const { width } = Dimensions.get('window');
 
@@ -290,8 +291,8 @@ const InspireScreen = () => {
                 x2="1"
                 y2="1"
               >
-                <Stop offset="0" stopColor="#c28fff" />
-                <Stop offset="1" stopColor="#91b0ff" />
+                <Stop offset="0" stopColor={AppColors.purple_006} />
+                <Stop offset="1" stopColor={AppColors.blue_046} />
               </SvgLinearGradient>
             </Defs>
             <Rect
@@ -311,7 +312,7 @@ const InspireScreen = () => {
               left: ScaleFont(2),
               right: ScaleFont(2),
               bottom: ScaleFont(2),
-              backgroundColor: '#fff',
+              backgroundColor: AppColors.white,
               borderRadius: ScaleFont(14),
               padding: ScaleFont(10),
             }}
@@ -324,7 +325,7 @@ const InspireScreen = () => {
   };
 
   return (
-    <LinearGradient colors={['#F3E8FF', '#D7F0FF']} style={styles.container}>
+    <LinearGradient colors={[AppColors.purple_002, AppColors.blue_035]} style={styles.container}>
       <SafeAreaView style={styles.container}>
         <KeyboardAvoidingView
           style={styles.container}
@@ -359,8 +360,8 @@ const InspireScreen = () => {
               >
                 <Defs>
                   <SvgLinearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
-                    <Stop offset="0" stopColor="#D536F6" stopOpacity="1" />
-                    <Stop offset="1" stopColor="#0AB1BA" stopOpacity="1" />
+                    <Stop offset="0" stopColor={AppColors.purple_001} stopOpacity="1" />
+                    <Stop offset="1" stopColor={AppColors.blue_034} stopOpacity="1" />
                   </SvgLinearGradient>
                 </Defs>
                 <SvgText
@@ -399,8 +400,8 @@ const InspireScreen = () => {
                       fx="50%"
                       fy="50%"
                     >
-                      <Stop offset="80%" stopColor="#D536F6" />
-                      <Stop offset="20%" stopColor="#75ECF3" />
+                      <Stop offset="80%" stopColor={AppColors.purple_001} />
+                      <Stop offset="20%" stopColor={AppColors.cyan_001} />
                     </RadialGradient>
                   </Defs>
                   <Circle
@@ -421,8 +422,8 @@ const InspireScreen = () => {
               <Svg height="50" width="250">
                 <Defs>
                   <SvgLinearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
-                    <Stop offset="0" stopColor="#D536F6" stopOpacity="1" />
-                    <Stop offset="1" stopColor="#0AB1BA" stopOpacity="1" />
+                    <Stop offset="0" stopColor={AppColors.purple_001} stopOpacity="1" />
+                    <Stop offset="1" stopColor={AppColors.blue_034} stopOpacity="1" />
                   </SvgLinearGradient>
                 </Defs>
                 <SvgText
@@ -581,7 +582,7 @@ const InspireScreen = () => {
               width="100%"
               style={{
                 borderRadius: ScaleFont(16),
-                shadowColor: "#c28fff",
+                shadowColor: AppColors.purple_006,
                 shadowOffset: {
                   width: -5,
                   height: -5,
@@ -594,8 +595,8 @@ const InspireScreen = () => {
             >
               <Defs>
                 <SvgLinearGradient id="inputGradient" x1="0" y1="0" x2="1" y2="1">
-                  <Stop offset="0" stopColor="#c28fff" />
-                  <Stop offset="1" stopColor="#91b0ff" />
+                  <Stop offset="0" stopColor={AppColors.purple_006} />
+                  <Stop offset="1" stopColor={AppColors.blue_046} />
                 </SvgLinearGradient>
               </Defs>
 
@@ -621,7 +622,7 @@ const InspireScreen = () => {
                 }]}
                 value={input}
                 onChangeText={setInput}
-                cursorColor="#000000"
+                cursorColor={AppColors.black}
                 multiline
                 onContentSizeChange={event => {
                   const nextHeight = Math.min(
@@ -653,9 +654,9 @@ const InspireScreen = () => {
                 style={[
                   styles.buttonSearch,
                   {
-                    backgroundColor: input.trim() === '' ? '#cccccc' : '#0087FA',
+                    backgroundColor: input.trim() === '' ? AppColors.black_022 : AppColors.blue_001,
                     borderBottomColor:
-                      input.trim() === '' ? '#7a7878' : '#0868cfff',
+                      input.trim() === '' ? AppColors.black_027 : AppColors.blue_010,
                   },
                 ]}
                 activeOpacity={0.7}
@@ -700,7 +701,7 @@ const styles = StyleSheet.create({
   innerCircle: {
     height: ScaleFont(56),
     width: ScaleFont(56),
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(28),
     alignItems: 'center',
     justifyContent: 'center',
@@ -726,13 +727,13 @@ const styles = StyleSheet.create({
   inputInner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(14),
     paddingHorizontal: ScaleFont(6),
     paddingVertical: ScaleFont(5),
   },
   userChatContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     alignSelf: 'flex-end',
     borderRadius: ScaleFont(12),
     padding: ScaleFont(10),
@@ -741,7 +742,7 @@ const styles = StyleSheet.create({
   },
   userChatText: {
     textAlign: 'left',
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsRegular,
   },
   chatBotrGradientContainer: {
@@ -767,13 +768,13 @@ const styles = StyleSheet.create({
     padding: 2, // ensures text doesn’t overlap border
   },
   chatBotContainer: {
-    backgroundColor: '#fff', // inner background color
+    backgroundColor: AppColors.white, // inner background color
     borderRadius: 14,
     paddingVertical: 5,
     paddingHorizontal: 10,
   },
   chatBotText: {
-    color: '#000',
+    color: AppColors.black,
     fontSize: 14,
   },
   input: {
@@ -812,7 +813,7 @@ const styles = StyleSheet.create({
   },
   button: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     paddingVertical: ScaleFont(10),
     paddingHorizontal: ScaleFont(15),
     borderRadius: ScaleFont(30),
@@ -823,13 +824,13 @@ const styles = StyleSheet.create({
   buttonSearch: {
     height: ScaleFont(46),
     width: ScaleFont(46),
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     borderRadius: ScaleFont(8),
     borderBottomWidth: ScaleFont(4),
-    borderBottomColor: '#0868cfff',
+    borderBottomColor: AppColors.blue_010,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOffset: {
       width: 0,
       height: ScaleFont(3),
@@ -840,7 +841,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: ScaleFont(12),
-    color: '#000',
+    color: AppColors.black,
     fontFamily: Fonts.PoppinsRegular,
     flexShrink: 1,
   },
@@ -859,14 +860,14 @@ const styles = StyleSheet.create({
   },
   horizontalLine: {
     borderBottomWidth: ScaleFont(1),
-    borderColor: '#9D9FA366',
+    borderColor: AppColors.black_028,
     width: width - ScaleFont(100),
     alignSelf: 'center',
     marginTop: ScaleFont(5),
     opacity: 0.3,
   },
   viewText: {
-    color: '#54595E',
+    color: AppColors.black_011,
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(10),
     textAlign: 'center',
@@ -885,7 +886,7 @@ const styles = StyleSheet.create({
   },
   chipButton: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     paddingVertical: ScaleFont(10),
     paddingHorizontal: ScaleFont(15),
     borderRadius: ScaleFont(30),
@@ -898,9 +899,9 @@ const styles = StyleSheet.create({
     right: ScaleFont(5),
     width: ScaleFont(3),
     height: ScaleFont(50),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(2),
-    shadowColor: '#000',
+    shadowColor: AppColors.black,
     shadowOffset: {
       width: 0,
       height: ScaleFont(2),
@@ -918,7 +919,7 @@ const styles = StyleSheet.create({
     bottom: ScaleFont(2),
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(14),
     paddingHorizontal: ScaleFont(7),
   },

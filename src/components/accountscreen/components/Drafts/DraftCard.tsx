@@ -15,6 +15,7 @@ import DraftApplicantRow from './DraftApplicantRow';
 import type { DraftCardData } from './types';
 import { getFlagUrl } from '../MyApplication/utils';
 import { t } from 'i18next';
+import { AppColors } from '../../../../common/Colors';
 
 type Props = {
   draft: DraftCardData;
@@ -54,14 +55,14 @@ const DraftCard: React.FC<Props> = ({
   return (
     <View style={styles.cardContainer}>
       <LinearGradient
-        colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
+        colors={[AppColors.green_004, AppColors.blue_016, AppColors.blue_017, AppColors.blue_018]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.card}
       >
         <LinearGradient
           pointerEvents="none"
-          colors={['rgba(255,255,255,0.6)', '#FFFFFF', '#FFFFFF']}
+          colors={[AppColors.white_034, AppColors.white, AppColors.white]}
           locations={[0, 0.3212, 1]}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
@@ -187,7 +188,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: ScaleFont(16),
     borderWidth: ScaleFont(1),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     overflow: 'hidden',
   },
   cardFadeOverlay: {
@@ -219,18 +220,18 @@ const styles = StyleSheet.create({
     width: ScaleFont(16),
     height: ScaleFont(16),
     borderRadius: ScaleFont(16),
-    backgroundColor: '#EAEAEB',
+    backgroundColor: AppColors.black_003,
   },
   destination: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   trash: {
     width: ScaleFont(14),
     height: ScaleFont(14),
     resizeMode: 'contain',
-    tintColor: '#BB0F0C',
+    tintColor: AppColors.red_002,
   },
   metaWrap: {
     paddingHorizontal: ScaleFont(20),
@@ -246,23 +247,23 @@ const styles = StyleSheet.create({
   metaText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   bullet: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(16),
-    color: '#B5B5B5',
+    color: AppColors.black_005,
     marginTop: ScaleFont(-2),
   },
   dot: {
     width: ScaleFont(3),
     height: ScaleFont(3),
     borderRadius: ScaleFont(3),
-    backgroundColor: '#00366B',
+    backgroundColor: AppColors.blue_003,
   },
   divider: {
     height: ScaleFont(1),
-    backgroundColor: '#F2F2F8',
+    backgroundColor: AppColors.blue_007,
     opacity: 1,
   },
   applicantsWrap: {
@@ -293,13 +294,13 @@ const styles = StyleSheet.create({
   scrollThumb: {
     width: ScaleFont(4),
     borderRadius: ScaleFont(100),
-    backgroundColor: '#D9D9D9',
+    backgroundColor: AppColors.black_010,
   },
   infoBox: {
     marginHorizontal: ScaleFont(20),
     marginTop: ScaleFont(14),
     marginBottom: ScaleFont(14),
-    backgroundColor: '#E6F6EE',
+    backgroundColor: AppColors.green_001,
     borderRadius: ScaleFont(10),
     paddingHorizontal: ScaleFont(20),
     paddingVertical: ScaleFont(12),
@@ -311,24 +312,24 @@ const styles = StyleSheet.create({
     width: ScaleFont(20),
     height: ScaleFont(20),
     resizeMode: 'contain',
-    tintColor: '#07A654',
+    tintColor: AppColors.green_002,
   },
   infoText: {
     flex: 1,
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#07A654',
+    color: AppColors.green_002,
     textAlign: 'left',
   },
   resumeCta: {
-    backgroundColor: 'rgba(230,242,255,0.3)',
+    backgroundColor: AppColors.black_053,
     alignItems: 'center',
     justifyContent: 'center',
     paddingBottom: ScaleFont(12),
   },
   resumeDivider: {
     height: ScaleFont(1),
-    backgroundColor: '#F2F2F8',
+    backgroundColor: AppColors.blue_007,
     width: '100%',
     opacity: 1,
     marginBottom: ScaleFont(12),
@@ -336,7 +337,7 @@ const styles = StyleSheet.create({
   resumeText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#0087FA',
+    color: AppColors.blue_001,
   },
 });
 

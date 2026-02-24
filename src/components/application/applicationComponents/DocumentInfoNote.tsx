@@ -4,6 +4,7 @@ import React, { ReactNode } from 'react';
 import { View, StyleSheet, Image, Text } from 'react-native';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
+import { AppColors } from '../../../common/Colors';
 
 interface InfoNoteProps {
   text: string; // message text
@@ -45,7 +46,7 @@ const styles = StyleSheet.create({
   noteContainer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#E8F2FF', // soft blue background
+    backgroundColor: AppColors.blue_025, // soft blue background
     borderRadius: ScaleFont(12),
     padding: ScaleFont(10),
     marginBottom: ScaleFont(10),
@@ -55,9 +56,9 @@ const styles = StyleSheet.create({
     width: ScaleFont(30),
     height: ScaleFont(30),
     borderRadius: ScaleFont(20),
-    backgroundColor: '#FFFFFF', // inner white
+    backgroundColor: AppColors.white, // inner white
     borderWidth: ScaleFont(3),
-    borderColor: '#BBD7FF', // light blue border
+    borderColor: AppColors.blue_026, // light blue border
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: ScaleFont(10),
@@ -70,7 +71,7 @@ const styles = StyleSheet.create({
   },
   noteText: {
     flex: 1,
-    color: '#2E3A59',
+    color: AppColors.black_018,
     fontSize: ScaleFont(12),
     lineHeight: ScaleFont(20),
     fontFamily: Fonts.PoppinsRegular,

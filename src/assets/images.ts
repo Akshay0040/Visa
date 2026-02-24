@@ -168,4 +168,5 @@ export const Images = {
     insuredDisabledIcon: require('./insured_disabled.png'),
     companyLogoIcon: require('./company_logo.png'),
     insuranceTickIcon: require('./insurance_tick.png'),
+    importantThingsToKnowIcon: require('./important_things.png'),
   };

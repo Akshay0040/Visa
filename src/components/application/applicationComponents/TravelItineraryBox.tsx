@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { ScaleFont } from "../../../common/ScaleFonts";
 import { Fonts } from "../../../common/Fonts";
 import { useTranslation } from "react-i18next";
+import { AppColors } from "../../../common/Colors";
 
 interface TravelItineraryProps {
     country: string;
@@ -49,11 +50,11 @@ const styles = StyleSheet.create({
     sectionTitle: {
         fontFamily: Fonts.PoppinsRegular,
         fontSize: ScaleFont(14),
-        color: "#707478",
+        color: AppColors.white_004,
         marginBottom: ScaleFont(10),
     },
     card: {
-        backgroundColor: "#E6F2FF66",
+        backgroundColor: AppColors.blue_029,
         padding: ScaleFont(15),
         borderRadius: ScaleFont(6),
     },
@@ -63,12 +64,12 @@ const styles = StyleSheet.create({
         marginBottom: ScaleFont(8),
     },
     label: {
-        color: "#707478",
+        color: AppColors.white_004,
         fontFamily: Fonts.PoppinsRegular,
         fontSize: ScaleFont(14),
     },
     value: {
-        color: "#00366B",
+        color: AppColors.blue_003,
         fontFamily: Fonts.PoppinsMedium,
         fontSize: ScaleFont(14),
     },

@@ -14,6 +14,7 @@ import { useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import ApiService from '../../services/ApiService';
 import DocumentsRequiredCardSkeleton from '../skeletons/DocumentsRequiredCardSkeleton';
+import { AppColors } from '../../common/Colors';
 
 interface DocumentItem {
   id: string;
@@ -118,16 +119,16 @@ const styles = StyleSheet.create({
     marginVertical: ScaleFont(10),
   },
   docsCard: {
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     borderRadius: ScaleFont(20),
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     overflow: 'hidden',
   },
   docsTitle: {
     fontSize: ScaleFont(16),
     marginTop: ScaleFont(20),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsMedium,
     paddingHorizontal: ScaleFont(16),
     textAlign: 'left',
@@ -146,22 +147,22 @@ const styles = StyleSheet.create({
   },
   docName: {
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontFamily: Fonts.PoppinsMedium,
     textAlign: 'left',
   },
   docDesc: {
     fontSize: ScaleFont(12),
-    color: '#54595E',
+    color: AppColors.black_011,
     fontFamily: Fonts.PoppinsRegular,
     fontWeight: '400',
     textAlign: 'left',
      width:ScaleFont(200),
   },
   viewAllContainer: {
-    backgroundColor: '#E6F2FF4D',
+    backgroundColor: AppColors.blue_009,
     borderTopWidth: ScaleFont(2),
-    borderTopColor: '#F2F2F8',
+    borderTopColor: AppColors.blue_007,
     paddingVertical: ScaleFont(16),
     borderBottomLeftRadius: ScaleFont(15),
     borderBottomRightRadius: ScaleFont(15),
@@ -169,7 +170,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   viewAllText: {
-    color: '#0080FF',
+    color: AppColors.blue_015,
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
   },

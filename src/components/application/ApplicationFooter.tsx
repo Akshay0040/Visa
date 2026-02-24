@@ -12,6 +12,7 @@ import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../assets/images';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppColors } from '../../common/Colors';
 
 interface ApplicationFooterProps {
   onNextPress: () => void;
@@ -252,12 +253,12 @@ const styles = StyleSheet.create({
   container: {
     paddingTop: ScaleFont(10),
     paddingBottom: Platform.OS === 'android' ? ScaleFont(10) : 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     paddingHorizontal: ScaleFont(30),
   },
   insuranceContainer: {
     borderTopWidth: 1,
-    borderTopColor: '#E6F2FF',
+    borderTopColor: AppColors.blue_002,
     paddingBottom: ScaleFont(20),
     alignItems: 'center',
     justifyContent: 'flex-end',
@@ -277,39 +278,39 @@ const styles = StyleSheet.create({
     flex: 1,
     height: ScaleFont(50),
     borderRadius: ScaleFont(10),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: 1,
-    borderColor: '#BDBFC1',
+    borderColor: AppColors.blue_012,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: ScaleFont(16),
     borderBottomWidth: ScaleFont(4),
-    borderBottomColor: '#BDBFC1',
+    borderBottomColor: AppColors.blue_012,
   },
   insuranceSecondaryText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   insurancePrimaryButton: {
     flex: 1,
     height: ScaleFont(50),
     borderRadius: ScaleFont(10),
-    backgroundColor: '#0087FA',
+    backgroundColor: AppColors.blue_001,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: ScaleFont(16),
     borderBottomWidth: ScaleFont(4),
-    borderBottomColor: 'rgba(0,0,0,0.25)',
+    borderBottomColor: AppColors.black_055,
   },
   insurancePrimaryButtonDisabled: {
-    backgroundColor: '#BDBFC1',
-    borderBottomColor: '#0000001c',
+    backgroundColor: AppColors.blue_012,
+    borderBottomColor: AppColors.black_001,
   },
   insurancePrimaryText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
   insuranceBottomLink: {
     paddingVertical: ScaleFont(4),
@@ -318,12 +319,12 @@ const styles = StyleSheet.create({
   insuranceBottomLinkText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#0087FA',
+    color: AppColors.blue_001,
     textAlign: 'center',
   },
   topBanner: {
     width: '100%',
-    backgroundColor: '#FFF9E6',
+    backgroundColor: AppColors.yellow_004,
     borderRadius: ScaleFont(6),
     paddingHorizontal: ScaleFont(10),
     paddingVertical: ScaleFont(6),
@@ -334,7 +335,7 @@ const styles = StyleSheet.create({
   topBannerText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(10),
-    color: '#E8B100',
+    color: AppColors.yellow_003,
     textAlign: 'center',
   },
   nextButton: {
@@ -345,24 +346,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   nextButtonEnabled: {
-    backgroundColor: '#0080FF',
+    backgroundColor: AppColors.blue_015,
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0868cfff',
+    borderBottomColor: AppColors.blue_010,
   },
   nextButtonDisabled: {
-    backgroundColor: '#BDBFC1',
+    backgroundColor: AppColors.blue_012,
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0000001c',
+    borderBottomColor: AppColors.black_001,
   },
   nextButtonText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
   },
   nextButtonTextEnabled: {
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
   nextButtonTextDisabled: {
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
   ifBranchContainer: {
   },
@@ -374,7 +375,7 @@ const styles = StyleSheet.create({
   skipForNowText: {
     fontSize: ScaleFont(13),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#0080FF',
+    color: AppColors.blue_015,
   },
   checkboxRow: {
     flexDirection: 'row',
@@ -386,16 +387,16 @@ const styles = StyleSheet.create({
     height: ScaleFont(22),
     borderRadius: ScaleFont(5),
     borderWidth: 1.5,
-    borderColor: '#D1D5DB',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.white_008,
+    backgroundColor: AppColors.white,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: ScaleFont(12),
     marginTop: ScaleFont(2),
   },
   checkboxChecked: {
-    backgroundColor: '#0080FF',
-    borderColor: '#0080FF',
+    backgroundColor: AppColors.blue_015,
+    borderColor: AppColors.blue_015,
   },
   checkboxCheckIcon: {
     width: ScaleFont(14),
@@ -407,7 +408,7 @@ const styles = StyleSheet.create({
   confirmationLine: {
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   buttonsRowDraft: {
     flexDirection: 'row',
@@ -424,17 +425,17 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(10),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: 1,
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderColor: '#0000001c'
+    borderColor: AppColors.black_001,
   },
   saveDraftButtonText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsMedium,
-    color: '#292F36',
+    color: AppColors.black_012,
   },
   nextButtonInRow: {
     flex: 1,
@@ -445,13 +446,13 @@ const styles = StyleSheet.create({
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0868cfff',
+    borderBottomColor: AppColors.blue_010,
   },
   nextButtonInRowEnabled: {
-    backgroundColor: '#0080FF',
+    backgroundColor: AppColors.blue_015,
   },
   nextButtonInRowDisabled: {
-    backgroundColor: '#BDBFC1',
-    borderBottomColor: '#0000001c'
+    backgroundColor: AppColors.blue_012,
+    borderBottomColor: AppColors.black_001,
   },
 });

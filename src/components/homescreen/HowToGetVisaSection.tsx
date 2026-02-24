@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import ApiService, { ENTITY_ID } from '../../services/ApiService'; // ✅ Use your API service
 import HowToGetVisaSectionSkeleton from '../skeletons/HowToGetVisaSectionSkeleton';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 type StepItem = {
   order: number;
@@ -139,7 +140,7 @@ const HowToGetVisaSection: React.FC<Props> = ({
                   {/* Left column */}
                   <View style={styles.leftCol}>
                     <LinearGradient
-                      colors={['#D6E9ED', '#BADEF4', '#CDD2ED', '#E2E1F0']}
+                      colors={[AppColors.green_004, AppColors.blue_016, AppColors.blue_017, AppColors.blue_018]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 1 }}
                       style={styles.stepPill}
@@ -198,7 +199,7 @@ const styles = StyleSheet.create({
   },
   widgetContainer: {
     borderWidth: ScaleFont(2),
-    borderColor: '#F2F2F8',
+    borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(20),
     paddingVertical: ScaleFont(20),
     paddingHorizontal: ScaleFont(20),
@@ -206,7 +207,7 @@ const styles = StyleSheet.create({
   heading: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(16),
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(12),
   },
   listWrap: {
@@ -232,7 +233,7 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(6),
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     textAlign: 'center',
   },
   rightCol: {
@@ -241,14 +242,14 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginBottom: ScaleFont(2),
   },
   desc: {
     fontFamily: Fonts.PoppinsRegular,
     fontWeight: '400',
     fontSize: ScaleFont(12),
-    color: '#54595E',
+    color: AppColors.black_011,
   },
   connector: {
     width: ScaleFont(20),
@@ -258,12 +259,12 @@ const styles = StyleSheet.create({
   errorText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: 'red',
+    color: AppColors.red,
   },
   viewAllContainer: {
-    backgroundColor: '#E6F2FF4D',
+    backgroundColor: AppColors.blue_009,
     borderTopWidth: ScaleFont(2),
-    borderTopColor: '#F2F2F8',
+    borderTopColor: AppColors.blue_007,
     paddingVertical: ScaleFont(16),
     marginTop: ScaleFont(12),
     marginHorizontal: ScaleFont(-20),
@@ -274,7 +275,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   viewAllText: {
-    color: '#0080FF',
+    color: AppColors.blue_015,
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
   },

@@ -33,6 +33,7 @@ import Svg, {
 } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 const { width: screenWidth } = Dimensions.get('window');
 
 interface ProcessingOption {
@@ -127,7 +128,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
         styles.radioButton,
         isSelected
           ? styles.radioButtonSelected
-          : { borderColor: '#D4D4D4', backgroundColor: '#E8E8E8' },
+          : { borderColor: AppColors.black_029, backgroundColor: AppColors.black_030 },
       ]}
     >
       {isSelected && <View style={styles.radioButtonInner} />}
@@ -237,8 +238,8 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
             <LinearGradient
               colors={
                 selectedOption === option.id
-                  ? ['#B794F6', '#7DD3FC']
-                  : ['#F8F9FA', '#F8F9FA']
+                  ? [AppColors.purple_008, AppColors.blue_053]
+                  : [AppColors.white_023, AppColors.white_023]
               }
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
@@ -249,7 +250,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
             >
               {selectedOption === option.id ? (
                 <LinearGradient
-                  colors={['#F5F3FF', '#F0F9FF', '#F5F3FF']}
+                  colors={[AppColors.purple_007, AppColors.blue_052, AppColors.purple_007]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.optionCardInner}
@@ -257,7 +258,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                   <View style={{ flex: 1 }}>
                     <View style={styles.optionHeader}>
                       <LinearGradient
-                        colors={['#B794F6', '#7DD3FC']}
+                        colors={[AppColors.purple_008, AppColors.blue_053]}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 0 }}
                         style={styles.checkIconGradientBorder}
@@ -265,7 +266,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                         <View style={styles.checkIconInner}>
                           <Text
                             style={{
-                              color: '#B794F6',
+                              color: AppColors.purple_008,
                               fontSize: ScaleFont(8),
                               fontWeight: 'bold',
                             }}
@@ -386,8 +387,8 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                       x2="100%"
                       y2="0%"
                     >
-                      <Stop offset="0%" stopColor="#B794F6" />
-                      <Stop offset="100%" stopColor="#7DD3FC" />
+                      <Stop offset="0%" stopColor={AppColors.purple_008} />
+                      <Stop offset="100%" stopColor={AppColors.blue_053} />
                     </SvgLinearGradient>
                     <SvgLinearGradient
                       id={`bgGradient-${option.id}`}
@@ -396,9 +397,9 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                       x2="100%"
                       y2="100%"
                     >
-                      <Stop offset="0%" stopColor="#F5F3FF" />
-                      <Stop offset="50%" stopColor="#F0F9FF" />
-                      <Stop offset="100%" stopColor="#F5F3FF" />
+                      <Stop offset="0%" stopColor={AppColors.purple_007} />
+                      <Stop offset="50%" stopColor={AppColors.blue_052} />
+                      <Stop offset="100%" stopColor={AppColors.purple_007} />
                     </SvgLinearGradient>
                   </Defs>
                   {/* Outer border with gradient */}
@@ -439,8 +440,8 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                               x2="100%"
                               y2="0%"
                             >
-                              <Stop offset="0%" stopColor="#B794F6" />
-                              <Stop offset="100%" stopColor="#7DD3FC" />
+                              <Stop offset="0%" stopColor={AppColors.purple_008} />
+                              <Stop offset="100%" stopColor={AppColors.blue_053} />
                             </SvgLinearGradient>
                           </Defs>
                           {/* Outer circle with gradient */}
@@ -455,7 +456,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                             cx={ScaleFont(8)}
                             cy={ScaleFont(8)}
                             r={ScaleFont(6.5)}
-                            fill="#F5F3FF"
+                            fill={AppColors.purple_007}
                           />
                         </Svg>
                         <Text style={styles.checkIconText}>✓</Text>
@@ -609,8 +610,8 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                   <LinearGradient
                     colors={
                       selectedOption === option.id
-                        ? ['#B794F6', '#7DD3FC']
-                        : ['#F8F9FA', '#F8F9FA']
+                        ? [AppColors.purple_008, AppColors.blue_053]
+                        : [AppColors.white_023, AppColors.white_023]
                     }
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
@@ -621,7 +622,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                   >
                     {selectedOption === option.id ? (
                       <LinearGradient
-                        colors={['#F5F3FF', '#F0F9FF', '#F5F3FF']}
+                        colors={[AppColors.purple_007, AppColors.blue_052, AppColors.purple_007]}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 1 }}
                         style={styles.optionCardInner}
@@ -629,7 +630,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                         <View style={{ flex: 1 }}>
                           <View style={styles.optionHeader}>
                             <LinearGradient
-                              colors={['#B794F6', '#7DD3FC']}
+                              colors={[AppColors.purple_008, AppColors.blue_053]}
                               start={{ x: 0, y: 0 }}
                               end={{ x: 1, y: 0 }}
                               style={styles.checkIconGradientBorder}
@@ -637,7 +638,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                               <View style={styles.checkIconInner}>
                                 <Text
                                   style={{
-                                    color: '#B794F6',
+                                    color: AppColors.purple_008,
                                     fontSize: ScaleFont(8),
                                     fontWeight: 'bold',
                                   }}
@@ -752,8 +753,8 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                               x2="100%"
                               y2="0%"
                             >
-                              <Stop offset="0%" stopColor="#B794F6" />
-                              <Stop offset="100%" stopColor="#7DD3FC" />
+                              <Stop offset="0%" stopColor={AppColors.purple_008} />
+                              <Stop offset="100%" stopColor={AppColors.blue_053} />
                             </SvgLinearGradient>
                             <SvgLinearGradient
                               id={`modalBgGradient-${option.id}`}
@@ -762,9 +763,9 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                               x2="100%"
                               y2="100%"
                             >
-                              <Stop offset="0%" stopColor="#F5F3FF" />
-                              <Stop offset="50%" stopColor="#F0F9FF" />
-                              <Stop offset="100%" stopColor="#F5F3FF" />
+                              <Stop offset="0%" stopColor={AppColors.purple_007} />
+                              <Stop offset="50%" stopColor={AppColors.blue_052} />
+                              <Stop offset="100%" stopColor={AppColors.purple_007} />
                             </SvgLinearGradient>
                           </Defs>
                           {/* Outer border with gradient */}
@@ -807,8 +808,8 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                                       x2="100%"
                                       y2="0%"
                                     >
-                                      <Stop offset="0%" stopColor="#B794F6" />
-                                      <Stop offset="100%" stopColor="#7DD3FC" />
+                                      <Stop offset="0%" stopColor={AppColors.purple_008} />
+                                      <Stop offset="100%" stopColor={AppColors.blue_053} />
                                     </SvgLinearGradient>
                                   </Defs>
                                   {/* Outer circle with gradient */}
@@ -823,7 +824,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                                     cx={ScaleFont(8)}
                                     cy={ScaleFont(8)}
                                     r={ScaleFont(6.5)}
-                                    fill="#F5F3FF"
+                                    fill={AppColors.purple_007}
                                   />
                                 </Svg>
                                 <Text style={styles.checkIconText}>✓</Text>
@@ -936,9 +937,9 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderWidth: ScaleFont(1),
-    borderColor: '#E6F2FF',
+    borderColor: AppColors.blue_002,
     paddingHorizontal: ScaleFont(28),
     paddingVertical: ScaleFont(16),
     paddingBottom: ScaleFont(20),
@@ -956,12 +957,12 @@ const styles = StyleSheet.create({
   headerLeftText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
   },
   headerRightText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#0087FA',
+    color: AppColors.blue_001,
   },
   optionsRow: {
     flexDirection: 'row',
@@ -976,7 +977,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   optionCardUnselected: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: AppColors.white_023,
   },
   optionCardInner: {
     flex: 1,
@@ -995,7 +996,7 @@ const styles = StyleSheet.create({
   },
   checkIconText: {
     position: 'absolute',
-    color: '#B794F6',
+    color: AppColors.purple_008,
     fontSize: ScaleFont(9),
     fontWeight: 'bold',
     top: Platform.OS === 'ios' ? ScaleFont(1) : ScaleFont(0),
@@ -1008,7 +1009,7 @@ const styles = StyleSheet.create({
   optionType: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginLeft: ScaleFont(8),
     flex: 1,
   },
@@ -1022,13 +1023,13 @@ const styles = StyleSheet.create({
   optionPrice: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#00366B',
+    color: AppColors.blue_003,
     marginRight: ScaleFont(12),
   },
   optionDeliveryTime: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(10),
-    color: '#07A654',
+    color: AppColors.green_002,
     textAlign: 'center',
   },
   seeMoreButton: {
@@ -1037,7 +1038,7 @@ const styles = StyleSheet.create({
   seeMoreButtonText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
-    color: '#0080FF',
+    color: AppColors.blue_015,
   },
   buttonsRow: {
     flexDirection: 'row',
@@ -1051,14 +1052,14 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(12),
     borderRadius: ScaleFont(10),
     borderWidth: ScaleFont(1),
-    borderColor: '#BDBFC1',
-    backgroundColor: '#FFFFFF',
+    borderColor: AppColors.blue_012,
+    backgroundColor: AppColors.white,
     alignItems: 'center',
     justifyContent: 'center',
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#BDBFC1',
+    borderBottomColor: AppColors.blue_012,
     paddingHorizontal: ScaleFont(16),
     minWidth: ScaleFont(60),
   },
@@ -1068,7 +1069,7 @@ const styles = StyleSheet.create({
   },
   proceedButton: {
     width: '100%',
-    backgroundColor: '#0080FF',
+    backgroundColor: AppColors.blue_015,
     paddingHorizontal: ScaleFont(32),
     paddingVertical: ScaleFont(12),
     borderRadius: ScaleFont(10),
@@ -1077,7 +1078,7 @@ const styles = StyleSheet.create({
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0868cfff',
+    borderBottomColor: AppColors.blue_010,
   },
   proceedButtonInRow: {
     flex: 1,
@@ -1087,7 +1088,7 @@ const styles = StyleSheet.create({
   proceedButtonText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#FFFFFF',
+    color: AppColors.white,
     textAlign: 'center',
   },
   chatbotWrapper: {
@@ -1112,7 +1113,7 @@ const styles = StyleSheet.create({
   //   textAlign: 'center',
   // },
   applyNowButton: {
-    backgroundColor: '#0080FF',
+    backgroundColor: AppColors.blue_015,
     paddingHorizontal: ScaleFont(32),
     paddingVertical: ScaleFont(12),
     borderRadius: ScaleFont(10),
@@ -1120,7 +1121,7 @@ const styles = StyleSheet.create({
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderBottomColor: '#0868cfff',
+    borderBottomColor: AppColors.blue_010,
   },
   applyNowButtonInRow: {
     flex: 1,
@@ -1129,7 +1130,7 @@ const styles = StyleSheet.create({
   applyNowButtonText: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(14),
-    color: '#FFFFFF',
+    color: AppColors.white,
     textAlign: 'center',
   },
   // twoOptionsContainer: { alignItems: 'center' },
@@ -1164,7 +1165,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(13),
     height: ScaleFont(13),
     borderRadius: ScaleFont(6.5),
-    backgroundColor: '#F5F3FF',
+    backgroundColor: AppColors.purple_007,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1211,7 +1212,7 @@ const styles = StyleSheet.create({
   // },
   multipleOptionsContainer: { alignItems: 'center' },
   seeAllButton: {
-    backgroundColor: '#0080FF',
+    backgroundColor: AppColors.blue_015,
     paddingHorizontal: ScaleFont(32),
     paddingVertical: ScaleFont(12),
     borderRadius: ScaleFont(25),
@@ -1219,31 +1220,31 @@ const styles = StyleSheet.create({
   seeAllButtonText: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(16),
-    color: '#FFFFFF',
+    color: AppColors.white,
   },
   radioButton: {
     width: ScaleFont(14),
     height: ScaleFont(14),
     borderRadius: ScaleFont(10),
     borderWidth: ScaleFont(1),
-    borderColor: '#CED4DA',
+    borderColor: AppColors.black_033,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  radioButtonSelected: { borderColor: '#0080FF' },
+  radioButtonSelected: { borderColor: AppColors.blue_015 },
   radioButtonInner: {
     width: ScaleFont(10),
     height: ScaleFont(10),
     borderRadius: ScaleFont(5),
-    backgroundColor: '#0080FF',
+    backgroundColor: AppColors.blue_015,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: AppColors.black_066,
     justifyContent: 'flex-end',
   },
   modalContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppColors.white,
     borderTopLeftRadius: ScaleFont(30),
     borderTopRightRadius: ScaleFont(30),
     maxHeight: '80%',
@@ -1255,7 +1256,7 @@ const styles = StyleSheet.create({
     width: ScaleFont(35),
     height: ScaleFont(35),
     borderRadius: ScaleFont(20),
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.white,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: ScaleFont(10),
@@ -1263,7 +1264,7 @@ const styles = StyleSheet.create({
   closeButtonText: {
     fontFamily: Fonts.PoppinsBold,
     fontSize: ScaleFont(16),
-    color: '#000000',
+    color: AppColors.black,
   },
   modalContent: { paddingHorizontal: ScaleFont(28) },
   modalOptionsGrid: {

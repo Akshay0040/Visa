@@ -7,6 +7,7 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import type { FooterData } from '../../services/visaInfoService';
 import { useTranslation } from "react-i18next";
 import { Images } from '../../assets/images';
+import { AppColors } from '../../common/Colors';
 
 type Props = { data: FooterData };
 
@@ -38,9 +39,9 @@ const { t } = useTranslation();
         {/* Gradient Overlay - matches web version */}
         <LinearGradient
           colors={[
-            'rgba(250, 250, 250, 1)',
-            'rgba(250, 250, 250, 0.5)',
-            'rgba(163, 38, 247, 0.1)'
+            AppColors.white,
+            AppColors.white_043,
+            AppColors.white_044,
           ]}
           locations={[0, 0.5, 1]}
           style={styles.gradientOverlay}
@@ -131,7 +132,7 @@ const styles = StyleSheet.create({
   },
   powered: {
     fontFamily: Fonts.PoppinsRegular,
-    color: '#00366B',
+    color: AppColors.blue_003,
     fontSize: ScaleFont(13),
   },
   mainLogo: {
