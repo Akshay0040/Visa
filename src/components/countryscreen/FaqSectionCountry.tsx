@@ -136,7 +136,7 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
             <View style={styles.buttonContainer}>
               {/* Soft glow shadow - single layer with blur effect */}
               <LinearGradient
-                colors={['rgba(213,54,246,0.25)', 'rgba(117,236,243,0.25)']}
+                colors={[AppColors.purple_014, AppColors.cyan_003]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.glowShadow}

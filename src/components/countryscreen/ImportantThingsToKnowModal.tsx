@@ -115,7 +115,7 @@ export default ImportantThingsToKnowModal;
 
 const styles = StyleSheet.create({
   modalRoot: { flex: 1 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
+  backdrop: { flex: 1, backgroundColor: AppColors.black_050 },
   stack: {
     position: 'absolute',
     left: 0,
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderBottomWidth: ScaleFont(4),
-    borderBottomColor: 'rgba(0,0,0,0.25)',
+    borderBottomColor: AppColors.black_055,
     marginBottom: ScaleFont(40)
   },
   ctaText: {

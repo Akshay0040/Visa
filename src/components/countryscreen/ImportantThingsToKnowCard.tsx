@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     color: AppColors.black_011,
   },
   footer: {
-    backgroundColor: 'rgba(230,242,255,0.3)',
+    backgroundColor: AppColors.black_053,
     paddingBottom: ScaleFont(12),
     paddingTop: ScaleFont(12),
     alignItems: 'center',

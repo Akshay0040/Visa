@@ -121,7 +121,7 @@ export default PendingDocumentsModal;
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: AppColors.black_050,
     justifyContent: 'flex-end',
   },
   closeWrapper: {

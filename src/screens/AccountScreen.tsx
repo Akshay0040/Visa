@@ -170,7 +170,7 @@ const AccountScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={[AppColors.blue_002, 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_002, AppColors.white_033, AppColors.black_051]}
         style={styles.topShadow}
       />
       <StatusBar barStyle="dark-content" />

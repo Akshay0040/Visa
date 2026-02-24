@@ -39,9 +39,9 @@ const { t } = useTranslation();
         {/* Gradient Overlay - matches web version */}
         <LinearGradient
           colors={[
-            'rgba(250, 250, 250, 1)',
-            'rgba(250, 250, 250, 0.5)',
-            'rgba(163, 38, 247, 0.1)'
+            AppColors.white,
+            AppColors.white_043,
+            AppColors.white_044,
           ]}
           locations={[0, 0.5, 1]}
           style={styles.gradientOverlay}

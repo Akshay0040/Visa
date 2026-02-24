@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     },
     overlay: {
         flex: 1,
-        backgroundColor: "rgba(0, 0, 0, 0.25)",
+        backgroundColor: AppColors.black_054,
         justifyContent: "center",
         alignItems: "center",
     },
@@ -142,14 +142,14 @@ const styles = StyleSheet.create({
         fontFamily: Fonts.PoppinsRegular,
     },
     tag: {
-        backgroundColor: "rgba(255,255,255,0.45)",
+        backgroundColor: AppColors.white_037,
         borderRadius: ScaleFont(20),
         paddingHorizontal: ScaleFont(10),
         paddingVertical: ScaleFont(4),
         marginTop: ScaleFont(8),
     },
     earliesttag: {
-        backgroundColor: "rgba(255, 255, 255, 0.62)",
+        backgroundColor: AppColors.white_036,
         borderBottomEndRadius: ScaleFont(10),
         borderBottomStartRadius: ScaleFont(10),
         paddingHorizontal: ScaleFont(10),

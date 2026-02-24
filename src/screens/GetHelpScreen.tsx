@@ -238,7 +238,7 @@ const GetHelpScreen: React.FC = () => {
         style={StyleSheet.absoluteFill}
       /> */}
        <LinearGradient
-              colors={[AppColors.blue_002, 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+              colors={[AppColors.blue_002, AppColors.white_033, AppColors.black_051]}
               style={styles.topShadow}
             />
       <View style={styles.container}>
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   heroSubtitle: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(13),
-    color: 'rgba(255,255,255,0.9)',
+    color: AppColors.white_035,
     lineHeight: ScaleFont(18),
   },
   quickWrapper: {

@@ -200,7 +200,7 @@ const WhatWillYouGetSection: React.FC<Props> = ({ code }) => {
             enableSwipeDown={true}
             onSwipeDown={closeGallery}
             onClick={closeGallery}
-            backgroundColor="rgba(0,0,0,0.9)"
+            backgroundColor={AppColors.black_060}
             saveToLocalByLongPress={false}
             renderIndicator={() => null}
             enablePreload={true}
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.9)',
+    backgroundColor: AppColors.black_065,
     justifyContent: 'center',
     alignItems: 'center',
   },

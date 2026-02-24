@@ -62,7 +62,7 @@ const DraftCard: React.FC<Props> = ({
       >
         <LinearGradient
           pointerEvents="none"
-          colors={['rgba(255,255,255,0.6)', AppColors.white, AppColors.white]}
+          colors={[AppColors.white_034, AppColors.white, AppColors.white]}
           locations={[0, 0.3212, 1]}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
     textAlign: 'left',
   },
   resumeCta: {
-    backgroundColor: 'rgba(230,242,255,0.3)',
+    backgroundColor: AppColors.black_053,
     alignItems: 'center',
     justifyContent: 'center',
     paddingBottom: ScaleFont(12),

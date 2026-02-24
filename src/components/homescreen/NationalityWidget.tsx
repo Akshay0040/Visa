@@ -694,9 +694,9 @@ const NationalityWidget: React.FC = () => {
                       {/* Gradient overlay at the bottom */}
                       <LinearGradient
                         colors={[
-                          'rgba(0,0,0,0)',
-                          'rgba(0,0,0,0.5)',
-                          'rgba(0,0,0,0.7)',
+                          AppColors.black_049,
+                          AppColors.black_066,
+                          AppColors.black_067,
                         ]}
                         locations={[0, 0.4878, 1]}
                         style={styles.gradientOverlay}
@@ -973,7 +973,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.25)',
+    backgroundColor: AppColors.black_054,
     zIndex: 0,
   },
   countryName: {
@@ -992,7 +992,7 @@ const styles = StyleSheet.create({
   visaBadge: {
     paddingHorizontal: ScaleFont(10),
     paddingVertical: ScaleFont(4),
-    backgroundColor: 'rgba(255, 255, 255, 0.73)',
+    backgroundColor: AppColors.white_042,
     borderTopLeftRadius: 0,
     borderBottomLeftRadius: ScaleFont(10),
     borderBottomRightRadius: ScaleFont(10),
@@ -1042,7 +1042,7 @@ const styles = StyleSheet.create({
     color: AppColors.white,
     fontSize: ScaleFont(10),
     fontFamily: Fonts.PoppinsRegular,
-    backgroundColor: 'rgba(255, 255, 255, 0.53)',
+    backgroundColor: AppColors.white_041,
     paddingHorizontal: ScaleFont(8),
     paddingVertical: ScaleFont(5),
     borderRadius: ScaleFont(12),

@@ -243,7 +243,7 @@
 //             blurRadius={3}
 //           >
 //             <LinearGradient
-//               colors={['rgba(0,0,0,0.4)', 'rgba(0,0,0,0.1)', 'transparent']}
+//               colors={[AppColors.black_050, 'rgba(0,0,0,0.1)', 'transparent']}
 //               style={styles.overlay}
 //             />
 //           </ImageBackground>
@@ -757,7 +757,7 @@ const CountryHeader: React.FC<CountryHeaderProps> = ({
               blurRadius={3}
             >
               <LinearGradient
-                colors={['rgba(0,0,0,0.4)', 'rgba(0,0,0,0.1)', 'transparent']}
+                colors={[AppColors.black_050, AppColors.black_069, 'transparent']}
                 style={styles.overlay}
               />
               {/* Header Top - Back, Like, Share Buttons */}
@@ -967,7 +967,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   badge: {
-    backgroundColor: 'rgba(255,255,255,0.40)',
+    backgroundColor: AppColors.white_045,
     borderRadius: ScaleFont(20),
     alignItems: 'center',
     justifyContent: 'center',
@@ -1001,7 +1001,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: ScaleFont(10),
     paddingVertical: ScaleFont(6),
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: AppColors.black_068,
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
     gap: ScaleFont(6),

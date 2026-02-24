@@ -90,7 +90,7 @@ const screenStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: AppColors.black_052,
     borderRadius: ScaleFont(10),
     borderWidth: 1,
     borderColor: AppColors.blue_007,

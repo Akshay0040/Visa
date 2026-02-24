@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: AppColors.black_050,
   },
   sheetArea: {
     alignItems: 'center',
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     borderStartEndRadius: ScaleFont(10),
     borderEndEndRadius: ScaleFont(10),
     borderBottomWidth: ScaleFont(6),
-    borderColor: 'rgba(0, 0, 0, 0.25)'
+    borderColor: AppColors.black_054,
   },
   removeText: {
     fontFamily: Fonts.PoppinsMedium,

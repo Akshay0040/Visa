@@ -181,7 +181,7 @@ const AddTravelerModal: React.FC<AddTravelerModalProps> = ({
                 style={StyleSheet.absoluteFill}
               />
               <LinearGradient
-                colors={['rgba(255,255,255,0)', AppColors.white]}
+                colors={[AppColors.black_056, AppColors.white]}
                 start={{ x: 0.5, y: 0 }}
                 end={{ x: 0.5, y: 1 }}
                 style={styles.summaryFade}
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: AppColors.black_050,
   },
   content: {
     alignItems: 'center',
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
   },
   travelerCard: {
     width: '47%',
-    backgroundColor: 'rgba(0,135,250,0.05)',
+    backgroundColor: AppColors.black_057,
     borderRadius: ScaleFont(14),
     paddingHorizontal: ScaleFont(12),
     paddingVertical: ScaleFont(10),

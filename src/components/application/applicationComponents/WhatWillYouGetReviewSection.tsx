@@ -64,7 +64,7 @@ const WhatWillYouGetReviewSection: React.FC = () => {
             enableSwipeDown
             onSwipeDown={() => setIsModalVisible(false)}
             onClick={() => setIsModalVisible(false)}
-            backgroundColor="rgba(0,0,0,0.9)"
+            backgroundColor={AppColors.black_060}
             saveToLocalByLongPress={false}
             renderIndicator={() => null}
             enablePreload

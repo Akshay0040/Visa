@@ -194,7 +194,7 @@ export default function TabSelector() {
           <View
             style={{
               flex: 1,
-              backgroundColor: 'rgba(0,0,0,0.5)',
+              backgroundColor: AppColors.black_066,
               justifyContent: 'flex-end', // bottom sheet
             }}
           >

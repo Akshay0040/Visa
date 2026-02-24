@@ -76,7 +76,7 @@ const TopDestinationCard = ({
 
       {/* Gradient overlay at the bottom */}
       <LinearGradient
-        colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.9)', 'rgba(0,0,0,0.8)']}
+        colors={[AppColors.black_049, AppColors.black_060, AppColors.black_061]}
         locations={[0, 0.4878, 1]}
         style={styles.gradientOverlay}
       >
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     height: 90,
   },
   durationBadge: {
-    backgroundColor: 'rgba(255, 255, 255, 0.42)',
+    backgroundColor: AppColors.white_039,
     paddingHorizontal: 10,
     // paddingVertical: 1,
     borderTopLeftRadius: 20,
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
   visaBadge: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.97)',
+    backgroundColor: AppColors.white_038,
     borderTopLeftRadius: 0,
     borderBottomLeftRadius: 0,
     borderBottomRightRadius: 10,

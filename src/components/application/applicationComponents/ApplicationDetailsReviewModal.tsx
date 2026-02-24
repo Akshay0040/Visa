@@ -306,7 +306,7 @@ export default ApplicationDetailsReviewModal;
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: AppColors.black_050,
     justifyContent: 'flex-end',
   },
   closeWrapper: {
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
     color: AppColors.blue_001,
   },
   sectionCard: {
-    backgroundColor: 'rgba(230,242,255,0.32)',
+    backgroundColor: AppColors.black_058,
     borderRadius: ScaleFont(10),
     padding: ScaleFont(20),
     gap: ScaleFont(16),
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     color: AppColors.white_004,
   },
   fieldBox: {
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: AppColors.black_052,
     borderWidth: ScaleFont(2),
     borderColor: AppColors.blue_007,
     borderRadius: ScaleFont(14),

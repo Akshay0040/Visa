@@ -1240,7 +1240,7 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: AppColors.black_066,
     justifyContent: 'flex-end',
   },
   modalContainer: {

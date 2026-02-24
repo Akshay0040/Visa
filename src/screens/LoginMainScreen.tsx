@@ -431,7 +431,7 @@ const LoginScreen = () => {
                         />
                         <LinearGradient
                             pointerEvents="none"
-                            colors={['rgba(0, 0, 0, 0)', AppColors.white]}
+                            colors={[AppColors.black_063, AppColors.white]}
                             locations={[0.35, 1]}
                             style={styles.backgroundWhiteFade}
                         />

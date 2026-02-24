@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   },
   restartOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    backgroundColor: AppColors.white_040,
     justifyContent: 'center',
     alignItems: 'center',
   },

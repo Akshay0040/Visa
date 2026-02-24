@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: ScaleFont(10),
     borderRadius: ScaleFont(10),
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: AppColors.black_052,
   },
   left: {
     flexDirection: 'row',

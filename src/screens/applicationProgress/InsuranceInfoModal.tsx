@@ -159,7 +159,7 @@ export function InsuranceInfoModal({
 
 const styles = StyleSheet.create({
   modalRoot: { flex: 1 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
+  backdrop: { flex: 1, backgroundColor: AppColors.black_050 },
   stack: {
     position: 'absolute',
     left: 0,
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   },
   policyRow: {
     marginTop: ScaleFont(6),
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: AppColors.black_052,
     borderRadius: ScaleFont(10),
     paddingHorizontal: ScaleFont(12),
     paddingVertical: ScaleFont(10),
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderBottomWidth: ScaleFont(4),
-    borderBottomColor: 'rgba(0,0,0,0.25)',
+    borderBottomColor: AppColors.black_055,
   },
   ctaText: {
     fontFamily: Fonts.PoppinsMedium,

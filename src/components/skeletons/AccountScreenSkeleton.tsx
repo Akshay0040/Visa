@@ -1,15 +1,16 @@
 import React from 'react';
-import { View, StyleSheet, Platform, SafeAreaView, StatusBar } from 'react-native';
+import { View, StyleSheet, Platform, StatusBar } from 'react-native';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { ScaleFont } from '../../common/ScaleFonts';
 import LinearGradient from 'react-native-linear-gradient';
 import { AppColors } from '../../common/Colors';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const AccountScreenSkeleton = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={[AppColors.blue_002, 'rgba(230,242,255,0.6)', 'rgba(230,242,255,0)']}
+        colors={[AppColors.blue_002, AppColors.white_033, AppColors.black_051]}
         style={styles.topShadow}
       />
       <StatusBar barStyle="dark-content" />

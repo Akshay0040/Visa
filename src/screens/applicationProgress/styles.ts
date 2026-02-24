@@ -351,7 +351,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: AppColors.black_052,
   },
   insuranceDetailsCardDivider: {
     height: StyleSheet.hairlineWidth,
@@ -425,7 +425,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: AppColors.black_052,
   },
   trackingVisaCardDivider: {
     height: StyleSheet.hairlineWidth,
@@ -454,7 +454,7 @@ export const styles = StyleSheet.create({
   },
   trackingVisaIssuedBy: {
     marginTop: ScaleFont(6),
-    backgroundColor: 'rgba(41,47,54,0.02)',
+    backgroundColor: AppColors.black_062,
     borderRadius: ScaleFont(8),
     height: ScaleFont(30),
     alignItems: 'center',
@@ -483,7 +483,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: AppColors.black_052,
   },
   trackingInProgressCardDivider: {
     height: StyleSheet.hairlineWidth,
@@ -638,7 +638,7 @@ export const styles = StyleSheet.create({
   },
   businessHoursPill: {
     width: '100%',
-    backgroundColor: 'rgba(41,47,54,0.02)',
+    backgroundColor: AppColors.black_062,
     borderRadius: ScaleFont(8),
     height: ScaleFont(30),
     alignItems: 'center',
@@ -904,7 +904,7 @@ export const styles = StyleSheet.create({
     color: AppColors.white_012,
   },
   modalRoot: { flex: 1 },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
+  modalBackdrop: { flex: 1, backgroundColor: AppColors.black_050 },
   modalStack: {
     position: 'absolute',
     left: 0,

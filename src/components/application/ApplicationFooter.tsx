@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: ScaleFont(16),
     borderBottomWidth: ScaleFont(4),
-    borderBottomColor: 'rgba(0,0,0,0.25)',
+    borderBottomColor: AppColors.black_055,
   },
   insurancePrimaryButtonDisabled: {
     backgroundColor: AppColors.blue_012,
