@@ -75,14 +75,10 @@ const ImportantThingsToKnowModal: React.FC<Props> = ({
                 />
                 <View style={styles.titleBlock}>
                   <Text style={styles.title}>
-                    {t('important_things_to_know', {
-                      defaultValue: 'Important things to know',
-                    })}
+                    {t('important_things_to_know')}
                   </Text>
                   <Text style={styles.subtitle}>
-                    {t('important_things_subtitle', {
-                      defaultValue: 'A few things to know before you continue',
-                    })}
+                    {t('important_things_subtitle')}
                   </Text>
                 </View>
               </View>
@@ -104,7 +100,7 @@ const ImportantThingsToKnowModal: React.FC<Props> = ({
                 style={styles.cta}
               >
                 <Text style={styles.ctaText}>
-                  {t('got_it', { defaultValue: 'Got it' })}
+                  {t('got_it')}
                 </Text>
               </TouchableOpacity>
             </View>

@@ -43,14 +43,10 @@ const ImportantThingsToKnowCard: React.FC<Props> = ({ onPressViewAllTerms }) => 
 
             <View style={styles.titleBlock}>
               <Text style={styles.title}>
-                {t('important_things_to_know', {
-                  defaultValue: 'Important things to know',
-                })}
+                {t('important_things_to_know')}
               </Text>
               <Text style={styles.subtitle}>
-                {t('important_things_subtitle', {
-                  defaultValue: 'A few things to know before you continue',
-                })}
+                {t('important_things_subtitle')}
               </Text>
             </View>
           </View>
@@ -75,7 +71,7 @@ const ImportantThingsToKnowCard: React.FC<Props> = ({ onPressViewAllTerms }) => 
         >
           <View style={styles.footerDivider} />
           <Text style={styles.footerText}>
-            {t('view_all_terms', { defaultValue: 'View all terms' })}
+            {t('view_all_terms')}
           </Text>
         </TouchableOpacity>
       </View>

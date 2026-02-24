@@ -771,9 +771,11 @@ const CountryScreen: React.FC = () => {
 
             <SecurityNote />
 
+            {/* Important Things To Know Section */}
             <View onLayout={handleSectionLayout('importantThingsToKnow')}>
               <ImportantThingsToKnowCard />
             </View>
+            
             {/* How to Get */}
             <View onLayout={handleSectionLayout('howToGet')}>
               <HowToGetVisaSection
