@@ -30,7 +30,7 @@ export default SecurityNoteSkeleton;
 
 const styles = StyleSheet.create({
     backgroundContainer: {
-        backgroundColor: "ffffff",
+        backgroundColor: AppColors.white,
         paddingVertical: ScaleFont(20),
         alignItems: "center",
     },

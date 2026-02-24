@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: ScaleFont(14),
     fontFamily: Fonts.PoppinsRegular,
-    color: 'red',
+    color: AppColors.red,
   },
 });
 

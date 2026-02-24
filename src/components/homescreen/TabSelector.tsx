@@ -201,7 +201,7 @@ export default function TabSelector() {
             <TouchableWithoutFeedback>
               <View
                 style={{
-                  backgroundColor: 'white',
+                  backgroundColor: AppColors.white,
                   borderTopLeftRadius: 16,
                   borderTopRightRadius: 16,
                   // maxHeight: '80%',

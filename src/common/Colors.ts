@@ -214,6 +214,7 @@ export const AppColors = {
     orange_005: '#FF6B35',
     orange_006: '#FF9500',
 
+    red: '#FF0000',
     red_001: '#F8E7E7',
     red_002: '#BB0F0C',
     red_003: '#AA0E0B',

@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(12),
-    color: 'red',
+    color: AppColors.red,
   },
   viewAllContainer: {
     backgroundColor: AppColors.blue_009,

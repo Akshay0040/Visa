@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
     marginBottom: ScaleFont(20),
   },
   modalContent: {
-    backgroundColor: 'white',
+    backgroundColor: AppColors.white,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
