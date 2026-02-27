@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { t } from 'i18next';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -53,42 +53,73 @@ export function InsuranceInfoModal({
   const handleDownloadPolicyWording = React.useCallback(() => {
     const fileUrl =
       'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+
     const { config, fs } = ReactNativeBlobUtil;
-    const uniqueId = `${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
+
+    const uniqueId = `${Date.now()}_${Math.random()
+      .toString(36)
+      .substring(2, 10)}`;
+
     const fileName = `policy_wording_${uniqueId}.pdf`;
+
+    const path =
+      Platform.OS === 'ios'
+        ? `${fs.dirs.DocumentDir}/${fileName}`
+        : undefined;
 
     config({
       fileCache: true,
-      path: Platform.OS === 'ios' ? `${fs.dirs.DocumentDir}/${fileName}` : undefined,
+      path,
     })
       .fetch('GET', fileUrl)
       .then(async res => {
-        const tempPath = res.path().replace(/^file:\/\//, '');
-        if (
-          Platform.OS === 'android' &&
-          ReactNativeBlobUtil.MediaCollection?.copyToMediaStore
-        ) {
-          try {
-            await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
-              { name: fileName, parentFolder: '', mimeType: 'application/pdf' },
-              'Download',
-              tempPath,
-            );
-          } catch (e) {
-            console.warn('copyToMediaStore', e);
-          }
-        }
+        const filePath = res.path();
+        const cleanPath = filePath.replace(/^file:\/\//, '');
 
-        handleShowToast(
-          Platform.OS === 'android'
-            ? t('policy_wording_saved_to_downloads')
-            : t('policy_wording_saved_to_device'),
-          'info',
-        );
+        if (Platform.OS === 'android') {
+          if (ReactNativeBlobUtil.MediaCollection?.copyToMediaStore) {
+            try {
+              await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
+                {
+                  name: fileName,
+                  parentFolder: '',
+                  mimeType: 'application/pdf',
+                },
+                'Download',
+                cleanPath,
+              );
+
+              handleShowToast(
+                t('policy_wording_saved_to_downloads'),
+                'info',
+              );
+            } catch (e) {
+              console.warn('copyToMediaStore', e);
+              handleShowToast(
+                t('download_failed_please_try_again'),
+                'error',
+              );
+            }
+          }
+        } else {
+          // iOS – Open Share Sheet
+          await Share.share({
+            url: `file://${filePath}`,
+            title: 'Policy Wording',
+          });
+
+          // handleShowToast(
+          //   t('policy_wording_saved_to_device'),
+          //   'info',
+          // );
+        }
       })
       .catch(error => {
         console.log(error);
-        handleShowToast(t('download_failed_please_try_again'), 'error');
+        handleShowToast(
+          t('download_failed_please_try_again'),
+          'error',
+        );
       });
   }, [handleShowToast]);
 
