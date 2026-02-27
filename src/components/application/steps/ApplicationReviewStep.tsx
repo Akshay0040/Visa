@@ -18,10 +18,10 @@ interface ApplicationReviewStepProps {
     dates?: string;
   };
   whyChooseMusafir: any[];
-  onAddTraveler: () => void; // ✅ typed callback
-  onEditTraveler?: (index: number, traveler: Traveler) => void; // ✅ optional callback
-  onViewTraveler?: (index: number, traveler: Traveler) => void; // ✅ optional callback
-  onDeleteTraveler?: (index: number, traveler: Traveler) => void; // ✅ optional callback
+  onAddTraveler: () => void; // typed callback
+  onEditTraveler?: (index: number, traveler: Traveler) => void; // optional callback
+  onViewTraveler?: (index: number, traveler: Traveler) => void; // optional callback
+  onDeleteTraveler?: (index: number, traveler: Traveler) => void; // optional callback
 }
 
 const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
@@ -86,7 +86,7 @@ const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
   });
   return (
     <View style={styles.container}>
-      {/* ✅ Visa guaranteed box */}
+      {/* Visa guaranteed box */}
       <View style={styles.successBox}>
         <Image
           source={Images.productIcon}
@@ -97,8 +97,8 @@ const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
         </Text>
       </View>
 
-      {/* ✅ Traveler Section */}
-      {/* ✅ Traveler Details Component */}
+      {/* Traveler Section */}
+      {/* Traveler Details Component */}
       <TravelerDetailsList
         travelers={safeTravelers}
         onEditPress={handleEditTraveler}
@@ -107,7 +107,7 @@ const ApplicationReviewStep: React.FC<ApplicationReviewStepProps> = ({
         onAddTraveler={onAddTraveler}
       />
 
-      {/* ✅ Travel Itinerary */}
+      {/* Travel Itinerary */}
       <TravelItineraryBox
         country={safeItinerary.country}
         visaType={safeItinerary.visaType}

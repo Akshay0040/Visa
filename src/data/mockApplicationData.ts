@@ -185,6 +185,75 @@ const baseMockApplicationConfig: ApplicationConfig = {
     {
       id: 2,
       stepNumber: 2,
+      title: 'Travel details',
+      description: 'Add your travel information',
+      progressPercentage: 0,
+      isCompleted: false,
+      isAvailable: true,
+      stepType: 'incremental',
+      completedFields: 0,
+      currentScreenIndex: 0,
+      screens: [
+        {
+          id: 'travel-details-list',
+          screenType: 'form',
+          title: 'Travel details',
+          description:
+            'Your details are secure and will only be used for your visa application.',
+          fields: [
+            {
+              id: 'travelDate',
+              fieldType: 'date',
+              label: 'Travel date',
+              placeholder: 'Select date',
+              required: true,
+            },
+            {
+              id: 'reasonOfTravel',
+              fieldType: 'dropdown',
+              label: 'Reason of travel',
+              placeholder: 'Select reason',
+              required: false,
+              options: [
+                { label: 'Business', value: 'Business' },
+                { label: 'Tourism', value: 'Tourism' },
+                { label: 'Family visit', value: 'Family visit' },
+                { label: 'Medical', value: 'Medical' },
+              ],
+            },
+            {
+              id: 'countriesToBeVisited',
+              fieldType: 'text',
+              label: 'Countries to be visited',
+              placeholder: 'Select countries',
+              required: false,
+            },
+            {
+              id: 'travelledInternationally',
+              fieldType: 'text',
+              label: 'Have you travelled internationally before?',
+              required: false,
+            },
+            {
+              id: 'itineraryDetails',
+              fieldType: 'text',
+              label: 'Travel itinerary details',
+              placeholder: 'Add a comment',
+              required: false,
+            },
+            {
+              id: 'saveForFuture',
+              fieldType: 'text',
+              label: 'Save details for future applications',
+              required: false,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: 3,
+      stepNumber: 3,
       title: 'Documents',
       description: 'Upload required supporting documents',
       progressPercentage: 0,
@@ -216,7 +285,7 @@ const baseMockApplicationConfig: ApplicationConfig = {
                 t('photo_instruction_3'),
                 t('photo_instruction_4'),
                 t('photo_instruction_5'),
-              ]
+              ],
             },
             {
               id: 'bank-statement',
@@ -270,8 +339,8 @@ const baseMockApplicationConfig: ApplicationConfig = {
       ],
     },
     {
-      id: 3,
-      stepNumber: 3,
+      id: 4,
+      stepNumber: 4,
       title: 'Personal Documents',
       description: 'Upload personal verification documents',
       progressPercentage: 0,
@@ -304,20 +373,6 @@ const baseMockApplicationConfig: ApplicationConfig = {
               icon: Images.uploadPassportIcon,
               successMessage: 'Document added successfully',
             },
-            // {
-            //   id: "address-proof",
-            //   fieldType: "file",
-            //   label: "Address proof",
-            //   required: true,
-            //   icon: require("../assets/bank_icon.png")
-            // },
-            // {
-            //     id: "extra-proof",
-            //     fieldType: "file",
-            //     label: "Additional proof",
-            //     required: false,
-            //     icon: require("../assets/bank_icon.png")
-            // }
           ],
         },
       ],
@@ -346,8 +401,8 @@ const baseMockApplicationConfig: ApplicationConfig = {
     // },
 
     {
-      id: 4,
-      stepNumber: 4,
+      id: 5,
+      stepNumber: 5,
       title: 'Choose your insurance',
       description: 'Add insurance to keep you secure',
       progressPercentage: 0,
@@ -375,8 +430,8 @@ const baseMockApplicationConfig: ApplicationConfig = {
       ],
     },
     {
-      id: 5,
-      stepNumber: 5,
+      id: 6,
+      stepNumber: 6,
       title: 'Review application',
       description: 'Verify all details before submitting',
       progressPercentage: 100,
@@ -545,7 +600,18 @@ const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
   if (step2) {
     step2.title = t('step_2_title');
     step2.description = t('step_2_description');
-    const documentsUpload = step2.screens.find(
+    const travelDetails = step2.screens.find(s => s.id === 'travel-details-list');
+    if (travelDetails) {
+      travelDetails.title = t('screen_travel_details_list_title');
+      travelDetails.description = t('travel_details_secure_note');
+    }
+  }
+
+  const step3 = config.steps.find(s => s.id === 3);
+  if (step3) {
+    step3.title = t('step_3_title');
+    step3.description = t('step_3_description');
+    const documentsUpload = step3.screens.find(
       s => s.id === 'documents-upload',
     );
     if (documentsUpload) {
@@ -566,11 +632,11 @@ const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
     }
   }
 
-  const step3 = config.steps.find(s => s.id === 3);
-  if (step3) {
-    step3.title = t('step_3_title');
-    step3.description = t('step_3_description');
-    const personalDetails = step3.screens.find(
+  const step4 = config.steps.find(s => s.id === 4);
+  if (step4) {
+    step4.title = t('step_4_title');
+    step4.description = t('step_4_description');
+    const personalDetails = step4.screens.find(
       s => s.id === 'personal-details',
     );
     if (personalDetails) {
@@ -588,22 +654,22 @@ const translateApplicationConfig = (t: TFunction): ApplicationConfig => {
     }
   }
 
-  const step4 = config.steps.find(s => s.id === 4);
-  if (step4) {
-    step4.title = t('step_4_title');
-    step4.description = t('step_4_description');
-    const insurance = step4.screens.find(s => s.id === 'insurance');
+  const step5 = config.steps.find(s => s.id === 5);
+  if (step5) {
+    step5.title = t('step_5_title');
+    step5.description = t('step_5_description');
+    const insurance = step5.screens.find(s => s.id === 'insurance');
     if (insurance) {
       insurance.title = t('screen_insurance_title');
       insurance.description = t('screen_insurance_description');
     }
   }
 
-  const step5 = config.steps.find(s => s.id === 5);
-  if (step5) {
-    step5.title = t('step_5_title');
-    step5.description = t('step_5_description');
-    const applicationReview = step5.screens.find(
+  const step6 = config.steps.find(s => s.id === 6);
+  if (step6) {
+    step6.title = t('step_6_title');
+    step6.description = t('step_6_description');
+    const applicationReview = step6.screens.find(
       s => s.id === 'application-review',
     );
     if (applicationReview) {
