@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Platform, Share } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { generatePDF } from 'react-native-html-to-pdf';
 
@@ -70,16 +70,29 @@ export async function downloadReceiptAsPdf(
   const totalLabel = options?.totalLabel ?? 'Total';
   const date = new Date().toLocaleString();
 
-  const html = RECEIPT_HTML_TEMPLATE(title, totalLabel, lineItems, totalValue, date);
-  // Unique name every time to avoid "file already exists" when copying (timestamp + random suffix).
-  const uniqueId = `${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
+  const html = RECEIPT_HTML_TEMPLATE(
+    title,
+    totalLabel,
+    lineItems,
+    totalValue,
+    date,
+  );
+
+  const uniqueId = `${Date.now()}_${Math.random()
+    .toString(36)
+    .substring(2, 10)}`;
+
   const fileName = `payment_receipt_${uniqueId}.pdf`;
 
-  // iOS only accepts 'Documents' as custom directory; Android uses default cache if omitted.
-  const pdfOptions: { html: string; fileName: string; directory?: string } = {
+  const pdfOptions: {
+    html: string;
+    fileName: string;
+    directory?: string;
+  } = {
     html,
     fileName: `payment_receipt_${uniqueId}`,
   };
+
   if (Platform.OS === 'ios') {
     pdfOptions.directory = 'Documents';
   }
@@ -87,29 +100,35 @@ export async function downloadReceiptAsPdf(
   try {
     const result = await generatePDF(pdfOptions);
     const sourcePath = result?.filePath;
+
     if (!sourcePath) {
       return { success: false, error: 'No file path returned' };
     }
 
     const normalizedSource = sourcePath.replace(/^file:\/\//, '');
-    const { fs } = ReactNativeBlobUtil;
 
-    if (Platform.OS === 'ios') {
-      // On iOS the library already writes to Documents; copying to the same folder causes "already exists".
-      return { success: true, filePath: normalizedSource };
+    if (Platform.OS === 'android') {
+      const contentUri =
+        await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
+          {
+            name: fileName,
+            parentFolder: '',
+            mimeType: 'application/pdf',
+          },
+          'Download',
+          normalizedSource,
+        );
+
+      return { success: true, filePath: contentUri };
     }
 
-    // Android: copy to Media Store Downloads so the file is visible in Files/Downloads app.
-    const contentUri = await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
-      {
-        name: fileName,
-        parentFolder: '',
-        mimeType: 'application/pdf',
-      },
-      'Download',
-      normalizedSource,
-    );
-    return { success: true, filePath: contentUri };
+    // iOS – Open Share Sheet so user can save to Files
+    await Share.share({
+      url: `file://${normalizedSource}`,
+      title: title,
+    });
+
+    return { success: true, filePath: normalizedSource };
   } catch (e: any) {
     return { success: false, error: e?.message ?? String(e) };
   }

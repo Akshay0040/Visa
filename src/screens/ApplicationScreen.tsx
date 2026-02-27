@@ -28,6 +28,7 @@ import DocumentsUploadStep from '../components/application/steps/AddDocumentsSte
 import AddPersonalDetailsStep from '../components/application/steps/AddPersonalDetailsStep';
 import ApplicationReviewStep from '../components/application/steps/ApplicationReviewStep';
 import InsuranceStep from '../components/application/steps/InsuranceStep';
+import TravelDetailsStep from '../components/application/steps/TravelDetailsStep';
 import FareBreakupModal from '../components/application/applicationComponents/FareBreakupModal';
 import ApplicationDetailsReviewModal from '../components/application/applicationComponents/ApplicationDetailsReviewModal';
 import DeleteTravelerModal from '../components/application/applicationComponents/DeleteTravelerModal';
@@ -286,6 +287,27 @@ const ApplicationScreen = ({route}: any) => {
               initialData.dateOfBirth = passport.dateOfBirth;
           }
           break;
+        case 'travel-details-list':
+          if (
+            draftData.travelDetails &&
+            typeof draftData.travelDetails === 'object' &&
+            !Array.isArray(draftData.travelDetails)
+          ) {
+            const td: any = draftData.travelDetails;
+            initialData.travelDetails = td;
+            if (td.travelDate) initialData.travelDate = td.travelDate;
+            if (td.reasonOfTravel)
+              initialData.reasonOfTravel = td.reasonOfTravel;
+            if (td.countriesToBeVisited)
+              initialData.countriesToBeVisited = td.countriesToBeVisited;
+            if (td.travelledInternationally)
+              initialData.travelledInternationally = td.travelledInternationally;
+            if (td.itineraryDetails)
+              initialData.itineraryDetails = td.itineraryDetails;
+            if (td.saveForFuture !== undefined)
+              initialData.saveForFuture = td.saveForFuture;
+          }
+          break;
         case 'personal-details':
           if (draftData.personal) {
             const personal = draftData.personal;
@@ -476,7 +498,7 @@ const ApplicationScreen = ({route}: any) => {
         const addingJustCommitted = (await AsyncStorage.getItem('addingJustCommitted')) === 'true';
         if (addingJustCommitted) {
           await AsyncStorage.removeItem('addingJustCommitted');
-          const reviewStep = config.steps.find(s => s.id === 5);
+          const reviewStep = config.steps.find(s => s.id === 6);
           if (reviewStep) {
             const target = getApplicationReviewTarget(reviewStep);
             setApplicationConfig(config);
@@ -627,7 +649,7 @@ const ApplicationScreen = ({route}: any) => {
       // Draft resume: if draftId passed, always jump to review (last) step
       if (route?.params?.draftId) {
         const reviewStep =
-          config.steps.find(s => s.id === 5) || config.steps[config.steps.length - 1];
+          config.steps.find(s => s.id === 6) || config.steps[config.steps.length - 1];
         if (reviewStep) {
           forcedStep = reviewStep;
           const target = getApplicationReviewTarget(reviewStep);
@@ -656,7 +678,7 @@ const ApplicationScreen = ({route}: any) => {
 
       // Seed travelers from mock for first load
       const reviewScreen = config.steps
-        .find(s => s.id === 5)?.screens
+        .find(s => s.id === 6)?.screens
         .find(sc => sc.id === 'application-review');
 
       await seedFromMockIfEmpty(reviewScreen?.travelers ?? []);
@@ -1385,7 +1407,7 @@ const ApplicationScreen = ({route}: any) => {
       }
     }
 
-    const reviewStep = applicationConfig.steps.find(s => s.id === 5);
+    const reviewStep = applicationConfig.steps.find(s => s.id === 6);
     if (reviewStep) {
       const target = getApplicationReviewTarget(reviewStep);
       setCurrentStepData(reviewStep);
@@ -1418,7 +1440,7 @@ const ApplicationScreen = ({route}: any) => {
       const preferredIds: Record<typeof sectionName, string[]> = {
         passport: ['passport-upload', 'passport-review'],
         documents: ['documents-upload'],
-        travel: ['travel-details', 'travel-itinerary', 'travel'],
+        travel: ['travel-details-list', 'travel-details', 'travel-itinerary', 'travel'],
         insurance: ['insurance-selection', 'insurance'],
       };
 
@@ -1541,7 +1563,7 @@ const ApplicationScreen = ({route}: any) => {
       setFlowMode('normal');
 
       // ✅ Go back to review screen
-      const reviewStep = applicationConfig?.steps.find(s => s.id === 5);
+      const reviewStep = applicationConfig?.steps.find(s => s.id === 6);
       if (reviewStep) {
         const target = getApplicationReviewTarget(reviewStep);
         setCurrentStepData(reviewStep);
@@ -2273,6 +2295,52 @@ const ApplicationScreen = ({route}: any) => {
       );
     }
 
+    // ✅ Travel details (must be before switch(screenType))
+    if (currentScreen.id === 'travel-details-list') {
+      return (
+        <TravelDetailsStep
+          currentScreenId="travel-details-list"
+          initialValues={(draft?.travelDetails ?? formData?.travelDetails ?? undefined) as any}
+          onFieldUpdate={(id, value) => {
+            let nextTravelDetails: any = null;
+            setFormData(prev => {
+              nextTravelDetails = {
+                ...(prev.travelDetails ?? {}),
+                [id]: value,
+              };
+              return {
+                ...prev,
+                travelDetails: nextTravelDetails,
+                // mirror to top-level so ApplicationService can validate required fields
+                [id]: value,
+              };
+            });
+
+            if (currentScreen?.id) {
+              setScreenFormData(prev => ({
+                ...prev,
+                [currentScreen.id]: {
+                  ...(prev[currentScreen.id] ?? {}),
+                  travelDetails: nextTravelDetails,
+                  [id]: value,
+                },
+              }));
+            }
+
+            void (async () => {
+              await triggerSaveStatus();
+              let currentDraft = draft;
+              if (!currentDraft) {
+                currentDraft = await startNewDraft();
+                setDraft(currentDraft);
+              }
+              await updateDraft({ travelDetails: nextTravelDetails } as any);
+            })();
+          }}
+        />
+      );
+    }
+
     switch (currentScreen.screenType) {
       case 'upload':
         // For passport upload specifically
@@ -2925,7 +2993,8 @@ const ApplicationScreen = ({route}: any) => {
               isSaved={isSaved}
               showTravelerPill={
                 currentScreen?.id === 'passport-review' ||
-                currentScreen?.id === 'insurance'
+                currentScreen?.id === 'insurance' ||
+                currentScreen?.id === 'travel-details-list'
               }
               travelerName={'Harsh Chaudhari'}
             />
@@ -2948,7 +3017,8 @@ const ApplicationScreen = ({route}: any) => {
               isSaved={isSaved}
               showTravelerPill={
                 currentScreen?.id === 'passport-review' ||
-                currentScreen?.id === 'insurance'
+                currentScreen?.id === 'insurance' ||
+                currentScreen?.id === 'travel-details-list'
               }
               travelerName={'Harsh Chaudhari'}
             />
@@ -3014,7 +3084,7 @@ const ApplicationScreen = ({route}: any) => {
                   } catch { }
                   setFlowMode('normal');
 
-                  const reviewStep = applicationConfig?.steps.find(s => s.id === 5);
+                  const reviewStep = applicationConfig?.steps.find(s => s.id === 6);
                   if (reviewStep) {
                     const target = getApplicationReviewTarget(reviewStep);
                     setCurrentStepData(reviewStep);

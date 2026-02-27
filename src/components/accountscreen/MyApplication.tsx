@@ -9,6 +9,7 @@ import {
   I18nManager,
   TextInput,
   ScrollView,
+  Share,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
@@ -313,37 +314,48 @@ const MyApplication = () => {
   const downloadFile = useCallback(() => {
     const fileUrl =
       'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+
     const { config, fs } = ReactNativeBlobUtil;
-    const uniqueId = `${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
+    const uniqueId = `${Date.now()}_${Math.random()
+      .toString(36)
+      .substring(2, 10)}`;
     const fileName = `visa_${uniqueId}.pdf`;
+
+    const path =
+      Platform.OS === 'ios'
+        ? `${fs.dirs.DocumentDir}/${fileName}`
+        : undefined;
 
     config({
       fileCache: true,
-      path: Platform.OS === 'ios' ? `${fs.dirs.DocumentDir}/${fileName}` : undefined,
+      path,
     })
       .fetch('GET', fileUrl)
       .then(async res => {
-        const tempPath = res.path().replace(/^file:\/\//, '');
-        if (
-          Platform.OS === 'android' &&
-          ReactNativeBlobUtil.MediaCollection?.copyToMediaStore
-        ) {
-          try {
-            await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
-              { name: fileName, parentFolder: '', mimeType: 'application/pdf' },
-              'Download',
-              tempPath,
-            );
-          } catch (e) {
-            console.warn('copyToMediaStore', e);
-          }
+        const filePath = res.path();
+
+        if (Platform.OS === 'ios') {
+          // Option 1: Open Share Sheet (BEST WAY)
+          await Share.share({
+            url: `file://${filePath}`,
+            title: 'Download PDF',
+          });
+
+          // showToast('Select "Save to Files" to store the PDF.', 'info');
+        } else {
+          // Android logic
+          await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
+            {
+              name: fileName,
+              parentFolder: '',
+              mimeType: 'application/pdf',
+            },
+            'Download',
+            res.path(),
+          );
+
+          showToast('Visas saved to Downloads.', 'info');
         }
-        showToast(
-          Platform.OS === 'android'
-            ? 'Visas saved to Downloads.'
-            : 'Visas saved to your device.',
-          'info',
-        );
       })
       .catch(error => {
         console.log(error);

@@ -5,6 +5,7 @@ import {
   Linking,
   Platform,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -354,34 +355,77 @@ export default function ApplicationProgressScreen() {
       return undefined;
     }, [applicationId]),
   );
-  const downloadFile = () => {
-    const fileUrl = 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
-    const { config, fs } = ReactNativeBlobUtil;
-    const uniqueId = `${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
-    const fileName = `visa_${uniqueId}.pdf`;
 
+  const downloadFile = () => {
+    const fileUrl =
+      'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+  
+    const { config, fs } = ReactNativeBlobUtil;
+  
+    const uniqueId = `${Date.now()}_${Math.random()
+      .toString(36)
+      .substring(2, 10)}`;
+  
+    const fileName = `visa_${uniqueId}.pdf`;
+  
+    const path =
+      Platform.OS === 'ios'
+        ? `${fs.dirs.DocumentDir}/${fileName}`
+        : undefined;
+  
     config({
       fileCache: true,
-      path: Platform.OS === 'ios' ? `${fs.dirs.DocumentDir}/${fileName}` : undefined,
+      path,
     })
       .fetch('GET', fileUrl)
       .then(async res => {
-        const tempPath = res.path().replace(/^file:\/\//, '');
-        if (Platform.OS === 'android' && ReactNativeBlobUtil.MediaCollection?.copyToMediaStore) {
-          try {
-            await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
-              { name: fileName, parentFolder: '', mimeType: 'application/pdf' },
-              'Download',
-              tempPath,
-            );
-          } catch (e) {
-            console.warn('copyToMediaStore', e);
+        const filePath = res.path();
+        const cleanPath = filePath.replace(/^file:\/\//, '');
+  
+        if (Platform.OS === 'android') {
+          if (ReactNativeBlobUtil.MediaCollection?.copyToMediaStore) {
+            try {
+              await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
+                {
+                  name: fileName,
+                  parentFolder: '',
+                  mimeType: 'application/pdf',
+                },
+                'Download',
+                cleanPath,
+              );
+  
+              handleShowToast(
+                'Receipt saved to Downloads.',
+                'info',
+              );
+            } catch (e) {
+              console.warn('copyToMediaStore', e);
+              handleShowToast(
+                'Download failed. Please try again.',
+                'error',
+              );
+            }
           }
+        } else {
+          // iOS — Open Share Sheet
+          await Share.share({
+            url: `file://${filePath}`,
+            title: 'Receipt',
+          });
+  
+          // handleShowToast(
+          //   'Select "Save to Files" to store the receipt.',
+          //   'info',
+          // );
         }
-        handleShowToast(Platform.OS === 'android' ? 'Receipt saved to Downloads.' : 'Receipt saved to your device.', 'info');   
       })
       .catch(error => {
         console.log(error);
+        handleShowToast(
+          'Download failed. Please try again.',
+          'error',
+        );
       });
   };
 
