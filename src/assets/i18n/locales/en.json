@@ -766,5 +766,9 @@
   "policy_wording": "Policy wording",
   "important_things_to_know": "Important things to know",
   "important_things_subtitle": "A few things to know before you continue",
-  "view_all_terms": "View all terms"
+  "view_all_terms": "View all terms",
+  "whats_in_the_price": "What's in the price?",
+  "included": "Included",
+  "excluded": "Excluded",
+  "view_full_list": "View full list"
 }
