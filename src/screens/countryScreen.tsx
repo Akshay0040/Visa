@@ -18,6 +18,7 @@ import VisaInfoCard from '../components/countryscreen/VisaInfoCard';
 import DocumentsRequiredCard from '../components/countryscreen/DocumentsRequiredCard';
 import SecurityNote from '../components/countryscreen/SecurityNote';
 import ImportantThingsToKnowCard from '../components/countryscreen/ImportantThingsToKnowCard';
+import WhatsInThePriceCard from '../components/countryscreen/WhatsInThePriceCard';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
 import FaqSection from '../components/homescreen/FaqSection';
@@ -94,6 +95,7 @@ const CountryScreen: React.FC = () => {
 
   const SECTIONS = [
     { key: 'about', label: t('about_visa') },
+    { key: 'whatsInThePrice', label: t('whats_in_the_price') },
     { key: 'documents', label: t('documents') },
     { key: 'importantThingsToKnow', label: t('important_things_to_know') },
     { key: 'howToGet', label: `${t('how_to_get')} ${t('small_visa')}?` },
@@ -762,6 +764,10 @@ const CountryScreen: React.FC = () => {
               ) : (
                 <VisaInfoCardSkeleton />
               )}
+            </View>
+
+            <View onLayout={handleSectionLayout('whatsInThePrice')}>
+              <WhatsInThePriceCard />
             </View>
 
             {/* Documents Required */}

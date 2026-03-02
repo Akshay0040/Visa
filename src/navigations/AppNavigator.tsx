@@ -121,7 +121,7 @@ const AppNavigator = () => {
     <NavigationContainer>
       <Stack.Navigator
         initialRouteName={initialRoute as keyof RootStackParamList}
-        // initialRouteName={"AccountScreen"}
+        // initialRouteName={"CountryScreen"}
         screenOptions={{ headerShown: false }}
       >
         <Stack.Screen name="OnBoarding" component={OnBoardingScreen} />

@@ -780,5 +780,9 @@
   "policy_wording": "صياغة السياسة",
   "important_things_to_know": "أشياء مهمة يجب معرفتها",
   "important_things_subtitle": "بعض الأمور التي يجب معرفتها قبل المتابعة",
-  "view_all_terms": "عرض جميع الشروط"
+  "view_all_terms": "عرض جميع الشروط",
+  "whats_in_the_price": "ماذا يشمل السعر؟",
+  "included": "مشمول",
+  "excluded": "غير مشمول",
+  "view_full_list": "عرض القائمة الكاملة"
 }

@@ -173,4 +173,6 @@ export const Images = {
     calendarTravelDetailsIcon: require('./calendar_travel_details.png'),
     closeTravelDetailsIcon: require('./close_travel_details.png'),
     dropdownTravelDetailsIcon: require('./dropdown_travel_details.png'),
+    excludedIcon: require('./excluded.png'),
+    whatsInThePriceIcon: require('./whats_in_price.png'),
   };
