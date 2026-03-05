@@ -32,7 +32,7 @@ class NotificationService {
   async getFcmToken() {
     await messaging().registerDeviceForRemoteMessages();
     const token = await messaging().getToken();
-    console.log('🔥 FCM TOKEN:', token);
+    console.log(' FCM TOKEN:', token);
   }
 
   async createChannel() {
