@@ -76,10 +76,16 @@ import TestimonialsSkeleton from './src/components/skeletons/TestimonialsSkeleto
 import FaqSkeleton from './src/components/skeletons/FaqSkeleton';
 import FooterSkeleton from './src/components/skeletons/FooterSkeleton';
 import { AppColors } from './src/common/Colors';
+import notificationService from './src/notification/notificationService';
+
 
 function App() {
   const [isRTLReady, setIsRTLReady] = useState(false);
   const [isRestarting, setIsRestarting] = useState(true); // Start as true to check immediately
+
+  useEffect(() => {
+    notificationService.init();
+  }, []);
   
   // Check for restart flag immediately on mount
   useEffect(() => {

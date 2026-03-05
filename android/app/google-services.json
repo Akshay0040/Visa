@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "38088769664",
+    "project_id": "jett-visa-2ff3c",
+    "storage_bucket": "jett-visa-2ff3c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:38088769664:android:5e85efa86fd71480b06665",
+        "android_client_info": {
+          "package_name": "com.musafir_visa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDuC1UtH7pM_G1JQVx31dOG2pRN_dH-ag8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
