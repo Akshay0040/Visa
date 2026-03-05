@@ -65,12 +65,9 @@ class NotificationService {
 
   registerClickListener() {
     messaging().onNotificationOpenedApp((remoteMessage) => {
-      console.log('Notification opened app:', remoteMessage);
     });
     notifee.onForegroundEvent(({ type, detail }) => {
-      console.log('Foreground event:', type, detail);
       if (type === EventType.PRESS) {
-        console.log('Foreground press event:', detail.notification);
       }
     });
   }
@@ -78,7 +75,6 @@ class NotificationService {
   async handleQuitState() {
     const remoteMessage = await messaging().getInitialNotification();
     if (remoteMessage) {
-      console.log('Initial notification:', remoteMessage);
     }
   }
 
