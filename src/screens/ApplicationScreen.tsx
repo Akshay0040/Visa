@@ -3135,11 +3135,19 @@ const ApplicationScreen = ({route}: any) => {
                 </View>
 
                 <TouchableOpacity onPress={() => setIsFareModalVisible(true)}>
-                  <Text style={styles.breakupLink}>{t("view_breakup")}</Text>
+                  <Text style={styles.breakupLink}>{t('view_breakup')}</Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity style={styles.payButton}>
-                  <Text style={styles.payButtonText}>{t("proceed_to_payment")}</Text>
+                <TouchableOpacity
+                  style={styles.payButton}
+                  onPress={() => {
+                    navigation.navigate('PaymentScreen', {
+                      payment: dynamicPayment,
+                      applicationId: applicationConfig?.applicationId,
+                    });
+                  }}
+                >
+                  <Text style={styles.payButtonText}>{t('proceed_to_payment')}</Text>
                 </TouchableOpacity>
                 <SafeAreaView edges={['bottom']} />
               </>

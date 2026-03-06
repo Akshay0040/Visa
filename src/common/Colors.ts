@@ -116,6 +116,7 @@ export const AppColors = {
     black_067: 'rgba(0,0,0,0.7)',
     black_068: 'rgba(0, 0, 0, 0.6)',
     black_069: 'rgba(0,0,0,0.1)',
+    black_070: '#6B6B6B',
 
     blue_001: '#0087FA',
     blue_002: '#E6F2FF',

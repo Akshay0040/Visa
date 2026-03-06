@@ -29,6 +29,7 @@ import MyApplication from '../components/accountscreen/MyApplication';
 import History from '../components/accountscreen/History';
 import Drafts from '../components/accountscreen/Drafts';
 import ApplicationProgressScreen from '../screens/ApplicationProgressScreen';
+import PaymentScreen from '../screens/PaymentScreen';
 import GetHelpScreen from '../screens/GetHelpScreen';
 import { AppColors } from '../common/Colors';
 
@@ -79,6 +80,7 @@ export type RootStackParamList = {
   Language: undefined;
   NotificationSettingsScreen: undefined;
   ApplicationProgress: { applicationId: string };
+  PaymentScreen?: { payment?: any; applicationId?: string };
   GetHelpScreen: undefined;
 };
 
@@ -120,8 +122,8 @@ const AppNavigator = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName={initialRoute as keyof RootStackParamList}
-        // initialRouteName={"CountryScreen"}
+        // initialRouteName={initialRoute as keyof RootStackParamList}
+        initialRouteName={"AccountScreen"}
         screenOptions={{ headerShown: false }}
       >
         <Stack.Screen name="OnBoarding" component={OnBoardingScreen} />
@@ -167,6 +169,7 @@ const AppNavigator = () => {
           name="ApplicationProgress"
           component={ApplicationProgressScreen}
         />
+        <Stack.Screen name="PaymentScreen" component={PaymentScreen} />
         <Stack.Screen name="GetHelpScreen" component={GetHelpScreen} />
       </Stack.Navigator>
     </NavigationContainer>

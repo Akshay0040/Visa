@@ -175,4 +175,6 @@ export const Images = {
     dropdownTravelDetailsIcon: require('./dropdown_travel_details.png'),
     excludedIcon: require('./excluded.png'),
     whatsInThePriceIcon: require('./whats_in_price.png'),
+    infoPaymentIcon: require('./info_payment.png'),
+    lockIcon: require('./lock.png'),
   };

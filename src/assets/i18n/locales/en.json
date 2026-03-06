@@ -770,5 +770,14 @@
   "whats_in_the_price": "What's in the price?",
   "included": "Included",
   "excluded": "Excluded",
-  "view_full_list": "View full list"
+  "view_full_list": "View full list",
+  "creating_secure_payment_session": "Creating secure payment session",
+  "redirecting_to_payment_gateway": "Redirecting to payment gateway",
+  "no_amount_charged_yet": "No amount has been charged yet",
+  "opening_secure_payment": "Opening secure payment",
+  "connecting_payment_partner": "Please wait while we connect you to our secure payment partner.",
+  "please_do_not_close": "Please do not close this window",
+  "you_will_be_redirected_shortly": "You will be redirected shortly",
+  "whats_happening": "What's happening:",
+  "secure_transaction_powered_by": "Secure transaction powered by"
 }

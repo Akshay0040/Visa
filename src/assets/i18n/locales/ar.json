@@ -784,5 +784,14 @@
   "whats_in_the_price": "ماذا يشمل السعر؟",
   "included": "مشمول",
   "excluded": "غير مشمول",
-  "view_full_list": "عرض القائمة الكاملة"
+  "view_full_list": "عرض القائمة الكاملة",
+  "creating_secure_payment_session": "إنشاء جلسة دفع آمنة",
+  "redirecting_to_payment_gateway": "إعادة التوجيه إلى بوابة الدفع",
+  "no_amount_charged_yet": "لم يتم تحصيل أي مبلغ حتى الآن",
+  "opening_secure_payment": "فتح الدفع الآمن",
+  "connecting_payment_partner": "يرجى الانتظار ريثما نوصلك بشريكنا الآمن للدفع.",
+  "please_do_not_close": "الرجاء عدم إغلاق هذه النافذة",
+  "you_will_be_redirected_shortly": "سيتم تحويلك قريباً",
+  "whats_happening": "ماذا يحدث:",
+  "secure_transaction_powered_by": "معاملة آمنة مدعومة من"
 }
