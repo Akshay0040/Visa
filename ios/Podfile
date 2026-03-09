@@ -31,6 +31,7 @@ target 'Musafir_Visa' do
 
   pod 'FirebaseCoreInternal', :modular_headers => true
   pod 'GoogleUtilities', :modular_headers => true
+  pod 'WebEngage'
 
   use_react_native!(
     :path => config[:reactNativePath],

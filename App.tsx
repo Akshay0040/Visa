@@ -77,6 +77,7 @@ import FaqSkeleton from './src/components/skeletons/FaqSkeleton';
 import FooterSkeleton from './src/components/skeletons/FooterSkeleton';
 import { AppColors } from './src/common/Colors';
 import notificationService from './src/notification/notificationService';
+import './src/analytics/tracker';
 
 
 function App() {

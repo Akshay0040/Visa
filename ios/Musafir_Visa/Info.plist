@@ -45,6 +45,12 @@
 	<string>We need access to your photo library to select or upload your passport image.</string>
 	<key>NSUserNotificationUsageDescription</key>
 	<string>We need notification permission to send you important updates</string>
+	<key>WEGLicenseCode</key>
+	<string>in~aa1317ba</string>
+	<key>WEGAppGroup</key>
+	<string>group.org.reactjs.native.example.Musafir-Visa.webengage</string>
+  <key>WEGEnvironment</key>
+  <string>IN</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIAppFonts</key>
