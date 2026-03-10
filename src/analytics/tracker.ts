@@ -1,5 +1,4 @@
 import analytics from '@react-native-firebase/analytics';
-import { NativeModules } from 'react-native';
 import WebEngage from 'react-native-webengage';
 const webengage = new WebEngage();
 

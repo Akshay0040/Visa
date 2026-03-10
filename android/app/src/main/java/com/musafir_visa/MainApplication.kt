@@ -36,8 +36,11 @@ class MainApplication : Application(), ReactApplication {
   override fun onCreate() {
     super.onCreate()
     loadReactNative(this)
+
+      val licenseKey = getString(R.string.webengage_key)
+
     val webEngageConfig = WebEngageConfig.Builder()
-            .setWebEngageKey("in~aa1317ba")
+            .setWebEngageKey(licenseKey)
             .setDebugMode(true) // only in development mode
             .build()
         registerActivityLifecycleCallbacks(

@@ -36,7 +36,7 @@
       android:supportsRtl="true">
       <meta-data
         android:name="com.webengage.sdk.android.key"
-        android:value="in~aa1317ba" />
+        android:value="@string/webengage_key" />
     <meta-data android:name="com.webengage.sdk.android.environment" android:value="in" />
       <activity
         android:name=".MainActivity"
