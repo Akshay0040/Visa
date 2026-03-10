@@ -779,5 +779,22 @@
   "please_do_not_close": "Please do not close this window",
   "you_will_be_redirected_shortly": "You will be redirected shortly",
   "whats_happening": "What's happening:",
-  "secure_transaction_powered_by": "Secure transaction powered by"
+  "secure_transaction_powered_by": "Secure transaction powered by",
+  "payment_successful": "Payment successful!",
+  "payment_processed_successfully": "Your payment has been processed successfully",
+  "order_confirmed": "Order confirmed",
+  "order_shipped_track_in_orders": "Your order will be shipped within 2-3 business days. Track your order in the orders section",
+  "track_application": "Track application",
+  "transaction_id": "Transaction ID",
+  "payment_method": "Payment method",
+  "verifying_payment": "Verifying payment",
+  "please_wait_while_we_securely_process_your_payment": "Please wait while we securely process your payment",
+  "encrypted_secure_transaction": "Encrypted & secure transaction",
+  "please_do_not_close_this_window_or_press_back_button_while_we_process_your_payment": "Please do not close this window or press back button while we process your payment.",
+  "card_details_verified": "Card details verified",
+  "your_payment_information_is_secure": "Your payment information is secure",
+  "authenticating_payment": "Authenticating payment",
+  "connecting_to_payment_gateway": "Connecting to payment gateway",
+  "confirming_transaction": "Confirming transaction",
+  "almost_there": "Almost there..."
 }

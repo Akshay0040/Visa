@@ -80,7 +80,18 @@ export type RootStackParamList = {
   Language: undefined;
   NotificationSettingsScreen: undefined;
   ApplicationProgress: { applicationId: string };
-  PaymentScreen?: { payment?: any; applicationId?: string };
+  PaymentScreen?: {
+    payment?: any;
+    applicationId?: string;
+    status?: 'pending' | 'success' | 'processing';
+    successData?: {
+      amount: string;
+      date: string;
+      time: string;
+      transactionId: string;
+      paymentMethodMasked: string;
+    };
+  };
   GetHelpScreen: undefined;
 };
 

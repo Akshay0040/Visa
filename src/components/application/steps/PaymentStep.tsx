@@ -12,9 +12,14 @@ import { useTranslation } from 'react-i18next';
 import { AppColors } from '../../../common/Colors';
 import { Images } from '../../../assets/images';
 import DotLoader from './PaymentLoader';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../../../navigations/AppNavigator';
+import { TouchableOpacity } from 'react-native';
 
 const PaymentStep: React.FC = () => {
   const { t } = useTranslation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'PaymentScreen'>>();
 
   const bulletItems = [
     t('creating_secure_payment_session'),
@@ -28,7 +33,6 @@ const PaymentStep: React.FC = () => {
         <View style={styles.headerSection}>
           <View style={styles.mainSection}>
             <View style={styles.spinnerWrap}>
-              {/* <ActivityIndicator size="large" color={AppColors.black_003} /> */}
               <DotLoader size={ScaleFont(48)} color={AppColors.blue_003} />
             </View>
             <Text style={styles.title}>
@@ -78,6 +82,30 @@ const PaymentStep: React.FC = () => {
             {t('you_will_be_redirected_shortly')}
           </Text>
         </View>
+      </View>
+
+      <View style={styles.linksRow}>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() =>
+            navigation.setParams({
+              status: 'processing',
+              successData: {
+                amount: '₹4,200.00',
+                date: '5th May 2026',
+                time: '6:10 PM',
+                transactionId: '#TXN789456123',
+                paymentMethodMasked: '•••• 4532',
+              },
+            })
+          }
+        >
+          <Text style={styles.linkText}>Payment Success</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity activeOpacity={0.8} onPress={() => { /* It will change when the payment is failed ui created */ }}>
+          <Text style={styles.linkText}>Payment Failed</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -207,5 +235,18 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     color: AppColors.yellow_003,
     marginTop: ScaleFont(2),
+  },
+  linksRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: ScaleFont(30),
+    marginBottom: ScaleFont(20),
+  },
+  linkText: {
+    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(16),
+    color: AppColors.blue_003,
+    textDecorationLine: 'underline',
   },
 });
