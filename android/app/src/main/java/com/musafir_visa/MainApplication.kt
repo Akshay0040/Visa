@@ -9,6 +9,8 @@ import com.facebook.react.ReactNativeHost
 import com.facebook.react.ReactPackage
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.facebook.react.defaults.DefaultReactNativeHost
+import com.webengage.sdk.android.WebEngageConfig;
+import com.webengage.sdk.android.WebEngageActivityLifeCycleCallbacks;
 
 class MainApplication : Application(), ReactApplication {
 
@@ -34,5 +36,18 @@ class MainApplication : Application(), ReactApplication {
   override fun onCreate() {
     super.onCreate()
     loadReactNative(this)
+
+      val licenseKey = getString(R.string.webengage_key)
+
+    val webEngageConfig = WebEngageConfig.Builder()
+            .setWebEngageKey(licenseKey)
+            .setDebugMode(true) // only in development mode
+            .build()
+        registerActivityLifecycleCallbacks(
+            WebEngageActivityLifeCycleCallbacks(
+                this,
+                webEngageConfig
+            )
+        )
+    }
   }
-}

@@ -299,3 +299,10 @@
 # Ensure compatibility with R8 full mode
 -allowaccessmodification
 -mergeinterfacesaggressively
+
+# Ignore missing JP2Decoder (JPEG2000) used by PDFBox
+-dontwarn com.gemalto.jp2.**
+
+# Keep PDFBox classes
+-keep class com.tom_roush.pdfbox.** { *; }
+-dontwarn com.tom_roush.pdfbox.**

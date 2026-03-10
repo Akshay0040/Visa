@@ -53,6 +53,7 @@ import { useTranslation } from 'react-i18next';
 import { getLoginStatus } from '../utils/loginStorage';
 import { Images } from '../assets/images';
 import { AppColors } from '../common/Colors';
+import { trackEvent } from '../analytics/tracker';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'ApplicationScreen'>;
 
@@ -3140,7 +3141,20 @@ const ApplicationScreen = ({route}: any) => {
 
                 <TouchableOpacity
                   style={styles.payButton}
-                  onPress={() => {
+                  onPress={async () => {
+                    const paymentParams = {
+                      destination_id: 'Germany',
+                      sku_id: 'GERMANY_TOUR_30D_SGL_001',
+                      amount: '1200',
+                      currency: 'INR',
+                      number_of_travelers: '2',
+                      application_id: '1234567890',
+                    };
+                    // await trackScreen(
+                    //   'visa_payment_attempt',
+                    //   paymentParams
+                    // );
+                    await trackEvent('visa_payment_attempt', paymentParams);
                     navigation.navigate('PaymentScreen', {
                       payment: dynamicPayment,
                       applicationId: applicationConfig?.applicationId,
