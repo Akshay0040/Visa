@@ -12,8 +12,9 @@ import type { RootStackParamList } from '../navigations/AppNavigator';
 import PaymentProcessingStep from '../components/application/steps/PaymentProcessingStep';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import CommonToast from '../common/CommonToast';
+import PaymentFailedStep from '../components/application/steps/PaymentFailedStep';
 
-export type PaymentStatus = 'pending' | 'success' | 'processing';
+export type PaymentStatus = 'pending' | 'success' | 'processing' | 'failed';
 
 type PaymentScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -143,21 +144,22 @@ const PaymentScreen = () => {
 
   const isSuccess = paymentStatus === 'success';
   const isProcessing = paymentStatus === 'processing';
+  const isFailed = paymentStatus === 'failed';
 
   return (
     <SafeAreaView style={styles.container}>
       {isProcessing ? (
         <PaymentProcessingStep />
+      ) : isFailed ? (
+        <PaymentFailedStep />
+      ) : isSuccess ? (
+        <PaymentSuccessStep
+          data={successData}
+          onDownloadReceipt={handleDownloadReceipt}
+          onTrackApplication={handleTrackApplication}
+        />
       ) : (
-        isSuccess ? (
-          <PaymentSuccessStep
-            data={successData}
-            onDownloadReceipt={handleDownloadReceipt}
-            onTrackApplication={handleTrackApplication}
-          />
-        ) : (
-          <PaymentStep />
-        )
+        <PaymentStep />
       )}
 
       <CommonToast

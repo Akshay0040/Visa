@@ -83,13 +83,21 @@ export type RootStackParamList = {
   PaymentScreen?: {
     payment?: any;
     applicationId?: string;
-    status?: 'pending' | 'success' | 'processing';
+    status?: 'pending' | 'success' | 'processing' | 'failed';
     successData?: {
       amount: string;
       date: string;
       time: string;
       transactionId: string;
       paymentMethodMasked: string;
+    };
+    failedData?: {
+      amount: string;
+      date: string;
+      time: string;
+      transactionId: string;
+      paymentMethodMasked: string;
+      errorCode: string;
     };
   };
   GetHelpScreen: undefined;
