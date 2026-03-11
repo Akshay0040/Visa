@@ -793,5 +793,22 @@
   "please_do_not_close": "الرجاء عدم إغلاق هذه النافذة",
   "you_will_be_redirected_shortly": "سيتم تحويلك قريباً",
   "whats_happening": "ماذا يحدث:",
-  "secure_transaction_powered_by": "معاملة آمنة مدعومة من"
+  "secure_transaction_powered_by": "معاملة آمنة مدعومة من",
+  "payment_successful": "تم الدفع بنجاح!",
+  "payment_processed_successfully": "تمت معالجة دفعتك بنجاح",
+  "order_confirmed": "تم تأكيد الطلب",
+  "order_shipped_track_in_orders": "سيتم شحن طلبك خلال 2-3 أيام عمل. تتبع طلبك في قسم الطلبات",
+  "track_application": "تتبع الطلب",
+  "transaction_id": "معرف المعاملة",
+  "payment_method": "طريقة الدفع",
+  "verifying_payment": "تم التحقق من الدفع",
+  "please_wait_while_we_securely_process_your_payment": "يرجى الانتظار ريثما نقوم بمعالجة دفعتك بشكل آمن",
+  "encrypted_secure_transaction": "معاملات مشفرة وآمنة",
+  "please_do_not_close_this_window_or_press_back_button_while_we_process_your_payment": "يرجى عدم إغلاق هذه النافذة أو الضغط على زر الرجوع أثناء معالجة دفعتك.",
+  "card_details_verified": "تم التحقق من بيانات البطاقة",
+  "your_payment_information_is_secure": "معلومات الدفع الخاصة بك آمنة",
+  "authenticating_payment": "التحقق من الدفع",
+  "connecting_to_payment_gateway": "الاتصال ببوابة الدفع",
+  "confirming_transaction": "تأكيد المعاملة",
+  "almost_there": "Almost there..."
 }

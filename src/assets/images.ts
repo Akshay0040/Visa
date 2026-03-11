@@ -177,4 +177,9 @@ export const Images = {
     whatsInThePriceIcon: require('./whats_in_price.png'),
     infoPaymentIcon: require('./info_payment.png'),
     lockIcon: require('./lock.png'),
+    paymentSuccessIcon: require('./payment_success.png'),
+    paymentFailedIcon: require('./payment_fail.png'),
+    paymentProcessingIcon: require('./payment_processing.png'),
+    verifypaymentInProgressIcon: require('./verify_payment_inprogress.png'),
+    verifyPaymentTodoIcon: require('./verify_payment_todo.png'),
   };

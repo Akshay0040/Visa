@@ -8,3 +8,4 @@ export { default as ReviewPassportStep } from './steps/ReviewPassportStep';
 export { default as AddDocumentsStep } from './steps/AddDocumentsStep';
 export { default as AddPersonalDetailsStep } from './steps/AddPersonalDetailsStep';
 export { default as PaymentStep } from './steps/PaymentStep';
+export { default as PaymentSuccessStep } from './steps/PaymentSuccessStep';
