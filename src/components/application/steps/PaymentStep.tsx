@@ -3,6 +3,7 @@ import {
   View,
   Text,
   StyleSheet,
+  TouchableOpacity
 } from 'react-native';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
@@ -12,7 +13,6 @@ import DotLoader from './PaymentLoader';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../navigations/AppNavigator';
-import { TouchableOpacity } from 'react-native';
 import { InfoIcon, LockSimpleIcon } from 'phosphor-react-native';
 
 const PaymentStep: React.FC = () => {

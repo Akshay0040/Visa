@@ -123,11 +123,6 @@ const PaymentScreen = () => {
             url: `file://${filePath}`,
             title: 'Receipt',
           });
-
-          // handleShowToast(
-          //   'Select "Save to Files" to store the receipt.',
-          //   'info',
-          // );
         }
       })
       .catch(error => {
