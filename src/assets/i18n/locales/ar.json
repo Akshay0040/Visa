@@ -810,5 +810,14 @@
   "authenticating_payment": "التحقق من الدفع",
   "connecting_to_payment_gateway": "الاتصال ببوابة الدفع",
   "confirming_transaction": "تأكيد المعاملة",
-  "almost_there": "Almost there..."
+  "almost_there": "اقتربنا من النهاية...",
+  "payment_failed": "فشلت عملية الدفع",
+  "payment_failed_subtitle": "فشلت عملية الدفع. يرجى المحاولة مرة أخرى.",
+  "error_code": "رمز الخطأ",
+  "payment_declined": "تم رفض الدفع",
+  "payment_declined_subtitle": "رفض البنك بطاقتك. قد يكون ذلك بسبب عدم كفاية الرصيد، أو انتهاء صلاحية البطاقة، أو قيود أمنية.",
+  "what_you_can_do": "ما يمكنك فعله:",
+  "check_your_card_details_and_try_again": "تحقق من تفاصيل بطاقتك وحاول مرة أخرى",
+  "try_another_card_or_payment_method": "جرب بطاقة أخرى أو طريقة دفع أخرى",
+  "contact_your_bank_if_the_issue_persists": "اتصل بالمصرف الخاص بك إذا استمرت المشكلة"
 }

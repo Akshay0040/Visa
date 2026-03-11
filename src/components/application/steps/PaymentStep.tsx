@@ -94,7 +94,19 @@ const PaymentStep: React.FC = () => {
           <Text style={styles.linkText}>Payment Success</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity activeOpacity={0.8} onPress={() => { /* It will change when the payment is failed ui created */ }}>
+        <TouchableOpacity activeOpacity={0.8} onPress={() => {
+          navigation.setParams({
+            status: 'failed',
+            failedData: {
+              amount: '₹4,200.00',
+              date: '5th May 2026',
+              time: '6:10 PM',
+              transactionId: '#TXN789456123',
+              paymentMethodMasked: '•••• 4532',
+              errorCode: '#ERR_CARD_DECLINED',
+            },
+          })
+        }}>
           <Text style={styles.linkText}>Payment Failed</Text>
         </TouchableOpacity>
       </View>

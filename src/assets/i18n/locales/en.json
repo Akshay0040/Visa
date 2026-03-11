@@ -796,5 +796,14 @@
   "authenticating_payment": "Authenticating payment",
   "connecting_to_payment_gateway": "Connecting to payment gateway",
   "confirming_transaction": "Confirming transaction",
-  "almost_there": "Almost there..."
+  "almost_there": "Almost there...",
+  "payment_failed": "Payment failed",
+  "payment_failed_subtitle": "Your payment has been failed.\nPlease try again.",
+  "error_code": "Error code",
+  "payment_declined": "Payment declined",
+  "payment_declined_subtitle": "Your card was declined by the bank. This could be due to insufficient funds, expired card, or security restrictions.",
+  "what_you_can_do": "What you can do:",
+  "check_your_card_details_and_try_again": "Check your card details and try again",
+  "try_another_card_or_payment_method": "Try another card or payment method",
+  "contact_your_bank_if_the_issue_persists": "Contact your bank if the issue persists"
 }
