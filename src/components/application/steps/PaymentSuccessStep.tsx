@@ -12,7 +12,7 @@ import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { AppColors } from '../../../common/Colors';
 import { Images } from '../../../assets/images';
-import { InfoIcon } from 'phosphor-react-native'
+import { InfoIcon } from 'phosphor-react-native';
 
 export interface PaymentSuccessData {
   amount: string;

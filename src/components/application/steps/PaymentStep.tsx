@@ -3,19 +3,17 @@ import {
   View,
   Text,
   StyleSheet,
-  ActivityIndicator,
-  Image,
 } from 'react-native';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import { AppColors } from '../../../common/Colors';
-import { Images } from '../../../assets/images';
 import DotLoader from './PaymentLoader';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../navigations/AppNavigator';
 import { TouchableOpacity } from 'react-native';
+import { InfoIcon, LockSimpleIcon } from 'phosphor-react-native';
 
 const PaymentStep: React.FC = () => {
   const { t } = useTranslation();
@@ -44,11 +42,7 @@ const PaymentStep: React.FC = () => {
           </View>
 
           <View style={styles.pill}>
-            <Image
-              source={Images.lockIcon}
-              style={styles.lockIcon}
-              resizeMode="contain"
-            />
+            <LockSimpleIcon size={ScaleFont(12)} color={AppColors.white_004} />
             <Text style={styles.pillText}>
               {t('secure_transaction_powered_by')}{' '}
               <Text style={styles.pillBrand}>PayFort</Text>
@@ -70,10 +64,7 @@ const PaymentStep: React.FC = () => {
       </View>
 
       <View style={styles.bottomNoticeWrapper}>
-        <Image
-          source={Images.infoPaymentIcon}
-          style={styles.warningIcon}
-        />
+        <InfoIcon size={ScaleFont(12)} color={AppColors.yellow_003} style={styles.warningIcon} />
         <View style={styles.warningTextWrap}>
           <Text style={styles.bottomTitle}>
             {t('please_do_not_close')}
@@ -162,6 +153,7 @@ const styles = StyleSheet.create({
     borderRadius: ScaleFont(100),
     alignSelf: 'center',
     marginBottom: ScaleFont(20),
+    gap: ScaleFont(6),
   },
   lockIcon: {
     width: ScaleFont(10),
@@ -218,9 +210,7 @@ const styles = StyleSheet.create({
     gap: ScaleFont(6),
   },
   warningIcon: {
-    marginTop: ScaleFont(2),
-    width: ScaleFont(12),
-    height: ScaleFont(12),
+    marginTop: ScaleFont(3),
   },
   warningTextWrap: {
     flex: 1,

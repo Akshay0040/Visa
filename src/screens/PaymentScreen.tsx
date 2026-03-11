@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, Share, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -10,6 +10,8 @@ import PaymentSuccessStep from '../components/application/steps/PaymentSuccessSt
 import type { PaymentSuccessData } from '../components/application/steps/PaymentSuccessStep';
 import type { RootStackParamList } from '../navigations/AppNavigator';
 import PaymentProcessingStep from '../components/application/steps/PaymentProcessingStep';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import CommonToast from '../common/CommonToast';
 
 export type PaymentStatus = 'pending' | 'success' | 'processing';
 
@@ -30,6 +32,13 @@ const PaymentScreen = () => {
   const [successData, setSuccessData] = useState<PaymentSuccessData | undefined>(
     paramsSuccessData
   );
+  // Toast state
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const [toastType, setToastType] = useState<'success' | 'error' | 'info'>(
+    'success',
+  );
+
 
   useEffect(() => {
     if (paramsStatus != null) setPaymentStatus(paramsStatus);
@@ -44,8 +53,90 @@ const PaymentScreen = () => {
     }
   }, [paymentStatus]);
 
+  const handleShowToast = useCallback((
+    message: string,
+    type: 'success' | 'error' | 'info',
+  ) => {
+    setToastMessage(message);
+    setToastType(type);
+    setToastVisible(true);
+  }, []);
+
+  const handleToastHide = () => {
+    setToastVisible(false);
+  };
+
   const handleDownloadReceipt = useCallback(() => {
-   
+    const fileUrl =
+      'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+
+    const { config, fs } = ReactNativeBlobUtil;
+
+    const uniqueId = `${Date.now()}_${Math.random()
+      .toString(36)
+      .substring(2, 10)}`;
+
+    const fileName = `visa_${uniqueId}.pdf`;
+
+    const path =
+      Platform.OS === 'ios'
+        ? `${fs.dirs.DocumentDir}/${fileName}`
+        : undefined;
+
+    config({
+      fileCache: true,
+      path,
+    })
+      .fetch('GET', fileUrl)
+      .then(async res => {
+        const filePath = res.path();
+        const cleanPath = filePath.replace(/^file:\/\//, '');
+
+        if (Platform.OS === 'android') {
+          if (ReactNativeBlobUtil.MediaCollection?.copyToMediaStore) {
+            try {
+              await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
+                {
+                  name: fileName,
+                  parentFolder: '',
+                  mimeType: 'application/pdf',
+                },
+                'Download',
+                cleanPath,
+              );
+
+              handleShowToast(
+                'Receipt saved to Downloads.',
+                'info',
+              );
+            } catch (e) {
+              console.warn('copyToMediaStore', e);
+              handleShowToast(
+                'Download failed. Please try again.',
+                'error',
+              );
+            }
+          }
+        } else {
+          // iOS — Open Share Sheet
+          await Share.share({
+            url: `file://${filePath}`,
+            title: 'Receipt',
+          });
+
+          // handleShowToast(
+          //   'Select "Save to Files" to store the receipt.',
+          //   'info',
+          // );
+        }
+      })
+      .catch(error => {
+        console.log(error);
+        handleShowToast(
+          'Download failed. Please try again.',
+          'error',
+        );
+      });
   }, []);
 
   const handleTrackApplication = useCallback(() => {
@@ -73,6 +164,13 @@ const PaymentScreen = () => {
           <PaymentStep />
         )
       )}
+
+      <CommonToast
+        visible={toastVisible}
+        type={toastType}
+        message={toastMessage}
+        onHide={handleToastHide}
+      />
     </SafeAreaView>
   );
 };
