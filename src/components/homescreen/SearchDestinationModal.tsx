@@ -25,6 +25,7 @@ import CustomToast from "../../common/CommonToast";
 import { useTranslation } from "react-i18next";
 import { Images } from "../../assets/images";
 import { AppColors } from "../../common/Colors";
+import { trackEvent } from "../../analytics/tracker";
 
 export type Destination = {
     popularCities: never[];
@@ -92,6 +93,10 @@ const SearchDestinationModal: React.FC<Props> = ({
     };
 
     const handleSelect = async (destination: Destination) => {
+        const params = {
+            query: searchQuery
+        };
+        await trackEvent('visa_search_destination_input', params);
         setSearchQuery("");
         const updated = await saveRecentDestination(destination);
         setRecentSearches(updated);

@@ -22,6 +22,7 @@ import ApiService from '../services/ApiService';
 import { Images } from '../assets/images';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppColors } from '../common/Colors';
+import { trackEvent } from '../analytics/tracker';
 
 type RequestCallbackScreenRouteProp = RouteProp<
   RootStackParamList,
@@ -153,8 +154,17 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
         // Keep all routes up to and including the previous route, update its params
         navigation.reset({
           index: state.index - 1,
-          routes: state.routes.slice(0, state.index).map((route, idx) => {
+          routes: state.routes.slice(0, state.index).map(async (route, idx) => {
             if (idx === state.index - 1) {
+              const params = {
+                sku_id: 'Test',
+                entry_method: 'Test',
+                destination: 'Test',
+                visa_purpose: 'Test',
+                visa_entry: 'Test',
+                visa_mode: 'Test',
+              };
+              await trackEvent('visa_lead_submit', params);
               // Update params for the previous route
               return {
                 ...route,

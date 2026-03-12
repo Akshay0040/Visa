@@ -7,6 +7,7 @@ import type { HelpChannel } from './types';
 import { styles } from './styles';
 import { t } from 'i18next';
 import { AppColors } from '../../common/Colors';
+import { trackEvent } from '../../analytics/tracker';
 
 function toWhatsAppNumber(phone: string): string {
   return phone.replace(/\D/g, '');
@@ -25,7 +26,12 @@ export function NeedHelpCard({ channels }: { channels: HelpChannel[] }) {
     call: { bg: AppColors.blue_002, iconBg: AppColors.blue_044 },
   };
 
-  const handleChannelPress = (c: HelpChannel) => {
+  const handleChannelPress = async (c: HelpChannel) => {
+    const params = {
+      type: c.id === 'call' ? 'phone' : c.id,
+      entry_method: 'my_orders',
+    };
+    await trackEvent('visa_support_contact_click', params);
     if (c.id === 'live_chat') {
       navigation.navigate('InspireScreen', { fromLauncher: false });
       return;
