@@ -8,7 +8,6 @@ import {
   ScrollView,
   Image,
   Pressable,
-  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { ScaleFont } from '../../../common/ScaleFonts';
@@ -17,7 +16,7 @@ import { Images } from '../../../assets/images';
 import { Traveler } from '../../../utils/travelers';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { viewDocument } from '@react-native-documents/viewer'
+import { openDocumentInExternalApp } from '../../../utils/misc'
 import { ReviewSectionEnum } from '../../../types/enum';
 import { AppColors } from '../../../common/Colors';
 
@@ -124,13 +123,10 @@ const ApplicationDetailsReviewModal: React.FC<
 
   const previewUploadedFileHandler = async (url: string, mimeType: string = 'image/*') => {
     try {
-      viewDocument({
-        uri: url,
-        grantPermissions: 'read',
-        mimeType: mimeType,
-        headerTitle: t('uploaded_document_title'),
-        androidApplicationId: 'com.musafir_visa',
-        presentationStyle: 'pageSheet'
+      openDocumentInExternalApp({
+        filePath: url,
+        mimeType,
+        title: t('uploaded_document_title'),
       });
     } catch (error: unknown) {
       console.log('[previewUploadedFileHandler] Error viewing document: ', error);
