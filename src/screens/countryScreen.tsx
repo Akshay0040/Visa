@@ -41,6 +41,7 @@ import { CountryHeaderBar } from '../components/countryscreen/CountryHeader';
 import { Images } from '../assets/images';
 import { AppColors } from '../common/Colors';
 import { trackEvent } from '../analytics/tracker';
+import { EventConstants } from '../common/EventsConstant';
 
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -150,7 +151,7 @@ const CountryScreen: React.FC = () => {
       visa_mode: 'Test',
       offer_code_applied: 'Test',
     };
-    await trackEvent('visa_destination_view', params);
+    await trackEvent(EventConstants.VISA_DESTINATION_VIEW, params);
   }
 
   useEffect(() => {

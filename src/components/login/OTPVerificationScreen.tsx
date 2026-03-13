@@ -22,6 +22,7 @@ import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { trackEvent } from '../../analytics/tracker';
+import { EventConstants } from '../../common/EventsConstant';
 
 type OTPVerificationScreenRouteProp = RouteProp<RootStackParamList, 'OTPVerificationScreen'>;
 type OTPVerificationScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'OTPVerificationScreen'>;
@@ -195,7 +196,7 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
         auth_method: 'email/phone',
         entry_method: 'visa_apply',
       };
-      await trackEvent('visa_auth_otp_verified', params);
+      await trackEvent(EventConstants.VISA_AUTH_OTP_VERIFIED, params);
       
       // ✅ If we came from ApplicationScreen, check if we need the second verification
       if (fromApplicationScreen) {
@@ -273,7 +274,7 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
             auth_method: 'email/phone',
             entry_method: 'visa_apply',
           };
-          await trackEvent('visa_auth_success', params);
+          await trackEvent(EventConstants.VISA_AUTH_SUCCESS, params);
           navigation.dispatch(
             CommonActions.reset({
               index: 1, // Show ApplicationScreen (index 1)

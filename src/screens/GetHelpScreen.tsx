@@ -22,6 +22,7 @@ import { RootStackParamList } from '../navigations/AppNavigator';
 import { Images } from '../assets/images';
 import { AppColors } from '../common/Colors';
 import { trackEvent } from '../analytics/tracker';
+import { EventConstants } from '../common/EventsConstant';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -217,21 +218,21 @@ const GetHelpScreen: React.FC = () => {
           await openURLWithFallback([action.value]);
           break;
         case 'phone':
-          await trackEvent('visa_support_contact_click', params);
+          await trackEvent(EventConstants.VISA_SUPPORT_CONTACT_CLICK, params);
           handleContactPress('phone', action.value);
           break;
         case 'email': {
-          await trackEvent('visa_support_contact_click', params);
+          await trackEvent(EventConstants.VISA_SUPPORT_CONTACT_CLICK, params);
           handleContactPress('email', action.value, action.subject);
           break;
         }
         case 'whatsapp': {
-          await trackEvent('visa_support_contact_click', params);
+          await trackEvent(EventConstants.VISA_SUPPORT_CONTACT_CLICK, params);
           handleContactPress('whatsapp', action.value, action.message);
           break;
         }
         case 'screen':
-          action.screen === 'InspireScreen' ? await trackEvent('visa_support_contact_click', params) : null;
+          action.screen === 'InspireScreen' ? await trackEvent(EventConstants.VISA_SUPPORT_CONTACT_CLICK, params) : null;
           navigation.navigate(action.screen as any, action.params as any);
           return;
         default:

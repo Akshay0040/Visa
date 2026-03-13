@@ -23,6 +23,7 @@ import { Images } from '../assets/images';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppColors } from '../common/Colors';
 import { trackEvent } from '../analytics/tracker';
+import { EventConstants } from '../common/EventsConstant';
 
 type RequestCallbackScreenRouteProp = RouteProp<
   RootStackParamList,
@@ -164,7 +165,7 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
                 visa_entry: 'Test',
                 visa_mode: 'Test',
               };
-              await trackEvent('visa_lead_submit', params);
+              await trackEvent(EventConstants.VISA_LEAD_SUBMIT, params);
               // Update params for the previous route
               return {
                 ...route,

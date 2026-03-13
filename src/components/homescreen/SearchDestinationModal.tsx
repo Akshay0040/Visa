@@ -26,6 +26,7 @@ import { useTranslation } from "react-i18next";
 import { Images } from "../../assets/images";
 import { AppColors } from "../../common/Colors";
 import { trackEvent } from "../../analytics/tracker";
+import { EventConstants } from "../../common/EventsConstant";
 
 export type Destination = {
     popularCities: never[];
@@ -96,7 +97,7 @@ const SearchDestinationModal: React.FC<Props> = ({
         const params = {
             query: searchQuery
         };
-        await trackEvent('visa_search_destination_input', params);
+        await trackEvent(EventConstants.VISA_SEARCH_DESTINATION_INPUT, params);
         setSearchQuery("");
         const updated = await saveRecentDestination(destination);
         setRecentSearches(updated);

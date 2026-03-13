@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { Images } from "../assets/images";
 import { AppColors } from "../common/Colors";
 import { trackEvent } from "../analytics/tracker";
+import { EventConstants } from "../common/EventsConstant";
 
 const OnBoardingScreen: React.FC = () => {
     const [countries, setCountries] = useState<any[]>([]);
@@ -285,7 +286,7 @@ const OnBoardingScreen: React.FC = () => {
                                 residency: residency.id,
                             };
                             await storeUserData(nationality, residency);
-                            await trackEvent('visa_onboarding_step_submit', params);
+                            await trackEvent(EventConstants.VISA_ONBOARDING_STEP_SUBMIT, params);
                             navigation.replace("DashBoard");
                         }
                     }}

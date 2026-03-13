@@ -27,6 +27,7 @@ import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { trackEvent } from '../../analytics/tracker';
+import { EventConstants } from '../../common/EventsConstant';
 
 
 const { width: vWidth, height: vHeight } = Dimensions.get('window');
@@ -450,7 +451,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
       auth_method: 'email/phone',
       entry_method: 'visa_apply',
     };
-    await trackEvent('visa_auth_otp_requested', params);
+    await trackEvent(EventConstants.VISA_AUTH_OTP_REQUESTED, params);
     
     // ✅ Determine final input type based on mode
     // For registration mode: use inputType from route params if explicitly set (for welcome back flow), otherwise selectedInputType

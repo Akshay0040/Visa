@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
 import { trackEvent } from '../../analytics/tracker';
+import { EventConstants } from '../../common/EventsConstant';
 
 const CompanyHighlight = () => {
   const [brandingData, setBrandingData] = useState<any>(null);
@@ -96,7 +97,7 @@ const CompanyHighlight = () => {
       sku_id: 'Test',
       destination: 'Test'
     };
-    await trackEvent('visa_support_contact_click', params);
+    await trackEvent(EventConstants.VISA_SUPPORT_CONTACT_CLICK, params);
     if (iconName.includes('whatsapp')) {
       // Format phone number for WhatsApp (remove any non-digit characters except +)
       const phoneNumber = value.replace(/[^\d+]/g, '');

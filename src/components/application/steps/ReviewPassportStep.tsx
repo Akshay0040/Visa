@@ -21,6 +21,7 @@ import NationalitySelectField from '../applicationComponents/NationalitySelectFi
 import DatePickerField from '../applicationComponents/DatePickerField';
 import { AppColors } from '../../../common/Colors';
 import { trackEvent } from '../../../analytics/tracker';
+import { EventConstants } from '../../../common/EventsConstant';
 
 
 interface Props {
@@ -252,7 +253,7 @@ const ReviewPassportStep: React.FC<Props> = ({
       destination: 'Test',
     };
     // Event for field change for debugging
-    await trackEvent('visa_lead_submit', params);
+    await trackEvent(EventConstants.VISA_PASSPORT_EXTRACTION_FIELD_EDIT, params);
 
     //  Normalize value: trim and convert to string, empty string if null/undefined
     const normalizedValue = value !== undefined && value !== null ? String(value).trim() : '';

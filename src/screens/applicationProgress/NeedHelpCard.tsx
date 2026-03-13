@@ -8,6 +8,7 @@ import { styles } from './styles';
 import { t } from 'i18next';
 import { AppColors } from '../../common/Colors';
 import { trackEvent } from '../../analytics/tracker';
+import { EventConstants } from '../../common/EventsConstant';
 
 function toWhatsAppNumber(phone: string): string {
   return phone.replace(/\D/g, '');
@@ -31,7 +32,7 @@ export function NeedHelpCard({ channels }: { channels: HelpChannel[] }) {
       type: c.id === 'call' ? 'phone' : c.id,
       entry_method: 'my_orders',
     };
-    await trackEvent('visa_support_contact_click', params);
+    await trackEvent(EventConstants.VISA_SUPPORT_CONTACT_CLICK, params);
     if (c.id === 'live_chat') {
       navigation.navigate('InspireScreen', { fromLauncher: false });
       return;
