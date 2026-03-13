@@ -577,6 +577,17 @@ const CountryScreen: React.FC = () => {
     year: 'numeric',
   });
 
+  const handleApplyNow = async () => {
+    const params = {
+      sku_id: '1234567890', //if available
+      amount: 500,
+      currency: 'INR',
+      destination: 'Test',
+      total_steps: 3,
+    };
+    await trackEvent(EventConstants.VISA_APPLY_CLICK, params);
+  };
+
   // 👇 Render function for tabs to avoid duplication
   const renderTabs = () => (
     <ScrollView
@@ -836,6 +847,7 @@ const CountryScreen: React.FC = () => {
             isPrimary={visaInfo.isPrimary}
             hasVisaData={hasVisaData}
             loading={headerLoading}
+            onApplyNow={handleApplyNow}
           />
         </View>
 

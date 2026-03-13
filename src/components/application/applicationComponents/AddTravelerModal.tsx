@@ -17,6 +17,8 @@ import { Fonts } from '../../../common/Fonts';
 import { Images } from '../../../assets/images';
 import { t } from 'i18next';
 import { AppColors } from '../../../common/Colors';
+import { trackEvent } from '../../../analytics/tracker';
+import { EventConstants } from '../../../common/EventsConstant';
 
 export type TravelerType = 'adult' | 'child' | 'senior_citizen';
 
@@ -144,10 +146,19 @@ const AddTravelerModal: React.FC<AddTravelerModalProps> = ({
     };
   }, [visible, fetchTravelerOptions]);
 
-  const handleSelect = (type: TravelerType) => {
+  const handleSelect = async (type: TravelerType) => {
     if (type === 'adult') onSelectAdult?.();
     if (type === 'child') onSelectChild?.();
     if (type === 'senior_citizen') onSelectSeniorCitizen?.();
+    const params = {
+      sku_id: 1234567890,
+      amount: 500,
+      currency: 'INR',
+      application_id: 1234567890,
+      destination: countryName,
+      type: type,
+    };
+    await trackEvent(EventConstants.VISA_TRAVELER_TYPE_SELECT, params);
     onSelect?.(type);
     onClose();
   };

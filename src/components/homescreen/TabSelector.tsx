@@ -25,6 +25,8 @@ import type { RootStackParamList } from "../../navigations/AppNavigator";
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
+import { trackEvent } from '../../analytics/tracker';
+import { EventConstants } from '../../common/EventsConstant';
 
 
 
@@ -266,8 +268,12 @@ export default function TabSelector() {
                       //   setShowVisaModal(false);
                       //   navigation.navigate("VisaModeScreen", { initialTab: item.Name });
                       // }}
-                      onPress={() => {
-                        // ✅ Pass the Code from API to match mockVisaData.json code field
+                      onPress={async () => {
+                        const params = {
+                          type: item.Name,
+                        };
+                        await trackEvent(EventConstants.VISA_SEARCH_VISA_MODE_SELECT, params);
+                        // Pass the Code from API to match mockVisaData.json code field
                         setShowVisaModal(false);
                         navigation.navigate("VisaModeScreen", { initialTab: item.Code });
                       }}
@@ -391,8 +397,12 @@ export default function TabSelector() {
                       key={index + item.Code}
                       style={styles.visaChip}
                       // onPress={() => navigation.navigate("VisaModeScreen", { initialTab: item.Name.toLowerCase() })}
-                      onPress={() => {
-                        // ✅ Pass the Code from API to match mockVisaData.json code field
+                      onPress={async() => {
+                        const params = {
+                          type: item.Name,
+                        };
+                        await trackEvent(EventConstants.VISA_SEARCH_VISA_MODE_SELECT, params);
+                        // Pass the Code from API to match mockVisaData.json code field
                         navigation.navigate("VisaModeScreen", { initialTab: item.Code });
                       }}
 
@@ -460,7 +470,12 @@ export default function TabSelector() {
                 key={index + item.label}
                 style={styles.dateChip}
                 // onPress={() => handleDateClick(item.label)}
-                onPress={() => {
+                onPress={async() => {
+                  const params = {
+                    type: item.id,
+                    date: selectedTravelDate,
+                  };
+                  await trackEvent(EventConstants.VISA_SEARCH_TRAVEL_DATE_SELECT, params);
                   const normalized = item.label.toLowerCase().replace(/\s+/g, '');
                   navigation.navigate("TravelDateScreen", { initialTab: item.id });
                 }}
@@ -479,7 +494,12 @@ export default function TabSelector() {
       <TravelDateSelector
         isVisible={isCalendarVisible}
         onClose={() => setIsCalendarVisible(false)}
-        onConfirm={(date) => {
+        onConfirm={async (date) => {
+          const params = {
+            type: 'Test',
+            date: date,
+          };
+          await trackEvent(EventConstants.VISA_SEARCH_TRAVEL_DATE_SELECT, params);
           setIsCalendarVisible(false);
           navigation.navigate("TravelDateScreen", {
             selectedDate: date,

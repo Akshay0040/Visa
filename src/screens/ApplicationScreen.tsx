@@ -2459,10 +2459,17 @@ const ApplicationScreen = ({route}: any) => {
               description={currentScreen.description}
               initialValues={draft}
               onFileUploaded={async ({ id, file }) => {
-                // ✅ Get the field ID from current screen
+
+                const params = {
+                  step_id: currentStepData?.id,
+                  application_id: applicationConfig?.applicationId,
+                  destination: applicationConfig?.countryName,
+                };
+                await trackEvent(EventConstants.VISA_DOCUMENT_UPLOAD, params);
+                // Get the field ID from current screen
                 const fieldId = id; // id should match the field id from screen config
 
-                // ✅ Update formData immediately so progress calculation can react
+                // Update formData immediately so progress calculation can react
                 // Use functional update to ensure we have the latest formData state
                 let nextDocumentsData: Record<string, any> = {};
                 setFormData(prev => {

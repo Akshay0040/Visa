@@ -13,4 +13,13 @@ export const EventConstants = {
   VISA_DESTINATION_VIEW: 'visa_destination_view',
   VISA_ONBOARDING_STEP_SUBMIT: 'visa_onboarding_step_submit',
   VISA_PASSPORT_EXTRACTION_FIELD_EDIT: 'visa_passport_extraction_field_edit',
+  VISA_TRAVELER_TYPE_SELECT: 'visa_traveler_type_select',
+  VISA_FAQ_OPEN: 'visa_faq_open',
+  VISA_NATIONALITY_SELECT: 'visa_nationality_select',
+  VISA_SEARCH_VISA_MODE_SELECT: 'visa_search_visa_mode_select',
+  VISA_SEARCH_TRAVEL_DATE_SELECT: 'visa_search_travel_date_select',
+  VISA_DOCUMENT_UPLOAD: 'visa_document_upload',
+  VISA_APPLY_CLICK: 'visa_apply_click',
+  VISA_ONBOARDING_STEP_VIEWED: 'visa_onboarding_step_viewed',
+  VISA_LEAD_FORM_VIEW: 'visa_lead_form_view',
 };

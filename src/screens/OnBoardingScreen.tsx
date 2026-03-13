@@ -41,7 +41,23 @@ const OnBoardingScreen: React.FC = () => {
         return isRTL ? 'right' : 'left';
     };
 
-    // ✅ Authorize and get OAuth tokens first
+    const trackOnboardingStepViewed = async () => {
+        const params = {
+            nationality: nationality?.id,
+            residency: residency?.id,
+        };
+        if (nationality && residency) {
+            await trackEvent(EventConstants.VISA_ONBOARDING_STEP_VIEWED, params);
+        } else {
+            await trackEvent(EventConstants.VISA_ONBOARDING_STEP_VIEWED);
+        }
+    };
+
+    useEffect(() => {
+        trackOnboardingStepViewed();
+    }, []);
+
+    // Authorize and get OAuth tokens first
     useEffect(() => {
         const authorize = async () => {
             try {

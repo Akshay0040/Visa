@@ -61,6 +61,19 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
     setToastVisible(false);
   };
 
+  const trackRequestCallbackViewed = async () => {
+    const params = {
+      sku_id: '1234567890', //if available
+      entry_method: 'destination/contact',
+      destination: 'Test',
+    };
+    await trackEvent(EventConstants.VISA_LEAD_FORM_VIEW, params);
+  };
+
+  useEffect(() => {
+    trackRequestCallbackViewed();
+  }, []);
+
   // Get numeric country code from dial code
   const getNumericCountryCode = (dialCode: string): number => {
     // Remove + sign and convert to number

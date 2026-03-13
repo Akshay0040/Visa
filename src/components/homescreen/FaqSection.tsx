@@ -14,6 +14,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
+import { trackEvent } from '../../analytics/tracker';
+import { EventConstants } from '../../common/EventsConstant';
 
 
 type Props = { items: FaqItem[] };
@@ -24,7 +26,11 @@ const FaqSection: React.FC<Props> = ({ items }) => {
     const { t } = useTranslation();
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
-  const toggleItem = (index: number) => {
+  const toggleItem = async (item: FaqItem, index: number) => {
+    const params = {
+      faq_id: item?.order,
+    };
+    await trackEvent(EventConstants.VISA_FAQ_OPEN, params);
     setExpandedIndex(expandedIndex === index ? null : index);
   };
 
@@ -36,7 +42,7 @@ const FaqSection: React.FC<Props> = ({ items }) => {
           key={idx}
           item={item}
           isOpen={expandedIndex === idx}
-          onToggle={() => toggleItem(idx)}
+          onToggle={() => toggleItem(item, idx)}
         />
       ))}
     </View>
