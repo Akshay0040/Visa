@@ -40,6 +40,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CountryHeaderBar } from '../components/countryscreen/CountryHeader';
 import { Images } from '../assets/images';
 import { AppColors } from '../common/Colors';
+import { trackEvent } from '../analytics/tracker';
+import { EventConstants } from '../common/EventsConstant';
 
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -137,6 +139,24 @@ const CountryScreen: React.FC = () => {
       });
     }
   };
+
+  const trackDestinationView = async () => {
+    const params = {
+      entry_method: 'Test',
+      entry_method_type: 'Test',
+      sku_id: 'Test',
+      destination: 'Test',
+      visa_purpose: 'Test',
+      visa_entry: 'Test',
+      visa_mode: 'Test',
+      offer_code_applied: 'Test',
+    };
+    await trackEvent(EventConstants.VISA_DESTINATION_VIEW, params);
+  }
+
+  useEffect(() => {
+    trackDestinationView();
+  }, []);
 
  useEffect(() => {
     let mounted = true;

@@ -5,7 +5,6 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet as VS_StyleSheet,
-  SafeAreaView,
   StatusBar,
   KeyboardAvoidingView,
   Platform,
@@ -26,6 +25,9 @@ import { parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
 import { getUserData } from '../../utils/onBoardStorage';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { trackEvent } from '../../analytics/tracker';
+import { EventConstants } from '../../common/EventsConstant';
 
 
 const { width: vWidth, height: vHeight } = Dimensions.get('window');
@@ -445,6 +447,12 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
       return;
     }
 
+    const params = {
+      auth_method: 'email/phone',
+      entry_method: 'visa_apply',
+    };
+    await trackEvent(EventConstants.VISA_AUTH_OTP_REQUESTED, params);
+    
     // ✅ Determine final input type based on mode
     // For registration mode: use inputType from route params if explicitly set (for welcome back flow), otherwise selectedInputType
     // For login mode: use inputType if specified, otherwise auto-detect

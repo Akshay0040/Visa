@@ -1,0 +1,16 @@
+export const EventConstants = {
+  VISA_LEAD_SUBMIT: 'visa_lead_submit',
+  VISA_SEARCH_DESTINATION_INPUT: 'visa_search_destination_input',
+  VISA_SUPPORT_CONTACT_CLICK: 'visa_support_contact_click',
+  VISA_AUTH_OTP_VERIFIED: 'visa_auth_otp_verified',
+  VISA_AUTH_SUCCESS: 'visa_auth_success',
+  VISA_AUTH_OTP_REQUESTED: 'visa_auth_otp_requested',
+  VISA_PASSPORT_EXTRACTION_START: 'visa_passport_extraction_start',
+  VISA_PASSPORT_EXTRACTION_COMPLETE: 'visa_passport_extraction_complete',
+  VISA_AUTH_START: 'visa_auth_start',
+  VISA_APPLICATION_STEP_COMPLETED: 'visa_application_step_completed',
+  VISA_PAYMENT_ATTEMPT: 'visa_payment_attempt',
+  VISA_DESTINATION_VIEW: 'visa_destination_view',
+  VISA_ONBOARDING_STEP_SUBMIT: 'visa_onboarding_step_submit',
+  VISA_PASSPORT_EXTRACTION_FIELD_EDIT: 'visa_passport_extraction_field_edit',
+};

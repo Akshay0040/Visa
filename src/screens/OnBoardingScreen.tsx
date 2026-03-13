@@ -21,6 +21,8 @@ import ApiService from "../services/ApiService";
 import { useTranslation } from 'react-i18next';
 import { Images } from "../assets/images";
 import { AppColors } from "../common/Colors";
+import { trackEvent } from "../analytics/tracker";
+import { EventConstants } from "../common/EventsConstant";
 
 const OnBoardingScreen: React.FC = () => {
     const [countries, setCountries] = useState<any[]>([]);
@@ -279,7 +281,12 @@ const OnBoardingScreen: React.FC = () => {
                     disabled={!canContinue}
                     onPress={async () => {
                         if (nationality && residency) {
+                            const params = {
+                                nationality: nationality.id,
+                                residency: residency.id,
+                            };
                             await storeUserData(nationality, residency);
+                            await trackEvent(EventConstants.VISA_ONBOARDING_STEP_SUBMIT, params);
                             navigation.replace("DashBoard");
                         }
                     }}

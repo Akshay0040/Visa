@@ -54,6 +54,7 @@ import { getLoginStatus } from '../utils/loginStorage';
 import { Images } from '../assets/images';
 import { AppColors } from '../common/Colors';
 import { trackEvent } from '../analytics/tracker';
+import { EventConstants } from '../common/EventsConstant';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'ApplicationScreen'>;
 
@@ -1538,6 +1539,20 @@ const ApplicationScreen = ({route}: any) => {
   };
 
   const handleNextPress = async () => {
+    if(currentScreen?.id === 'passport-upload') {
+      const params = {
+        application_id: 1234567890,
+        fields_extracted: 'Camera/file upload',
+        destination: applicationConfig?.countryName,
+      };
+      await trackEvent(EventConstants.VISA_PASSPORT_EXTRACTION_START, params);
+      const extractedParams = {
+        application_id: 1234567890,
+        fields: 2,
+        destination: applicationConfig?.countryName,
+      };
+      await trackEvent(EventConstants.VISA_PASSPORT_EXTRACTION_COMPLETE, extractedParams);
+    }
     if (!applicationConfig || !currentStepData || !currentScreen) return;
     // ✅ If user just finished personal details and is adding/editing traveler
     if (currentScreen?.id === 'personal-details' && (flowMode === 'adding' || flowMode === 'editing')) {
@@ -1712,6 +1727,11 @@ const ApplicationScreen = ({route}: any) => {
               // Ignore errors
             }
 
+            const params = {
+              auth_method: 'email/phone',
+              entry_method: 'visa_apply',
+            };
+            await trackEvent(EventConstants.VISA_AUTH_START, params);
             navigation.navigate('VerificationScreen', {
               mode: "login",
               inputType: 'email',
@@ -1760,6 +1780,7 @@ const ApplicationScreen = ({route}: any) => {
             // Ignore errors
           }
 
+          console.log('Redirecting to VerificationScreen (fallback): unable to determine login status, from=passport-review');
           navigation.navigate('VerificationScreen', {
             mode: "login",
             inputType: 'email',
@@ -1796,6 +1817,14 @@ const ApplicationScreen = ({route}: any) => {
             }
           }
         }
+
+        // Add event for step completion when advancing to the next step via footer Next
+        const params = {
+          step_id: nextStep.id,
+          application_id: applicationConfig?.applicationId,
+          destination: applicationConfig?.countryName,
+        };
+        await trackEvent(EventConstants.VISA_APPLICATION_STEP_COMPLETED, params);
 
         setCurrentStepData(nextStep);
         const firstScreen = nextStep.screens[nextStep.currentScreenIndex || 0];
@@ -1945,6 +1974,15 @@ const ApplicationScreen = ({route}: any) => {
             }
           }
         }
+
+        // Log final step completion when user finishes the last step via footer Next
+        const params = {
+          step_id: currentStepData.id,
+          application_id: applicationConfig?.applicationId,
+          destination: applicationConfig?.countryName,
+        };
+        await trackEvent(EventConstants.VISA_APPLICATION_STEP_COMPLETED, params);
+
         handleShowToast(t('application_completed'), 'success');
       }
     } catch (error) {
@@ -3154,7 +3192,7 @@ const ApplicationScreen = ({route}: any) => {
                     //   'visa_payment_attempt',
                     //   paymentParams
                     // );
-                    await trackEvent('visa_payment_attempt', paymentParams);
+                    await trackEvent(EventConstants.VISA_PAYMENT_ATTEMPT, paymentParams);
                     navigation.navigate('PaymentScreen', {
                       payment: dynamicPayment,
                       applicationId: applicationConfig?.applicationId,

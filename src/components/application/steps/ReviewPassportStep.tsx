@@ -20,6 +20,8 @@ import FormTextInputField from '../applicationComponents/FormTextInputField';
 import NationalitySelectField from '../applicationComponents/NationalitySelectField';
 import DatePickerField from '../applicationComponents/DatePickerField';
 import { AppColors } from '../../../common/Colors';
+import { trackEvent } from '../../../analytics/tracker';
+import { EventConstants } from '../../../common/EventsConstant';
 
 
 interface Props {
@@ -241,14 +243,21 @@ const ReviewPassportStep: React.FC<Props> = ({
 
 
   // Update field value
-  const setField = (field: keyof PassportDetails, value: string) => {
+  const setField = async (field: keyof PassportDetails, value: string) => {
     // Mark that user has edited
     userHasEdited.current = true;
 
-    // ✅ Normalize value: trim and convert to string, empty string if null/undefined
+    const params = {
+      application_id: 1234567890,
+      field_name: field,
+      destination: 'Test',
+    };
+    // Event for field change for debugging
+    await trackEvent(EventConstants.VISA_PASSPORT_EXTRACTION_FIELD_EDIT, params);
+
+    //  Normalize value: trim and convert to string, empty string if null/undefined
     const normalizedValue = value !== undefined && value !== null ? String(value).trim() : '';
 
-    // ✅ Update parent formData FIRST so progress calculation can use it
     // Pass empty string when field is cleared - parent will handle deletion from formData
     onFieldChange?.(field, normalizedValue);
 

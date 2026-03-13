@@ -5,7 +5,6 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  SafeAreaView,
   KeyboardAvoidingView,
   Platform,
   Image,
@@ -21,6 +20,9 @@ import { storeVerifiedRegistration, clearVerifiedRegistration } from '../../util
 import { saveLoginStatus, saveTempEmail, getAndClearTempEmail, saveTempPhone, getAndClearTempPhone } from '../../utils/loginStorage';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { trackEvent } from '../../analytics/tracker';
+import { EventConstants } from '../../common/EventsConstant';
 
 type OTPVerificationScreenRouteProp = RouteProp<RootStackParamList, 'OTPVerificationScreen'>;
 type OTPVerificationScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'OTPVerificationScreen'>;
@@ -188,6 +190,13 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
       propOnVerify(otpCode);
     } else {
       console.log('OTP verified:', otpCode);
+      const params = {
+        verification_status: 'success',
+        attempts: 1,
+        auth_method: 'email/phone',
+        entry_method: 'visa_apply',
+      };
+      await trackEvent(EventConstants.VISA_AUTH_OTP_VERIFIED, params);
       
       // ✅ If we came from ApplicationScreen, check if we need the second verification
       if (fromApplicationScreen) {
@@ -260,6 +269,12 @@ const OTPVerificationScreen: React.FC<OTPVerificationScreenProps> = ({
           console.log('✅ Resetting stack and navigating to ApplicationScreen');
           // Reset navigation stack to remove login screens
           // Keep Dashboard in stack for back navigation, but show ApplicationScreen
+          const params = {
+            user_type: 'new/existing',
+            auth_method: 'email/phone',
+            entry_method: 'visa_apply',
+          };
+          await trackEvent(EventConstants.VISA_AUTH_SUCCESS, params);
           navigation.dispatch(
             CommonActions.reset({
               index: 1, // Show ApplicationScreen (index 1)
