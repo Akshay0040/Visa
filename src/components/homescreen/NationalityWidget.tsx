@@ -58,6 +58,8 @@ import { RootStackParamList } from '../../navigations/AppNavigator';
 import type { Destination } from './RequestDestinationModal';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
+import { trackEvent } from '../../analytics/tracker';
+import { EventConstants } from '../../common/EventsConstant';
 
 const NationalityWidget: React.FC = () => {
   const panResponder = useRef(
@@ -202,6 +204,10 @@ const NationalityWidget: React.FC = () => {
 
   const handleNationalitySelect = async (country: ModalCountry) => {
     try {
+      const params = {
+        nationality: country.nationality || country.name,
+      };
+      await trackEvent(EventConstants.VISA_NATIONALITY_SELECT, params);
       setSelectedNationality({
         id: country.code || '',
         name: country.nationality || country.name || '',
