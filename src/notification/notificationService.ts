@@ -6,6 +6,7 @@ import notifee, {
   Notification,
   AndroidImportance,
 } from '@notifee/react-native';
+import { navigate } from './navigationService';
 
 class NotificationService {
   async init() {
@@ -57,7 +58,7 @@ class NotificationService {
       body: remoteMessage.notification?.body || remoteMessage.data?.body as string,
       android: {
         channelId: 'default',
-        pressAction: { id: 'default' },
+        pressAction: { id: 'default', launchActivity: 'default', },
       },
       data: remoteMessage.data,
     });
@@ -65,9 +66,12 @@ class NotificationService {
 
   registerClickListener() {
     messaging().onNotificationOpenedApp((remoteMessage) => {
+      console.log(' NOTIFICATION OPENED APP:', remoteMessage);
+      this.handleNavigation(remoteMessage);
     });
     notifee.onForegroundEvent(({ type, detail }) => {
       if (type === EventType.PRESS) {
+        this.handleNavigation(detail.notification!);
       }
     });
   }
@@ -75,12 +79,29 @@ class NotificationService {
   async handleQuitState() {
     const remoteMessage = await messaging().getInitialNotification();
     if (remoteMessage) {
+      this.handleNavigation(remoteMessage);
     }
   }
 
   handleNavigation(notification: Notification) {
     const data = notification?.data;
 
+    const {type, applicationId}: any = data;
+
+    if (!type) return;
+
+    switch (type) {
+      case 'documents_pending':
+      case 'visa_approved':
+      case 'visa_rejected':
+      case 'visa_processing':
+      case 'visa_action_required':
+        navigate('ApplicationProgress', { applicationId });
+        break;
+      case 'insurance_added':
+        navigate('ApplicationProgress', { applicationId , type: 'insurance' });
+        break;
+  }
   }
 }
 
