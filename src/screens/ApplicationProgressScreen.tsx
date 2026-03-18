@@ -295,14 +295,15 @@ export default function ApplicationProgressScreen() {
     return idx >= 0 ? idx : 0;
   });
 
-  // Keep `activeTab` in sync if `applicationId` or `applicants` change after mount.
+  // Sync `activeTab` only when we land on this screen with a different `applicationId` (e.g. from notification).
+  // Do not include `activeTab` in deps so user can switch tabs without being forced back.
   useEffect(() => {
     if (!applicationId) return;
     const idx = applicants.findIndex(a => a.id === applicationId || a.name === applicationId);
-    if (idx >= 0 && idx !== activeTab) {
+    if (idx >= 0) {
       setActiveTab(idx);
     }
-  }, [applicationId, applicants, activeTab]);
+  }, [applicationId, applicants]);
   const [trackingSheetOpen, setTrackingSheetOpen] = useState(false);
   const [paymentSummaryModalOpen, setPaymentSummaryModalOpen] = useState(false);
   const [insuranceModalOpen, setInsuranceModalOpen] = useState(false);

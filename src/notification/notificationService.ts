@@ -7,6 +7,7 @@ import notifee, {
   AndroidImportance,
 } from '@notifee/react-native';
 import { navigate } from './navigationService';
+import { NotificationTypes } from './notificationTypes';
 
 class NotificationService {
   async init() {
@@ -91,14 +92,14 @@ class NotificationService {
     if (!type) return;
 
     switch (type) {
-      case 'documents_pending':
-      case 'visa_approved':
-      case 'visa_rejected':
-      case 'visa_processing':
-      case 'visa_action_required':
+      case NotificationTypes.DOCUMENTS_PENDING:
+      case NotificationTypes.VISA_APPROVED:
+      case NotificationTypes.VISA_REJECTED:
+      case NotificationTypes.VISA_PROCESSING:
+      case NotificationTypes.VISA_ACTION_REQUIRED:
         navigate('ApplicationProgress', { applicationId });
         break;
-      case 'insurance_added':
+      case NotificationTypes.INSURANCE_ADDED:
         navigate('ApplicationProgress', { applicationId , type: 'insurance' });
         break;
   }
