@@ -1,4 +1,5 @@
 import UIKit
+import UserNotifications
 import React
 import React_RCTAppDelegate
 import ReactAppDependencyProvider
@@ -32,7 +33,34 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
       launchOptions: launchOptions
     )
     WebEngage.sharedInstance().application(application, didFinishLaunchingWithOptions: launchOptions)
+    // Single delegate for push so WebEngage and Firebase don't conflict (WEGManualIntegration = YES in Info.plist).
+    if #available(iOS 10.0, *) {
+      UNUserNotificationCenter.current().delegate = self
+    }
     return true
+  }
+}
+
+// MARK: - UNUserNotificationCenterDelegate (manual forwarding when using WebEngage + Firebase)
+extension AppDelegate: UNUserNotificationCenterDelegate {
+  @available(iOS 10.0, *)
+  func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    willPresent notification: UNNotification,
+    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+  ) {
+    WEGManualIntegration.userNotificationCenter(center, willPresent: notification)
+    completionHandler([.alert, .badge, .sound])
+  }
+
+  @available(iOS 10.0, *)
+  func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    didReceive response: UNNotificationResponse,
+    withCompletionHandler completionHandler: @escaping () -> Void
+  ) {
+    WEGManualIntegration.userNotificationCenter(center, didReceive: response)
+    completionHandler()
   }
 }
 
