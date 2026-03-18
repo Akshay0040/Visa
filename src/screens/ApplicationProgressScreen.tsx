@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Image,
@@ -280,15 +280,30 @@ export default function ApplicationProgressScreen() {
 
   // Uses your existing `applicationId` param to choose between the 2 screen variants.
   const applicationId = route.params?.applicationId ?? 'applied-processing';
-
+  const applicationType = route.params?.type! ?? '';
+  const scrollViewRef = useRef<ScrollView>(null);
   const details = useMemo(() => {
     return mockScreens.find(s => s.applicationId === applicationId) ?? mockScreens[0];
   }, [applicationId]);
 
   // Applicants for tabs – replace with backend data when ready (e.g. useState + useEffect/useQuery).
   const applicants = useMemo(() => mockApplicants, []);
+  const [activeTab, setActiveTab] = useState(() => {
+    const idx = applicants.findIndex(
+      a => a.id === applicationId || a.name === applicationId,
+    );
+    return idx >= 0 ? idx : 0;
+  });
 
-  const [activeTab, setActiveTab] = useState(0);
+  // Sync `activeTab` only when we land on this screen with a different `applicationId` (e.g. from notification).
+  // Do not include `activeTab` in deps so user can switch tabs without being forced back.
+  useEffect(() => {
+    if (!applicationId) return;
+    const idx = applicants.findIndex(a => a.id === applicationId || a.name === applicationId);
+    if (idx >= 0) {
+      setActiveTab(idx);
+    }
+  }, [applicationId, applicants]);
   const [trackingSheetOpen, setTrackingSheetOpen] = useState(false);
   const [paymentSummaryModalOpen, setPaymentSummaryModalOpen] = useState(false);
   const [insuranceModalOpen, setInsuranceModalOpen] = useState(false);
@@ -348,7 +363,6 @@ export default function ApplicationProgressScreen() {
   // Reset local UI state when screen refocuses (helps when navigating between variants).
   useFocusEffect(
     useCallback(() => {
-      setActiveTab(0);
       setTrackingSheetOpen(false);
       setPaymentSummaryModalOpen(false);
       setInsuranceModalOpen(false);
@@ -451,6 +465,7 @@ export default function ApplicationProgressScreen() {
       </View>
 
       <ScrollView
+        ref={scrollViewRef}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
@@ -592,7 +607,14 @@ export default function ApplicationProgressScreen() {
             )}
             <SimpleLinkCard title={t('applications_details')} actionLabel={t('view')} onPressAction={() => setApplicationDetailsModalOpen(true)} />
             {selectedApplicant.applicationStatus === 'completed' && (
-              <>
+              <View
+                onLayout={(e) => {
+                  if (applicationType === 'insurance') {
+                    const y = e.nativeEvent.layout.y;
+                    scrollViewRef.current?.scrollTo({ y, animated: true });
+                  }
+                }}
+              >
                 <InsuranceDetailsCard
                   title={t('insurance_details')}
                   actionLabel={t('download')}
@@ -604,7 +626,7 @@ export default function ApplicationProgressScreen() {
                     { label: t('status'), value: 'Completed', isStatus: true },
                   ]}
                 />
-              </>
+              </View>
             )}
           </>
         )})()}

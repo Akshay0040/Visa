@@ -51,6 +51,8 @@
 	<string>group.org.reactjs.native.example.Musafir-Visa.webengage</string>
   <key>WEGEnvironment</key>
   <string>IN</string>
+	<key>WEGManualIntegration</key>
+	<true/>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIAppFonts</key>

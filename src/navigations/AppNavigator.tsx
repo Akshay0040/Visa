@@ -32,6 +32,7 @@ import ApplicationProgressScreen from '../screens/ApplicationProgressScreen';
 import PaymentScreen from '../screens/PaymentScreen';
 import GetHelpScreen from '../screens/GetHelpScreen';
 import { AppColors } from '../common/Colors';
+import { flushPendingNavigation, navigationRef } from '../notification/navigationService';
 
 export type RootStackParamList = {
   OnBoarding: undefined;
@@ -79,7 +80,7 @@ export type RootStackParamList = {
   Wishlist: undefined;
   Language: undefined;
   NotificationSettingsScreen: undefined;
-  ApplicationProgress: { applicationId: string };
+  ApplicationProgress: { applicationId: string, type?: 'insurance' };
   PaymentScreen?: {
     payment?: any;
     applicationId?: string;
@@ -139,7 +140,7 @@ const AppNavigator = () => {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef} onReady={flushPendingNavigation}>
       <Stack.Navigator
         initialRouteName={initialRoute as keyof RootStackParamList}
         // initialRouteName={"AccountScreen"}

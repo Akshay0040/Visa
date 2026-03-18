@@ -1,8 +1,17 @@
-import React from 'react';
-import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import {
+  Image,
+  NativeSyntheticEvent,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { Images } from '../../assets/images';
 import type { TabApplicationStatus } from './types';
 import { styles } from './styles';
+
+const SCROLL_TO_TAB_PADDING = 24;
 
 export enum TabStatus {
   ACTION_REQUIRED = 'action required',
@@ -31,11 +40,37 @@ export function ApplicationTabs({
   activeIndex: number;
   onChange: (idx: number) => void;
 }) {
+  const scrollViewRef = useRef<ScrollView>(null);
+  const tabLayoutsRef = useRef<Record<number, { x: number; width: number }>>({});
+
+  const scrollToActiveTab = (index: number) => {
+    const layout = tabLayoutsRef.current[index];
+    if (!layout || !scrollViewRef.current) return;
+    const x = Math.max(0, layout.x - SCROLL_TO_TAB_PADDING);
+    scrollViewRef.current.scrollTo({ x, animated: true });
+  };
+
+  useEffect(() => {
+    scrollToActiveTab(activeIndex);
+  }, [activeIndex]);
+
+  const handleTabLayout = (idx: number, e: NativeSyntheticEvent<{ layout: { x: number; width: number } }>) => {
+    const { x, width } = e.nativeEvent.layout;
+    tabLayoutsRef.current[idx] = { x, width };
+    if (idx === activeIndex) {
+      scrollToActiveTab(activeIndex);
+    }
+  };
+
   return (
     <View style={styles.tabsSection}>
       <Text style={styles.tabsSectionLabel}>{label}</Text>
       <View style={styles.tabsRow}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <ScrollView
+          ref={scrollViewRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+        >
           <View style={styles.tabsInnerRow}>
             {tabs.map((t, idx) => {
               const isActive = idx === activeIndex;
@@ -46,6 +81,7 @@ export function ApplicationTabs({
                   key={`${t}-${idx}`}
                   activeOpacity={0.8}
                   onPress={() => onChange(idx)}
+                  onLayout={(e) => handleTabLayout(idx, e)}
                   style={styles.tab}
                 >
                   <View style={styles.tabContentRow}>
