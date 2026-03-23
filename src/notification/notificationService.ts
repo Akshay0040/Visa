@@ -102,7 +102,22 @@ class NotificationService {
       case NotificationTypes.INSURANCE_ADDED:
         navigate('ApplicationProgress', { applicationId , type: 'insurance' });
         break;
-  }
+      case NotificationTypes.SHOW_COUNTRY:
+        navigate('CountryScreen', {
+          selectedCountry: {
+            name: 'Germany',
+            code: 'DE',
+            flag: '',
+            currency: '',
+            continent: '',
+            nationality: '',
+            residency: 'Germany',
+            popularCities: [],
+            acronyms: [],
+          },
+        });
+        break;
+    }
   }
 }
 

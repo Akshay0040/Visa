@@ -5,4 +5,5 @@ export const NotificationTypes = {
   VISA_PROCESSING: 'visa_processing',
   VISA_ACTION_REQUIRED: 'visa_action_required',
   INSURANCE_ADDED: 'insurance_added',
+  SHOW_COUNTRY: 'show_country',
   };
