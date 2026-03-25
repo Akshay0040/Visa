@@ -21,6 +21,8 @@ import RNRestart from 'react-native-restart';
 import LanguageSkeleton from '../skeletons/LanguageSkeleton';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
+import { trackEvent } from '../../analytics/tracker';
+import { EventConstants } from '../../common/EventsConstant';
 
 const LANGUAGES = [
   { code: 'en-US', label: 'English (US)' },
@@ -88,6 +90,8 @@ const Language = ({ languageData = LANGUAGES }: LanguageProps) => {
 
   const handleLanguageSelect = async (lang: LanguageType) => {
     try {
+      const oldAppLang = await AsyncStorage.getItem('appLanguage');
+
       setSelectedLang(lang.code);
 
       const isArabic = lang.code === 'ar-AE';
@@ -107,6 +111,12 @@ const Language = ({ languageData = LANGUAGES }: LanguageProps) => {
         await AsyncStorage.setItem('appLanguage', lng);
         await AsyncStorage.setItem('apiLanguage', locale);
 
+        // Track event
+        await trackEvent(EventConstants.VISA_APP_LANGUAGE_CHANGE, {
+          old: oldAppLang,
+          new: lng,
+        });
+
         // Update RTL settings
         const isRTL = lng === 'ar';
         I18nManager.allowRTL(isRTL);
@@ -124,6 +134,12 @@ const Language = ({ languageData = LANGUAGES }: LanguageProps) => {
       await AsyncStorage.setItem('appLanguage', 'en'); // default to English
       await AsyncStorage.setItem('apiLanguage', lang.code);
       await i18n.changeLanguage('en');
+
+      // Track event
+      await trackEvent(EventConstants.VISA_APP_LANGUAGE_CHANGE, {
+        old: oldAppLang,
+        new: 'en',
+      });
 
       setToastMessage(`${t('language_changed_to')} ${lang.label}`);
       setToastVisible(true);

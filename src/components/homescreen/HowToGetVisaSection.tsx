@@ -25,12 +25,14 @@ interface Props {
   countryName?: string;
   code?: string;
   nationality?: string;
+  onPressViewAllSteps?: () => void;
 }
 
 const HowToGetVisaSection: React.FC<Props> = ({
   countryName,
   code,
   nationality,
+  onPressViewAllSteps,
 }) => {
   const [data, setData] = useState<HowToGetVisaData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -175,7 +177,10 @@ const HowToGetVisaSection: React.FC<Props> = ({
 
           {/* View all / View less button */}
           {totalSteps > 4 && (
-            <TouchableOpacity onPress={handleToggle} activeOpacity={0.8}>
+            <TouchableOpacity onPress={() => {
+              handleToggle();
+              onPressViewAllSteps?.();
+            }} activeOpacity={0.8}>
               <View style={styles.viewAllContainer}>
                 <Text style={styles.viewAllText}>
                   {showAll

@@ -523,8 +523,12 @@ const CountryScreen: React.FC = () => {
     navigation.goBack();
   };
 
-  const handleFavoritePress = () => {
+  const handleFavoritePress = async () => {
     setIsFavorite(prev => !prev);
+    await trackEvent(EventConstants.VISA_WISHLIST_CLICK, {
+      sku_id: '1234567890',
+      destination: 'Test',
+    });
     // TODO: Add favorite logic (API call, toast, etc.)
   };
 
@@ -551,7 +555,7 @@ const CountryScreen: React.FC = () => {
   //   );
   // }
 
-  const handleComparePress = () => {
+  const handleComparePress = async () => {
     // Extract purposeCode from visaType (format: "PURPOSECODE • DURATION • ENTRY")
     const rawPurposeCode = visaInfo.purposeCode || (visaInfo.visaType ? visaInfo.visaType.split(' • ')[0] : undefined);
     // Clean purposeCode by removing "visa" suffix if present
@@ -559,6 +563,11 @@ const CountryScreen: React.FC = () => {
     console.log("##CountryScreen - PurposeCode Values:", {
       raw: rawPurposeCode,
       cleaned: cleanedPurposeCode
+    });
+
+    await trackEvent(EventConstants.VISA_COMPARE_OPEN, {
+      sku_id: '1234567890',
+      destination: 'Test',
     });
 
     navigation.navigate("CompareVisaScreen", {
@@ -625,6 +634,34 @@ const CountryScreen: React.FC = () => {
       ))}
     </ScrollView>
   );
+
+  const handleViewAllTerms = async() => {
+    await trackEvent(EventConstants.VISA_TERMS_VIEW_ALL_CLICK, {
+      sku_id: '1234567890',
+      destination: 'Test',
+    });
+  };
+
+  const handleViewFullList = async() => {
+    await trackEvent(EventConstants.VISA_PRICE_INCLUSIONS_VIEW_CLICK, {
+      sku_id: '1234567890',
+      destination: 'Test',
+    });
+  };
+
+  const handleViewAllDocuments = async() => {
+    await trackEvent(EventConstants.VISA_DOCS_VIEW_ALL_CLICK, {
+      sku_id: '1234567890',
+      destination: 'Test',
+    });
+  };
+
+  const handleViewAllSteps = async() => {
+    await trackEvent(EventConstants.VISA_STEPS_VIEW_ALL_CLICK, {
+      sku_id: '1234567890',
+      destination: 'Test',
+    });
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
@@ -798,19 +835,19 @@ const CountryScreen: React.FC = () => {
             </View>
 
             <View onLayout={handleSectionLayout('whatsInThePrice')}>
-              <WhatsInThePriceCard />
+              <WhatsInThePriceCard onPressViewFullList={handleViewFullList} />
             </View>
 
             {/* Documents Required */}
             <View onLayout={handleSectionLayout('documents')}>
-              <DocumentsRequiredCard />
+              <DocumentsRequiredCard onPressViewAllDocuments={handleViewAllDocuments} />
             </View>
 
             <SecurityNote />
 
             {/* Important Things To Know Section */}
             <View onLayout={handleSectionLayout('importantThingsToKnow')}>
-              <ImportantThingsToKnowCard />
+              <ImportantThingsToKnowCard onPressViewAllTerms={handleViewAllTerms} />
             </View>
             
             {/* How to Get */}
@@ -818,7 +855,8 @@ const CountryScreen: React.FC = () => {
               <HowToGetVisaSection
                 countryName={selectedCountry?.name || t('country')}
                 code={selectedCountry?.code || ''}
-                nationality={selectedCountry?.nationality || t('country')} />
+                nationality={selectedCountry?.nationality || t('country')}
+                onPressViewAllSteps={handleViewAllSteps} />
             </View>
 
             {/* Company Highlight */}

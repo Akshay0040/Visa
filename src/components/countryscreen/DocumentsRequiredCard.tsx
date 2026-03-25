@@ -23,7 +23,11 @@ interface DocumentItem {
   icon: ImageSourcePropType;
 }
 
-const DocumentsRequiredCard: React.FC = () => {
+type Props = {
+  onPressViewAllDocuments?: () => void;
+};
+
+const DocumentsRequiredCard: React.FC<Props> = ({ onPressViewAllDocuments }) => {
   const route = useRoute();
   const { selectedCountry }: any = route.params || {};
   const [modalVisible, setModalVisible] = useState(false);

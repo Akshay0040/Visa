@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 import IcDivider from '../../assets/svg/ic_divider.svg'
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
+import { trackEvent } from '../../analytics/tracker';
+import { EventConstants } from '../../common/EventsConstant';
 
 interface VisaDetails {
   price: string;
@@ -67,7 +69,11 @@ const VisaInfoCard: React.FC<Props> = ({
     window: '90',
   });
 
-  const handleEditPress = () => {
+  const handleEditPress = async () => {
+    await trackEvent(EventConstants.VISA_CHANGE_OPEN, {
+      sku_id: '1234567890',
+      destination: 'Test',
+    });
     setModalVisible(true);
   };
 
