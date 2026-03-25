@@ -22,4 +22,13 @@ export const EventConstants = {
   VISA_APPLY_CLICK: 'visa_apply_click',
   VISA_ONBOARDING_STEP_VIEWED: 'visa_onboarding_step_viewed',
   VISA_LEAD_FORM_VIEW: 'visa_lead_form_view',
+  VISA_TERMS_VIEW_ALL_CLICK: 'visa_terms_view_all_click',
+  VISA_PRICE_INCLUSIONS_VIEW_CLICK: 'visa_price_inclusions_view_click',
+  VISA_DOCS_VIEW_ALL_CLICK: 'visa_docs_view_all_click',
+  VISA_STEPS_VIEW_ALL_CLICK: 'visa_steps_view_all_click',
+  VISA_COMPARE_OPEN: 'visa_compare_open',
+  VISA_COMPARE_EXIT: 'visa_compare_exit',
+  VISA_CHANGE_OPEN: 'visa_change_open',
+  VISA_WISHLIST_CLICK: 'visa_wishlist_click',
+  VISA_APP_LANGUAGE_CHANGE: 'visa_app_language_change',
 };

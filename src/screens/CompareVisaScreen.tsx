@@ -1343,6 +1343,8 @@ import ApiService, { ENTITY_ID } from '../services/ApiService';
 import CompareVisaSkeleton from '../components/skeletons/CompareVisaSkeleton';
 import { Images } from '../assets/images';
 import { AppColors } from '../common/Colors';
+import { trackEvent } from '../analytics/tracker';
+import { EventConstants } from '../common/EventsConstant';
 
 
 // Types
@@ -2031,6 +2033,16 @@ const CompareVisaScreen = () => {
     );
   };
 
+  const onPressGoBackClick = async () => {
+    await trackEvent(EventConstants.VISA_COMPARE_EXIT, {
+      sku_id: '1234567890',
+      destination: 'Test',
+      time_spent: 1000,
+      applied_filters: {},
+    });
+    navigation.goBack();
+  };
+
   if (loading) {
     return <CompareVisaSkeleton />;
   }
@@ -2040,7 +2052,7 @@ const CompareVisaScreen = () => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
-          onPress={() => navigation.goBack()}
+          onPress={onPressGoBackClick}
           style={styles.iconButton}>
           <Image
             source={Images.backArrowBlackIcon}
