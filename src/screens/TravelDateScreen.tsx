@@ -157,7 +157,10 @@ const TravelDateScreen = () => {
     };
 
     // 🧮 Get range text for current tab
-    const getDateRangeForTab = (tabId: string, selectedDate?: Date): string => {
+    const getDateRangeForTab = (
+        tabId: string,
+        selectedDate?: Date | string,
+    ): string => {
         const today = new Date();
 
         const addDays = (days: number) => {
@@ -168,7 +171,7 @@ const TravelDateScreen = () => {
 
         // ✅ Case 1: Specific date selected
         if (selectedDate) {
-            return `${formatDate(selectedDate)}`;
+            return `${formatDate(new Date(selectedDate))}`;
         }
 
         // ✅ Case 2: Based on tab selection

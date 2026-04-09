@@ -19,7 +19,6 @@ interface TravelerDetailsListProps {
 
 const TravelerDetailsList: React.FC<TravelerDetailsListProps> = ({
   travelers,
-  onEditPress,
   onViewPress,
   onDeletePress,
   onAddTraveler,

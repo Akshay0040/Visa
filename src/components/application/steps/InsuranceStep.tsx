@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import { Images } from '../../../assets/images';
@@ -14,7 +14,7 @@ type Props = {
   onSelect: (id: string) => void;
 };
 
-const InsuranceStep: React.FC<Props> = ({ travelerName, selectedId, onSelect }) => {
+const InsuranceStep: React.FC<Props> = ({ selectedId, onSelect }) => {
   const options = useMemo<InsuranceOption[]>(
     () => [
       { id: 'opt-1', title: 'Insurance type', price: '₹1200 per person' },
@@ -118,4 +118,3 @@ const styles = StyleSheet.create({
   },
   companyLogoImage: {height: ScaleFont(8), width: ScaleFont(62), resizeMode: 'contain'},
 });
-

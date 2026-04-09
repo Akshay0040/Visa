@@ -178,7 +178,7 @@ const GetHelpScreen: React.FC = () => {
     );
   };
 
-  const handleContactPress = (
+  const handleContactPress = async (
     iconName: string,
     value: string,
     extraMessage?: string,
@@ -189,20 +189,19 @@ const GetHelpScreen: React.FC = () => {
       const url = extraMessage
         ? `${baseUrl}?text=${encodeURIComponent(extraMessage)}`
         : baseUrl;
-      Linking.openURL(url);
+      await Linking.openURL(url);
     } else if (iconName.includes('call') || iconName.includes('phone')) {
       const phoneNumber = value.replace(/[^\d+]/g, '');
-      Linking.openURL(`tel:${phoneNumber}`);
+      await Linking.openURL(`tel:${phoneNumber}`);
     } else if (iconName.includes('mail') || iconName.includes('email') || iconName.includes('gmail')) {
       const mailtoUrl = extraMessage
         ? `mailto:${value}?subject=${encodeURIComponent(extraMessage)}`
         : `mailto:${value}`;
-      Linking.openURL(mailtoUrl);
+      await Linking.openURL(mailtoUrl);
     }
   };
 
   const handleCardPress = async (action?: HelpAction) => {
-    console.log('handleCardPress', action);
     if (!action) {
       return;
     }
@@ -219,16 +218,16 @@ const GetHelpScreen: React.FC = () => {
           break;
         case 'phone':
           await trackEvent(EventConstants.VISA_SUPPORT_CONTACT_CLICK, params);
-          handleContactPress('phone', action.value);
+          await handleContactPress('phone', action.value);
           break;
         case 'email': {
           await trackEvent(EventConstants.VISA_SUPPORT_CONTACT_CLICK, params);
-          handleContactPress('email', action.value, action.subject);
+          await handleContactPress('email', action.value, action.subject);
           break;
         }
         case 'whatsapp': {
           await trackEvent(EventConstants.VISA_SUPPORT_CONTACT_CLICK, params);
-          handleContactPress('whatsapp', action.value, action.message);
+          await handleContactPress('whatsapp', action.value, action.message);
           break;
         }
         case 'screen':
@@ -536,4 +535,3 @@ const styles = StyleSheet.create({
 });
 
 export default GetHelpScreen;
-

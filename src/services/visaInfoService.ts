@@ -1,4 +1,4 @@
-import ApiService, { ENTITY_ID } from './ApiService';
+import ApiService from './ApiService';
 
 export type HowToApplyItem = {
   step?: number;
@@ -52,7 +52,7 @@ type StaticContentResponse = {
   error: null;
 };
 
-export const fetchVisaInfo = async (language: string = 'en-US'): Promise<VisaInfo> => {
+export const fetchVisaInfo = async (_language: string = 'en-US'): Promise<VisaInfo> => {
   try {
     // Always load footer from local JSON (not provided by API)
     const localData = await import('../data/visaInfo.json');
@@ -86,4 +86,3 @@ export const fetchVisaInfo = async (language: string = 'en-US'): Promise<VisaInf
     return fallbackResponse.default as VisaInfo;
   }
 };
-

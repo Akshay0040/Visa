@@ -163,22 +163,22 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
       // Use reset to properly remove RequestCallbackScreen from navigation stack
       const state = navigation.getState();
       if (state && state.index > 0) {
-        const previousRoute = state.routes[state.index - 1];
+        const params = {
+          sku_id: 'Test',
+          entry_method: 'Test',
+          destination: 'Test',
+          visa_purpose: 'Test',
+          visa_entry: 'Test',
+          visa_mode: 'Test',
+        };
+        await trackEvent(EventConstants.VISA_LEAD_SUBMIT, params);
+
         // Reset navigation stack to remove RequestCallbackScreen
         // Keep all routes up to and including the previous route, update its params
         navigation.reset({
           index: state.index - 1,
-          routes: state.routes.slice(0, state.index).map(async (route, idx) => {
+          routes: state.routes.slice(0, state.index).map((route, idx) => {
             if (idx === state.index - 1) {
-              const params = {
-                sku_id: 'Test',
-                entry_method: 'Test',
-                destination: 'Test',
-                visa_purpose: 'Test',
-                visa_entry: 'Test',
-                visa_mode: 'Test',
-              };
-              await trackEvent(EventConstants.VISA_LEAD_SUBMIT, params);
               // Update params for the previous route
               return {
                 ...route,
@@ -192,7 +192,7 @@ const headerTitle = route.params?.headerTitle || t('Request a call back');
             }
             return route;
           }),
-        });
+        } as any);
       } else {
         // Fallback: go back normally
         navigation.goBack();

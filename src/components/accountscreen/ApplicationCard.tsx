@@ -290,7 +290,6 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
     let fillWidth = '0%';
     let markerLeft: any = '0%';
     let markerMarginLeft = -ScaleFont(12); // Default: center the marker
-    const markerHalfWidth = ScaleFont(12); // half of 24px marker
 
     if (application.progressLabelPosition === 'center') {
       fillWidth = '50%';

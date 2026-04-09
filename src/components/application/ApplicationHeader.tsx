@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Platform,
   Image,
   I18nManager,
 } from 'react-native';
@@ -38,8 +37,6 @@ const ApplicationHeader: React.FC<ApplicationHeaderProps> = ({
   stepTitle,
   progressPercentage,
   onBackPress,
-  isSaving = false,
-  isSaved = false,
   travelerName,
   showTravelerPill = false,
 }) => {

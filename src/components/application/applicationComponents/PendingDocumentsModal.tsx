@@ -59,8 +59,6 @@ const PendingDocumentsModal: React.FC<PendingDocumentsModalProps> = ({
   onClose,
   travelerName,
   documents = defaultDocuments,
-  infoText,
-  ctaLabel,
   onCtaPress,
 }) => {
 

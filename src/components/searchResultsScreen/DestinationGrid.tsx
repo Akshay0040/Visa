@@ -23,13 +23,15 @@ interface Destination {
     price: string;
     time: string;
     image: string;
-    visaType: string;
+    visaType?: string;
     isEarliest?: boolean;
 }
 
 interface Country {
     name: string;
     flag: string;
+    nationality?: string;
+    residency?: string;
 }
 
 interface Props {
@@ -128,7 +130,7 @@ const DestinationGrid: React.FC<Props> = ({
                             price={item.price}
                             time={item.time}
                             width={CARD_WIDTH}
-                            module={module}
+                            module={module ?? ''}
                             isEarliest={item.isEarliest}
                             onPress={onCardPress ? () => onCardPress(item) : undefined}
                         />

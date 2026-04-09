@@ -5,7 +5,6 @@ import {
   StyleSheet,
   Image,
   TouchableOpacity,
-  ScrollView,
   Animated,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -327,4 +326,3 @@ const styles = StyleSheet.create({
     backgroundColor: AppColors.blue_019,
   },
 });
-

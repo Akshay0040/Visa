@@ -55,46 +55,6 @@ const SecurityNote: React.FC = () => {
     return breakTextIntoLines(fullText, containerWidth);
   }, [fullText, containerWidth]);
   
-  const GradientText = ({ text, lineIndex, onLayout, width }: { text: string; lineIndex: number; onLayout: (width: number) => void; width: number }) => (
-    <View style={styles.gradientTextWrapper}>
-      {/* Hidden text to measure width */}
-      <Text
-        style={styles.hiddenText}
-        onLayout={(e) => {
-          try {
-            if (e && e.nativeEvent && e.nativeEvent.layout && typeof e.nativeEvent.layout.width === 'number') {
-              onLayout(e.nativeEvent.layout.width);
-            }
-          } catch (error) {
-            // Silently handle layout errors
-            console.warn('GradientText layout measurement error:', error);
-          }
-        }}
-      >
-        {text}
-      </Text>
-      
-      {width > 0 && (
-        <MaskedView
-          style={[styles.maskedView, { width }]}
-          maskElement={
-            <Text style={styles.gradientText}>
-              {text}
-            </Text>
-          }
-        >
-          <LinearGradient
-            colors={[AppColors.cyan_002, AppColors.blue_038, AppColors.purple_004, AppColors.purple_005]}
-            locations={[0, 0.2837, 0.6442, 1]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0.03 }}
-            style={[styles.gradient, { width }]}
-          />
-        </MaskedView>
-      )}
-    </View>
-  );
-  
   return (
     <View style={styles.securitySection}>
       <Image

@@ -4,7 +4,7 @@ import DocumentInfoNote from '../src/components/application/applicationComponent
 
 // Mock ScaleFont so it returns raw value
 jest.mock('../src/common/ScaleFonts', () => ({
-  ScaleFont: v => v,
+  ScaleFont: (v: number) => v,
 }));
 
 jest.mock('../src/common/Fonts', () => ({

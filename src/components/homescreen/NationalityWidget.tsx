@@ -235,8 +235,8 @@ const NationalityWidget: React.FC = () => {
 
       const selectedCountry: Destination = {
         popularCities: country.id ? [] : [],
-        residency,
-        nationality,
+        residency: residency?.name || residency?.residency || '',
+        nationality: nationality?.name || nationality?.nationality || '',
         acronyms: [],
         continent: country.continent || '',
         currency: country.currencyCode || '',
@@ -257,7 +257,7 @@ const NationalityWidget: React.FC = () => {
   const handleViewAll = () => {
     navigation.navigate("NationalityFullView", {
       continentName: continentName,
-      isoCode: selectedNationality?.id
+      isoCode: selectedNationality?.id ?? ''
     });
 
     setShowAllCountries(!showAllCountries)

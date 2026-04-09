@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import { View, Text, StyleSheet, Platform, Animated, Image, PanResponder } from "react-native";
 import { ScaleFont } from "../common/ScaleFonts";
 import { Fonts } from "../common/Fonts";
@@ -76,7 +76,7 @@ const CustomToast: React.FC<Props> = ({
     })
   ).current;
 
-  const hideToast = () => {
+  const hideToast = useCallback(() => {
     Animated.parallel([
       Animated.timing(opacity, {
         toValue: 0,
@@ -92,7 +92,7 @@ const CustomToast: React.FC<Props> = ({
       translateY.setValue(0);
       onHide?.();
     });
-  };
+  }, [backdropOpacity, onHide, opacity, translateY]);
 
 
   useEffect(() => {
@@ -113,7 +113,7 @@ const CustomToast: React.FC<Props> = ({
       const timer = setTimeout(hideToast, autoDuration);
       return () => clearTimeout(timer);
     }
-  }, [visible, message]);
+  }, [autoDuration, backdropOpacity, hideToast, opacity, visible]);
 
 
   if (!visible) return null;

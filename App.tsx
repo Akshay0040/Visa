@@ -61,7 +61,7 @@
 // App.tsx
 import './src/assets/i18n/i18n'; // ✅ Import i18n first
 import React, { useEffect, useState } from 'react';
-import { I18nManager, View, useColorScheme, ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
+import { I18nManager, View, ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AppNavigator from "./src/navigations/AppNavigator";
@@ -112,14 +112,9 @@ function App() {
         const lang = savedLang || 'en';
         const isRTL = lang === 'ar';
         
-        console.log('Setting RTL in App.tsx:', { lang, isRTL, currentRTL: I18nManager.isRTL });
-        
         // Force RTL setting
         I18nManager.allowRTL(isRTL);
         I18nManager.forceRTL(isRTL);
-        
-        // Verify it was set
-        console.log('RTL after setting:', { isRTL, I18nManagerIsRTL: I18nManager.isRTL });
         
         setIsRTLReady(true);
         
@@ -148,8 +143,6 @@ function App() {
     setupRTL();
   }, []);
   
-  // Detect system theme (dark/light)
-  const isDarkMode = useColorScheme() === 'dark';
   const [isConnected, setIsConnected] = useState<boolean | null>(true);
 
   useEffect(() => {

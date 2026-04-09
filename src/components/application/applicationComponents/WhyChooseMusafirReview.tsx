@@ -6,7 +6,17 @@ import { useTranslation } from "react-i18next";
 import { Images } from "../../../assets/images";
 import { AppColors } from "../../../common/Colors";
 
-const WhyChooseReviewGrid = ({ items = [] }) => {
+type ReviewItem = {
+    icon: string;
+    title: string;
+};
+
+type InteractiveCardProps = {
+    item: ReviewItem;
+    resolveIcon: (iconName: string) => any;
+};
+
+const WhyChooseReviewGrid: React.FC<{ items?: ReviewItem[] }> = ({ items = [] }) => {
     const { t } = useTranslation();
     const resolveIcon = (iconName: string) => {
         const map: Record<string, any> = {
@@ -31,7 +41,7 @@ const WhyChooseReviewGrid = ({ items = [] }) => {
     );
 };
 
-const InteractiveCard = ({ item, resolveIcon }) => {
+const InteractiveCard: React.FC<InteractiveCardProps> = ({ item, resolveIcon }) => {
     const [pressed, setPressed] = useState(false);
 
     return (

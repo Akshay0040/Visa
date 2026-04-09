@@ -14,7 +14,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
-import ApiService, { ENTITY_ID } from '../../services/ApiService'; // 👈 adjust path if needed
+import ApiService from '../../services/ApiService';
 import CompanyHighlightSkeleton from '../skeletons/CompanyHighlightSkeleton';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
@@ -74,10 +74,6 @@ const CompanyHighlight = () => {
 
   // Refetch data when language changes
   useEffect(() => {
-    const handleLanguageChange = () => {
-      fetchCompanyHighlight();
-    };
-
     // Listen for app state changes (when app comes back from restart after language change)
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (nextAppState === 'active') {

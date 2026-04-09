@@ -23,7 +23,6 @@ import {
   OrdersEmptyState,
   type OrdersCardData,
 } from './components/MyApplication';
-import CommonToast from '../../common/CommonToast';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppColors } from '../../common/Colors';
 
@@ -37,8 +36,6 @@ const History = () => {
   const navigation = useNavigation<HistoryNavigation>();
 
   const [search, setSearch] = useState('');
-  const [toastVisible, setToastVisible] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
 
   const historyCards = useMemo<OrdersCardData[]>(
     () => [
@@ -145,21 +142,14 @@ const History = () => {
   const showNoApiDataEmptyState = !isSearching && historyCards.length === 0;
   const showNoSearchResults = isSearching && filteredHistory.length === 0;
 
-  const showToast = useCallback((message: string) => {
-    setToastMessage(message);
-    setToastVisible(true);
-  }, []);
-
-  const handleToastHide = useCallback(() => setToastVisible(false), []);
-
   const onPressOrder = useCallback(
     (_id: string) => navigation.navigate('ApplicationProgress', { applicationId: _id }),
-    [],
+    [navigation],
   );
 
   const handleStartExploring = () => {
     // @ts-ignore - navigation type handled by stack
-    navigation.navigate('Dashboard');
+    navigation.navigate('DashBoard');
   };
   return (
     <SafeAreaView style={styles.container}>
@@ -249,13 +239,6 @@ const History = () => {
           </>
         )}
       </ScrollView>
-
-      <CommonToast
-        visible={toastVisible}
-        message={toastMessage}
-        onHide={handleToastHide}
-        type="info"
-      />
     </SafeAreaView>
   );
 };

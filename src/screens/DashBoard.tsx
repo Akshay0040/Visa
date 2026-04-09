@@ -3,9 +3,7 @@ import {
   ScrollView,
   StyleSheet,
   View,
-  Platform,
   Dimensions,
-  TouchableOpacity,
 } from 'react-native';
 import {
   SafeAreaProvider,
@@ -36,9 +34,6 @@ import TestimonialsSkeleton from '../components/skeletons/TestimonialsSkeleton';
 import FaqSkeleton from '../components/skeletons/FaqSkeleton';
 import FooterSkeleton from '../components/skeletons/FooterSkeleton';
 import ChatbotLauncher from '../components/homescreen/ChatbotLauncher';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../navigations/AppNavigator';
 import { AppColors } from '../common/Colors';
 
 const { width } = Dimensions.get('window');
@@ -51,8 +46,6 @@ const VisaInfoSection: React.FC = () => {
   const insets = useSafeAreaInsets();
   const [navbarHeight, setNavbarHeight] = useState(0);
   const [bannerHeight, setBannerHeight] = useState(0);
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   useEffect(() => {
     let mounted = true;

@@ -24,14 +24,11 @@ interface AddDocumentsStepProps {
 
 const AddDocumentsStep: React.FC<AddDocumentsStepProps> = ({
   fields,
-  screenIcon,
   initialValues,
   onFileUploaded,
-  onProgressUpdate,
   description,
   onShowToast,
   onFieldChange,
-  existingFile,
   onUploadComplete,
 }) => {
   const { t } = useTranslation();

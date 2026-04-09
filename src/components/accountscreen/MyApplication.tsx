@@ -297,7 +297,7 @@ const MyApplication = () => {
         },
       ],
     }),
-    [],
+    [t],
   );
 
   const handleToastHide = useCallback(() => setToastVisible(false), []);
@@ -405,7 +405,7 @@ const MyApplication = () => {
 
   const onPressOrder = useCallback(
     (_id: string) => navigation.navigate('ApplicationProgress', { applicationId: _id }),
-    [],
+    [navigation],
   );
 
   const handleHistoryNavigation = () => {
@@ -415,7 +415,7 @@ const MyApplication = () => {
   
   const handleStartExploring = () => {
     // @ts-ignore - navigation type handled by stack
-    navigation.navigate('Dashboard');
+    navigation.navigate('DashBoard');
   };
 
   return (

@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Image,
   Alert,
-  Linking,
 } from 'react-native';
 import * as DocumentPicker from '@react-native-documents/picker';
 import { ScaleFont } from '../../../common/ScaleFonts';
@@ -35,6 +34,7 @@ interface UploadCardProps {
   compact?: boolean;
   handleTitleClick?: () => void;
   onUploadPress?: (triggerUpload: () => void) => void;
+  successMessage?: string;
 }
 
 const DocumentUploadCard: React.FC<UploadCardProps> = ({

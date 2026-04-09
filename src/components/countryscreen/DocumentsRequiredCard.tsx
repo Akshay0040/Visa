@@ -27,7 +27,7 @@ type Props = {
   onPressViewAllDocuments?: () => void;
 };
 
-const DocumentsRequiredCard: React.FC<Props> = ({ onPressViewAllDocuments }) => {
+const DocumentsRequiredCard: React.FC<Props> = () => {
   const route = useRoute();
   const { selectedCountry }: any = route.params || {};
   const [modalVisible, setModalVisible] = useState(false);

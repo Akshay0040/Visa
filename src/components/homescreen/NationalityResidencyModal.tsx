@@ -63,12 +63,12 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                     if (storedData.nationality && storedData.nationality.code) {
                         // Find matching country by code to get localized nationality name
                         const matchedNationality = mapped.find(
-                            (c) => c.code === storedData.nationality.code
+                            (c: any) => c.code === storedData.nationality!.code
                         );
                         if (matchedNationality) {
                             setSelectedNationality({
                                 ...matchedNationality,
-                                name: matchedNationality.nationality, // Use localized nationality name
+                                name: matchedNationality.nationality || matchedNationality.name,
                             });
                         } else {
                             // Fallback to stored data if not found
@@ -79,12 +79,12 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                     if (storedData.residency && storedData.residency.code) {
                         // Find matching country by code to get localized residency name
                         const matchedResidency = mapped.find(
-                            (c) => c.code === storedData.residency.code
+                            (c: any) => c.code === storedData.residency!.code
                         );
                         if (matchedResidency) {
                             setSelectedResidency({
                                 ...matchedResidency,
-                                name: matchedResidency.residency, // Use localized residency name
+                                name: matchedResidency.residency || matchedResidency.name,
                             });
                         } else {
                             // Fallback to stored data if not found
@@ -107,12 +107,12 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
         if (countryModalType === "nationality") {
             setSelectedNationality({
                 ...country,
-                name: country.nationality, // Set name to localized nationality
+                name: country.nationality || country.name, // Set name to localized nationality
             });
         } else {
             setSelectedResidency({
                 ...country,
-                name: country.residency, // Set name to localized residency
+                name: country.residency || country.name, // Set name to localized residency
             });
         }
         setCountryModalVisible(false);
@@ -129,8 +129,8 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
 
     // ✅ Prepare filtered list for modal based on selected field
     const getFilteredCountries = () => {
-        return countries.map((c) => ({
-            name: countryModalType === "nationality" ? c.nationality : c.residency,
+        return countries.map((c: any) => ({
+            name: (countryModalType === "nationality" ? c.nationality : c.residency) || c.name || '',
             code: c.code,
             flag: c.flag,
             nationality: c.nationality,

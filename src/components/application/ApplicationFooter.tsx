@@ -40,7 +40,6 @@ const ApplicationFooter: React.FC<ApplicationFooterProps> = ({
   variant = 'default',
   secondaryButtonText,
   onSecondaryPress,
-  bottomLinkText,
   onBottomLinkPress,
   showNextButton = true,
   isConfirmationChecked: controlledChecked,
