@@ -174,12 +174,12 @@ const OnBoardingScreen: React.FC = () => {
         if (selecting === "nationality") {
             setNationality({
                 ...country,
-                name: country.nationality, // Set name to localized nationality
+                name: country.nationality || country.name, // Set name to localized nationality
             });
         } else {
             setResidency({
                 ...country,
-                name: country.residency, // Set name to localized residency
+                name: country.residency || country.name, // Set name to localized residency
             });
         }
         setModalVisible(false);

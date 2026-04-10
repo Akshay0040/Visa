@@ -21,12 +21,13 @@ import { Images } from "../../assets/images";
 import { AppColors } from "../../common/Colors";
 
 export type Destination = {
-    popularCities: never[];
-    residency: any;
-    nationality: any;
-    acronyms: any;
-    continent: any;
-    currency: any;
+    id?: string;
+    popularCities: string[];
+    residency: string;
+    nationality: string;
+    acronyms: string[];
+    continent: string;
+    currency: string;
     name: string;
     code: string;
     flag: string;

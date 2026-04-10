@@ -106,7 +106,7 @@ describe('Wishlist component', () => {
   it('displays wishlist grid after loading', async () => {
     const { getByTestId, getByText } = await renderWishlist();
     expect(getByTestId('destination-grid')).toBeTruthy();
-    expect(getByText('Paris, France')).toBeTruthy();
+    expect(getByText('Germany')).toBeTruthy();
   });
 
   it('renders using default skeleton and grid components when none are provided', async () => {
@@ -119,9 +119,9 @@ describe('Wishlist component', () => {
     expect(MockDestinationGrid).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.arrayContaining([
-          expect.objectContaining({ id: '1', name: 'Paris, France' }),
-          expect.objectContaining({ id: '2', name: 'Tokyo, Japan' }),
-          expect.objectContaining({ id: '3', name: 'Dubai, UAE' }),
+          expect.objectContaining({ id: '1', name: 'Germany' }),
+          expect.objectContaining({ id: '2', name: 'Australia' }),
+          expect.objectContaining({ id: '3', name: 'Italy' }),
         ]),
         module: 'NationalityWidget',
         nationality: null,

@@ -29,12 +29,13 @@ import { trackEvent } from "../../analytics/tracker";
 import { EventConstants } from "../../common/EventsConstant";
 
 export type Destination = {
-    popularCities: never[];
-    residency: any;
-    nationality: any;
-    acronyms: any;
-    continent: any;
-    currency: any;
+    id?: string;
+    popularCities: string[];
+    residency: string;
+    nationality: string;
+    acronyms: string[];
+    continent: string;
+    currency: string;
     name: string;
     code: string;
     flag: string;

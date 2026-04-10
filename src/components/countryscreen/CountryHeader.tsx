@@ -663,13 +663,8 @@ const CountryHeader: React.FC<CountryHeaderProps> = ({
   subtitle,
   badgeText,
   bannerText,
-  showHeaderTitle,
   showSubHeaderTitle,
-  hideImageBackground = false,
-  visaProcessed,
-  getVisaDays,
   appliedBefore,
-  showHeaderBar = true,
 }) => {
   const [isFavorite, setIsFavorite] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);

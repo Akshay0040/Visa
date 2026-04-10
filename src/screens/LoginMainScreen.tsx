@@ -24,7 +24,11 @@ import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../navigations/AppNavigator';
 import { isEmailOrPhoneVerified, getVerifiedRegistration } from '../utils/registrationStorage';
 import { getLoginData, isEmailOrPhoneLoggedIn } from '../utils/loginStorage';
-import { parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
+import {
+    parsePhoneNumber,
+    isValidPhoneNumber,
+    type CountryCode,
+} from 'libphonenumber-js';
 import { countryCodes } from 'react-native-country-codes-picker';
 import { getUserData } from '../utils/onBoardStorage';
 import { Images } from '../assets/images';
@@ -113,7 +117,14 @@ const LoginScreen = () => {
             } else {
                 // Phone number without country code - try common countries
                 // Based on the app's target markets (India, UAE, Saudi Arabia, Egypt, US, UK)
-                const commonCountries = ['IN', 'AE', 'SA', 'EG', 'US', 'GB'];
+                const commonCountries: CountryCode[] = [
+                    'IN',
+                    'AE',
+                    'SA',
+                    'EG',
+                    'US',
+                    'GB',
+                ];
 
                 // Try each country code until we find a valid match
                 for (const country of commonCountries) {
@@ -295,7 +306,14 @@ const LoginScreen = () => {
                 }
             } else {
                 // Phone number without country code - try common countries
-                const commonCountries = ['US', 'GB', 'IN', 'AE', 'SA', 'EG'];
+                const commonCountries: CountryCode[] = [
+                    'US',
+                    'GB',
+                    'IN',
+                    'AE',
+                    'SA',
+                    'EG',
+                ];
 
                 for (const country of commonCountries) {
                     try {

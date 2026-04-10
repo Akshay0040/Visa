@@ -51,7 +51,7 @@ class ApiService {
     async authorize(): Promise<OAuthTokens> {
         try {
             const authUrl = `${OAUTH_BASE_URL}v1/token/authorize`;
-            console.log("🔐 Calling authorization API:", authUrl);
+            console.log("🔐 Calling authorization API");
 
             // Hardcoded request body
             const requestBody = {
@@ -165,7 +165,6 @@ class ApiService {
                 const fullUrl = `${API_BASE_URL}${finalEndpoint}`;
                 // Security check: Ensure all API URLs use HTTPS
                 // This is critical when NSAllowsArbitraryLoads = false on iOS
-                console.log("##APIURL", fullUrl)
                 if (!fullUrl.startsWith('https://')) {
                     throw new Error(
                         `SECURITY ERROR: API request URL must use HTTPS. URL: ${fullUrl}. ` +
@@ -175,7 +174,6 @@ class ApiService {
 
                 // Get OAuth headers using OAuth 1.0a signing
                 const oauthHeaders = await this.getOAuthHeaders(finalEndpoint, method);
-                console.log(`🌐 API Request oauthHeaders`, oauthHeaders);
 
                 const config: AxiosRequestConfig = {
                     url: fullUrl,
@@ -187,10 +185,6 @@ class ApiService {
                     },
                     timeout: 10000, // 10s timeout per request
                 };
-
-                console.log(`🌐 API Request [${method}]:`, config.url);
-                console.log(`🌐 API Config`, config); // Debug log
-                // Debug log
 
                 const response = await axios.request<T>(config);
                 return response.data;

@@ -50,14 +50,6 @@ const TravelDetailsStep: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation();
 
-  if (currentScreenId !== 'travel-details-list') {
-    return (
-      <View style={styles.placeholderWrap}>
-        <Text style={styles.placeholderText}></Text>
-      </View>
-    );
-  }
-
   const [travelDate, setTravelDate] = useState(initialValues?.travelDate ?? '');
   const [reasonOfTravel, setReasonOfTravel] = useState(
     initialValues?.reasonOfTravel ?? 'Business',
@@ -75,19 +67,18 @@ const TravelDetailsStep: React.FC<Props> = ({
     initialValues?.saveForFuture ?? true,
   );
 
+  if (currentScreenId !== 'travel-details-list') {
+    return (
+      <View style={styles.placeholderWrap}>
+        <Text style={styles.placeholderText}></Text>
+      </View>
+    );
+  }
+
   const update = <K extends keyof TravelDetailsFormValues>(
     key: K,
     value: TravelDetailsFormValues[K],
   ) => onFieldUpdate?.(key, value);
-
-  const toggleCountry = (code: string) => {
-    setCountries(prev => {
-      const exists = prev.includes(code);
-      const next = exists ? prev.filter(c => c !== code) : [...prev, code];
-      update('countriesToBeVisited', next);
-      return next;
-    });
-  };
 
   return (
     <ScrollView
@@ -549,4 +540,3 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
 });
-

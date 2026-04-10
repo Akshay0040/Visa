@@ -1,5 +1,5 @@
 import { ScaleFont, getFont, getFontSize } from '../src/common/ScaleFonts';
-import { Dimensions, PixelRatio } from 'react-native';
+import { PixelRatio } from 'react-native';
 
 // Mock dimensions and pixel ratio
 jest.mock('react-native', () => ({
@@ -37,14 +37,22 @@ describe('ScaleFonts utilities', () => {
   });
 
   test('getFontSize should round scaled font size', () => {
-    PixelRatio.roundToNearestPixel.mockImplementation(v => Math.round(v));
+    const roundToNearestPixelMock =
+      PixelRatio.roundToNearestPixel as jest.MockedFunction<
+        typeof PixelRatio.roundToNearestPixel
+      >;
+    roundToNearestPixelMock.mockImplementation((v: number) => Math.round(v));
     const result = getFontSize(10, true);
     // 10 * 1.2 = 12 → roundToNearestPixel should round it
     expect(result).toBe(12);
   });
 
   test('getFontSize should round non-scaled font size', () => {
-    PixelRatio.roundToNearestPixel.mockImplementation(v => Math.round(v));
+    const roundToNearestPixelMock =
+      PixelRatio.roundToNearestPixel as jest.MockedFunction<
+        typeof PixelRatio.roundToNearestPixel
+      >;
+    roundToNearestPixelMock.mockImplementation((v: number) => Math.round(v));
     const result = getFontSize(10, false);
     // 10 → round remains 10
     expect(result).toBe(10);

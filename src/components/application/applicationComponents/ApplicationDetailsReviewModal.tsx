@@ -105,11 +105,11 @@ const ApplicationDetailsReviewModal: React.FC<
   const personal = traveler?.personal ?? {};
 
   const passportFileName = getFileName(
-    passport?.passport?.passportFileUri,
+    passport.passportFileUri,
     t('default_passport_file_name'),
   );
   const photoName = getFileName(
-    documents?.['passport-photo']?.uri,
+    documents.passportPhotoUri,
     t('default_photo_file_name'),
   );
   const bankName = getFileName(
@@ -168,10 +168,8 @@ const ApplicationDetailsReviewModal: React.FC<
                     value={passportFileName}
                     showActionIcon
                     onViewDocument={() => {
-                      if (passport?.passport?.passportFileUri) {
-                        previewUploadedFileHandler(passport?.passport?.passportFileUri)
-                      } else {
-                        previewUploadedFileHandler(Images.passportIcon)
+                      if (passport.passportFileUri) {
+                        previewUploadedFileHandler(passport.passportFileUri);
                       }
                     }}
                   />
@@ -235,10 +233,8 @@ const ApplicationDetailsReviewModal: React.FC<
                     value={photoName}
                     showActionIcon
                     onViewDocument={() => {
-                      if (documents?.['passport-photo']?.uri) {
-                        previewUploadedFileHandler(documents?.['passport-photo']?.uri)
-                      }else {
-                        previewUploadedFileHandler(Images.passportIcon)
+                      if (documents.passportPhotoUri) {
+                        previewUploadedFileHandler(documents.passportPhotoUri);
                       }
                     }}
                   />

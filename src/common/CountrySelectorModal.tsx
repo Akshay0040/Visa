@@ -22,13 +22,15 @@ import { AppColors } from './Colors';
 
 export type Country = {
   id?: string;
-  name?: string;
+  name: string;
   code: string;
   flag: string;
   nationality?: string;
   residency?: string;
   popularCities?: string[];
   acronyms?: string[];
+  currency?: string;
+  continent?: string;
 };
 
 type Props = {

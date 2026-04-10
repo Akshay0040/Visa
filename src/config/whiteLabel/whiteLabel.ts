@@ -27,7 +27,14 @@ import defaultConfig from './defaultConfig';
  */
 const getActiveConfig = (): WhiteLabelConfig => {
   // Option 1: Use environment variable
-  const whiteLabelVariant = process.env.WHITE_LABEL_VARIANT || 'default';
+  const processEnv = (
+    globalThis as {
+      process?: {
+        env?: Record<string, string | undefined>;
+      };
+    }
+  ).process?.env;
+  const whiteLabelVariant = processEnv?.WHITE_LABEL_VARIANT || 'default';
   
   // Option 2: Switch based on variant
   // Uncomment and modify based on your needs
@@ -49,4 +56,3 @@ const getActiveConfig = (): WhiteLabelConfig => {
 // Export the active configuration
 export const whiteLabelConfig: WhiteLabelConfig = getActiveConfig();
 export default whiteLabelConfig;
-

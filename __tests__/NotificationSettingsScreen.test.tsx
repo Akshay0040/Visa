@@ -23,14 +23,14 @@ jest.mock('@react-navigation/native', () => {
       // Call the callback immediately for testing
       React.useEffect(() => {
         callback();
-      }, []);
+      }, [callback]);
     },
   };
 });
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string, options?: any) => {
+    t: (key: string) => {
       const translations: Record<string, string> = {
         notifications_title: 'Notifications',
         notifications_allow: 'Allow Notifications',
@@ -127,7 +127,7 @@ describe('NotificationSettingsScreen', () => {
         () => new Promise((resolve) => setTimeout(() => resolve(RESULTS.GRANTED), 100)),
       );
 
-      const { getByTestId, queryByText } = render(<NotificationSettingsScreen />);
+      const { queryByText } = render(<NotificationSettingsScreen />);
 
       // Should show loader initially
       expect(queryByText('Allow Notifications')).toBeNull();
@@ -356,9 +356,6 @@ describe('NotificationSettingsScreen', () => {
       // The sync should only happen if permission is granted
       // Since we're testing the false branch, we verify that sync with true didn't happen
       // after the initial request (which would have happened if granted)
-      const syncCallsWithTrue = mockSyncNotificationPreference.mock.calls.filter(
-        (call) => call[0] === true,
-      );
       // If permission was granted after request, it would sync, but since it's denied, it shouldn't
       // However, the initial request might trigger a sync attempt, so we just verify the flow
       expect(mockCheckNotificationPermission).toHaveBeenCalled();
@@ -560,7 +557,7 @@ describe('NotificationSettingsScreen', () => {
       });
 
       // Wait a bit more for state to settle
-      await new Promise((resolve) => setTimeout(resolve, 200));
+      await new Promise<void>(resolve => setTimeout(() => resolve(), 200));
 
       // Clear previous sync calls to isolate the toggle press
       mockSetNotificationPreference.mockClear();
@@ -642,7 +639,7 @@ describe('NotificationSettingsScreen', () => {
       });
 
       // Wait a bit for initial request to complete
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await new Promise<void>(resolve => setTimeout(() => resolve(), 100));
 
       // Clear previous calls
       mockOpenSettings.mockClear();
@@ -1008,7 +1005,7 @@ describe('NotificationSettingsScreen', () => {
       const callCount = mockRequestNotificationPermission.mock.calls.length;
 
       // Wait a bit to ensure no duplicate calls
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await new Promise<void>(resolve => setTimeout(() => resolve(), 100));
 
       expect(mockRequestNotificationPermission.mock.calls.length).toBe(callCount);
     });
@@ -1041,4 +1038,3 @@ describe('NotificationSettingsScreen', () => {
     });
   });
 });
-

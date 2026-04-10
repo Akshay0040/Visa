@@ -263,15 +263,6 @@ const AddPassportStep: React.FC<AddPassportStepProps> = ({
         }
       }
 
-      const totalKeywordMatches = primaryMatches + secondaryMatches;
-
-      // Check if the word "passport" appears anywhere in the text (case-insensitive)
-      // This helps catch variations or OCR errors
-      const hasPassportWord =
-        /passport|passeport|pasaporte|reisepass|passaporto|paszport|pasaport/i.test(
-          extractedText,
-        );
-
       // Detect programming code - reject if code patterns are found
       const codeKeywords = [
         'function',

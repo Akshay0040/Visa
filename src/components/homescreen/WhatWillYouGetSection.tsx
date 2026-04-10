@@ -202,7 +202,7 @@ const WhatWillYouGetSection: React.FC<Props> = ({ code }) => {
             onClick={closeGallery}
             backgroundColor={AppColors.black_060}
             saveToLocalByLongPress={false}
-            renderIndicator={() => null}
+            renderIndicator={() => <View />}
             enablePreload={true}
             flipThreshold={50}
             doubleClickInterval={300}
@@ -444,4 +444,3 @@ export default WhatWillYouGetSection;
 // });
 
 // export default WhatWillYouGetSection;
-

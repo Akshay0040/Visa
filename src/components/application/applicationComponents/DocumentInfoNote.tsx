@@ -1,6 +1,6 @@
 //InfoNote final
 
-import React, { ReactNode } from 'react';
+import React from 'react';
 import { View, StyleSheet, Image, Text } from 'react-native';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';

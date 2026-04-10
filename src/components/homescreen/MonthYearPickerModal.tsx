@@ -33,7 +33,6 @@ type MonthYearPickerModalProps = {
 
 const MonthYearPickerModal: React.FC<MonthYearPickerModalProps> = ({
     isVisible,
-    initialMonth = new Date().getMonth(),
     initialYear = new Date().getFullYear(),
     onClose,
     onSelect,

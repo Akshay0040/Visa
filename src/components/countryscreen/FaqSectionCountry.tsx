@@ -33,7 +33,11 @@ import { AppColors } from '../../common/Colors';
 import { trackEvent } from '../../analytics/tracker';
 import { EventConstants } from '../../common/EventsConstant';
 
-type Props = { items: any[] };
+type Props = {
+  items: {
+    code?: string;
+  };
+};
 
 const DURATION = 600;
 
@@ -83,7 +87,7 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
         // Replace with your actual props/params
         const res: any = await ApiService.request(
           'v1/visa/countries/faqs?skuid=690a0f99c3599f253833c8eb&countryCode=' +
-            items.code,
+            (items.code || ''),
           '',
           'GET',
         );

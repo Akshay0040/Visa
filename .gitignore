@@ -79,3 +79,4 @@ yarn-error.log
 yarn.lock
 package-lock.json
 Podfile.lock
+CLAUDE.md

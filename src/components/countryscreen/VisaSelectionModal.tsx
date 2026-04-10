@@ -48,7 +48,7 @@ interface VisaDetails {
 }
 
 interface SkuResponse {
-  entityId: string;
+  entityId?: string;
   skuId: string;
   code: string;
   isoCode2: string;
@@ -75,7 +75,7 @@ interface Props {
   onShowToast?: () => void;
   countryName: string;
   isoCode2: string;
-  entityId: string;
+  entityId?: string;
   setToastVisible: (visible: boolean) => void;
   setToastMessage: (message: string) => void;
 }

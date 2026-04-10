@@ -4,8 +4,6 @@ import {
   ActivityIndicator,
   AppState,
   AppStateStatus,
-  BackHandler,
-  I18nManager,
   Image,
   SafeAreaView,
   StatusBar,
@@ -58,7 +56,6 @@ const NotificationSettingsScreen: React.FC = () => {
   const [permissionStatus, setPermissionStatus] =
     useState<NotificationPermissionStatus | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const hasRequestedInitialPermission = useRef(false);
   const isMounted = useRef(true);
 
@@ -131,7 +128,6 @@ const NotificationSettingsScreen: React.FC = () => {
   const loadState = useCallback(async () => {
     if (isMounted.current) {
       setIsLoading(true);
-      setErrorMessage(null);
     }
     try {
       // Check permission status on load

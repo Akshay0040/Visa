@@ -11,7 +11,6 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { FieldConfig } from '../../data/mockApplicationData';
 import CountrySelectorModal from '../../common/CountrySelectorModal';
-import AddPersonalDetailsStep from './steps/AddPersonalDetailsStep';
 import { useTranslation } from 'react-i18next';
 import { AppColors } from '../../common/Colors';
 
@@ -107,7 +106,7 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
       case 'email':
       case 'number':
       case 'phone':
-      case 'upload':
+      case 'file':
         return (
           <View key={field.id} style={styles.fieldContainer}>
             <Text style={styles.fieldLabel}>
@@ -169,21 +168,6 @@ const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
             {error && <Text style={styles.errorText}>{error}</Text>}
           </View>
         );
-
-      case 'upload':
-        if (currentScreen.id === 'personal-uploads') {
-          return (
-            <AddPersonalDetailsStep
-              fields={currentScreen.fields ?? []}
-              screenIcon={currentScreen.icon}
-              description={currentScreen.description}
-              onFileUploaded={handleFileUploaded}
-              onProgressUpdate={handleProgressUpdate}
-              onFieldChange={handleFieldChange}
-              onShowToast={handleShowToast}
-            />
-          );
-        }
 
       case 'dropdown':
         // For nationality and country fields, show country selector

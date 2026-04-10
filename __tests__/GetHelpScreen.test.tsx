@@ -1,4 +1,3 @@
-import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { Alert, I18nManager, Linking } from 'react-native';
 import GetHelpScreen from '../src/screens/GetHelpScreen';
@@ -9,7 +8,6 @@ const mockNavigate = jest.fn();
 
 // Mock navigation
 jest.mock('@react-navigation/native', () => {
-  const React = require('react');
   return {
     useNavigation: () => ({
       goBack: mockGoBack,
@@ -65,9 +63,25 @@ describe('GetHelpScreen', () => {
   let mockCanOpenURL: jest.SpyInstance;
   let mockOpenURL: jest.SpyInstance;
 
+  const pressCard = (
+    getByText: (text: string) => any,
+    title: string,
+  ) => {
+    const cardTitle = getByText(title);
+    const card = cardTitle.parent?.parent;
+    if (!card) {
+      throw new Error(`Unable to find pressable card for ${title}`);
+    }
+    fireEvent.press(card);
+  };
+
+  const getLastOpenedUrl = () =>
+    mockOpenURL.mock.calls[mockOpenURL.mock.calls.length - 1]?.[0];
+
   beforeEach(() => {
     mockCanOpenURL = jest.spyOn(Linking, 'canOpenURL');
     mockOpenURL = jest.spyOn(Linking, 'openURL');
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     mockCanOpenURL.mockResolvedValue(true);
     mockOpenURL.mockResolvedValue(undefined);
     I18nManager.isRTL = false;
@@ -87,7 +101,7 @@ describe('GetHelpScreen', () => {
     });
 
     it('should render header with title and back button', () => {
-      const { getByText, getByTestId } = render(<GetHelpScreen />);
+      const { getByText } = render(<GetHelpScreen />);
 
       expect(getByText('Get Help')).toBeTruthy();
       
@@ -145,21 +159,16 @@ describe('GetHelpScreen', () => {
       expect(mockGoBack).toHaveBeenCalledTimes(1);
     });
 
-    it('should navigate to InspireScreen when Live Chat card is pressed', () => {
-      const { UNSAFE_getAllByType, getByText } = render(<GetHelpScreen />);
-      const { TouchableOpacity } = require('react-native');
-      const touchables = UNSAFE_getAllByType(TouchableOpacity);
-
-      // Find Live Chat card - it should be one of the TouchableOpacity components
-      // Live Chat is in quick section, so it should be after back button
-      // Typically: back button (0), then cards (1, 2, 3...)
+    it('should navigate to InspireScreen when Live Chat card is pressed', async () => {
+      const { getByText } = render(<GetHelpScreen />);
       expect(getByText('Live Chat')).toBeTruthy();
-      
-      // Find and press the Live Chat TouchableOpacity (typically index 2)
-      if (touchables.length > 2) {
-        fireEvent.press(touchables[2]);
-        expect(mockNavigate).toHaveBeenCalledWith('InspireScreen', { fromLauncher: true });
-      }
+
+      pressCard(getByText, 'Live Chat');
+      await waitFor(() => {
+        expect(mockNavigate).toHaveBeenCalledWith('InspireScreen', {
+          fromLauncher: true,
+        });
+      });
     });
 
     it('should navigate to RequestCallbackScreen when Contact Form card is pressed', async () => {
@@ -245,22 +254,17 @@ describe('GetHelpScreen', () => {
     it('should handle email with subject parameter', async () => {
       mockOpenURL.mockResolvedValue(undefined);
       
-      const { UNSAFE_getAllByType, getByText } = render(<GetHelpScreen />);
-      const { TouchableOpacity } = require('react-native');
-      const touchables = UNSAFE_getAllByType(TouchableOpacity);
-
+      const { getByText } = render(<GetHelpScreen />);
       expect(getByText('Email Us')).toBeTruthy();
-      
-      if (touchables.length > 5) {
-        fireEvent.press(touchables[5]);
-        await waitFor(() => {
-          expect(mockOpenURL).toHaveBeenCalled();
-          const callArgs = mockOpenURL.mock.calls[0][0];
-          expect(callArgs).toContain('mailto:visa@musafir.com');
-          expect(callArgs).toContain('subject=');
-          expect(callArgs).toContain(encodeURIComponent('Musafir Visa support'));
-        });
-      }
+
+      pressCard(getByText, 'Email Us');
+      await waitFor(() => {
+        expect(mockOpenURL).toHaveBeenCalled();
+        const callArgs = getLastOpenedUrl();
+        expect(callArgs).toContain('mailto:visa@musafir.com');
+        expect(callArgs).toContain('subject=');
+        expect(callArgs).toContain(encodeURIComponent('Musafir Visa support'));
+      });
     });
   });
 
@@ -268,41 +272,32 @@ describe('GetHelpScreen', () => {
     it('should open WhatsApp when WhatsApp card is pressed', async () => {
       mockOpenURL.mockResolvedValue(undefined);
       
-      const { UNSAFE_getAllByType, getByText } = render(<GetHelpScreen />);
-      const { TouchableOpacity } = require('react-native');
-      const touchables = UNSAFE_getAllByType(TouchableOpacity);
-
+      const { getByText } = render(<GetHelpScreen />);
       expect(getByText('WhatsApp')).toBeTruthy();
-      
-      // WhatsApp is the first card in quick section (index 1)
-      if (touchables.length > 1) {
-        fireEvent.press(touchables[1]);
-        await waitFor(() => {
-          expect(mockOpenURL).toHaveBeenCalled();
-          const callArgs = mockOpenURL.mock.calls[0][0];
-          expect(callArgs).toContain('https://wa.me/');
-          expect(callArgs).toContain('9718000123456');
-          expect(callArgs).toContain('text=');
-        });
-      }
+
+      pressCard(getByText, 'WhatsApp');
+      await waitFor(() => {
+        expect(mockOpenURL).toHaveBeenCalled();
+        const callArgs = getLastOpenedUrl();
+        expect(callArgs).toContain('https://wa.me/');
+        expect(callArgs).toContain('9718000123456');
+        expect(callArgs).toContain('text=');
+      });
     });
 
     it('should include message in WhatsApp URL', async () => {
       mockOpenURL.mockResolvedValue(undefined);
       
-      const { UNSAFE_getAllByType, getByText } = render(<GetHelpScreen />);
-      const { TouchableOpacity } = require('react-native');
-      const touchables = UNSAFE_getAllByType(TouchableOpacity);
-
+      const { getByText } = render(<GetHelpScreen />);
       expect(getByText('WhatsApp')).toBeTruthy();
-      
-      if (touchables.length > 1) {
-        fireEvent.press(touchables[1]);
-        await waitFor(() => {
-          const callArgs = mockOpenURL.mock.calls[0][0];
-          expect(callArgs).toContain(encodeURIComponent('Hello Musafir, I need some help with my visa application.'));
-        });
-      }
+
+      pressCard(getByText, 'WhatsApp');
+      await waitFor(() => {
+        const callArgs = getLastOpenedUrl();
+        expect(callArgs).toContain(
+          encodeURIComponent('Hello Musafir, I need some help with my visa application.'),
+        );
+      });
     });
   });
 
@@ -334,19 +329,17 @@ describe('GetHelpScreen', () => {
     it('should handle Linking.openURL error gracefully', async () => {
       mockOpenURL.mockRejectedValue(new Error('Cannot open URL'));
       
-      const { UNSAFE_getAllByType, getByText } = render(<GetHelpScreen />);
-      const { TouchableOpacity } = require('react-native');
-      const touchables = UNSAFE_getAllByType(TouchableOpacity);
-
+      const { getByText } = render(<GetHelpScreen />);
       expect(getByText('Email Us')).toBeTruthy();
-      
-      // Should not crash even if Linking fails
-      if (touchables.length > 5) {
-        fireEvent.press(touchables[5]);
-        await waitFor(() => {
-          expect(mockOpenURL).toHaveBeenCalled();
-        });
-      }
+
+      pressCard(getByText, 'Email Us');
+      await waitFor(() => {
+        expect(mockOpenURL).toHaveBeenCalled();
+        expect(Alert.alert).toHaveBeenCalledWith(
+          'Something went wrong',
+          'Please try again in a moment.',
+        );
+      });
     });
 
     it('should show alert when handleCardPress encounters error', async () => {
@@ -354,21 +347,16 @@ describe('GetHelpScreen', () => {
         throw new Error('Navigation error');
       });
 
-      const { UNSAFE_getAllByType, getByText } = render(<GetHelpScreen />);
-      const { TouchableOpacity } = require('react-native');
-      const touchables = UNSAFE_getAllByType(TouchableOpacity);
-
+      const { getByText } = render(<GetHelpScreen />);
       expect(getByText('Live Chat')).toBeTruthy();
-      
-      if (touchables.length > 2) {
-        fireEvent.press(touchables[2]);
-        await waitFor(() => {
-          expect(Alert.alert).toHaveBeenCalledWith(
-            'Something went wrong',
-            'Please try again in a moment.'
-          );
-        });
-      }
+
+      pressCard(getByText, 'Live Chat');
+      await waitFor(() => {
+        expect(Alert.alert).toHaveBeenCalledWith(
+          'Something went wrong',
+          'Please try again in a moment.',
+        );
+      });
     });
 
     it('should handle card press with no action gracefully', () => {
@@ -494,39 +482,29 @@ describe('GetHelpScreen', () => {
     it('should encode WhatsApp message correctly', async () => {
       mockOpenURL.mockResolvedValue(undefined);
       
-      const { UNSAFE_getAllByType, getByText } = render(<GetHelpScreen />);
-      const { TouchableOpacity } = require('react-native');
-      const touchables = UNSAFE_getAllByType(TouchableOpacity);
-
+      const { getByText } = render(<GetHelpScreen />);
       expect(getByText('WhatsApp')).toBeTruthy();
-      
-      if (touchables.length > 1) {
-        fireEvent.press(touchables[1]);
-        await waitFor(() => {
-          const callArgs = mockOpenURL.mock.calls[0][0];
-          // Should properly encode the message
-          expect(callArgs).toContain(encodeURIComponent('Hello Musafir, I need some help with my visa application.'));
-        });
-      }
+
+      pressCard(getByText, 'WhatsApp');
+      await waitFor(() => {
+        const callArgs = getLastOpenedUrl();
+        expect(callArgs).toContain(
+          encodeURIComponent('Hello Musafir, I need some help with my visa application.'),
+        );
+      });
     });
 
     it('should encode email subject correctly', async () => {
       mockOpenURL.mockResolvedValue(undefined);
       
-      const { UNSAFE_getAllByType, getByText } = render(<GetHelpScreen />);
-      const { TouchableOpacity } = require('react-native');
-      const touchables = UNSAFE_getAllByType(TouchableOpacity);
-
+      const { getByText } = render(<GetHelpScreen />);
       expect(getByText('Email Us')).toBeTruthy();
-      
-      if (touchables.length > 5) {
-        fireEvent.press(touchables[5]);
-        await waitFor(() => {
-          const callArgs = mockOpenURL.mock.calls[0][0];
-          // Should properly encode the subject
-          expect(callArgs).toContain(encodeURIComponent('Musafir Visa support'));
-        });
-      }
+
+      pressCard(getByText, 'Email Us');
+      await waitFor(() => {
+        const callArgs = getLastOpenedUrl();
+        expect(callArgs).toContain(encodeURIComponent('Musafir Visa support'));
+      });
     });
   });
 
@@ -568,18 +546,13 @@ describe('GetHelpScreen', () => {
       
       // Test that both 'call' and 'phone' patterns work
       // This is tested via the actual card press which uses 'phone' as iconName
-      const { UNSAFE_getAllByType, getByText } = render(<GetHelpScreen />);
-      const { TouchableOpacity } = require('react-native');
-      const touchables = UNSAFE_getAllByType(TouchableOpacity);
-
+      const { getByText } = render(<GetHelpScreen />);
       expect(getByText('Call Us')).toBeTruthy();
-      
-      if (touchables.length > 3) {
-        fireEvent.press(touchables[3]);
-        await waitFor(() => {
-          expect(mockOpenURL).toHaveBeenCalledWith('tel:+918000123456');
-        });
-      }
+
+      pressCard(getByText, 'Call Us');
+      await waitFor(() => {
+        expect(mockOpenURL).toHaveBeenCalledWith('tel:+918000123456');
+      });
     });
 
     it('should handle different icon name patterns for email', async () => {
@@ -587,21 +560,15 @@ describe('GetHelpScreen', () => {
       
       // Test that 'mail', 'email', and 'gmail' patterns work
       // The card uses 'email' as the action type which maps to 'email' in handleContactPress
-      const { UNSAFE_getAllByType, getByText } = render(<GetHelpScreen />);
-      const { TouchableOpacity } = require('react-native');
-      const touchables = UNSAFE_getAllByType(TouchableOpacity);
-
+      const { getByText } = render(<GetHelpScreen />);
       expect(getByText('Email Us')).toBeTruthy();
-      
-      if (touchables.length > 5) {
-        fireEvent.press(touchables[5]);
-        await waitFor(() => {
-          expect(mockOpenURL).toHaveBeenCalled();
-          const callArgs = mockOpenURL.mock.calls[0][0];
-          expect(callArgs).toContain('mailto:');
-        });
-      }
+
+      pressCard(getByText, 'Email Us');
+      await waitFor(() => {
+        expect(mockOpenURL).toHaveBeenCalled();
+        const callArgs = getLastOpenedUrl();
+        expect(callArgs).toContain('mailto:');
+      });
     });
   });
 });
-

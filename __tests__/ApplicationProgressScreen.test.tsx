@@ -1,14 +1,17 @@
 import React from 'react';
-import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
-import { PixelRatio } from 'react-native';
-import { ScaleFont, getFont, getFontSize } from '../src/common/ScaleFonts';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { Linking, Share, TouchableOpacity } from 'react-native';
 import ApplicationProgressScreen from '../src/screens/ApplicationProgressScreen';
 
-// Mock React Navigation
 const mockGoBack = jest.fn();
 const mockNavigate = jest.fn();
-const mockUseFocusEffect = jest.fn();
 const mockUseRoute = jest.fn();
+const mockOpenURL = jest
+  .spyOn(Linking, 'openURL')
+  .mockResolvedValue(undefined as any);
+jest.spyOn(Share, 'share').mockResolvedValue({
+  action: 'sharedAction',
+});
 
 jest.mock('@react-navigation/native', () => {
   const React = require('react');
@@ -19,2002 +22,417 @@ jest.mock('@react-navigation/native', () => {
     }),
     useRoute: () => mockUseRoute(),
     useFocusEffect: (callback: () => void | (() => void)) => {
-      mockUseFocusEffect(callback);
-      React.useEffect(() => {
-        const cleanup = callback();
-        return cleanup;
-      }, []);
+      React.useEffect(() => callback(), [callback]);
     },
   };
 });
 
-// Mock react-native-vector-icons
-jest.mock('react-native-vector-icons/Ionicons', () => 'Icon');
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: { defaultValue?: string }) =>
+      options?.defaultValue ?? key,
+  }),
+}));
 
-// Mock LinearGradient
+jest.mock('i18next', () => ({
+  t: (key: string, options?: Record<string, any>) => {
+    if (options?.defaultValue) {
+      return options.defaultValue;
+    }
+    if (key === 'issued_by') {
+      return `issued_by:${options?.issuer}:${options?.country}`;
+    }
+    if (key === 'get_it_on_short') {
+      return `get_it_on_short:${options?.date}`;
+    }
+    if (key === 'sent_mail_on') {
+      return `sent_mail_on:${options?.date}`;
+    }
+    if (key === 'visa_copy_emailed_on') {
+      return `visa_copy_emailed_on:${options?.email}`;
+    }
+    if (key === 'business_hours') {
+      return `business_hours:${options?.days}:${options?.time}`;
+    }
+    return key;
+  },
+}));
+
 jest.mock('react-native-linear-gradient', () => {
   const React = require('react');
   const { View } = require('react-native');
-  return ({ children, colors, style, ...props }: any) => (
-    <View style={style} testID="linear-gradient" {...props}>
-      {children}
-    </View>
-  );
+  return ({ children, ...props }: any) => <View {...props}>{children}</View>;
 });
 
-// Mock skeleton component
-jest.mock('../src/components/skeletons/ApplicationProgressScreenSkeleton', () => {
-  const { View, Text } = require('react-native');
-  return () => (
-    <View testID="application-progress-skeleton">
-      <Text>Loading...</Text>
-    </View>
-  );
+jest.mock('react-native-safe-area-context', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return {
+    SafeAreaView: ({ children, ...props }: any) => (
+      <View {...props}>{children}</View>
+    ),
+  };
 });
 
-describe('ScaleFont helpers', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
+jest.mock('react-native-vector-icons/MaterialIcons', () => 'Icon');
 
-  it('scales basic font size', () => {
-    expect(ScaleFont(10)).toBeGreaterThan(0);
-  });
+const mockFetch = jest.fn();
+const mockConfig = jest.fn(() => ({ fetch: mockFetch }));
+const mockCopyToMediaStore = jest.fn();
+const blobUtilMock = {
+  config: mockConfig,
+  fs: {
+    dirs: {
+      DocumentDir: '/tmp',
+    },
+  },
+  MediaCollection: {
+    copyToMediaStore: mockCopyToMediaStore,
+  },
+};
 
-  it('computes font without scaling', () => {
-    const roundSpy = jest.spyOn(PixelRatio, 'roundToNearestPixel').mockImplementation(v => v);
-    expect(getFont(10)).toBeCloseTo(ScaleFont(10));
-    expect(roundSpy).toHaveBeenCalled();
-    roundSpy.mockRestore();
-  });
+jest.mock('react-native-blob-util', () => ({
+  __esModule: true,
+  ...blobUtilMock,
+  default: blobUtilMock,
+}));
 
-  it('honors allowFontScaling true', () => {
-    jest.spyOn(PixelRatio, 'roundToNearestPixel').mockImplementation(v => v);
-    jest.spyOn(PixelRatio, 'getFontScale').mockReturnValue(1.5);
-    const result = getFontSize(10, true);
-    expect(result).toBeCloseTo(ScaleFont(10) * 1.5);
-    jest.restoreAllMocks();
-  });
+jest.mock('../src/screens/applicationProgress/receiptPdf', () => ({
+  downloadReceiptAsPdf: jest.fn().mockResolvedValue({
+    success: true,
+  }),
+}));
 
-  it('skips getFontScale when allowFontScaling is false', () => {
-    const roundSpy = jest.spyOn(PixelRatio, 'roundToNearestPixel').mockImplementation(v => v);
-    const fontScaleSpy = jest.spyOn(PixelRatio, 'getFontScale');
-    const result = getFontSize(10, false);
-    expect(result).toBeCloseTo(ScaleFont(10));
-    expect(fontScaleSpy).not.toHaveBeenCalled();
-    roundSpy.mockRestore();
-    fontScaleSpy.mockRestore();
-  });
+jest.mock('../src/common/CommonToast', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  return ({ visible, message }: any) =>
+    visible ? <Text>{message}</Text> : null;
+});
 
-  it('defaults allowFontScaling parameter to true', () => {
-    const roundSpy = jest.spyOn(PixelRatio, 'roundToNearestPixel').mockImplementation(v => v);
-    const fontScaleSpy = jest.spyOn(PixelRatio, 'getFontScale').mockReturnValue(1);
-    const result = getFontSize(12);
-    expect(result).toBeCloseTo(ScaleFont(12));
-    roundSpy.mockRestore();
-    fontScaleSpy.mockRestore();
-  });
+jest.mock(
+  '../src/components/application/applicationComponents/ApplicationDetailsReviewModal',
+  () => {
+    const React = require('react');
+    const { View, Text } = require('react-native');
+    return ({ visible, traveler }: any) =>
+      visible ? (
+        <View>
+          <Text>application-details-modal</Text>
+          <Text>{traveler?.name}</Text>
+          <Text>{traveler?.passport?.passportNumber}</Text>
+        </View>
+      ) : null;
+  },
+);
+
+jest.mock('../src/screens/ApplicationProgressScreenComponents', () => {
+  const React = require('react');
+  const { View, Text, TouchableOpacity } = require('react-native');
+  return {
+    TrackingDetailsDocumentsCard: ({
+      title,
+      actionLabel,
+      onPressAction,
+      bannerText,
+    }: any) => (
+      <View>
+        <Text>{title}</Text>
+        <Text>{bannerText}</Text>
+        <TouchableOpacity onPress={onPressAction}>
+          <Text>{actionLabel}</Text>
+        </TouchableOpacity>
+      </View>
+    ),
+  };
+});
+
+jest.mock('../src/screens/applicationProgress/ApplicationTabs', () => {
+  const React = require('react');
+  const { View, Text, TouchableOpacity } = require('react-native');
+
+  const TabStatus = {
+    ACTION_REQUIRED: 'action required',
+    IN_PROGRESS: 'in progress',
+    COMPLETED: 'completed',
+    REJECTED: 'rejected',
+  };
+
+  const BannerVariant = {
+    PROCESSING: 'processing',
+    SUCCESS: 'success',
+    ACTION_REQUIRED: 'action_required',
+    REJECTED: 'rejected',
+  };
+
+  const ApplicationTabs = ({ label, tabs, activeIndex, onChange }: any) => (
+    <View>
+      <Text>{label}</Text>
+      {tabs.map((tab: string, idx: number) => (
+        <TouchableOpacity key={tab} onPress={() => onChange(idx)}>
+          <Text>{tab}</Text>
+          {activeIndex === idx ? <Text>active:{tab}</Text> : null}
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+
+  return { ApplicationTabs, TabStatus, BannerVariant };
+});
+
+jest.mock('../src/screens/applicationProgress', () => {
+  const React = require('react');
+  const { View, Text, TouchableOpacity } = require('react-native');
+  const {
+    ApplicationTabs,
+  } = require('../src/screens/applicationProgress/ApplicationTabs');
+
+  return {
+    ApplicationTabs,
+    OrderDetailsTopCard: ({ destination, visaInfo, validityLabel }: any) => (
+      <View>
+        <Text>{destination}</Text>
+        <Text>{visaInfo}</Text>
+        <Text>{validityLabel}</Text>
+      </View>
+    ),
+    QuickActionsRow: ({
+      onPressPaymentSummary,
+      onPressInsurance,
+      insuranceDisabled,
+    }: any) => (
+      <View>
+        <TouchableOpacity onPress={onPressPaymentSummary}>
+          <Text>payment_summary</Text>
+        </TouchableOpacity>
+        {insuranceDisabled ? (
+          <Text>select_insurance_disabled</Text>
+        ) : (
+          <TouchableOpacity onPress={onPressInsurance}>
+            <Text>select_insurance</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    ),
+    StatusBanner: ({
+      variant,
+      title,
+      subtitle,
+      onTalkToAgent,
+      onAskAI,
+    }: any) => (
+      <View>
+        <Text>{variant}</Text>
+        <Text>{title}</Text>
+        <Text>{subtitle}</Text>
+        {onTalkToAgent ? (
+          <TouchableOpacity onPress={onTalkToAgent}>
+            <Text>talk_to_an_agent</Text>
+          </TouchableOpacity>
+        ) : null}
+        {onAskAI ? (
+          <TouchableOpacity onPress={onAskAI}>
+            <Text>ask_ai</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    ),
+    TrackingDetailsInProgressCard: ({
+      title,
+      actionLabel,
+      onPressAction,
+    }: any) => (
+      <View>
+        <Text>{title}</Text>
+        <TouchableOpacity onPress={onPressAction}>
+          <Text>{actionLabel}</Text>
+        </TouchableOpacity>
+      </View>
+    ),
+    TrackingDetailsVisaCard: ({
+      title,
+      actionLabel,
+      onPressAction,
+      infoTitle,
+    }: any) => (
+      <View>
+        <Text>{title}</Text>
+        <Text>{infoTitle}</Text>
+        <TouchableOpacity onPress={onPressAction}>
+          <Text>{actionLabel}</Text>
+        </TouchableOpacity>
+      </View>
+    ),
+    RejectedTrackingCard: ({ title, actionLabel, onPressAction }: any) => (
+      <View>
+        <Text>{title}</Text>
+        <TouchableOpacity onPress={onPressAction}>
+          <Text>{actionLabel}</Text>
+        </TouchableOpacity>
+      </View>
+    ),
+    SimpleLinkCard: ({ title, actionLabel, onPressAction }: any) => (
+      <View>
+        <Text>{title}</Text>
+        <TouchableOpacity onPress={onPressAction}>
+          <Text>{actionLabel}</Text>
+        </TouchableOpacity>
+      </View>
+    ),
+    InsuranceDetailsCard: ({ title, actionLabel, onPressAction }: any) => (
+      <View>
+        <Text>{title}</Text>
+        <TouchableOpacity onPress={onPressAction}>
+          <Text>{actionLabel}</Text>
+        </TouchableOpacity>
+      </View>
+    ),
+    NeedHelpCard: () => <Text>need_help</Text>,
+    FooterLinksRow: ({ links }: any) => (
+      <View>{links.map((link: string) => <Text key={link}>{link}</Text>)}</View>
+    ),
+    PaymentSummaryModal: ({ visible }: any) =>
+      visible ? <Text>payment-summary-modal</Text> : null,
+    SelectInsuranceModal: ({ visible }: any) =>
+      visible ? <Text>select-insurance-modal</Text> : null,
+    TrackingDetailsBottomSheet: ({ visible, steps, ctaLabel, onPressCTA }: any) =>
+      visible ? (
+        <View>
+          <Text>tracking-details-modal</Text>
+          {steps.map((step: any) => (
+            <Text key={step.id}>{step.title}</Text>
+          ))}
+          <TouchableOpacity onPress={onPressCTA}>
+            <Text>{ctaLabel}</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null,
+    CongratulationsBanner: () => <Text>congratulations-banner</Text>,
+    CompletedFooterButtons: ({ onEmailVisa, onDownloadVisa }: any) => (
+      <View>
+        <TouchableOpacity onPress={onEmailVisa}>
+          <Text>email_visa</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={onDownloadVisa}>
+          <Text>download_visa</Text>
+        </TouchableOpacity>
+      </View>
+    ),
+  };
 });
 
 describe('ApplicationProgressScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.useFakeTimers();
     mockUseRoute.mockReturnValue({
       params: { applicationId: 'applied-processing' },
     });
-    mockUseFocusEffect.mockClear();
-  });
-
-  afterEach(() => {
-    jest.runOnlyPendingTimers();
-    jest.useRealTimers();
-  });
-
-  describe('Loading State', () => {
-    it('renders skeleton during loading', () => {
-      const { getByTestId } = render(<ApplicationProgressScreen />);
-      expect(getByTestId('application-progress-skeleton')).toBeTruthy();
-    });
-
-    it('hides skeleton after loading completes', async () => {
-      const { getByTestId, queryByTestId } = render(<ApplicationProgressScreen />);
-      
-      expect(getByTestId('application-progress-skeleton')).toBeTruthy();
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(queryByTestId('application-progress-skeleton')).toBeNull();
-      });
-    });
-
-    it('calls useFocusEffect on mount', () => {
-      render(<ApplicationProgressScreen />);
-      expect(mockUseFocusEffect).toHaveBeenCalled();
-    });
-
-    it('resets loading state when screen comes into focus', () => {
-      const { getByTestId } = render(<ApplicationProgressScreen />);
-      
-      expect(getByTestId('application-progress-skeleton')).toBeTruthy();
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      const focusCallback = mockUseFocusEffect.mock.calls[0][0];
-      act(() => {
-        focusCallback();
-        jest.advanceTimersByTime(3000);
-      });
-      
-      expect(mockUseFocusEffect.mock.calls.length).toBeGreaterThan(0);
+    mockFetch.mockReturnValue({
+      then: jest.fn().mockReturnThis(),
+      catch: jest.fn(),
     });
   });
 
-  describe('Rendering', () => {
-    it('renders processing status correctly', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
+  it('renders the current processing screen state', () => {
+    const { getByText } = render(<ApplicationProgressScreen />);
 
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Application progress')).toBeTruthy();
-        expect(getByText('Processing')).toBeTruthy();
-      });
-    });
+    expect(getByText('order_details')).toBeTruthy();
+    expect(getByText('United Arab Emirates')).toBeTruthy();
+    expect(getByText('payment_summary')).toBeTruthy();
+    expect(getByText('select_insurance')).toBeTruthy();
+    expect(getByText('applications')).toBeTruthy();
+    expect(getByText('processing')).toBeTruthy();
+    expect(getByText('visa_processing')).toBeTruthy();
+    expect(getByText('applications_details')).toBeTruthy();
+    expect(getByText('need_help')).toBeTruthy();
+  });
 
-    it('renders action_required status correctly', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
+  it('handles header back navigation', () => {
+    const { UNSAFE_getAllByType } = render(<ApplicationProgressScreen />);
 
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Action Required')).toBeTruthy();
-      });
-    });
+    fireEvent.press(UNSAFE_getAllByType(TouchableOpacity)[0]);
 
-    it('renders visa_issued status correctly', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
+    expect(mockGoBack).toHaveBeenCalledTimes(1);
+  });
 
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Congratulations!')).toBeTruthy();
-        expect(getByText('Your visa is approved and ready for download.')).toBeTruthy();
-      });
-    });
+  it('opens the payment summary modal from the quick action', () => {
+    const { getByText } = render(<ApplicationProgressScreen />);
 
-    it('renders visa_rejected status correctly', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-rejected' },
-      });
+    fireEvent.press(getByText('payment_summary'));
 
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Application not approved')).toBeTruthy();
-        expect(getByText('Unfortunately, your visa application was not approved.')).toBeTruthy();
-      });
-    });
+    expect(getByText('payment-summary-modal')).toBeTruthy();
+  });
 
-    it('renders timeline steps correctly', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Application created')).toBeTruthy();
-        expect(getByText('Documents submitted')).toBeTruthy();
-        expect(getByText('Payment received')).toBeTruthy();
-      });
-    });
+  it('opens tracking details from the track action', () => {
+    const { getAllByText, getByText } = render(<ApplicationProgressScreen />);
 
-    it('renders documents section correctly', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Documents & actions')).toBeTruthy();
-      });
-    });
+    fireEvent.press(getAllByText('track_visa')[0]);
 
-    it('renders applicant information section correctly', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Applicant Information')).toBeTruthy();
-      });
-    });
+    expect(getByText('tracking-details-modal')).toBeTruthy();
+    expect(getByText('application_created')).toBeTruthy();
+    expect(getByText('got_it')).toBeTruthy();
+  });
 
-    it('renders payment summary section correctly', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Payment summary')).toBeTruthy();
-      });
-    });
+  it('opens application details from the simple link card', () => {
+    const { getAllByText, getByText } = render(<ApplicationProgressScreen />);
 
-    it('renders help section correctly', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Need help?')).toBeTruthy();
-      });
+    fireEvent.press(getAllByText('view')[0]);
+
+    expect(getByText('application-details-modal')).toBeTruthy();
+    expect(getByText('Harsh Chaudhari')).toBeTruthy();
+    expect(getByText('M7654321')).toBeTruthy();
+  });
+
+  it('switches to the completed applicant state and handles completed actions', async () => {
+    const { getByText } = render(<ApplicationProgressScreen />);
+
+    fireEvent.press(getByText('Jane Doe'));
+
+    expect(getByText('congratulations-banner')).toBeTruthy();
+    expect(getByText('visa_copy_emailed_on:john@gmail.com')).toBeTruthy();
+    expect(getByText('insurance_details')).toBeTruthy();
+    expect(getByText('email_visa')).toBeTruthy();
+    expect(getByText('download_visa')).toBeTruthy();
+
+    fireEvent.press(getByText('email_visa'));
+    await waitFor(() => {
+      expect(mockOpenURL).toHaveBeenCalledWith('mailto:support@musafir.com');
     });
   });
 
-  describe('Interactions', () => {
-    it('navigates back when back button is pressed', async () => {
-      const { UNSAFE_getAllByType } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        const TouchableOpacity = require('react-native').TouchableOpacity;
-        const buttons = UNSAFE_getAllByType(TouchableOpacity);
-        if (buttons && buttons.length > 0) {
-          fireEvent.press(buttons[0]);
-          expect(mockGoBack).toHaveBeenCalled();
-        }
-      });
-    });
+  it('switches to the action required applicant state', () => {
+    const { getByText, getAllByText } = render(<ApplicationProgressScreen />);
 
-    it('expands and collapses applicant information', async () => {
-      const { getByText, queryByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
+    fireEvent.press(getByText('Alex Johnson'));
 
-      await waitFor(() => {
-        const applicantInfoHeader = getByText('Applicant Information');
-        fireEvent.press(applicantInfoHeader);
-      });
-
-      await waitFor(() => {
-        expect(getByText('Full name')).toBeTruthy();
-        expect(getByText('Email address')).toBeTruthy();
-      });
-
-      await waitFor(() => {
-        const applicantInfoHeader = getByText('Applicant Information');
-        fireEvent.press(applicantInfoHeader);
-      });
-
-      await waitFor(() => {
-        expect(queryByText('Full name')).toBeNull();
-      });
-    });
-
-    it('handles CTA button press', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        const downloadButton = getByText('Download Visa');
-        if (downloadButton) {
-          fireEvent.press(downloadButton);
-        }
-      });
-    });
-
-    it('handles sticky proceed button press', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        const proceedButton = getByText('Proceed to complete application');
-        if (proceedButton) {
-          fireEvent.press(proceedButton);
-        }
-      });
-    });
+    expect(getAllByText('action_required').length).toBeGreaterThan(0);
+    expect(
+      getByText(
+        'please_complete_the_pending_items_to_avoid_delay_in_processing',
+      ),
+    ).toBeTruthy();
+    expect(getByText('get_it_on')).toBeTruthy();
   });
 
-  describe('Edge Cases', () => {
-    it('handles missing applicationId param', async () => {
-      mockUseRoute.mockReturnValue({
-        params: {},
-      });
+  it('switches to the rejected applicant state and handles support actions', async () => {
+    const { getByText } = render(<ApplicationProgressScreen />);
 
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Application progress')).toBeTruthy();
-      });
-    });
-
-    it('handles invalid applicationId', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'invalid-id' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Application progress')).toBeTruthy();
-      });
-    });
-
-    it('handles footer links', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Terms & Conditions')).toBeTruthy();
-        expect(getByText('Refund Policy')).toBeTruthy();
-        expect(getByText('Privacy Notice')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Visa Issued State', () => {
-    beforeEach(() => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-    });
-
-    it('renders congratulations banner', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Congratulations!')).toBeTruthy();
-      });
-    });
-
-    it('renders visa details card', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Visa Number')).toBeTruthy();
-        expect(getByText('AE2025-10934')).toBeTruthy();
-      });
-    });
-
-    it('does not render payment summary card', async () => {
-      const { queryByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(queryByText('Payment summary')).toBeNull();
-      });
-    });
-  });
-
-  describe('Visa Rejected State', () => {
-    beforeEach(() => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-rejected' },
-      });
-    });
-
-    it('renders rejected hero card', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Application not approved')).toBeTruthy();
-      });
-    });
-
-    it('renders reason card', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Reason')).toBeTruthy();
-        expect(getByText('Travel history not sufficient.')).toBeTruthy();
-      });
-    });
-
-    it('does not render documents card', async () => {
-      const { queryByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(queryByText('Documents & actions')).toBeNull();
-      });
-    });
-  });
-
-  describe('Processing State', () => {
-    beforeEach(() => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-    });
-
-    it('renders processing info banner', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Your application is being processed.')).toBeTruthy();
-      });
-    });
-
-    it('renders all cards', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Documents & actions')).toBeTruthy();
-        expect(getByText('Applicant Information')).toBeTruthy();
-        expect(getByText('Payment summary')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Action Required State', () => {
-    beforeEach(() => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
-    });
-
-    it('renders alert banner', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Action Required')).toBeTruthy();
-      });
-    });
-
-    it('renders documents with missing status', async () => {
-      const { getAllByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getAllByText('Missing info').length).toBeGreaterThan(0);
-      });
-    });
-
-    it('renders timeline with action required current step', async () => {
-      const { getAllByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Verify timeline renders with action required styling
-        expect(getAllByText('Documents submitted').length).toBeGreaterThan(0);
-      });
-    });
-  });
-
-  describe('Timeline Edge Cases', () => {
-    it('handles timeline step with Get it on date in processing status', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Get it on 28 Oct 2025')).toBeTruthy();
-      });
-    });
-
-    it('handles timeline step colors for visa_issued with last step', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Visa Issued')).toBeTruthy();
-        expect(getByText('Sent mail on 28 Oct 2025')).toBeTruthy();
-      });
-    });
-
-    it('handles timeline step colors for visa_issued with non-last pending step', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Verify all timeline steps render
-        expect(getByText('Application created')).toBeTruthy();
-        expect(getByText('Documents submitted')).toBeTruthy();
-      });
-    });
-
-    it('handles timeline step with issue status in action_required', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
-
-      const { getAllByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getAllByText('Documents submitted').length).toBeGreaterThan(0);
-        expect(getAllByText('Action needed').length).toBeGreaterThan(0);
-      });
-    });
-  });
-
-  describe('CTA Rendering', () => {
-    it('renders CTAs for visa_rejected state', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-rejected' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // CTAs are now sticky buttons, check for Apply again
-        expect(getByText('Apply again')).toBeTruthy();
-      });
-    });
-
-    it('renders sticky proceed button for action_required', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Proceed to complete application')).toBeTruthy();
-      });
-    });
-
-    it('renders sticky buttons for visa_issued state', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Email Visa')).toBeTruthy();
-        expect(getByText('Download Visa')).toBeTruthy();
-      });
-    });
-
-    it('handles CTA button press for visa_issued', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        const emailButton = getByText('Email Visa');
-        if (emailButton) {
-          fireEvent.press(emailButton);
-        }
-      });
-    });
-
-    it('handles Get help button press for visa_rejected', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-rejected' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        const getHelpButton = getByText('Get help');
-        if (getHelpButton) {
-          fireEvent.press(getHelpButton);
-        }
-      });
-    });
-  });
-
-  describe('Hero Card Rendering', () => {
-    it('renders hero card fallback case', async () => {
-      // Test with a status that has hero but not visa_issued or visa_rejected
-      // This tests the fallback LinearGradient hero card
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Processing state doesn't have hero card, so we verify it doesn't render
-        expect(getByText('Application progress')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Render CTAs Edge Cases', () => {
-    it('returns null when no otherCTAs', async () => {
-      // This tests the early return in renderCTAs
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { queryByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Processing state has no CTAs, so renderCTAs should return null
-        expect(queryByText('Email Visa')).toBeNull();
-      });
-    });
-
-    it('renders single CTA correctly', async () => {
-      // This would require modifying mock data, but we can verify the logic exists
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Action required has proceed button as sticky, not in CTAs
-        expect(getByText('Proceed to complete application')).toBeTruthy();
-      });
-    });
-
-    it('renders CTAs for visa_rejected state', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-rejected' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Rejected state has Apply again button
-        expect(getByText('Apply again')).toBeTruthy();
-      });
-    });
-
-    it('renders dual CTAs for visa_issued state', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Visa issued has Email Visa and Download Visa as sticky buttons
-        expect(getByText('Email Visa')).toBeTruthy();
-        expect(getByText('Download Visa')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Timeline Edge Cases - Coverage', () => {
-    it('handles timeline with current step in action_required', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
-
-      const { getAllByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Verify timeline renders with action required styling
-        expect(getAllByText('Documents submitted').length).toBeGreaterThan(0);
-        expect(getAllByText('Action needed').length).toBeGreaterThan(0);
-      });
-    });
-
-    it('handles timeline with visa_issued pending step', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Verify visa_issued timeline renders correctly
-        expect(getByText('Visa Issued')).toBeTruthy();
-        expect(getByText('Sent mail on 28 Oct 2025')).toBeTruthy();
-      });
-    });
-
-    it('handles timeline with completed step having Get it on date', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Verify "Get it on" date renders
-        expect(getByText('Get it on 28 Oct 2025')).toBeTruthy();
-      });
-    });
-
-    it('handles timeline with processing current step having Get it on date', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Verify processing timeline with "Get it on" date
-        expect(getByText('Get it on 28 Oct 2025')).toBeTruthy();
-      });
-    });
-
-    it('handles timeline with issue status in action_required having Get it on date', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
-
-      const { getAllByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Verify action required timeline renders
-        expect(getAllByText('Documents submitted').length).toBeGreaterThan(0);
-        expect(getAllByText('Action needed').length).toBeGreaterThan(0);
-      });
-    });
-  });
-
-  describe('Sticky Button Coverage', () => {
-    it('handles sticky button for visa_rejected state', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-rejected' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Verify rejected state has Apply again and Get help buttons
-        expect(getByText('Apply again')).toBeTruthy();
-        expect(getByText('Get help')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Timeline Coverage - Action Required Current Step', () => {
-    it('handles timeline with action_required current step indicator colors', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
-
-      const { getAllByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Verify timeline renders with action required styling for current step
-        expect(getAllByText('Documents submitted').length).toBeGreaterThan(0);
-        expect(getAllByText('Action needed').length).toBeGreaterThan(0);
-      });
-    });
-
-    it('handles timeline with action_required current step icon', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
-
-      const { getAllByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getAllByText('Action needed').length).toBeGreaterThan(0);
-      });
-    });
-  });
-
-  describe('Timeline Coverage - Visa Issued Non-Last Pending', () => {
-    it('handles visa_issued with non-last pending step colors', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Verify visa_issued timeline renders correctly with pending steps
-        expect(getByText('Application created')).toBeTruthy();
-        expect(getByText('Visa Issued')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Timeline Coverage - Get It On Date Edge Cases', () => {
-    it('handles completed step with Get it on date in non-visa_issued status', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Verify "Get it on" date renders with correct color
-        expect(getByText('Get it on 28 Oct 2025')).toBeTruthy();
-      });
-    });
-
-    it('handles processing current step with Get it on date', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Get it on 28 Oct 2025')).toBeTruthy();
-      });
-    });
-
-    it('handles issue status with Get it on date', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
-
-      const { getAllByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getAllByText('Documents submitted').length).toBeGreaterThan(0);
-      });
-    });
-
-    it('handles current step with action_required and Get it on date', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
-
-      const { getAllByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getAllByText('Action needed').length).toBeGreaterThan(0);
-      });
-    });
-  });
-
-  describe('Hero Card Coverage', () => {
-    it('renders hero card fallback LinearGradient path', async () => {
-      // This tests the fallback LinearGradient hero card when hero exists but status is not visa_issued or visa_rejected
-      // Since all mock data has hero only for visa_issued/visa_rejected, we need to test with a custom scenario
-      // But since we can't modify mock data easily, we'll verify the logic path exists
-      // The fallback path (line 915) would require hero to exist with status not being visa_issued or visa_rejected
-      // This is an edge case that doesn't exist in current mock data, so we'll test the visa_issued and visa_rejected paths are covered
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Congratulations!')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('CTA Rendering Coverage', () => {
-    it('renders single secondary CTA correctly', async () => {
-      // This tests the single CTA path with secondary variant
-      // Since action_required has proceed as sticky, we need a different scenario
-      // For now, we'll verify visa_issued dual CTAs are covered
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Visa issued has dual CTAs as sticky buttons
-        expect(getByText('Email Visa')).toBeTruthy();
-        expect(getByText('Download Visa')).toBeTruthy();
-      });
-    });
-
-    it('handles renderCTAs with visa_rejected primary CTA', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-rejected' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Rejected state CTAs are now sticky, so renderCTAs returns null
-        expect(getByText('Apply again')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Documents Coverage', () => {
-    it('renders documents without thumbnail using icon fallback', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Documents with thumbnails should render
-        expect(getByText('Passport copy.pdf')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Reason Card Coverage', () => {
-    it('renders reason card when status is not visa_rejected', async () => {
-      // This tests the reason card rendering when status !== 'visa_rejected'
-      // Since reasonCard only exists for visa_rejected in mock data, this path is not covered
-      // We'll verify visa_rejected reason card is covered
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-rejected' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Reason')).toBeTruthy();
-        expect(getByText('Travel history not sufficient.')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Info Banner Coverage', () => {
-    it('renders info banner for non-processing/visa_issued/visa_rejected status', async () => {
-      // This tests info banner when status is not processing/visa_issued/visa_rejected
-      // Since action_required doesn't have infoBanner in mock data, we'll test processing info banner
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Your application is being processed.')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Sticky Button Edge Cases', () => {
-    it('handles visa_issued sticky buttons when both CTAs exist', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Email Visa')).toBeTruthy();
-        expect(getByText('Download Visa')).toBeTruthy();
-      });
-    });
-
-    it('handles visa_issued sticky buttons when emailCTA is missing', async () => {
-      // This tests the case where emailCTA or downloadCTA might be missing
-      // Since mock data always has both, we'll verify the normal path works
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Email Visa')).toBeTruthy();
-        expect(getByText('Download Visa')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Footer Links Coverage', () => {
-    it('handles footer link press', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        const termsLink = getByText('Terms & Conditions');
-        fireEvent.press(termsLink);
-        // Verify link is pressable (no error thrown)
-        expect(termsLink).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Help Channels Coverage', () => {
-    it('renders all help channels correctly', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('WhatsApp')).toBeTruthy();
-        expect(getByText('Live chat')).toBeTruthy();
-        expect(getByText('Call')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Visa Details Coverage', () => {
-    it('renders visa details with issuer text', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Visa Number')).toBeTruthy();
-        expect(getByText('AE2025-10934')).toBeTruthy();
-        expect(getByText(/Issued by:/)).toBeTruthy();
-      });
-    });
-
-    it('renders visa details with validity row', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Validity')).toBeTruthy();
-        expect(getByText('60 days from issue')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Timeline Connector Coverage', () => {
-    it('uses pending_lines connector when next step is pending', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Verify timeline renders with connectors
-        expect(getByText('Payment received')).toBeTruthy();
-        expect(getByText('Processing')).toBeTruthy();
-      });
-    });
-
-    it('uses completed_lines connector when next step is not pending', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Application created')).toBeTruthy();
-        expect(getByText('Visa Issued')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Timeline Date Hiding Coverage', () => {
-    it('hides date for action required issue step', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
-
-      const { getAllByText, queryByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Date should be hidden for issue step in action_required
-        expect(getAllByText('Documents submitted').length).toBeGreaterThan(0);
-        expect(getAllByText('Action needed').length).toBeGreaterThan(0);
-      });
-    });
-  });
-
-  describe('Applicant Info Divider Coverage', () => {
-    it('renders divider after Date of birth field', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-
-      await waitFor(() => {
-        const applicantInfoHeader = getByText('Applicant Information');
-        fireEvent.press(applicantInfoHeader);
-      });
-
-      await waitFor(() => {
-        expect(getByText('Date of birth')).toBeTruthy();
-        expect(getByText('Purpose')).toBeTruthy();
-        // Divider should be rendered after Date of birth (index 3)
-      });
-    });
-  });
-
-  describe('Visa Info Split Coverage', () => {
-    it('handles visa info with multiple lines', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Visa info should be split and rendered
-        expect(getByText(/Tourist e-Visa/)).toBeTruthy();
-      });
-    });
-
-    it('handles visa info with single line', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText(/Tourist e-Visa/)).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Document Status Coverage', () => {
-    it('renders document status icon for processing status', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Documents & actions')).toBeTruthy();
-        expect(getByText('Passport copy.pdf')).toBeTruthy();
-      });
-    });
-
-    it('renders document status icon for missing status', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
-
-      const { getAllByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getAllByText('Missing info').length).toBeGreaterThan(0);
-      });
-    });
-  });
-
-  describe('Alert Banner Coverage', () => {
-    it('renders alert banner with action_required styling', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Action Required')).toBeTruthy();
-        expect(getByText('Please complete the pending items to avoid delay in processing')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Processing Info Banner Coverage', () => {
-    it('renders processing info banner with subtitle', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Your application is being processed.')).toBeTruthy();
-        expect(getByText("We'll notify you of any updates.")).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Rejected Refund Banner Coverage', () => {
-    it('renders rejected refund banner with subtitle', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-rejected' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Refund information')).toBeTruthy();
-        expect(getByText('Refund (if applicable) will be processed within 7 working days.')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Visa Issued Info Banner Coverage', () => {
-    it('renders visa issued info banner with subtitle', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Visa copy mailed on harsh@gmail.com')).toBeTruthy();
-        expect(getByText('Please print before travel. Contact us if any correction is required.')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Timeline Icon Coverage', () => {
-    it('renders correct icon for completed step', async () => {
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Application created')).toBeTruthy();
-      });
-    });
-
-    it('renders correct icon for processing current step', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Processing')).toBeTruthy();
-      });
-    });
-
-    it('renders correct icon for visa_rejected issue step', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-rejected' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Visa rejected')).toBeTruthy();
-      });
-    });
-
-    it('renders correct icon for action_required issue step', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action' },
-      });
+    fireEvent.press(getByText('Raone'));
 
-      const { getAllByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getAllByText('Action needed').length).toBeGreaterThan(0);
-      });
-    });
-
-    it('renders correct icon for pending step', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Decision Pending')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Timeline Title Color Coverage', () => {
-    it('handles visa_issued last step title color', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Visa Issued')).toBeTruthy();
-      });
-    });
-
-    it('handles visa_issued non-last completed step title color', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Application created')).toBeTruthy();
-        expect(getByText('Documents submitted')).toBeTruthy();
-      });
-    });
-
-    it('handles processing current step title color', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Processing')).toBeTruthy();
-      });
-    });
-
-    it('handles visa_rejected issue step title color', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-rejected' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Visa rejected')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Edge Case Coverage - Action Required Current Step', () => {
-    it('covers action_required with current step indicator colors', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action-current' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Documents submitted')).toBeTruthy();
-      });
-    });
-
-    it('covers action_required with current step icon', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action-current' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Documents submitted')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Edge Case Coverage - Visa Issued Pending Step', () => {
-    it('covers visa_issued with non-last pending step colors', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued-pending' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Pending Step')).toBeTruthy();
-        expect(getByText('Visa Issued')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Edge Case Coverage - Processing Current Step with Get It On', () => {
-    it('covers processing current step with Get it on date', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-processing-getit-current' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Processing')).toBeTruthy();
-        expect(getByText('Get it on 28 Oct 2025')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Edge Case Coverage - Action Required Issue Step with Get It On', () => {
-    it('covers issue status with Get it on date', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action-getit-issue' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Date is hidden for issue status in action_required, but dateColor logic still runs
-        expect(getByText('Documents submitted')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Edge Case Coverage - Hero Card Fallback', () => {
-    it('covers hero card fallback LinearGradient path', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-hero-fallback' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Test Hero')).toBeTruthy();
-        expect(getByText('Test description')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Edge Case Coverage - Dual CTAs', () => {
-    it('covers renderCTAs with dual CTAs', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-cta-dual' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('CTA 1')).toBeTruthy();
-        expect(getByText('CTA 2')).toBeTruthy();
-      });
-    });
-
-    it('handles dual CTA button press', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-cta-dual' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        const cta1 = getByText('CTA 1');
-        fireEvent.press(cta1);
-        expect(cta1).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Edge Case Coverage - Single Secondary CTA', () => {
-    it('covers renderCTAs with single secondary CTA', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-hero-fallback' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Single CTA')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Edge Case Coverage - Completed Step with Get It On', () => {
-    it('covers completed step with Get it on date in non-visa_issued', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-completed-getit' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Completed Step')).toBeTruthy();
-        expect(getByText('Get it on 28 Oct 2025')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Edge Case Coverage - Visa Issued Other Status', () => {
-    it('covers visa_issued with other status (not pending, not completed)', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued-other' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Other Step')).toBeTruthy();
-        expect(getByText('Visa Issued')).toBeTruthy();
-      });
-    });
-  });
+    expect(getByText('rejected')).toBeTruthy();
+    expect(getByText('application_not_approved')).toBeTruthy();
+    expect(getByText('talk_to_an_agent')).toBeTruthy();
+    expect(getByText('ask_ai')).toBeTruthy();
+    expect(getByText('select_insurance_disabled')).toBeTruthy();
 
-  describe('Edge Case Coverage - Single CTA Press', () => {
-    it('handles single CTA button press', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-hero-fallback' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        const singleCTA = getByText('Single CTA');
-        fireEvent.press(singleCTA);
-        expect(singleCTA).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Edge Case Coverage - Rejected Sticky Button Press', () => {
-    it('handles rejected sticky button press', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-rejected' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        const applyAgainButton = getByText('Apply again');
-        fireEvent.press(applyAgainButton);
-        expect(applyAgainButton).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Branch Coverage - Hero Icon Error Path', () => {
-    it('covers hero icon error path', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-rejected' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Rejected state uses error icon
-        expect(getByText('Application not approved')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Branch Coverage - Visa Issued Last Pending Step', () => {
-    it('covers visa_issued last pending step branch', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued-pending' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Verify last step (Visa Issued) renders
-        expect(getByText('Visa Issued')).toBeTruthy();
-        // Verify non-last pending step renders
-        expect(getByText('Pending Step')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Branch Coverage - Action Required Current Step with Get It On', () => {
-    it('covers action_required current step with Get it on date', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-action-current' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        expect(getByText('Documents submitted')).toBeTruthy();
-        expect(getByText('Get it on 28 Oct 2025')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Branch Coverage - Single CTA Variants', () => {
-    it('covers single primary CTA', async () => {
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-hero-fallback' },
-      });
-
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Single CTA with secondary variant is rendered
-        expect(getByText('Single CTA')).toBeTruthy();
-      });
+    fireEvent.press(getByText('talk_to_an_agent'));
+    await waitFor(() => {
+      expect(mockOpenURL).toHaveBeenCalledWith('tel:+918000123456');
     });
-  });
-
-  describe('Branch Coverage - Visa Issued Missing CTAs', () => {
-    it('handles visa_issued when emailCTA or downloadCTA is missing', async () => {
-      // This tests the branch where emailCTA or downloadCTA might be missing
-      // Since mock data always has both, we'll verify the normal path works
-      mockUseRoute.mockReturnValue({
-        params: { applicationId: 'applied-issued' },
-      });
 
-      const { getByText } = render(<ApplicationProgressScreen />);
-      
-      act(() => {
-        jest.advanceTimersByTime(3000);
-      });
-      
-      await waitFor(() => {
-        // Verify both CTAs exist and render
-        expect(getByText('Email Visa')).toBeTruthy();
-        expect(getByText('Download Visa')).toBeTruthy();
-      });
+    fireEvent.press(getByText('ask_ai'));
+    expect(mockNavigate).toHaveBeenCalledWith('InspireScreen', {
+      fromLauncher: false,
     });
   });
 });

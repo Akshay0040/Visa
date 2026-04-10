@@ -17,7 +17,7 @@ interface VisaDetails {
   getDate: string;
   validity: string;
   processingTime: string;
-  stayValidity: string;
+  stayValidity?: string;
 }
 
 interface Props {

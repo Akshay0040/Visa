@@ -65,11 +65,6 @@ const FormField: React.FC<Props> = ({
     }
   }, [open, value, type]);
 
-  const commit = () => {
-    onChange?.(draft);
-    setOpen(false);
-  };
-
   if (type === 'text' || type === 'textarea') {
     return (
       <View style={styles.fieldBlock}>

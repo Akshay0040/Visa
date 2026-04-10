@@ -74,47 +74,6 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
     }
   }, [initialValues]);
 
-
-
-  const requestPhotoLibraryPermission = async (): Promise<boolean> => {
-    try {
-      if (Platform.OS === 'android') {
-        // Request storage/media permission for Android
-        return await requestStoragePermission();
-      } else {
-        // iOS: Check current permission status first
-        const checkResult = await check(PERMISSIONS.IOS.PHOTO_LIBRARY);
-        
-        if (checkResult === RESULTS.GRANTED || checkResult === RESULTS.LIMITED) {
-          return true;
-        }
-        
-        // If blocked, user needs to go to settings
-        if (checkResult === RESULTS.BLOCKED) {
-          Alert.alert(
-            t('permission_required'),
-            t('photo_library_permission_required'),
-            [
-              { text: t('cancel'), style: 'cancel' },
-              {
-                text: t('open_settings'),
-                onPress: () => openSettings(),
-              },
-            ]
-          );
-          return false;
-        }
-        
-        // Request permission if not granted/blocked
-        const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
-        return result === RESULTS.GRANTED || result === RESULTS.LIMITED;
-      }
-    } catch (error) {
-      console.error('Error requesting photo library permission:', error);
-      return false;
-    }
-  };
-
   const handleUploadFromDevice = async (fieldId: string) => {
     try {
       console.log('Starting file upload process for field:', fieldId);
@@ -328,7 +287,7 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
     }
   };
 
-  const handleRemoveFile = (fieldId: string, fieldLabel: string) => {
+  const handleRemoveFile = (fieldId: string) => {
     Alert.alert(
       t('remove_file'),
       t('confirm_remove_file'),
@@ -410,7 +369,7 @@ const DocumentsUploadStep: React.FC<DocumentsUploadStepProps> = ({
 
               {/* Remove Link */}
               <TouchableOpacity
-                onPress={() => handleRemoveFile(field.id, field.label)}
+                onPress={() => handleRemoveFile(field.id)}
                 style={styles.removeButton}
               >
                 <Text style={styles.removeText}>{t('remove')}</Text>

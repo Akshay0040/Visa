@@ -46,7 +46,7 @@ export const useLocalizedUserData = (): LocalizedUserData => {
                     // Match stored nationality with localized data by code
                     if (storedData.nationality && storedData.nationality.code) {
                         const matchedNationality = mapped.find(
-                            (c) => c.code === storedData.nationality.code
+                            (c: any) => c.code === storedData.nationality!.code
                         );
                         if (matchedNationality) {
                             setNationality({
@@ -64,7 +64,7 @@ export const useLocalizedUserData = (): LocalizedUserData => {
                     // Match stored residency with localized data by code
                     if (storedData.residency && storedData.residency.code) {
                         const matchedResidency = mapped.find(
-                            (c) => c.code === storedData.residency.code
+                            (c: any) => c.code === storedData.residency!.code
                         );
                         if (matchedResidency) {
                             setResidency({

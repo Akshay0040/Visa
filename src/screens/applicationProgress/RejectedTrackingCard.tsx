@@ -8,8 +8,6 @@ export function RejectedTrackingCard({
   title = 'Tracking details',
   actionLabel = 'Track visa',
   onPressAction,
-  reasonTitle = 'Reason',
-  reasonDescription,
   refundTitle = t('refund_information'),
   refundSubtitle = t('refund_information_subtitle', { days: 7 }),
 }: {

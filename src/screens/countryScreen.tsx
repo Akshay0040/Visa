@@ -820,7 +820,8 @@ const CountryScreen: React.FC = () => {
                     setVisaInfo({
                       ...updatedVisa,
                       purposeCode: extractedPurposeCode,
-                      stayValidity: updatedVisa.stayValidity || visaInfo.stayValidity
+                      stayValidity: updatedVisa.stayValidity || visaInfo.stayValidity,
+                      isPrimary: visaInfo.isPrimary,
                     });
                   }}
                   code={selectedCountry?.code || ''}

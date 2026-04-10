@@ -4,9 +4,6 @@ import {
   Text,
   StyleSheet,
   Image,
-  TextInput,
-  TouchableOpacity,
-  I18nManager,
 } from 'react-native';
 import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
@@ -61,8 +58,6 @@ interface FormErrors {
 
 const ReviewPassportStep: React.FC<Props> = ({
   initialValues,
-  onProgressUpdate,
-  onShowToast,
   onFieldChange,
 }) => {
   const { t } = useTranslation();
@@ -157,7 +152,6 @@ const ReviewPassportStep: React.FC<Props> = ({
   const [isDobModalVisible, setIsDobModalVisible] = useState(false);
   const [isExpiryModalVisible, setIsExpiryModalVisible] = useState(false);
   const [countries, setCountries] = useState<Country[]>([]);
-  const [loading, setLoading] = useState(false);
 
   // Helper function to get flag URL
   const getFlagUrl = (countryCode: string) =>
@@ -229,19 +223,6 @@ const ReviewPassportStep: React.FC<Props> = ({
     }
   };
 
-  // Calculate completed fields count
-  const calculateCompletedFields = (values: PassportDetails): number => {
-    let count = 0;
-    if (values.fullName?.trim()) count++;
-    if (values.nationality?.trim()) count++;
-    if (values.passportNumber?.trim()) count++;
-    if (values.passportExpiry?.trim()) count++;
-    if (values.dateOfBirth?.trim()) count++;
-    return count;
-
-  };
-
-
   // Update field value
   const setField = async (field: keyof PassportDetails, value: string) => {
     // Mark that user has edited
@@ -298,7 +279,6 @@ const ReviewPassportStep: React.FC<Props> = ({
   // Load countries data from API
   useEffect(() => {
     const loadCountries = async () => {
-      setLoading(true);
       try {
         const result: any = await ApiService.request(
           'v1/visa/countries/all',
@@ -324,8 +304,6 @@ const ReviewPassportStep: React.FC<Props> = ({
         }
       } catch (error) {
         console.error('❌ Error fetching countries:', error);
-      } finally {
-        setLoading(false);
       }
     };
 

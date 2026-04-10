@@ -33,8 +33,7 @@ class NotificationService {
 
   async getFcmToken() {
     await messaging().registerDeviceForRemoteMessages();
-    const token = await messaging().getToken();
-    console.log(' FCM TOKEN:', token);
+    await messaging().getToken();
   }
 
   async createChannel() {
@@ -103,19 +102,21 @@ class NotificationService {
         navigate('ApplicationProgress', { applicationId , type: 'insurance' });
         break;
       case NotificationTypes.SHOW_COUNTRY:
-        navigate('CountryScreen', {
-          selectedCountry: {
-            name: 'Germany',
-            code: 'DE',
-            flag: '',
-            currency: '',
-            continent: '',
-            nationality: '',
-            residency: 'Germany',
-            popularCities: [],
-            acronyms: [],
-          },
-        });
+        if (data?.countryName && data?.countryCode) {
+          navigate('CountryScreen', {
+            selectedCountry: {
+              name: data.countryName as string,
+              code: data.countryCode as string,
+              flag: (data.flag as string) || '',
+              currency: (data.currency as string) || '',
+              continent: (data.continent as string) || '',
+              nationality: (data.nationality as string) || '',
+              residency: (data.residency as string) || '',
+              popularCities: [],
+              acronyms: [],
+            },
+          });
+        }
         break;
     }
   }

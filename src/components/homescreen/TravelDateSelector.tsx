@@ -290,7 +290,7 @@ const TravelDateSelector: React.FC<TravelDateSelectorProps> = ({
                       fontFamily: Fonts.PoppinsMedium,
                     },
                   },
-                }}
+                } as any}
                 // dayComponent={({ date, state }) => {
                 //   if (!date) return null;
                 //   const isSelected = tempSelectedDate === date.dateString;

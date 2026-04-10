@@ -121,7 +121,7 @@ const Drafts = () => {
 
   const handleStartExploring = () => {
     // @ts-ignore - navigation type handled by stack
-    navigation.navigate('Dashboard');
+    navigation.navigate('DashBoard');
   };
 
   const openDeleteSheet = useCallback((draftId: string) => {
@@ -140,11 +140,11 @@ const Drafts = () => {
   }, [deleteTargetId, showToast, t]);
 
   const onPressResume = useCallback((draftId: string) => {
-    navigation.navigate('ApplicationScreen', { draftId: 'abcd' });
+    navigation.navigate('ApplicationScreen', { draftId });
   }, [navigation]);
 
   const onPressApplicant = useCallback((draftId: string) => {
-    navigation.navigate('ApplicationScreen', { draftId: 'abcd' });
+    navigation.navigate('ApplicationScreen', { draftId });
   }, [navigation]);
 
   return (
@@ -353,4 +353,3 @@ const styles = StyleSheet.create({
     color: AppColors.black_006,
   },
 });
-

@@ -66,7 +66,7 @@ const WhatWillYouGetReviewSection: React.FC = () => {
             onClick={() => setIsModalVisible(false)}
             backgroundColor={AppColors.black_060}
             saveToLocalByLongPress={false}
-            renderIndicator={() => null}
+            renderIndicator={() => <View />}
             enablePreload
             flipThreshold={50}
             doubleClickInterval={300}
@@ -125,4 +125,3 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
 });
-

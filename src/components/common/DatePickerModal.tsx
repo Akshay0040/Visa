@@ -97,15 +97,6 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
     onClose();
   };
 
-  const formatDate = (dateString: string): string => {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    const day = date.getDate();
-    const month = date.toLocaleString('default', { month: 'short' });
-    const year = date.getFullYear();
-    return `${day} ${month} ${year}`;
-  };
-
   return (
     <Modal visible={isVisible} transparent animationType="slide">
       <View style={styles.overlay}>
@@ -235,7 +226,7 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
                     fontFamily: Fonts.PoppinsMedium,
                   },
                 },
-              }}
+              } as any}
               dayComponent={({ date }) => {
                 if (!date) return null;
 
@@ -407,4 +398,3 @@ const styles = StyleSheet.create({
 });
 
 export default DatePickerModal;
-
