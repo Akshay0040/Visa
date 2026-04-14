@@ -6,6 +6,7 @@ import {
   FlatList,
   StyleSheet,
   TouchableOpacity,
+  Platform,
 } from 'react-native';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
@@ -18,7 +19,6 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import { useLocalizedUserData } from '../../hooks/useLocalizedUserData';
-import { mockTopDestinations } from '../../data/mockDestinations';
 import FastImage from '@d11/react-native-fast-image';
 import { AppColors } from '../../common/Colors';
 
@@ -76,7 +76,7 @@ const TopDestinationCard = ({
 
       {/* Gradient overlay at the bottom */}
       <LinearGradient
-        colors={[AppColors.black_049, AppColors.black_066, AppColors.black_066]}
+        colors={[AppColors.black_049, AppColors.black_060, AppColors.black_061]}
         locations={[0, 0.4878, 1]}
         style={styles.gradientOverlay}
       >
@@ -105,18 +105,6 @@ const TopDestinationCard = ({
     </TouchableOpacity>
   );
 };
-
-const getMockDestinations = (): DestinationItem[] =>
-  mockTopDestinations.map((item) => ({
-    id: item.IsoCode2,
-    code: item.IsoCode2,
-    country: item.Name,
-    image: item.Images[0].Filename,
-    visaType: item.VisaType,
-    price: item.StartingPrice,
-    duration: item.GetVisaDays,
-  }));
-
 const TopDestinations = () => {
   const { t } = useTranslation();
   const [destinations, setDestinations] = useState<DestinationItem[]>([]);
@@ -219,16 +207,12 @@ const TopDestinations = () => {
         setImagesLoaded(false);
         isLoadingImagesRef.current = false;
         setDestinations(apiMapped);
-      } else if (__DEV__) {
-        console.warn('[DEV] Empty API response, using mock destinations');
-        setDestinations(getMockDestinations());
+      } else {
+        setDestinations([]);
         setImagesLoaded(true);
       }
     } catch (err) {
-      if (__DEV__) {
-        console.warn('[DEV] API unavailable, using mock destinations');
-        setDestinations(getMockDestinations());
-      }
+      setDestinations([]);
       setImagesLoaded(true);
     } finally {
       setLoading(false);
@@ -305,12 +289,14 @@ const styles = StyleSheet.create({
     height: 90,
   },
   durationBadge: {
-    backgroundColor: AppColors.white_046,
-    paddingLeft: 10,
-    paddingRight: 6,
-    paddingVertical: 6,
+    backgroundColor: AppColors.white_039,
+    paddingHorizontal: 10,
+    // paddingVertical: 1,
     borderTopLeftRadius: 20,
     borderBottomLeftRadius: 20,
+    position: 'absolute',
+    marginBottom: 15,
+    right: 0,
   },
   bottomBlurImage: {
     position: 'absolute',
@@ -340,7 +326,7 @@ const styles = StyleSheet.create({
   column: {
     flexDirection: 'column',
     marginRight: ScaleFont(5),
-    width: ScaleFont(172),
+    width: ScaleFont(180),
   },
   image: {
     width: '100%',
@@ -352,14 +338,12 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   visaBadge: {
-    paddingLeft: 14,
-    paddingRight: 6,
-    paddingVertical: 6,
-    backgroundColor: AppColors.white_034,
-    borderTopLeftRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    backgroundColor: AppColors.white_038,
+    borderTopLeftRadius: 0,
     borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 9,
-    borderTopRightRadius: 0,
+    borderBottomRightRadius: 10,
   },
   visaText: {
     color: AppColors.blue_005,
@@ -410,14 +394,16 @@ const styles = StyleSheet.create({
   },
   duration: {
     color: AppColors.white,
-    fontSize: ScaleFont(10),
-    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(12),
+    paddingVertical: 6,
+    borderTopLeftRadius: 20,
+    borderBottomLeftRadius: 20,
   },
   card: {
-    width: ScaleFont(172),
+    width: Platform.OS === 'ios' ? ScaleFont(180) : ScaleFont(175),
     height: ScaleFont(212),
     borderRadius: 20,
-    borderWidth: 4,
+    borderWidth: 3,
     borderColor: AppColors.blue_007,
     overflow: 'hidden',
     marginBottom: 16,

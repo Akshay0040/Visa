@@ -45,7 +45,6 @@ export const AppColors = {
     white_043: 'rgba(250, 250, 250, 0.5)',
     white_044: 'rgba(163, 38, 247, 0.1)',
     white_045: 'rgba(255,255,255,0.40)',
-    white_046: 'rgba(255,255,255,0.3)',
 
     black: '#000000',
     black_001: '#0000001c',
