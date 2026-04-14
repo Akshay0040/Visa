@@ -1,28 +1,55 @@
 /**
- * Mock country data for local development.
+ * Mock country data for local development (__DEV__ only).
+ * PascalCase fields to match real B2C API upstream response.
  * Used as fallback when API is unreachable.
- * Will be removed once B2C API is deployed.
  */
 
-export const mockCountries = [
-  { id: 'IN', nationality: 'Indian', residency: 'India', flag: 'https://flagcdn.com/w160/in.png', code: 'IN', currency: 'INR', continent: 'Asia', popularCities: ['Delhi', 'Mumbai', 'Bangalore'], acronyms: ['IND'] },
-  { id: 'AE', nationality: 'Emirati', residency: 'UAE', flag: 'https://flagcdn.com/w160/ae.png', code: 'AE', currency: 'AED', continent: 'Asia', popularCities: ['Dubai', 'Abu Dhabi'], acronyms: ['UAE'] },
-  { id: 'US', nationality: 'American', residency: 'USA', flag: 'https://flagcdn.com/w160/us.png', code: 'US', currency: 'USD', continent: 'North America', popularCities: ['New York', 'Los Angeles'], acronyms: ['USA'] },
-  { id: 'GB', nationality: 'British', residency: 'United Kingdom', flag: 'https://flagcdn.com/w160/gb.png', code: 'GB', currency: 'GBP', continent: 'Europe', popularCities: ['London', 'Manchester'], acronyms: ['UK'] },
-  { id: 'DE', nationality: 'German', residency: 'Germany', flag: 'https://flagcdn.com/w160/de.png', code: 'DE', currency: 'EUR', continent: 'Europe', popularCities: ['Berlin', 'Munich'], acronyms: ['DEU'] },
-  { id: 'FR', nationality: 'French', residency: 'France', flag: 'https://flagcdn.com/w160/fr.png', code: 'FR', currency: 'EUR', continent: 'Europe', popularCities: ['Paris', 'Lyon'], acronyms: ['FRA'] },
-  { id: 'JP', nationality: 'Japanese', residency: 'Japan', flag: 'https://flagcdn.com/w160/jp.png', code: 'JP', currency: 'JPY', continent: 'Asia', popularCities: ['Tokyo', 'Osaka'], acronyms: ['JPN'] },
-  { id: 'AU', nationality: 'Australian', residency: 'Australia', flag: 'https://flagcdn.com/w160/au.png', code: 'AU', currency: 'AUD', continent: 'Oceania', popularCities: ['Sydney', 'Melbourne'], acronyms: ['AUS'] },
-  { id: 'RU', nationality: 'Russian', residency: 'Russia', flag: 'https://flagcdn.com/w160/ru.png', code: 'RU', currency: 'RUB', continent: 'Europe', popularCities: ['Moscow', 'Saint Petersburg'], acronyms: ['RUS'] },
-  { id: 'SA', nationality: 'Saudi', residency: 'Saudi Arabia', flag: 'https://flagcdn.com/w160/sa.png', code: 'SA', currency: 'SAR', continent: 'Asia', popularCities: ['Riyadh', 'Jeddah'], acronyms: ['KSA'] },
-  { id: 'CN', nationality: 'Chinese', residency: 'China', flag: 'https://flagcdn.com/w160/cn.png', code: 'CN', currency: 'CNY', continent: 'Asia', popularCities: ['Beijing', 'Shanghai'], acronyms: ['CHN'] },
-  { id: 'CA', nationality: 'Canadian', residency: 'Canada', flag: 'https://flagcdn.com/w160/ca.png', code: 'CA', currency: 'CAD', continent: 'North America', popularCities: ['Toronto', 'Vancouver'], acronyms: ['CAN'] },
-  { id: 'IT', nationality: 'Italian', residency: 'Italy', flag: 'https://flagcdn.com/w160/it.png', code: 'IT', currency: 'EUR', continent: 'Europe', popularCities: ['Rome', 'Milan'], acronyms: ['ITA'] },
-  { id: 'TR', nationality: 'Turkish', residency: 'Turkey', flag: 'https://flagcdn.com/w160/tr.png', code: 'TR', currency: 'TRY', continent: 'Asia', popularCities: ['Istanbul', 'Ankara'], acronyms: ['TUR'] },
-  { id: 'EG', nationality: 'Egyptian', residency: 'Egypt', flag: 'https://flagcdn.com/w160/eg.png', code: 'EG', currency: 'EGP', continent: 'Africa', popularCities: ['Cairo', 'Alexandria'], acronyms: ['EGY'] },
-  { id: 'TH', nationality: 'Thai', residency: 'Thailand', flag: 'https://flagcdn.com/w160/th.png', code: 'TH', currency: 'THB', continent: 'Asia', popularCities: ['Bangkok', 'Chiang Mai'], acronyms: ['THA'] },
-  { id: 'SG', nationality: 'Singaporean', residency: 'Singapore', flag: 'https://flagcdn.com/w160/sg.png', code: 'SG', currency: 'SGD', continent: 'Asia', popularCities: ['Singapore'], acronyms: ['SGP'] },
-  { id: 'AZ', nationality: 'Azerbaijani', residency: 'Azerbaijan', flag: 'https://flagcdn.com/w160/az.png', code: 'AZ', currency: 'AZN', continent: 'Asia', popularCities: ['Baku'], acronyms: ['AZE'] },
-  { id: 'MY', nationality: 'Malaysian', residency: 'Malaysia', flag: 'https://flagcdn.com/w160/my.png', code: 'MY', currency: 'MYR', continent: 'Asia', popularCities: ['Kuala Lumpur'], acronyms: ['MYS'] },
-  { id: 'PK', nationality: 'Pakistani', residency: 'Pakistan', flag: 'https://flagcdn.com/w160/pk.png', code: 'PK', currency: 'PKR', continent: 'Asia', popularCities: ['Karachi', 'Lahore'], acronyms: ['PAK'] },
+export interface MockCountry {
+  Id: string;
+  Nationality: string;
+  Residency: string;
+  Flag: string;
+  IsoCode2: string;
+  CurrencyCode: string;
+  Continent: string;
+  PopularCities: string[];
+  Acronyms: string[];
+}
+
+export const mockCountriesRaw: MockCountry[] = [
+  { Id: 'IN', Nationality: 'Indian', Residency: 'India', Flag: 'https://flagcdn.com/w160/in.png', IsoCode2: 'IN', CurrencyCode: 'INR', Continent: 'Asia', PopularCities: ['Delhi', 'Mumbai', 'Bangalore'], Acronyms: ['IND'] },
+  { Id: 'AE', Nationality: 'Emirati', Residency: 'UAE', Flag: 'https://flagcdn.com/w160/ae.png', IsoCode2: 'AE', CurrencyCode: 'AED', Continent: 'Asia', PopularCities: ['Dubai', 'Abu Dhabi'], Acronyms: ['UAE'] },
+  { Id: 'US', Nationality: 'American', Residency: 'USA', Flag: 'https://flagcdn.com/w160/us.png', IsoCode2: 'US', CurrencyCode: 'USD', Continent: 'North America', PopularCities: ['New York', 'Los Angeles'], Acronyms: ['USA'] },
+  { Id: 'GB', Nationality: 'British', Residency: 'United Kingdom', Flag: 'https://flagcdn.com/w160/gb.png', IsoCode2: 'GB', CurrencyCode: 'GBP', Continent: 'Europe', PopularCities: ['London', 'Manchester'], Acronyms: ['UK'] },
+  { Id: 'DE', Nationality: 'German', Residency: 'Germany', Flag: 'https://flagcdn.com/w160/de.png', IsoCode2: 'DE', CurrencyCode: 'EUR', Continent: 'Europe', PopularCities: ['Berlin', 'Munich'], Acronyms: ['DEU'] },
+  { Id: 'FR', Nationality: 'French', Residency: 'France', Flag: 'https://flagcdn.com/w160/fr.png', IsoCode2: 'FR', CurrencyCode: 'EUR', Continent: 'Europe', PopularCities: ['Paris', 'Lyon'], Acronyms: ['FRA'] },
+  { Id: 'JP', Nationality: 'Japanese', Residency: 'Japan', Flag: 'https://flagcdn.com/w160/jp.png', IsoCode2: 'JP', CurrencyCode: 'JPY', Continent: 'Asia', PopularCities: ['Tokyo', 'Osaka'], Acronyms: ['JPN'] },
+  { Id: 'AU', Nationality: 'Australian', Residency: 'Australia', Flag: 'https://flagcdn.com/w160/au.png', IsoCode2: 'AU', CurrencyCode: 'AUD', Continent: 'Oceania', PopularCities: ['Sydney', 'Melbourne'], Acronyms: ['AUS'] },
+  { Id: 'RU', Nationality: 'Russian', Residency: 'Russia', Flag: 'https://flagcdn.com/w160/ru.png', IsoCode2: 'RU', CurrencyCode: 'RUB', Continent: 'Europe', PopularCities: ['Moscow', 'Saint Petersburg'], Acronyms: ['RUS'] },
+  { Id: 'SA', Nationality: 'Saudi', Residency: 'Saudi Arabia', Flag: 'https://flagcdn.com/w160/sa.png', IsoCode2: 'SA', CurrencyCode: 'SAR', Continent: 'Asia', PopularCities: ['Riyadh', 'Jeddah'], Acronyms: ['KSA'] },
+  { Id: 'CN', Nationality: 'Chinese', Residency: 'China', Flag: 'https://flagcdn.com/w160/cn.png', IsoCode2: 'CN', CurrencyCode: 'CNY', Continent: 'Asia', PopularCities: ['Beijing', 'Shanghai'], Acronyms: ['CHN'] },
+  { Id: 'CA', Nationality: 'Canadian', Residency: 'Canada', Flag: 'https://flagcdn.com/w160/ca.png', IsoCode2: 'CA', CurrencyCode: 'CAD', Continent: 'North America', PopularCities: ['Toronto', 'Vancouver'], Acronyms: ['CAN'] },
+  { Id: 'TR', Nationality: 'Turkish', Residency: 'Turkey', Flag: 'https://flagcdn.com/w160/tr.png', IsoCode2: 'TR', CurrencyCode: 'TRY', Continent: 'Asia', PopularCities: ['Istanbul', 'Ankara'], Acronyms: ['TUR'] },
+  { Id: 'EG', Nationality: 'Egyptian', Residency: 'Egypt', Flag: 'https://flagcdn.com/w160/eg.png', IsoCode2: 'EG', CurrencyCode: 'EGP', Continent: 'Africa', PopularCities: ['Cairo', 'Alexandria'], Acronyms: ['EGY'] },
+  { Id: 'TH', Nationality: 'Thai', Residency: 'Thailand', Flag: 'https://flagcdn.com/w160/th.png', IsoCode2: 'TH', CurrencyCode: 'THB', Continent: 'Asia', PopularCities: ['Bangkok', 'Chiang Mai'], Acronyms: ['THA'] },
+  { Id: 'SG', Nationality: 'Singaporean', Residency: 'Singapore', Flag: 'https://flagcdn.com/w160/sg.png', IsoCode2: 'SG', CurrencyCode: 'SGD', Continent: 'Asia', PopularCities: ['Singapore'], Acronyms: ['SGP'] },
+  { Id: 'AZ', Nationality: 'Azerbaijani', Residency: 'Azerbaijan', Flag: 'https://flagcdn.com/w160/az.png', IsoCode2: 'AZ', CurrencyCode: 'AZN', Continent: 'Asia', PopularCities: ['Baku'], Acronyms: ['AZE'] },
+  { Id: 'MY', Nationality: 'Malaysian', Residency: 'Malaysia', Flag: 'https://flagcdn.com/w160/my.png', IsoCode2: 'MY', CurrencyCode: 'MYR', Continent: 'Asia', PopularCities: ['Kuala Lumpur'], Acronyms: ['MYS'] },
+  { Id: 'PK', Nationality: 'Pakistani', Residency: 'Pakistan', Flag: 'https://flagcdn.com/w160/pk.png', IsoCode2: 'PK', CurrencyCode: 'PKR', Continent: 'Asia', PopularCities: ['Karachi', 'Lahore'], Acronyms: ['PAK'] },
 ];
+
+/**
+ * Map PascalCase mock data to the camelCase shape that existing components expect.
+ * This mapping layer will be removed when components switch to b2cService.
+ */
+export const mockCountries = mockCountriesRaw.map(c => ({
+  id: c.Id,
+  nationality: c.Nationality,
+  residency: c.Residency,
+  flag: c.Flag,
+  code: c.IsoCode2,
+  currency: c.CurrencyCode,
+  continent: c.Continent,
+  popularCities: c.PopularCities,
+  acronyms: c.Acronyms,
+}));

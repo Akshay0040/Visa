@@ -198,13 +198,13 @@ export interface B2CVisaListData {
 export type VisaListResponse = ApiBaseResponse<B2CVisaListData>;
 
 // ─── SKU Details (POST /v1/visa/sku/details) ─────────────────────
+// NOTE: This endpoint returns a raw combined object, NOT wrapped in ApiBaseResponse.
+// The B2C proxy merges ChannelPricing + DestinationRule responses directly.
 
-export interface B2CSkuDetailsData {
+export interface SkuDetailsResponse {
   Pricing: unknown; // Raw ChannelPricing upstream response
   Rules: unknown;   // Raw DestinationRule upstream response
 }
-
-export type SkuDetailsResponse = ApiBaseResponse<B2CSkuDetailsData>;
 
 // ─── Request DTOs ────────────────────────────────────────────────
 

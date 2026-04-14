@@ -104,12 +104,15 @@ export default function TabSelector() {
           }));
 
           setCountries(mappedCountries);
-        } else {
+        } else if (__DEV__) {
+          console.warn('[DEV] Empty API response, using mock countries');
           setCountries(mockCountries.map(c => ({ ...c, id: c.id, name: c.residency })));
         }
       } catch (error) {
-        console.warn('API unavailable, using mock countries');
-        setCountries(mockCountries.map(c => ({ ...c, id: c.id, name: c.residency })));
+        if (__DEV__) {
+          console.warn('[DEV] API unavailable, using mock countries');
+          setCountries(mockCountries.map(c => ({ ...c, id: c.id, name: c.residency })));
+        }
       } finally {
         setLoading(false);
       }
@@ -132,12 +135,15 @@ export default function TabSelector() {
             Url: item.url,
           }));
           setVisaModes(formattedVisaModes);
-        } else {
+        } else if (__DEV__) {
+          console.warn('[DEV] Empty API response, using mock visa modes');
           setVisaModes(mockVisaModes);
         }
       } catch (error) {
-        console.warn('API unavailable, using mock visa modes');
-        setVisaModes(mockVisaModes);
+        if (__DEV__) {
+          console.warn('[DEV] API unavailable, using mock visa modes');
+          setVisaModes(mockVisaModes);
+        }
       } finally {
         setLoading(false);
       }

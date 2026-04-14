@@ -25,6 +25,16 @@ import type {
   VisaDetailsRequest,
 } from './b2cTypes';
 
+/** Build the standard ApiBaseRequest Context envelope */
+function buildRequestContext() {
+  return {
+    UserAgent: 'MusafirVisaApp',
+    TrackingId: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+    TransactionId: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+    IpAddress: '',
+  };
+}
+
 // ─── Master endpoints ────────────────────────────────────────────
 
 /** GET /v1/master/country — list all countries */
@@ -125,7 +135,7 @@ export async function getVisaList(
 ): Promise<VisaListResponse> {
   return ApiService.request<VisaListResponse>(
     'v1/visa/list',
-    { Request: request },
+    { Context: buildRequestContext(), Request: request },
     'POST',
     true,
   );
@@ -137,7 +147,7 @@ export async function getSkuDetails(
 ): Promise<SkuDetailsResponse> {
   return ApiService.request<SkuDetailsResponse>(
     'v1/visa/sku/details',
-    { Request: request },
+    { Context: buildRequestContext(), Request: request },
     'POST',
     true,
   );

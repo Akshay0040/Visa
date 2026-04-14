@@ -8,6 +8,8 @@ import {
   TouchableOpacity,
   I18nManager,
   ImageSourcePropType,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
 } from 'react-native';
 import { Text } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
@@ -50,7 +52,7 @@ const OffersSection: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const listRef = useRef<FlatList<Offer>>(null);
 
-  const handleScroll = (event: any) => {
+  const handleMomentumEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetX = event.nativeEvent.contentOffset.x;
     const index = Math.round(offsetX / (CARD_WIDTH + ScaleFont(12)));
     setActiveIndex(index);
@@ -81,8 +83,7 @@ const OffersSection: React.FC = () => {
         showsHorizontalScrollIndicator={false}
         snapToInterval={CARD_WIDTH + ScaleFont(12)}
         decelerationRate="fast"
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
+        onMomentumScrollEnd={handleMomentumEnd}
         contentContainerStyle={[
           styles.listContent,
           isRTL && { flexDirection: 'row-reverse' },

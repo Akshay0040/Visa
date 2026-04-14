@@ -94,12 +94,15 @@ const OnBoardingScreen: React.FC = () => {
                     }));
 
                     setCountries(mapped);
-                } else {
+                } else if (__DEV__) {
+                    console.warn('[DEV] Empty API response, using mock countries');
                     setCountries(mockCountries);
                 }
             } catch (err) {
-                console.warn('API unavailable, using mock countries');
-                setCountries(mockCountries);
+                if (__DEV__) {
+                    console.warn('[DEV] API unavailable, using mock countries');
+                    setCountries(mockCountries);
+                }
             }
         };
         fetchCountries();

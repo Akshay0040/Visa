@@ -105,6 +105,18 @@ const TopDestinationCard = ({
     </TouchableOpacity>
   );
 };
+
+const getMockDestinations = (): DestinationItem[] =>
+  mockTopDestinations.map((item) => ({
+    id: item.IsoCode2,
+    code: item.IsoCode2,
+    country: item.Name,
+    image: item.Images[0].Filename,
+    visaType: item.VisaType,
+    price: item.StartingPrice,
+    duration: item.GetVisaDays,
+  }));
+
 const TopDestinations = () => {
   const { t } = useTranslation();
   const [destinations, setDestinations] = useState<DestinationItem[]>([]);
@@ -172,17 +184,6 @@ const TopDestinations = () => {
     }
   }, [destinations]);
 
-  const getMockDestinations = (): DestinationItem[] =>
-    mockTopDestinations.map((item, index) => ({
-      id: item.IsoCode2,
-      code: item.IsoCode2,
-      country: item.Name,
-      image: item.Images[0].Filename,
-      visaType: item.VisaType,
-      price: item.StartingPrice,
-      duration: item.GetVisaDays,
-    }));
-
   const fetchTopDestinations = async () => {
     try {
       setLoading(true);
@@ -218,13 +219,16 @@ const TopDestinations = () => {
         setImagesLoaded(false);
         isLoadingImagesRef.current = false;
         setDestinations(apiMapped);
-      } else {
+      } else if (__DEV__) {
+        console.warn('[DEV] Empty API response, using mock destinations');
         setDestinations(getMockDestinations());
         setImagesLoaded(true);
       }
     } catch (err) {
-      console.warn('API unavailable, using mock destinations');
-      setDestinations(getMockDestinations());
+      if (__DEV__) {
+        console.warn('[DEV] API unavailable, using mock destinations');
+        setDestinations(getMockDestinations());
+      }
       setImagesLoaded(true);
     } finally {
       setLoading(false);
