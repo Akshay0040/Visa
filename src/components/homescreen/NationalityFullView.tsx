@@ -23,14 +23,12 @@ import { AppColors } from "../../common/Colors";
 const NationalityFullView = () => {
     const navigation = useNavigation();
     const route = useRoute<RouteProp<RootStackParamList, "NationalityFullView">>();
-    // Use Code from route params (e.g., "EVIS", "VOA", "STKR", "ETA")
-    console.log("###Routr", route.params)
     const continentName = route.params?.continentName || "";
     const isoCode = route.params?.isoCode || "";
 
     const [loading, setLoading] = useState(false);
     const { t, i18n } = useTranslation();
-    const [nationlityValue, setNationlityValue] = useState<any[]>([]);
+    const [nationalityValue, setNationalityValue] = useState<any[]>([]);
 
     // ✅ Use localized user data hook (updates when language changes)
     const { nationality, residency } = useLocalizedUserData();
@@ -44,8 +42,6 @@ const NationalityFullView = () => {
                     '',
                     'GET',
                 );
-                console.log("✅ Nationliryt456", result);
-
                 if (result?.response && Array.isArray(result.response)) {
 
                     const mapped = result.response.map((item: any) => ({
@@ -59,10 +55,10 @@ const NationalityFullView = () => {
                         code: item.isoCode2 || item.IsoCode2 || item.isoCode || item.code || item.id,
 
                     }));
-                    setNationlityValue(mapped);
+                    setNationalityValue(mapped);
                 }
             } catch (error) {
-                console.log("Error fetching destination data:", error);
+                console.error("Error fetching destination data:", error);
             } finally {
                 setLoading(false);
             }
@@ -109,9 +105,9 @@ const NationalityFullView = () => {
                     <View style={styles.loadingContainer}>
                         <Text style={styles.loadingText}>{t('loading')}...</Text>
                     </View>
-                ) : nationlityValue && nationlityValue.length > 0 ? (
+                ) : nationalityValue && nationalityValue.length > 0 ? (
                     <DestinationGrid
-                        data={nationlityValue}
+                        data={nationalityValue}
                         nationality={nationality}
                         residency={residency}
                         module="NationalityWidget"

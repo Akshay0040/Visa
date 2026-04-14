@@ -128,7 +128,6 @@ const NationalityWidget: React.FC = () => {
     setApiError(false);
     try {
       const apiContinentName = getApiContinentName(continentName);
-      console.log("##Values",apiContinentName)
       setContinentName(apiContinentName)
       const isoCode = selectedNationality?.id;
 

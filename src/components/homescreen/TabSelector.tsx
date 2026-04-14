@@ -27,6 +27,8 @@ import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
 import { trackEvent } from '../../analytics/tracker';
 import { EventConstants } from '../../common/EventsConstant';
+import { mockCountries } from '../../data/mockCountries';
+import { mockVisaModes } from '../../data/mockVisaModes';
 
 
 
@@ -102,9 +104,15 @@ export default function TabSelector() {
           }));
 
           setCountries(mappedCountries);
-        } else {
+        } else if (__DEV__) {
+          console.warn('[DEV] Empty API response, using mock countries');
+          setCountries(mockCountries.map(c => ({ ...c, id: c.id, name: c.residency })));
         }
       } catch (error) {
+        if (__DEV__) {
+          console.warn('[DEV] API unavailable, using mock countries');
+          setCountries(mockCountries.map(c => ({ ...c, id: c.id, name: c.residency })));
+        }
       } finally {
         setLoading(false);
       }
@@ -119,18 +127,23 @@ export default function TabSelector() {
 
       try {
         const result: any = await ApiService.request("v1/visa/modes", "", 'GET');
-        console.log("@@APIResponse", result)
         if (result?.response) {
           const formattedVisaModes = result.response.map((item: VisaMode) => ({
-            Code: item.code,   // uppercase key to match your UI
+            Code: item.code,
             Name: item.name,
             Description: item.description,
             Url: item.url,
           }));
-        console.log("@@APIResponse123", formattedVisaModes)
           setVisaModes(formattedVisaModes);
+        } else if (__DEV__) {
+          console.warn('[DEV] Empty API response, using mock visa modes');
+          setVisaModes(mockVisaModes);
         }
       } catch (error) {
+        if (__DEV__) {
+          console.warn('[DEV] API unavailable, using mock visa modes');
+          setVisaModes(mockVisaModes);
+        }
       } finally {
         setLoading(false);
       }
@@ -576,10 +589,10 @@ const styles = StyleSheet.create({
   },
   tabsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
+    gap: ScaleFont(40),
   },
   tabContainer: {
-    flex: 1,
     alignItems: 'center',
     rowGap: ScaleFont(8),
   },
@@ -589,8 +602,8 @@ const styles = StyleSheet.create({
     padding: ScaleFont(8),
     borderRadius: ScaleFont(10),
     backgroundColor: AppColors.blue_060,
-    borderWidth: ScaleFont(1),
-    borderColor: AppColors.white,
+    borderWidth: 1,
+    borderColor: AppColors.blue_007,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -614,9 +627,9 @@ const styles = StyleSheet.create({
     paddingVertical: ScaleFont(12),
     paddingHorizontal: ScaleFont(12),
     backgroundColor: AppColors.white,
-    borderWidth: ScaleFont(1),
+    borderWidth: 1,
     borderColor: AppColors.blue_007,
-    height: 46,
+    height: ScaleFont(46),
   },
   arrow: {
     width: ScaleFont(20),
@@ -633,8 +646,8 @@ const styles = StyleSheet.create({
     width: "93%",
   },
   searchIcon: {
-    width: ScaleFont(16),
-    height: ScaleFont(16),
+    width: ScaleFont(14),
+    height: ScaleFont(14),
   },
   visaChipsContainer: {
     marginTop: ScaleFont(20),
@@ -657,11 +670,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: AppColors.white,
-    borderRadius: ScaleFont(10),
+    borderRadius: ScaleFont(20),
     paddingVertical: ScaleFont(8),
-    paddingHorizontal: ScaleFont(5),
-    columnGap: ScaleFont(12),
-    borderWidth: ScaleFont(1),
+    paddingHorizontal: ScaleFont(12),
+    columnGap: ScaleFont(8),
+    borderWidth: 1,
     borderColor: AppColors.blue_007,
   },
   visaChipLeft: {
@@ -682,7 +695,7 @@ const styles = StyleSheet.create({
     marginTop: ScaleFont(20),
     borderRadius: ScaleFont(14),
     backgroundColor: AppColors.white,
-    borderWidth: ScaleFont(1),
+    borderWidth: 1,
     borderColor: AppColors.blue_007,
   },
   dateFieldRow: {
@@ -718,11 +731,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: AppColors.white,
-    borderRadius: ScaleFont(10),
-    paddingHorizontal: ScaleFont(4),
+    borderRadius: ScaleFont(20),
+    paddingHorizontal: ScaleFont(12),
     paddingVertical: ScaleFont(10),
     alignSelf: 'flex-start',
-    borderWidth: ScaleFont(1),
+    borderWidth: 1,
     borderColor: AppColors.blue_007,
   },
   dateChipLeft: {
