@@ -219,9 +219,11 @@ const TopDestinations = () => {
         setImagesLoaded(false);
         isLoadingImagesRef.current = false;
         setDestinations(apiMapped);
-      } else if (__DEV__) {
-        console.warn('[DEV] Empty API response, using mock destinations');
-        setDestinations(getMockDestinations());
+      } else {
+        if (__DEV__) {
+          console.warn('[DEV] Empty API response, using mock destinations');
+          setDestinations(getMockDestinations());
+        }
         setImagesLoaded(true);
       }
     } catch (err) {
