@@ -22,6 +22,7 @@ import WhyChooseSection from '../components/homescreen/WhyChooseSection';
 import TestimonialsCarousel from '../components/homescreen/TestimonialsCarousel';
 import FaqSection from '../components/homescreen/FaqSection';
 import FooterSection from '../components/homescreen/FooterSection';
+import OffersSection from '../components/homescreen/OffersSection';
 import Navbar from '../components/homescreen/Navbar';
 
 // Skeleton
@@ -33,6 +34,7 @@ import WhyChooseSkeleton from '../components/skeletons/WhyChooseSkeleton';
 import TestimonialsSkeleton from '../components/skeletons/TestimonialsSkeleton';
 import FaqSkeleton from '../components/skeletons/FaqSkeleton';
 import FooterSkeleton from '../components/skeletons/FooterSkeleton';
+import OfferSkeleton from '../components/skeletons/OfferSkeleton';
 import ChatbotLauncher from '../components/homescreen/ChatbotLauncher';
 import { AppColors } from '../common/Colors';
 
@@ -195,7 +197,7 @@ const VisaInfoSection: React.FC = () => {
               </View>
             )}
             {loading ? <TopDestinationsSkeleton /> : <TopDestinations />}
-            {/* {loading ? <OfferSkeleton /> : <OfferSection />} */}
+            {loading ? <OfferSkeleton /> : <OffersSection />}
             {loading ? <NationalityWidgetSkeleton /> : <NationalityWidget />}
             {loading || !data ? (
               <HowToApplySkeleton />

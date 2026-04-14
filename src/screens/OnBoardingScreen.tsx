@@ -23,6 +23,7 @@ import { Images } from "../assets/images";
 import { AppColors } from "../common/Colors";
 import { trackEvent } from "../analytics/tracker";
 import { EventConstants } from "../common/EventsConstant";
+import { mockCountries } from "../data/mockCountries";
 
 const OnBoardingScreen: React.FC = () => {
     const [countries, setCountries] = useState<any[]>([]);
@@ -63,7 +64,6 @@ const OnBoardingScreen: React.FC = () => {
             try {
                 setAuthorizing(true);
                 await ApiService.authorize();
-                console.log("✅ Authorization successful");
             } catch (error) {
                 console.error("❌ Authorization failed:", error);
                 // Continue anyway - API calls will try to authorize if needed
@@ -94,9 +94,15 @@ const OnBoardingScreen: React.FC = () => {
                     }));
 
                     setCountries(mapped);
-                } else {
+                } else if (__DEV__) {
+                    console.warn('[DEV] Empty API response, using mock countries');
+                    setCountries(mockCountries);
                 }
             } catch (err) {
+                if (__DEV__) {
+                    console.warn('[DEV] API unavailable, using mock countries');
+                    setCountries(mockCountries);
+                }
             }
         };
         fetchCountries();
