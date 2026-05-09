@@ -84,9 +84,22 @@ class NotificationService {
   }
 
   handleNavigation(notification: Notification) {
-    const data = notification?.data;
+    const data: any = notification?.data || {};
 
-    const {type, applicationId}: any = data;
+    const {
+      type,
+      applicationId,
+      countryName,
+      countryCode,
+      countryFlag,
+      currency,
+      continent,
+      nationality,
+      residency,
+      name,
+      code,
+      flag,
+    } = data;
 
     if (!type) return;
 
@@ -102,16 +115,23 @@ class NotificationService {
         navigate('ApplicationProgress', { applicationId , type: 'insurance' });
         break;
       case NotificationTypes.SHOW_COUNTRY:
-        if (data?.countryName && data?.countryCode) {
+        {
+          const selectedCountryName = countryName || name || '';
+          const selectedCountryCode = countryCode || code || '';
+
+          if (!selectedCountryName && !selectedCountryCode) {
+            break;
+          }
+
           navigate('CountryScreen', {
             selectedCountry: {
-              name: data.countryName as string,
-              code: data.countryCode as string,
-              flag: (data.flag as string) || '',
-              currency: (data.currency as string) || '',
-              continent: (data.continent as string) || '',
-              nationality: (data.nationality as string) || '',
-              residency: (data.residency as string) || '',
+              name: selectedCountryName,
+              code: selectedCountryCode,
+              flag: countryFlag || flag || '',
+              currency: currency || '',
+              continent: continent || '',
+              nationality: nationality || selectedCountryName,
+              residency: residency || selectedCountryName,
               popularCities: [],
               acronyms: [],
             },
