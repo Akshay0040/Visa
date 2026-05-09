@@ -15,10 +15,15 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import ApiService from '../../services/ApiService';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
+import {
+  getSkuDetails,
+  getVisaSkusForDestination,
+  toModalSku,
+  unwrapSkuDetails,
+} from '../../services/b2cService';
 
 interface VisaOption {
   id: string;
@@ -62,8 +67,7 @@ interface SkuResponse {
   deliveryDate: string;
   stayWindow: string;
   isPrimary: boolean;
-  setToastVisible: (visible: boolean) => void;
-  setToastMessage: (message: string) => void;
+  hasPrice?: boolean;
 }
 
 interface Props {
@@ -71,11 +75,12 @@ interface Props {
   onClose: () => void;
   currentVisa: VisaDetails;
   onVisaUpdate: (visa: VisaDetails) => void;
-  currentSelections?: Record<string, string>;
   onShowToast?: () => void;
   countryName: string;
   isoCode2: string;
   entityId?: string;
+  nationalityCode?: string;
+  residencyCode?: string;
   setToastVisible: (visible: boolean) => void;
   setToastMessage: (message: string) => void;
 }
@@ -135,11 +140,12 @@ const VisaSelectionModal: React.FC<Props> = ({
   onClose,
   currentVisa,
   onVisaUpdate,
-  currentSelections,
   onShowToast,
   countryName,
   isoCode2,
   entityId,
+  nationalityCode,
+  residencyCode,
   setToastVisible,
   setToastMessage,
 }) => {
@@ -179,23 +185,6 @@ const VisaSelectionModal: React.FC<Props> = ({
     return `${t('get_date')} ${day} ${month} ${year}`;
   };
 
-  const hasSelectionChanged = (): boolean => {
-    const initial = initialSelectionsRef.current;
-    const current = selectedOptions;
-
-    if (!initial) return true; // treat as changed if no initial
-
-    // Compare all 5 keys
-    const keys: (keyof typeof current)[] = [
-      'purpose',
-      'duration',
-      'validity',
-      'entry',
-      'window',
-    ];
-    return keys.some(key => current[key] !== initial[key]);
-  };
-
   const formatPurpose = (p: string) => p.replace(/\s*Visa\s*$/i, '').trim();
   const formatDuration = (d: string) => {
     const m = d.match(/^(\d+)\s*Days?$/i);
@@ -212,33 +201,49 @@ const VisaSelectionModal: React.FC<Props> = ({
     return m ? `${m[1]} days within 180 days (rolling)` : w;
   };
 
+  const formatSkuPrice = (sku: SkuResponse) =>
+    sku.hasPrice && sku.skuPricing > 0
+      ? `₹${sku.skuPricing}`
+      : 'Price unavailable';
+
+  const compareSkuPrice = (sku: SkuResponse) =>
+    sku.hasPrice && sku.skuPricing > 0
+      ? sku.skuPricing
+      : Number.MAX_SAFE_INTEGER;
+
   // Fetch initial visa selection data - UPDATED
   const fetchVisaSelection = async () => {
     setLoading(true);
     setError(null);
 
     try {
-      const response = await ApiService.request<{
-        context: any;
-        response: SkuResponse[];
-        error: any;
-      }>(
-        `v1/visa/sku/select?isoCode2=${isoCode2}`,
-        {},
-        'GET',
+      const listSkus = await getVisaSkusForDestination(
+        isoCode2,
+        nationalityCode,
+        residencyCode,
+      );
+      const details = unwrapSkuDetails(
+        await getSkuDetails({
+          IsoCode2: isoCode2,
+          EntityId: entityId,
+          Nationality: nationalityCode,
+          Residency: residencyCode,
+        }),
       );
 
-      if (response.error) {
-        throw new Error(response.error.message || 'Failed to fetch visa data');
-      }
-
-      const activeSkus = response.response.filter(
-        sku => sku.status === 'ACTIVE',
-      );
+      const sourceSkus =
+        details?.Pricing?.Skus && details.Pricing.Skus.length > 0
+          ? details.Pricing.Skus
+          : listSkus;
+      const activeSkus = sourceSkus
+        .map(sku => toModalSku(sku, details))
+        .filter(sku => sku.status === 'ACTIVE');
       setAllSkuData(activeSkus);
 
       // Find primary SKU
-      const primarySku = activeSkus.find(sku => sku.isPrimary);
+      const primarySku =
+        activeSkus.find(sku => sku.code === currentVisa.skuCode) ||
+        activeSkus.find(sku => sku.isPrimary);
 
       if (primarySku) {
         // Set initial selections from primary SKU
@@ -256,7 +261,7 @@ const VisaSelectionModal: React.FC<Props> = ({
 
         // Update preview visa
         const visaDetails: VisaDetails = {
-          price: `₹${primarySku.skuPricing}`,
+          price: formatSkuPrice(primarySku),
           visaType: `${formatPurpose(primarySku.purposeCode)} ${
             primarySku.mode
           } • ${formatDuration(primarySku.stayDuration)} • ${formatEntry(
@@ -423,7 +428,8 @@ const VisaSelectionModal: React.FC<Props> = ({
 
       if (purposeSpecificSkus.length > 0) {
         const minPricingSku = purposeSpecificSkus.reduce(
-          (min, sku) => (sku.skuPricing < min.skuPricing ? sku : min),
+          (min, sku) =>
+            compareSkuPrice(sku) < compareSkuPrice(min) ? sku : min,
           purposeSpecificSkus[0],
         );
         const cheapestSelections = {
@@ -435,7 +441,7 @@ const VisaSelectionModal: React.FC<Props> = ({
         };
         setSelectedOptions(cheapestSelections);
         setPreviewVisa({
-          price: `₹${minPricingSku.skuPricing}`,
+          price: formatSkuPrice(minPricingSku),
           visaType: `${formatPurpose(minPricingSku.purposeCode)} ${
             minPricingSku.mode
           } • ${formatDuration(minPricingSku.stayDuration)} • ${formatEntry(
@@ -452,7 +458,7 @@ const VisaSelectionModal: React.FC<Props> = ({
       } else {
         setSelectedOptions({ purpose: optionValue });
         setPreviewVisa({
-          price: '₹--',
+          price: 'Price unavailable',
           visaType: `${optionValue} • Select options`,
           getDate: 'Select all options',
           validity: '--',
@@ -482,7 +488,8 @@ const VisaSelectionModal: React.FC<Props> = ({
     if (matchingSkus.length > 0) {
       // Out of these, pick the SKU with the lowest price
       const minPricingSku = matchingSkus.reduce(
-        (min, sku) => (sku.skuPricing < min.skuPricing ? sku : min),
+        (min, sku) =>
+          compareSkuPrice(sku) < compareSkuPrice(min) ? sku : min,
         matchingSkus[0],
       );
 
@@ -497,7 +504,7 @@ const VisaSelectionModal: React.FC<Props> = ({
       setSelectedOptions(newSelections);
 
       setPreviewVisa({
-        price: `₹${minPricingSku.skuPricing}`,
+        price: formatSkuPrice(minPricingSku),
         visaType: `${formatPurpose(minPricingSku.purposeCode)} ${
           minPricingSku.mode
         } • ${formatDuration(minPricingSku.stayDuration)} • ${formatEntry(

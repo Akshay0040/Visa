@@ -36,6 +36,11 @@ const defaultConfig: WhiteLabelConfig = {
   // API Configuration
   api: {
     baseUrl: 'https://jettvisa.dev.api.musafirbiz.com/api/',
+    b2c: {
+      baseUrl: '',
+      clientId: '',
+      clientSecret: '',
+    },
     endpoints: {
       // Add custom endpoints here if needed
     },
@@ -153,4 +158,3 @@ const defaultConfig: WhiteLabelConfig = {
 };
 
 export default defaultConfig;
-

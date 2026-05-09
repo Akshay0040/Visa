@@ -31,7 +31,6 @@ import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/nativ
 import { useTranslation } from 'react-i18next';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigations/AppNavigator';
-import ApiService, { ENTITY_ID } from '../services/ApiService';
 import FaqSectionCountry from '../components/countryscreen/FaqSectionCountry';
 import VisaInfoCardSkeleton from '../components/skeletons/VisaInfoCardSkeleton';
 import CountryHeaderSkeleton from '../components/skeletons/CountryHeaderSkeleton';
@@ -42,6 +41,15 @@ import { Images } from '../assets/images';
 import { AppColors } from '../common/Colors';
 import { trackEvent } from '../analytics/tracker';
 import { EventConstants } from '../common/EventsConstant';
+import { B2C_ENTITY_ID } from '../services/b2cConfig';
+import {
+  getCountryDetails,
+  getSkuDetails,
+  getVisaSkusForDestination,
+  toHeaderData,
+  toVisaInfoFromSku,
+  unwrapSkuDetails,
+} from '../services/b2cService';
 
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -163,39 +171,43 @@ const CountryScreen: React.FC = () => {
 
     const fetchData = async () => {
       try {
-        const url = `v1/visa/destination/headerSection?isoCode2=${selectedCountry.code}`;
-        const res: any = await ApiService.request(url, '', 'GET');
+        const isoCode2 = selectedCountry?.code || 'DE';
+        const [detailsResponse, skuResponse] = await Promise.all([
+          getCountryDetails(isoCode2),
+          getVisaSkusForDestination(
+            isoCode2,
+            selectedCountry?.nationalityCode,
+            selectedCountry?.residencyCode,
+          ),
+        ]);
 
-        if (mounted && res?.Context?.StatusCode === 200) {
-          if (res?.Response?.VisaSkuDetail?.length > 0) {
-          setHeaderData(res.Response.CountryDetails);
-            const skuCode = res.Response.VisaSkuDetail[0].VisaSKU_Code;
-            const visaUrl = `v1/visa/sku/selectbycode?skucode=${skuCode}`;
-            const visaDetails: any = await ApiService.request(visaUrl, '', 'GET');
+        if (mounted && detailsResponse?.Context?.StatusCode === 200) {
+          setHeaderData(toHeaderData(detailsResponse.Response));
 
-            if (visaDetails?.context?.statusCode === 200 && visaDetails?.response?.length > 0) {
-              // Find the first item where isPrimary is true, fallback to first item if none
-              const detail = visaDetails.response.find((item: any) => item.isPrimary) || visaDetails.response[0];
+          const primarySku =
+            skuResponse.find(sku => sku.IsPrimary) || skuResponse[0];
 
-              const formattedVisa = {
-                price: `₹${detail.skuPricing}`,
-                visaType: `${detail.purposeCode} • ${detail.stayDuration} • ${detail.entryType}`,
-                getDate: `${t('get_date')} ${new Date(detail.deliveryDate).toLocaleDateString(i18n.language === 'ar' ? 'ar-EG' : 'en-GB', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric',
-                })}`,
-                validity: `${detail.validity}`,
-                stayValidity: detail.stayWindow ?? '',
-                isPrimary: detail.isPrimary,
-                purposeCode: detail.purposeCode || ''
-              };
-
-              setVisaInfo(formattedVisa);
-              setHasVisaData(true);
-            } else {
-              setHasVisaData(false);
-            }
+          if (primarySku) {
+            const skuDetails = primarySku.Code
+              ? unwrapSkuDetails(
+                  await getSkuDetails({
+                    IsoCode2: isoCode2,
+                    SkuCode: primarySku.Code,
+                    Nationality: selectedCountry?.nationalityCode,
+                    Residency: selectedCountry?.residencyCode,
+                  }),
+                )
+              : undefined;
+            setVisaInfo(
+              toVisaInfoFromSku(
+                primarySku,
+                t,
+                skuDetails,
+                detailsResponse.Response?.StartingPrice,
+              ),
+            );
+            setVisaSKUCode(primarySku.Code || '');
+            setHasVisaData(true);
           } else {
             setHasVisaData(false);
           }
@@ -220,7 +232,13 @@ const CountryScreen: React.FC = () => {
     return () => {
       mounted = false;
     };
-  }, [selectedCountry?.code, selectedCountry?.entityId]);
+  }, [
+    selectedCountry?.code,
+    selectedCountry?.entityId,
+    selectedCountry?.nationalityCode,
+    selectedCountry?.residencyCode,
+    t,
+  ]);
 
    useEffect(() => {
     }, [showSubHeaderTitle]);
@@ -571,7 +589,7 @@ const CountryScreen: React.FC = () => {
     });
 
     navigation.navigate("CompareVisaScreen", {
-      entityId: ENTITY_ID,
+      entityId: B2C_ENTITY_ID,
       isoCode: selectedCountry?.code || 'DE',
       purposeCode: cleanedPurposeCode
     });
@@ -806,7 +824,7 @@ const CountryScreen: React.FC = () => {
                 </TouchableOpacity>
               </View>
 
-              {visaInfo.price ? (
+              {hasVisaData ? (
                 <VisaInfoCard
                   price={visaInfo.price}
                   visaType={visaInfo.visaType}
@@ -825,6 +843,8 @@ const CountryScreen: React.FC = () => {
                     });
                   }}
                   code={selectedCountry?.code || ''}
+                  nationalityCode={selectedCountry?.nationalityCode}
+                  residencyCode={selectedCountry?.residencyCode}
                   setToastVisible={(val)=>{
                     setToastType('info')
                     setToastVisible(val)}}

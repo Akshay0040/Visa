@@ -13,12 +13,13 @@ import type { RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { RootStackParamList } from "../../navigations/AppNavigator";
 import { useLocalizedUserData } from "../../hooks/useLocalizedUserData";
-import ApiService, { ENTITY_ID } from "../../services/ApiService";
 import DestinationGrid from "../searchResultsScreen/DestinationGrid";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import { Images } from "../../assets/images";
 import { AppColors } from "../../common/Colors";
+import { B2C_ENTITY_ID } from "../../services/b2cConfig";
+import { getDestinationGridItems } from "../../services/b2cService";
 
 const NationalityFullView = () => {
     const navigation = useNavigation();
@@ -37,23 +38,22 @@ const NationalityFullView = () => {
     useEffect(() => {
         const fetchDestinations = async () => {
             try {
-                const result: any = await ApiService.request(
-                    `v1/visa/countries/destinations?entityId=${ENTITY_ID}&continent=${continentName}&isoCode2=${isoCode}`,
-                    '',
-                    'GET',
-                );
-                if (result?.response && Array.isArray(result.response)) {
-
-                    const mapped = result.response.map((item: any) => ({
+                setLoading(true);
+                const result = await getDestinationGridItems({
+                    entityId: B2C_ENTITY_ID,
+                    continent: continentName,
+                    isoCode2: isoCode,
+                    language: i18n.language === 'ar' ? 'ar-AE' : 'en-US',
+                });
+                if (Array.isArray(result)) {
+                    const mapped = result.map((item: any) => ({
                         id: item.id,
-                        name: item.countryName,  // ✅ correct
-                        image: item.images[0].filename, // ✅ correct
-                        price: `₹${item.startingPrice}`, // ✅ correct
-                        // time: `${item.time} ${item.days}`, // ✅ correct
-                        time: `${item.getVisaDays}`, // ✅ correct
-                        // Try to capture ISO country code if API provides it
-                        code: item.isoCode2 || item.IsoCode2 || item.isoCode || item.code || item.id,
-
+                        name: item.countryName || item.name,
+                        image: item.image || item.images?.[0]?.filename,
+                        price: item.startingPrice ? `₹${item.startingPrice}` : '',
+                        time: `${item.getVisaDays || item.time || ''}`,
+                        code: item.isoCode2 || item.code || item.id,
+                        continent: item.continent || '',
                     }));
                     setNationalityValue(mapped);
                 }
@@ -65,7 +65,7 @@ const NationalityFullView = () => {
         };
 
         fetchDestinations();
-    }, [i18n.language]);
+    }, [continentName, i18n.language, isoCode]);
 
     // 🔗 Navigate to country screen when a card is pressed
     const handleCardPress = (item: any) => {
@@ -75,6 +75,8 @@ const NationalityFullView = () => {
             flag: item.image,
             nationality: nationality?.name || nationality?.nationality || '',
             residency: residency?.name || residency?.residency || '',
+            nationalityCode: nationality?.code || '',
+            residencyCode: residency?.code || '',
             popularCities: [],
             acronyms: [],
             continent: item.continent || '',

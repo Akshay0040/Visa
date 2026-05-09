@@ -1,16 +1,3 @@
-/**
- * B2C API TypeScript types
- *
- * These match the real upstream ApiBaseResponse<T> format:
- * - PascalCase field names
- * - Context + Response wrapper
- * - No old Response.json mock shapes
- *
- * Reference: JETT.VISA.B2C.Api/feat/b2c-wiring-week2
- */
-
-// ─── Response envelope ───────────────────────────────────────────
-
 export interface ApiResponseContext {
   StatusCode: number;
   TrackingId: string;
@@ -23,205 +10,270 @@ export interface ApiBaseResponse<T> {
   Response: T;
 }
 
-// ─── Country (GET /v1/master/country) ────────────────────────────
+export interface B2CToken {
+  AccessToken: string;
+  RefreshToken: string;
+  ExpiresInSeconds: number;
+}
+
+export interface B2CContentMap<T> {
+  [language: string]: T | undefined;
+}
+
+export interface B2CCountryContent {
+  Name?: string;
+  Nationality?: string;
+  Demonym?: string;
+  Acronyms?: string[];
+  Terms?: string[];
+}
 
 export interface B2CCountry {
-  Id: string;
-  CountryName: string;
-  IsoCode2: string;
-  IsoCode3: string;
-  Nationality: string;
-  Continent: string;
-  CurrencyCode: string;
-  CurrencyName: string;
-  DialingCode: string;
-  TimeZone: string;
-  LastUpdated: string;
-  Flag: string;
-  DestinationGroups: string[];
-  Status: string;
+  Id?: string;
+  Codes?: {
+    IsoCode2?: string;
+    IsoCode3?: string;
+    IsdCode?: string;
+  };
+  ContinentCode?: string;
+  DestinationGroups?: string[];
+  Currency?: {
+    Code?: string;
+    Symbol?: string;
+    DisplayName?: Record<string, string>;
+  };
+  Flag?: string;
+  Status?: string;
+  Contents?: B2CContentMap<B2CCountryContent>;
 }
-
-export type CountryListResponse = ApiBaseResponse<B2CCountry[]>;
-
-// ─── Visa Modes (GET /v1/master/visamodes) ───────────────────────
 
 export interface B2CVisaMode {
-  Code: string;
-  Name: string;
-  Description: string;
-  Icon: string;
-  Url: string;
-  Priority: number;
+  Id?: string;
+  Code?: string;
+  Icon?: string;
+  Status?: string;
+  Contents?: B2CContentMap<{
+    Name?: string;
+    Description?: string;
+  }>;
 }
-
-export type VisaModesResponse = ApiBaseResponse<B2CVisaMode[]>;
-
-// ─── Visa Purpose (GET /v1/master/visapurpose) ───────────────────
 
 export interface B2CVisaPurpose {
-  Id: string;
-  Code: string;
-  Name: string;
-  Description: string;
-  Synonyms: string[];
-  Category: string;
-  Status: string;
+  Id?: string;
+  Code?: string;
+  Category?: string;
+  Status?: string;
+  Contents?: B2CContentMap<{
+    Name?: string;
+    Description?: string;
+    Synonyms?: string[];
+  }>;
 }
 
-export type VisaPurposeResponse = ApiBaseResponse<B2CVisaPurpose[]>;
-
-// ─── Top Destinations (GET /v1/home/topdestination) ──────────────
+export interface B2CImageInfo {
+  Filename?: string;
+}
 
 export interface B2CTopDestination {
-  IsoCode2: string;
-  Name: string;
-  Type: string;
-  Status: string;
-  Images: { Filename: string }[];
-  Description: string;
-  VisaMode: string;
-  VisaType: string;
-  StartingPrice: number;
-  Url: string;
-  Currency: string;
-  Continent: string;
-  GetVisaDays: string;
+  IsoCode2?: string;
+  Name?: string;
+  ContinentCode?: string;
+  Type?: string;
+  Order?: number;
+  Images?: B2CImageInfo[];
+  VisaMode?: string;
+  VisaType?: string;
+  GetVisaDays?: number;
+  Unit?: string;
+  StartingPrice?: number;
+  VisaProcessed?: number;
+  Description?: string;
+  Label?: string;
+  ApplyTo?: string[];
 }
 
-export type TopDestinationsResponse = ApiBaseResponse<B2CTopDestination[]>;
+export interface B2CTopDestinationsData {
+  Destinations?: B2CTopDestination[];
+  VisaModes?: B2CVisaMode[];
+}
 
-// ─── Country Details (GET /v1/visa/country/details) ──────────────
+export interface B2CDestinationCard {
+  Id?: string;
+  IsoCode2?: string;
+  CountryName?: string;
+  Name?: string;
+  Continent?: string;
+  ContinentCode?: string;
+  Images?: B2CImageInfo[];
+  Image?: string;
+  StartingPrice?: number;
+  Price?: number;
+  GetVisaDays?: number;
+  Time?: string;
+  Unit?: string;
+  VisaMode?: string;
+  VisaType?: string;
+}
 
-export interface B2CThumbnail {
-  Filename: string;
-  Url: string;
-  IsDefault: boolean;
+export interface B2CCountryDetailsSku {
+  SkuId?: string;
+  Code?: string;
+  IsPrimary?: boolean;
+  VisaMode?: string;
+  Purpose?: string;
+  EntryType?: string;
+  TravelerType?: string;
+  Processing?: string;
+  Validity?: string;
+  StayDuration?: string;
+  StayWindow?: string;
+  Inclusions?: string[];
+  Exclusions?: string[];
 }
 
 export interface B2CCountryDetails {
-  IsoCode2: string;
-  CountryName: string;
-  Continent: string;
-  CurrencyCode: string;
-  CurrencyName: string;
-  DialingCode: string;
-  TimeZone: string;
-  FlagUrl: string;
-  Description: string;
-  Thumbnails: B2CThumbnail[];
-  Videos: { Filename: string; Url: string; Description: string }[];
-  Banners: B2CThumbnail[];
+  IsoCode2?: string;
+  Name?: string;
+  EntityIds?: string[];
+  Images?: B2CImageInfo[];
+  GetVisaDays?: number;
+  Unit?: string;
+  VisaProcessed?: number;
+  Label?: string;
+  Description?: string;
+  StartingPrice?: number;
+  VisaMode?: string;
+  AppliedBefore?: string;
+  EstimatedDelivery?: string;
+  TimeAbbreviation?: string;
+  Skus?: B2CCountryDetailsSku[];
+  Processing?: string;
+  Terms?: string[];
+  Country?: Pick<
+    B2CCountry,
+    'Codes' | 'ContinentCode' | 'DestinationGroups' | 'Currency' | 'Flag'
+  >;
 }
 
+export interface B2CDocument {
+  Code?: string;
+  Name?: string;
+  Description?: string;
+  Notes?: string[];
+  Icon?: string;
+  IsMandatory?: boolean;
+  IsOcrSupported?: boolean;
+  Status?: string;
+}
+
+export interface B2CDocumentsData {
+  IsoCode2?: string;
+  Name?: string;
+  Nationality?: string;
+  Documents?: B2CDocument[];
+}
+
+export interface B2CVisaStep {
+  Step?: number;
+  Icon?: string;
+  Title?: string;
+  Description?: string;
+}
+
+export interface B2CVisaStepsData {
+  IsoCode2?: string;
+  CountryName?: string;
+  Caption?: string;
+  Steps?: B2CVisaStep[];
+}
+
+export interface B2CVisaSku {
+  Id?: string;
+  Code?: string;
+  IsoCode2?: string;
+  IsPrimary?: boolean;
+  Status?: string;
+  TravelerType?: string;
+  Purpose?: string;
+  EntryType?: string;
+  Validity?: string;
+  StayDuration?: string;
+  VisaMode?: string;
+  StayWindow?: string;
+  Processing?: string;
+  IsConfigured?: boolean;
+  Inclusions?: string[];
+  Exclusions?: string[];
+}
+
+export interface B2CSkuDetailsData {
+  Pricing?: {
+    Skus?: B2CVisaSku[];
+    Inventory?: B2CVendorSkuInventory[];
+    ChannelPricing?: B2CSkuChannelPricing[];
+  };
+  Rules?: {
+    VisaModeRules?: unknown[];
+    DocumentRules?: unknown[];
+    PricingAdjustments?: unknown[];
+  };
+}
+
+export interface B2CPriceInfo {
+  CurrencyCode?: string;
+  TotalAmount?: number;
+  Fees?: number;
+  TaxAmount?: number;
+  TaxPercent?: number;
+  TaxableAmount?: number;
+  NonTaxableAmount?: number;
+}
+
+export interface B2CSkuChannelPricing {
+  Id?: string;
+  ChannelId?: string;
+  EntityId?: string;
+  SkuId?: string;
+  VendorId?: string;
+  SellingPrice?: B2CPriceInfo;
+  BuyingPrice?: B2CPriceInfo;
+  Status?: string;
+}
+
+export interface B2CVendorSkuInventory {
+  Id?: string;
+  EntityId?: string;
+  SkuId?: string;
+  AvailableQuantity?: number;
+  ProcessingDays?: {
+    Min?: number;
+    Max?: number;
+  };
+  MinLeadDays?: number;
+  Status?: string;
+}
+
+export type CountryListResponse = ApiBaseResponse<B2CCountry[]>;
+export type VisaModesResponse = ApiBaseResponse<B2CVisaMode[]>;
+export type VisaPurposeResponse = ApiBaseResponse<B2CVisaPurpose[]>;
+export type TopDestinationsResponse = ApiBaseResponse<B2CTopDestinationsData>;
+export type DestinationGridResponse = ApiBaseResponse<B2CDestinationCard[]>;
+export type DestinationsByVisaModeResponse = ApiBaseResponse<B2CDestinationCard[]>;
 export type CountryDetailsResponse = ApiBaseResponse<B2CCountryDetails>;
-
-// ─── Visa List (POST /v1/visa/list) ──────────────────────────────
-
-export interface B2CVisaListFilter {
-  Code: string;
-  Name: string;
-}
-
-export interface B2CVisaListFilters {
-  VisaMode: B2CVisaListFilter[];
-  VisaPurpose: B2CVisaListFilter[];
-  VisaDuration: B2CVisaListFilter[];
-  VisaEntryType: B2CVisaListFilter[];
-  VisaValidity: B2CVisaListFilter[];
-  VisaStayWindow: B2CVisaListFilter[];
-  Processing: B2CVisaListFilter[];
-}
-
-export interface B2CVisaInclusion {
-  Title: string;
-  Description: string;
-}
-
-export interface B2CVisaPricing {
-  CurrencyCode: string;
-  TotalAmount: number;
-  PriceAdjustmentAmount: number;
-  SellingPrice: {
-    CurrencyCode: string;
-    TotalAmount: number;
-    Fees: number;
-    TaxAmount: number;
-    TaxPercent: number;
-  };
-  BuyingPrice: {
-    TotalAmount: number;
-    CurrencyCode: string;
-    TaxableAmount: number;
-    NonTaxableAmount: number;
-    TaxPercent: number;
-    TaxAmount: number;
-  };
-}
-
-export interface B2CVisa {
-  IsoCode2: string;
-  CountryName: string;
-  SkuId: string;
-  VendorId: string;
-  SkuCode: string;
-  PurposeCode: string;
-  Purpose: string;
-  VisaModeCode: string;
-  VisaMode: string;
-  StayDurationCode: string;
-  StayDuration: string;
-  ValidityCode: string;
-  Validity: string;
-  EntryTypeCode: string;
-  EntryType: string;
-  ProcessingDays: { Min: number; Max: number };
-  Inclusions: B2CVisaInclusion[];
-  Exclusions: B2CVisaInclusion[];
-  Terms: string[];
-  FAQ: { Question: string; Answer: string }[];
-  AvailableQuantity: number;
-  MinLeadDays: number;
-  DocumentsRequired: {
-    DocumentCode: string;
-    DocumentName: string;
-    Description: string;
-  }[];
-  Pricing: B2CVisaPricing;
-}
-
-export interface B2CVisaListData {
-  Filters: B2CVisaListFilters;
-  Visas: B2CVisa[];
-}
-
-export type VisaListResponse = ApiBaseResponse<B2CVisaListData>;
-
-// ─── SKU Details (POST /v1/visa/sku/details) ─────────────────────
-// NOTE: This endpoint returns a raw combined object, NOT wrapped in ApiBaseResponse.
-// The B2C proxy merges ChannelPricing + DestinationRule responses directly.
-
-export interface SkuDetailsResponse {
-  Pricing: unknown; // Raw ChannelPricing upstream response
-  Rules: unknown;   // Raw DestinationRule upstream response
-}
-
-// ─── Request DTOs ────────────────────────────────────────────────
+export type DocumentsResponse = ApiBaseResponse<B2CDocumentsData>;
+export type VisaStepsResponse = ApiBaseResponse<B2CVisaStepsData>;
+export type VisaListResponse = ApiBaseResponse<B2CVisaSku[]>;
+export type SkuDetailsResponse = ApiBaseResponse<B2CSkuDetailsData>;
 
 export interface VisaListRequest {
-  Nationality: string;
-  Residency: string;
+  Nationality?: string;
+  Residency?: string;
   IsoCode2: string;
-  EntityId: string;
-  ChannelId: string;
+  EntityId?: string;
+  ChannelId?: string;
 }
 
-export interface VisaDetailsRequest {
-  Nationality: string;
-  Residency: string;
-  IsoCode2: string;
-  EntityId: string;
-  ChannelId: string;
+export interface VisaDetailsRequest extends VisaListRequest {
   SkuId?: string;
   SkuCode?: string;
   EntryCode?: string;

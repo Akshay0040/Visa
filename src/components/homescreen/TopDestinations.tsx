@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
-import ApiService, { ENTITY_ID } from '../../services/ApiService';
 import TopDestinationsSkeleton from '../skeletons/TopDestinationsSkeleton';
 import { useTranslation } from 'react-i18next';
 import TopDestinationCardSkeleton from '../skeletons/TopDestinationCardSkeleton';
@@ -21,6 +20,7 @@ import { useLocalizedUserData } from '../../hooks/useLocalizedUserData';
 import { mockTopDestinations } from '../../data/mockDestinations';
 import FastImage from '@d11/react-native-fast-image';
 import { AppColors } from '../../common/Colors';
+import { getTopDestinationItems } from '../../services/b2cService';
 
 interface DestinationItem {
   id: string;
@@ -188,30 +188,19 @@ const TopDestinations = () => {
     try {
       setLoading(true);
       
-      const topdestinations: any = await ApiService.request(
-        `v1/visa/destination/topdestinations?count=10`,
-        '',
-        'GET',
-      );
+      const topdestinations = await getTopDestinationItems();
 
-      if (
-        topdestinations?.Context?.StatusCode === 200 &&
-        Array.isArray(topdestinations.Response)
-      ) {
-        const apiMapped: DestinationItem[] = topdestinations.Response.map(
+      if (Array.isArray(topdestinations) && topdestinations.length > 0) {
+        const apiMapped: DestinationItem[] = topdestinations.map(
           (item: any, index: number) => ({
-            id: item.IsoCode2 || index.toString(),
-            code: item.IsoCode2 || item.isoCode2 || item.isoCode || item.Code || item.code || item.IsoCode || index.toString(),
-            country: item.Name,
-            image: item.Images[0].Filename,
-            // image: destinations1[index % destinations1.length]?.image, // ✅ fallback to static image
-            visaType:
-              item.VisaType || (item.Type === 'COUNTRY' ? 'E-Visa' : undefined),
-            price: item.StartingPrice,
-            // duration: `${item.GetVisaDays} ${item.Unit?.toLowerCase() || 'days'}`,
-            // duration: `${item.GetVisaDays} day${item.GetVisaDays > 1 ? 's' : ''}`,
-            duration: `${item.GetVisaDays} ${
-              item.GetVisaDays > 1 ? t('days') : t('day')
+            id: item.code || index.toString(),
+            code: item.code || index.toString(),
+            country: item.country,
+            image: item.image,
+            visaType: item.visaType,
+            price: item.price,
+            duration: `${item.getVisaDays} ${
+              item.getVisaDays > 1 ? t('days') : t('day')
             }`,
           }),
         );
@@ -246,6 +235,8 @@ const TopDestinations = () => {
       flag: dest.image,
       nationality: nationality?.name || nationality?.nationality || '',
       residency: residency?.name || residency?.residency || '',
+      nationalityCode: nationality?.code || '',
+      residencyCode: residency?.code || '',
       popularCities: [],
       acronyms: [],
       continent: '',

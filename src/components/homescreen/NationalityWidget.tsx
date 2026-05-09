@@ -50,7 +50,6 @@ import CountrySelectorModal, {
   Country as ModalCountry,
 } from '../../common/CountrySelectorModal';
 import { storeUserData, getUserData } from '../../utils/onBoardStorage';
-import ApiService, { ENTITY_ID } from '../../services/ApiService';
 import SearchBarSkeleton from '../skeletons/SearchBarSkeleton';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -60,6 +59,10 @@ import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
 import { trackEvent } from '../../analytics/tracker';
 import { EventConstants } from '../../common/EventsConstant';
+import {
+  getCountrySelectorItems,
+  getDestinationGridItems,
+} from '../../services/b2cService';
 
 const NationalityWidget: React.FC = () => {
   const panResponder = useRef(
@@ -137,34 +140,15 @@ const NationalityWidget: React.FC = () => {
         return;
       }
 
-      const result: any = await ApiService.request(
-        `v1/visa/countries/destinations?continent=${apiContinentName}&isoCode2=${isoCode}`,
-        '',
-        'GET',
-      );
+      const mappedCountries: ApiCountry[] = await getDestinationGridItems({
+        continent: apiContinentName,
+        isoCode2: isoCode,
+      });
 
       if (fetchId !== latestFetchId.current) {
-        // This response is outdated, so ignore it
         return;
       }
-      // ✅ FIXED: Check for 'response' (lowercase) instead of 'Response'
-      if (result?.response && Array.isArray(result.response)) {
-        const mappedCountries: ApiCountry[] = result.response.map(
-          (item: any) => {
-            return {
-              // ✅ FIXED: Use correct field names from API response (lowercase)
-              id: item.isoCode2 || item.id,
-              name: item.countryName || '',
-              continent: item.continent || '',
-              startingPrice: item.startingPrice,
-              visaModeName: item.visaModeName,
-              getVisaDays: item.getVisaDays,
-              startsPrefix: item.startsPrefix,
-              currencyCode: item.currencyCode,
-              images: item.images, // ✅ This is lowercase in API
-            };
-          },
-        );
+      if (Array.isArray(mappedCountries)) {
         setApiCountries(mappedCountries);
         setApiError(false);
       } else {
@@ -236,6 +220,8 @@ const NationalityWidget: React.FC = () => {
         popularCities: country.id ? [] : [],
         residency: residency?.name || residency?.residency || '',
         nationality: nationality?.name || nationality?.nationality || '',
+        residencyCode: residency?.code || '',
+        nationalityCode: nationality?.code || '',
         acronyms: [],
         continent: country.continent || '',
         currency: country.currencyCode || '',
@@ -279,28 +265,8 @@ const NationalityWidget: React.FC = () => {
     const fetchDropdownCountries = async () => {
       setLoading(true);
       try {
-        const result: any = await ApiService.request(
-          'v1/visa/countries/all',
-          '',
-          'GET',
-        );
-
-        if (result?.response && Array.isArray(result.response)) {
-          const mapped = result.response.map((item: any) => ({
-            id: item.id || item.isoCode || Math.random().toString(),
-            nationality: item.nationality || '',
-            residency: item.residency || '',
-            flag: item.flag || '',
-            code: item.isoCode || '',
-            currency: item.currencyCode || '',
-            continent: item.continent || '',
-            popularCities: item.popularCities || [],
-            acronyms: item.acronyms || [],
-          }));
-
-          setDropdownCountries(mapped);
-        } else {
-        }
+        const mapped = await getCountrySelectorItems();
+        setDropdownCountries(mapped);
       } catch (error) {
       } finally {
         setLoading(false);

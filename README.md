@@ -18,6 +18,20 @@ npm start
 yarn start
 ```
 
+## B2C API Configuration
+
+Week 2 discovery calls use `JETT.VISA.B2C.Api` directly with JWT bearer auth. Configure these before testing real B2C reads:
+
+```sh
+B2C_BASE_URL=https://<b2c-host>/api
+B2C_CLIENT_ID=<client-id>
+B2C_CLIENT_SECRET=<client-secret>
+```
+
+The mobile app reads those values from `globalThis.__B2C_CONFIG__` first, then `process.env` where the bundler exposes it, then the active white-label config (`src/config/whiteLabel/defaultConfig.ts` or a variant). The B2C client stores access token, refresh token, and expiry in AsyncStorage, sends `Authorization: Bearer <token>`, refreshes once on 401, and serializes concurrent refreshes through a shared refresh promise. Current backend auth binding accepts root-level `{ ClientId, ClientSecret }` and `{ AccessToken, RefreshToken }` bodies.
+
+Real Week 2 endpoints wired from backend branch `JETT.VISA.B2C.Api/main-2`: country master/search, visa modes/purposes, top destinations, continent destination grids, visa-mode destination grids, country details, documents, steps, visa list, and SKU details. Booking/application/payment/callback, offers, company highlights, FAQs, travel-date ranking, comparison filters/results, and geo-IP residency lookup still remain legacy/mock/future-owned.
+
 ## Step 2: Build and run your app
 
 With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:

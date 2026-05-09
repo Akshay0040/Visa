@@ -24,7 +24,9 @@ export type Destination = {
     id?: string;
     popularCities: string[];
     residency: string;
+    residencyCode?: string;
     nationality: string;
+    nationalityCode?: string;
     acronyms: string[];
     continent: string;
     currency: string;

@@ -6,7 +6,6 @@ import {
     StyleSheet,
     TouchableOpacity,
     Image,
-    ScrollView,
     TouchableWithoutFeedback,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
@@ -14,10 +13,10 @@ import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import CountrySelectorModal, { Country } from "../../common/CountrySelectorModal";
 import { getUserData, storeUserData } from "../../utils/onBoardStorage";
-import ApiService from "../../services/ApiService"; // ✅ Import ApiService
 import { useTranslation } from "react-i18next";
 import { Images } from "../../assets/images";
 import { AppColors } from "../../common/Colors";
+import { getCountrySelectorItems } from "../../services/b2cService";
 
 type Props = {
     visible: boolean;
@@ -40,21 +39,9 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
         const fetchCountriesAndMatchStored = async () => {
             setLoading(true);
             try {
-                const result: any = await ApiService.request("v1/visa/countries/all", "", "GET");
+                const mapped = await getCountrySelectorItems();
 
-                if (result?.response && Array.isArray(result.response)) {
-                    const mapped = result.response.map((item: any) => ({
-                        id: item.id || item.isoCode || Math.random().toString(),
-                        nationality: item.nationality || "",
-                        residency: item.residency || "",
-                        flag: item.flag || "",
-                        code: item.isoCode || "",
-                        currency: item.currencyCode || "",
-                        continent: item.continent || "",
-                        popularCities: item.popularCities || [],
-                        acronyms: item.acronyms || [],
-                    }));
-
+                if (Array.isArray(mapped)) {
                     setCountries(mapped);
 
                     // ✅ After fetching countries, match stored data with localized names

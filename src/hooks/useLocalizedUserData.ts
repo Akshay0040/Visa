@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { getUserData } from '../utils/onBoardStorage';
-import ApiService from '../services/ApiService';
 import { useTranslation } from 'react-i18next';
 import { Country } from '../common/CountrySelectorModal';
+import { getCountrySelectorItems } from '../services/b2cService';
 
 interface LocalizedUserData {
     nationality: Country | null;
@@ -24,22 +24,9 @@ export const useLocalizedUserData = (): LocalizedUserData => {
         const fetchLocalizedData = async () => {
             setLoading(true);
             try {
-                // Fetch countries with current language
-                const result: any = await ApiService.request("v1/visa/countries/all", "", "GET");
+                const mapped = await getCountrySelectorItems();
 
-                if (result?.response && Array.isArray(result.response)) {
-                    const mapped = result.response.map((item: any) => ({
-                        id: item.id || item.isoCode || Math.random().toString(),
-                        nationality: item.nationality || "",
-                        residency: item.residency || "",
-                        flag: item.flag || "",
-                        code: item.isoCode || "",
-                        currency: item.currencyCode || "",
-                        continent: item.continent || "",
-                        popularCities: item.popularCities || [],
-                        acronyms: item.acronyms || [],
-                    }));
-
+                if (Array.isArray(mapped)) {
                     // Get stored user data
                     const storedData = await getUserData();
 
@@ -99,4 +86,3 @@ export const useLocalizedUserData = (): LocalizedUserData => {
 
     return { nationality, residency, loading };
 };
-

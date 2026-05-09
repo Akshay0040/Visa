@@ -30,6 +30,11 @@ export interface WhiteLabelConfig {
   // API Configuration
   api: {
     baseUrl: string;
+    b2c?: {
+      baseUrl?: string;
+      clientId?: string;
+      clientSecret?: string;
+    };
     endpoints?: Record<string, string>;
   };
   
@@ -135,4 +140,3 @@ export interface WhiteLabelConfig {
     website: string;
   };
 }
-

@@ -5,10 +5,10 @@ import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
-import ApiService, { ENTITY_ID } from '../../services/ApiService'; // ✅ Use your API service
 import HowToGetVisaSectionSkeleton from '../skeletons/HowToGetVisaSectionSkeleton';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
+import { getVisaSteps, toVisaSteps } from '../../services/b2cService';
 
 type StepItem = {
   order: number;
@@ -56,16 +56,9 @@ const HowToGetVisaSection: React.FC<Props> = ({
         setLoading(true);
         setError(null);
 
-        const endpoint = `v1/visa/meta/steps?IsoCode2=${code}`;
-        const response = await ApiService.request<any>(endpoint, {}, 'GET');
-
-        if (
-          response?.context?.statusCode === 200 &&
-          Array.isArray(response?.response) &&
-          response.response.length > 0
-        ) {
-          const visaData = response.response[0];
-          const steps = visaData?.steps || [];
+        const response = await getVisaSteps(code);
+        const visaData = toVisaSteps(response.Response);
+        const steps = visaData.steps || [];
 
           if (steps.length > 0) {
             const formattedData: HowToGetVisaData = {
@@ -80,9 +73,6 @@ const HowToGetVisaSection: React.FC<Props> = ({
           } else {
             throw new Error('No steps found in visa data.');
           }
-        } else {
-          throw new Error('Invalid API response structure.');
-        }
       } catch (e: any) {
         if (isMounted) {
           setError(
@@ -107,7 +97,7 @@ const HowToGetVisaSection: React.FC<Props> = ({
     return `${t('how_to_get')} ${resolvedName ? nationality + ' ' : ''}${t(
       'visa',
     )}?`;
-  }, [countryName, data?.countryName]);
+  }, [nationality, t]);
 
   if (loading) {
     return (
