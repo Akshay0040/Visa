@@ -65,7 +65,11 @@ const getFlagUrl = (countryId: string) =>
 import CountrySelectorModal, {
   Country as ModalCountry,
 } from '../../common/CountrySelectorModal';
-import { storeUserData, getUserData } from '../../utils/onBoardStorage';
+import {
+  storeNationalityData,
+  storeUserData,
+  getUserData,
+} from '../../utils/onBoardStorage';
 import SearchBarSkeleton from '../skeletons/SearchBarSkeleton';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -275,7 +279,7 @@ const NationalityWidget: React.FC = () => {
       if (existingResidency) {
         await storeUserData(country, existingResidency);
       } else {
-        await storeUserData(country, country);
+        await storeNationalityData(country);
       }
     } catch (error) {
     } finally {

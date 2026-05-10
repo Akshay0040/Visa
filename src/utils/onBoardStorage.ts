@@ -12,6 +12,13 @@ export const storeUserData = async (nationality: Country, residency: Country) =>
     }
 };
 
+export const storeNationalityData = async (nationality: Country) => {
+    try {
+        await AsyncStorage.setItem(NATIONALITY_KEY, JSON.stringify(nationality));
+    } catch (error) {
+    }
+};
+
 export const getUserData = async (): Promise<{
     nationality: Country | null;
     residency: Country | null;

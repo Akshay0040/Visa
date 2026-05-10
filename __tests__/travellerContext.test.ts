@@ -8,7 +8,11 @@ import {
   resolveTravellerContext,
   withStoredTravellerContext,
 } from '../src/utils/travellerContext';
-import { storeUserData } from '../src/utils/onBoardStorage';
+import {
+  getUserData,
+  storeNationalityData,
+  storeUserData,
+} from '../src/utils/onBoardStorage';
 
 describe('travellerContext', () => {
   beforeEach(async () => {
@@ -159,6 +163,29 @@ describe('travellerContext', () => {
     });
 
     expect(storedContext).toEqual({ source: 'default' });
+  });
+
+  it('can persist nationality without fabricating residency', async () => {
+    await storeNationalityData({
+      code: 'GB',
+      name: 'British',
+      nationality: 'British',
+      flag: '',
+    });
+
+    const stored = await getUserData();
+    const context = await resolveStoredTravellerContext({
+      marketContext: null,
+    });
+
+    expect(stored.nationality?.code).toBe('GB');
+    expect(stored.residency).toBeNull();
+    expect(context).toMatchObject({
+      nationalityCode: 'GB',
+      nationalityName: 'British',
+      source: 'storage',
+    });
+    expect(context.residencyCode).toBeUndefined();
   });
 
   it('enriches route context with configured market fallback when storage is empty', async () => {
