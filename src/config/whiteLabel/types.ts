@@ -37,6 +37,9 @@ export interface WhiteLabelConfig {
     };
     endpoints?: Record<string, string>;
   };
+
+  // Market / Domain Defaults
+  marketDomain?: string;
   
   // Colors & Theme
   colors: {

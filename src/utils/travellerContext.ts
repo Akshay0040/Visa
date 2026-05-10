@@ -1,4 +1,5 @@
 import { getUserData } from './onBoardStorage';
+import { whiteLabelConfig } from '../config/whiteLabel/whiteLabel';
 
 type CountryRouteData = {
   [key: string]: unknown;
@@ -31,7 +32,35 @@ type ResolveTravellerContextOptions = {
   marketContext?: TravellerContextInput | null;
 };
 
+type MarketTravellerContextOptions = {
+  enableIndiaNationalityDefault?: boolean;
+};
+
 type StoredTravellerData = Awaited<ReturnType<typeof getUserData>>;
+
+const MARKET_TRAVELLER_CONTEXTS: Record<
+  string,
+  TravellerContextInput & { guardedNationalityCode?: string; guardedNationalityName?: string }
+> = {
+  'musafir.com': {
+    residencyCode: 'AE',
+    residencyName: 'United Arab Emirates',
+  },
+  'in.musafir.com': {
+    residencyCode: 'IN',
+    residencyName: 'India',
+    guardedNationalityCode: 'IN',
+    guardedNationalityName: 'Indian',
+  },
+  'qa.musafir.com': {
+    residencyCode: 'QA',
+    residencyName: 'Qatar',
+  },
+  'sa.musafir.com': {
+    residencyCode: 'SA',
+    residencyName: 'Saudi Arabia',
+  },
+};
 
 export const normalizeIsoCode2 = (value?: unknown): string | undefined => {
   if (typeof value !== 'string') return undefined;
@@ -44,10 +73,95 @@ const firstString = (...values: unknown[]): string | undefined =>
     value => typeof value === 'string' && value.trim().length > 0,
   ) as string | undefined;
 
+const truthyString = (value?: unknown): boolean =>
+  typeof value === 'string' &&
+  ['1', 'true', 'yes'].includes(value.trim().toLowerCase());
+
 const normalizeName = (value?: unknown): string | undefined => {
   if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : undefined;
+};
+
+export const normalizeMarketDomain = (value?: unknown): string | undefined => {
+  const raw = firstString(value);
+  if (!raw) return undefined;
+
+  const domain = raw
+    .trim()
+    .replace(/^[a-z][a-z\d+\-.]*:\/\//i, '')
+    .split('@')
+    .pop()
+    ?.split(/[/?#]/)[0]
+    .split(':')[0]
+    .toLowerCase();
+
+  return domain?.startsWith('www.') ? domain.slice(4) : domain || undefined;
+};
+
+export const resolveMarketTravellerContext = (
+  domainOrUrl?: unknown,
+  { enableIndiaNationalityDefault = false }: MarketTravellerContextOptions = {},
+): Omit<TravellerContext, 'source'> | null => {
+  const domain = normalizeMarketDomain(domainOrUrl);
+  if (!domain) return null;
+
+  const marketContext = MARKET_TRAVELLER_CONTEXTS[domain];
+  if (!marketContext) return null;
+
+  const resolvedContext: TravellerContextInput = {
+    nationalityCode:
+      enableIndiaNationalityDefault && domain === 'in.musafir.com'
+        ? marketContext.guardedNationalityCode
+        : undefined,
+    nationalityName:
+      enableIndiaNationalityDefault && domain === 'in.musafir.com'
+        ? marketContext.guardedNationalityName
+        : undefined,
+    residencyCode: marketContext.residencyCode,
+    residencyName: marketContext.residencyName,
+  };
+
+  return normalizeTravellerContext(resolvedContext);
+};
+
+const runtimeMarketConfig = () => {
+  const globalConfig = (globalThis as unknown as {
+    __B2C_CONFIG__?: Record<string, unknown>;
+    __B2C_APP_CONFIG__?: Record<string, unknown>;
+    process?: { env?: Record<string, unknown> };
+  });
+
+  return {
+    domain: firstString(
+      globalConfig.__B2C_CONFIG__?.B2C_MARKET_DOMAIN,
+      globalConfig.__B2C_CONFIG__?.MARKET_DOMAIN,
+      globalConfig.__B2C_CONFIG__?.marketDomain,
+      globalConfig.process?.env?.B2C_MARKET_DOMAIN,
+      globalConfig.process?.env?.MARKET_DOMAIN,
+      globalConfig.process?.env?.marketDomain,
+      globalConfig.__B2C_APP_CONFIG__?.B2C_MARKET_DOMAIN,
+      globalConfig.__B2C_APP_CONFIG__?.MARKET_DOMAIN,
+      globalConfig.__B2C_APP_CONFIG__?.marketDomain,
+    ),
+    enableIndiaNationalityDefault:
+      truthyString(globalConfig.__B2C_CONFIG__?.B2C_ENABLE_IN_NATIONALITY_DEFAULT) ||
+      truthyString(globalConfig.process?.env?.B2C_ENABLE_IN_NATIONALITY_DEFAULT) ||
+      truthyString(
+        globalConfig.__B2C_APP_CONFIG__?.B2C_ENABLE_IN_NATIONALITY_DEFAULT,
+      ) ||
+      whiteLabelConfig.features.enableIndiaNationalityMarketDefault === true,
+  };
+};
+
+export const resolveConfiguredMarketTravellerContext = () => {
+  const runtime = runtimeMarketConfig();
+  return resolveMarketTravellerContext(
+    firstString(runtime.domain, whiteLabelConfig.marketDomain),
+    {
+      enableIndiaNationalityDefault: runtime.enableIndiaNationalityDefault,
+    },
+  );
 };
 
 const normalizeTravellerContext = (
@@ -110,7 +224,7 @@ const storedDataToTravellerContextInput = (
 
 export const resolveStoredTravellerContext = async ({
   profileContext,
-  marketContext,
+  marketContext = resolveConfiguredMarketTravellerContext(),
 }: Omit<ResolveTravellerContextOptions, 'storageContext'> = {}) => {
   const stored = await getUserData();
   return resolveTravellerContext({

@@ -46,6 +46,22 @@ type ApiCountry = Country & {
   images?: Array<{ filename: string }>;
 };
 
+const API_CONTINENT_NAMES: Record<string, string> = {
+  Asia: 'Asia',
+  'North America': 'North America',
+  'South America': 'South America',
+  Europe: 'Europe',
+  Africa: 'Africa',
+  Oceania: 'Oceania',
+  Antarctica: 'Antarctica',
+};
+
+const getApiContinentName = (displayName: string): string =>
+  API_CONTINENT_NAMES[displayName] || displayName;
+
+const getFlagUrl = (countryId: string) =>
+  `https://flagcdn.com/w80/${countryId.toLowerCase()}.png`;
+
 import CountrySelectorModal, {
   Country as ModalCountry,
 } from '../../common/CountrySelectorModal';
@@ -63,6 +79,10 @@ import {
   getCountrySelectorItems,
   getDestinationGridItems,
 } from '../../services/b2cService';
+import {
+  resolveStoredTravellerContext,
+} from '../../utils/travellerContext';
+import type { TravellerContext } from '../../utils/travellerContext';
 
 const NationalityWidget: React.FC = () => {
   const panResponder = useRef(
@@ -100,8 +120,70 @@ const NationalityWidget: React.FC = () => {
   const latestFetchId = useRef(0);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const getFlagUrl = (countryId: string) =>
-    `https://flagcdn.com/w80/${countryId.toLowerCase()}.png`;
+  const countryFromResidencyContext = React.useCallback((
+    travellerContext: TravellerContext,
+  ): ModalCountry | null => {
+    if (!travellerContext.residencyCode) return null;
+
+    const match = dropdownCountries.find(
+      c =>
+        c.code?.toLowerCase() ===
+        travellerContext.residencyCode?.toLowerCase(),
+    );
+
+    if (match) {
+      return {
+        code: match.code || travellerContext.residencyCode,
+        name:
+          match.residency ||
+          match.name ||
+          travellerContext.residencyName ||
+          travellerContext.residencyCode,
+        flag: match.flag || getFlagUrl(travellerContext.residencyCode),
+        nationality: match.nationality || match.name || '',
+        residency:
+          match.residency ||
+          match.name ||
+          travellerContext.residencyName ||
+          travellerContext.residencyCode,
+        popularCities: match.popularCities || [],
+        acronyms: match.acronyms || [],
+      };
+    }
+
+    return {
+      code: travellerContext.residencyCode,
+      name: travellerContext.residencyName || travellerContext.residencyCode,
+      flag: getFlagUrl(travellerContext.residencyCode),
+      residency: travellerContext.residencyName || travellerContext.residencyCode,
+      popularCities: [],
+      acronyms: [],
+    };
+  }, [dropdownCountries]);
+
+  const syncSelectedNationality = React.useCallback(async (isActive = true) => {
+    const travellerContext = await resolveStoredTravellerContext();
+    const code = travellerContext.nationalityCode;
+
+    if (!isActive || !code) {
+      if (isActive) {
+        setSelectedNationality(null);
+      }
+      return;
+    }
+
+    const match = dropdownCountries.find(
+      c => c.code?.toLowerCase() === code.toLowerCase(),
+    );
+    setSelectedNationality({
+      id: match?.code || code,
+      name:
+        match?.nationality ||
+        match?.name ||
+        travellerContext.nationalityName ||
+        code,
+    });
+  }, [dropdownCountries]);
 
   const formatPrice = (price: number, prefix: string) => {
     return `${prefix} ₹${price}`;
@@ -111,26 +193,13 @@ const NationalityWidget: React.FC = () => {
     return `${t('in')} ${days} ${t('days')}`;
   };
 
-  const getApiContinentName = (displayName: string): string => {
-    const mapping: Record<string, string> = {
-      Asia: 'Asia',
-      'North America': 'North America',
-      'South America': 'South America',
-      Europe: 'Europe',
-      Africa: 'Africa',
-      Oceania: 'Oceania',
-      Antarctica: 'Antarctica',
-    };
-    return mapping[displayName] || displayName;
-  };
-
   // ✅ FIXED: Map API response fields correctly (lowercase)
-  const fetchCountriesByContinent = async (continentName: string) => {
+  const fetchCountriesByContinent = React.useCallback(async (displayContinentName: string) => {
     const fetchId = ++latestFetchId.current;
     setCountriesLoading(true);
     setApiError(false);
     try {
-      const apiContinentName = getApiContinentName(continentName);
+      const apiContinentName = getApiContinentName(displayContinentName);
       setContinentName(apiContinentName)
       const isoCode = selectedNationality?.id;
 
@@ -164,7 +233,7 @@ const NationalityWidget: React.FC = () => {
         setCountriesLoading(false);
       }
     }
-  };
+  }, [selectedNationality?.id]);
 
   const availableContinents = continents;
   const selectedContinent = availableContinents[selectedContinentIndex];
@@ -196,8 +265,12 @@ const NationalityWidget: React.FC = () => {
         name: country.nationality || country.name || '',
       });
 
-      const stored = await getUserData();
-      const existingResidency = stored?.residency;
+      const [stored, travellerContext] = await Promise.all([
+        getUserData(),
+        resolveStoredTravellerContext(),
+      ]);
+      const existingResidency =
+        stored?.residency || countryFromResidencyContext(travellerContext);
 
       if (existingResidency) {
         await storeUserData(country, existingResidency);
@@ -212,16 +285,14 @@ const NationalityWidget: React.FC = () => {
 
   const handleCountrySelect = async (country: ApiCountry) => {
     try {
-      const stored = await getUserData();
-      const nationality = stored?.nationality || null;
-      const residency = stored?.residency || null;
+      const travellerContext = await resolveStoredTravellerContext();
 
       const selectedCountry: Destination = {
         popularCities: country.id ? [] : [],
-        residency: residency?.name || residency?.residency || '',
-        nationality: nationality?.name || nationality?.nationality || '',
-        residencyCode: residency?.code || '',
-        nationalityCode: nationality?.code || '',
+        residency: travellerContext.residencyName || '',
+        nationality: travellerContext.nationalityName || '',
+        residencyCode: travellerContext.residencyCode || '',
+        nationalityCode: travellerContext.nationalityCode || '',
         acronyms: [],
         continent: country.continent || '',
         currency: country.currencyCode || '',
@@ -310,27 +381,14 @@ const NationalityWidget: React.FC = () => {
     ];
 
     setContinents(manualContinents);
-  }, []);
+  }, [t]);
 
   // Get nationalities from API response (dropdownCountries)
   useEffect(() => {
     let isMounted = true;
     (async () => {
       try {
-        const stored = await getUserData();
-        const storedNat = stored?.nationality;
-        if (!storedNat?.code) return;
-
-        // Find nationality from dropdownCountries (API data)
-        const match = dropdownCountries.find(
-          c => c.code?.toLowerCase() === storedNat.code.toLowerCase(),
-        );
-        if (match && isMounted) {
-          setSelectedNationality({
-            id: match.code,
-            name: match.nationality || match.name || '',
-          });
-        }
+        await syncSelectedNationality(isMounted);
       } catch (e) {
         // no-op
       }
@@ -338,33 +396,20 @@ const NationalityWidget: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [dropdownCountries]);
+  }, [syncSelectedNationality]);
 
   useFocusEffect(
     React.useCallback(() => {
       let isActive = true;
       (async () => {
         try {
-          const stored = await getUserData();
-          const storedNat = stored?.nationality;
-          if (!isActive || !storedNat?.code) return;
-
-          // Find from dropdownCountries (API data)
-          const match = dropdownCountries.find(
-            c => c.code?.toLowerCase() === storedNat.code.toLowerCase(),
-          );
-          if (match) {
-            setSelectedNationality({
-              id: match.code,
-              name: match.nationality || match.name || '',
-            });
-          }
+          await syncSelectedNationality(isActive);
         } catch { }
       })();
       return () => {
         isActive = false;
       };
-    }, [dropdownCountries]),
+    }, [syncSelectedNationality]),
   );
 
   useEffect(() => {
@@ -372,21 +417,22 @@ const NationalityWidget: React.FC = () => {
     const interval = setInterval(async () => {
       if (!isMounted) return;
       try {
-        const stored = await getUserData();
-        const code = stored?.nationality?.code;
+        const travellerContext = await resolveStoredTravellerContext();
+        const code = travellerContext.nationalityCode;
         if (!code) return;
         const currentCode = selectedNationality?.id;
         if (!currentCode || currentCode.toLowerCase() !== code.toLowerCase()) {
-          // Find from dropdownCountries (API data)
           const match = dropdownCountries.find(
             c => c.code?.toLowerCase() === code.toLowerCase(),
           );
-          if (match) {
-            setSelectedNationality({
-              id: match.code,
-              name: match.nationality || match.name || '',
-            });
-          }
+          setSelectedNationality({
+            id: match?.code || code,
+            name:
+              match?.nationality ||
+              match?.name ||
+              travellerContext.nationalityName ||
+              code,
+          });
         }
       } catch { }
     }, 1500);
@@ -408,7 +454,7 @@ const NationalityWidget: React.FC = () => {
     }, 0);
 
     return () => clearTimeout(timeout);
-  }, [selectedContinentIndex, apiCountries.length]);
+  }, [selectedContinentIndex, apiCountries.length, scrollX]);
 
   useEffect(() => {
     if (selectedContinent?.englishName && selectedNationality?.id) {
@@ -417,6 +463,8 @@ const NationalityWidget: React.FC = () => {
       fetchCountriesByContinent(selectedContinent.englishName);
     }
   }, [
+    fetchCountriesByContinent,
+    selectedContinent?.englishName,
     selectedContinentIndex,
     selectedContinent?.name,
     selectedNationality?.id,
@@ -436,7 +484,14 @@ const NationalityWidget: React.FC = () => {
           />
         )}
         <Text style={styles.nationalityText}>
-          {selectedNationality?.name ?? (loading ? <SearchBarSkeleton /> : '')}
+          {selectedNationality?.name ??
+            (loading ? (
+              <SearchBarSkeleton />
+            ) : (
+              <Text style={styles.nationalityPlaceholderText}>
+                {t('select_nationality')}
+              </Text>
+            ))}
         </Text>
         <Image
           source={Images.downArrowIcon}
@@ -528,6 +583,14 @@ const NationalityWidget: React.FC = () => {
   const renderCountries = () => {
     const countryCards = [1, 2, 3];
     if (!selectedContinent) return null;
+
+    if (!selectedNationality) {
+      return (
+        <View style={styles.emptyStateContainer}>
+          <Text style={styles.emptyStateText}>{t('select_nationality')}</Text>
+        </View>
+      );
+    }
 
     if (countriesLoading) {
       return (
@@ -838,6 +901,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     color: AppColors.black,
     textAlign: 'left',
+  },
+  nationalityPlaceholderText: {
+    color: AppColors.black_031,
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(14),
+    lineHeight: ScaleFont(22),
   },
   continentOuter: {
     alignItems: 'center',
