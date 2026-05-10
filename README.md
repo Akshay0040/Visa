@@ -20,7 +20,16 @@ yarn start
 
 ## B2C API Configuration
 
-Week 2 discovery calls use `JETT.VISA.B2C.Api` directly with JWT bearer auth. Configure these before testing real B2C reads:
+Week 2 discovery calls use `JETT.VISA.B2C.Api` directly with JWT bearer auth. The app has explicit `local` and `qa` B2C profiles.
+
+Create ignored local profile files from the committed examples:
+
+```sh
+cp config/b2c/local.json.example config/b2c/local.json
+cp config/b2c/qa.json.example config/b2c/qa.json
+```
+
+Fill those files with the right values:
 
 ```sh
 B2C_BASE_URL=https://<b2c-host>/api
@@ -28,9 +37,39 @@ B2C_CLIENT_ID=<client-id>
 B2C_CLIENT_SECRET=<client-secret>
 ```
 
-The mobile app reads those values from `globalThis.__B2C_CONFIG__` first, then `process.env` where the bundler exposes it, then `app.json` under the `b2c` key, then the active white-label config (`src/config/whiteLabel/defaultConfig.ts` or a variant). `index.js` injects `app.json.b2c` before `App` is required, so QA builds can provide values by replacing:
+Select the runtime profile before starting Metro/building:
+
+```sh
+npm run b2c:local
+npm run start:local
+npm run ios:local
+npm run android:local
+
+npm run b2c:qa
+npm run start:qa
+npm run ios:qa
+npm run android:qa
+```
+
+The selector writes the chosen profile into `app.json.b2c`, and `index.js` injects that config before `App` is required. You can also provide CI/one-off values through environment variables instead of profile files:
+
+```sh
+B2C_BASE_URL=https://<b2c-host>/api \
+B2C_CLIENT_ID=<client-id> \
+B2C_CLIENT_SECRET=<client-secret> \
+npm run b2c:qa
+```
+
+Reset committed-safe blanks after local testing:
+
+```sh
+npm run b2c:clear
+```
+
+The mobile app reads values from `globalThis.__B2C_CONFIG__` first, then `process.env` where the bundler exposes it, then `app.json` under the `b2c` key, then the active white-label config (`src/config/whiteLabel/defaultConfig.ts` or a variant). The selected `app.json` shape is:
 
 ```json
+"b2cEnv": "qa",
 "b2c": {
   "baseUrl": "https://<b2c-host>/api",
   "clientId": "<client-id>",
@@ -38,7 +77,7 @@ The mobile app reads those values from `globalThis.__B2C_CONFIG__` first, then `
 }
 ```
 
-Do not commit real client secrets. For production, replace this QA-friendly path with secure native configuration and avoid embedding long-lived secrets in the app bundle.
+Do not commit real client secrets or a dirty `app.json` with real values. For production, replace this QA-friendly path with secure native configuration and avoid embedding long-lived secrets in the app bundle.
 
 The B2C client stores access token, refresh token, and expiry in AsyncStorage, sends `Authorization: Bearer <token>`, refreshes once on 401, and serializes concurrent refreshes through a shared refresh promise. Current backend auth binding accepts root-level `{ ClientId, ClientSecret }` and `{ AccessToken, RefreshToken }` bodies.
 

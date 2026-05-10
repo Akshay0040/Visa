@@ -4,9 +4,18 @@
   "private": true,
   "scripts": {
     "android": "react-native run-android",
+    "android:local": "npm run b2c:local && react-native run-android",
+    "android:qa": "npm run b2c:qa && react-native run-android",
+    "b2c:clear": "node scripts/select-b2c-env.js clear",
+    "b2c:local": "node scripts/select-b2c-env.js local",
+    "b2c:qa": "node scripts/select-b2c-env.js qa",
     "ios": "react-native run-ios",
+    "ios:local": "npm run b2c:local && react-native run-ios",
+    "ios:qa": "npm run b2c:qa && react-native run-ios",
     "lint": "eslint .",
     "start": "react-native start",
+    "start:local": "npm run b2c:local && react-native start --reset-cache",
+    "start:qa": "npm run b2c:qa && react-native start --reset-cache",
     "test": "jest"
   },
   "dependencies": {

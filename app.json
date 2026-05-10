@@ -1,6 +1,7 @@
 {
   "name": "Musafir_Visa",
   "displayName": "Musafir_Visa",
+  "b2cEnv": "",
   "b2c": {
     "baseUrl": "",
     "clientId": "",

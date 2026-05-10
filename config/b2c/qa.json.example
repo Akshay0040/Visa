@@ -1,0 +1,5 @@
+{
+  "baseUrl": "https://<qa-b2c-host>/api",
+  "clientId": "<qa-client-id>",
+  "clientSecret": "<qa-client-secret>"
+}
