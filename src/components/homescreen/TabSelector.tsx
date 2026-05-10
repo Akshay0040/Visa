@@ -32,6 +32,7 @@ import {
   getCountrySelectorItems,
   getVisaModeItems,
 } from '../../services/b2cService';
+import { withStoredTravellerContext } from '../../utils/travellerContext';
 
 
 
@@ -46,7 +47,9 @@ export type Destination = {
   currency: string;
   continent: string;
   nationality: string;
+  nationalityCode?: string;
   residency: string;
+  residencyCode?: string;
   popularCities: string[]; // <-- This is fine
   acronyms: string[];      // <-- Also fine
 };
@@ -357,9 +360,13 @@ export default function TabSelector() {
             title='Search destination'
             destinations={countries}
             onClose={() => setShowDestinationModal(false)}
-            onSelect={(country) => {
+            onSelect={async (country) => {
               setShowDestinationModal(false);
-              navigation.navigate("CountryScreen", { selectedCountry: country });
+              const selectedCountryWithContext =
+                await withStoredTravellerContext(country);
+              navigation.navigate("CountryScreen", {
+                selectedCountry: selectedCountryWithContext,
+              });
             }}
             isRequestDestination={false}
           />

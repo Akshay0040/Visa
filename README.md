@@ -28,7 +28,19 @@ B2C_CLIENT_ID=<client-id>
 B2C_CLIENT_SECRET=<client-secret>
 ```
 
-The mobile app reads those values from `globalThis.__B2C_CONFIG__` first, then `process.env` where the bundler exposes it, then the active white-label config (`src/config/whiteLabel/defaultConfig.ts` or a variant). The B2C client stores access token, refresh token, and expiry in AsyncStorage, sends `Authorization: Bearer <token>`, refreshes once on 401, and serializes concurrent refreshes through a shared refresh promise. Current backend auth binding accepts root-level `{ ClientId, ClientSecret }` and `{ AccessToken, RefreshToken }` bodies.
+The mobile app reads those values from `globalThis.__B2C_CONFIG__` first, then `process.env` where the bundler exposes it, then `app.json` under the `b2c` key, then the active white-label config (`src/config/whiteLabel/defaultConfig.ts` or a variant). `index.js` injects `app.json.b2c` before `App` is required, so QA builds can provide values by replacing:
+
+```json
+"b2c": {
+  "baseUrl": "https://<b2c-host>/api",
+  "clientId": "<client-id>",
+  "clientSecret": "<client-secret>"
+}
+```
+
+Do not commit real client secrets. For production, replace this QA-friendly path with secure native configuration and avoid embedding long-lived secrets in the app bundle.
+
+The B2C client stores access token, refresh token, and expiry in AsyncStorage, sends `Authorization: Bearer <token>`, refreshes once on 401, and serializes concurrent refreshes through a shared refresh promise. Current backend auth binding accepts root-level `{ ClientId, ClientSecret }` and `{ AccessToken, RefreshToken }` bodies.
 
 Real Week 2 endpoints wired from backend branch `JETT.VISA.B2C.Api/main-2`: country master/search, visa modes/purposes, top destinations, continent destination grids, visa-mode destination grids, country details, documents, steps, visa list, and SKU details. Booking/application/payment/callback, offers, company highlights, FAQs, travel-date ranking, comparison filters/results, and geo-IP residency lookup still remain legacy/mock/future-owned.
 
