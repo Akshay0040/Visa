@@ -6,5 +6,8 @@
     "baseUrl": "",
     "clientId": "",
     "clientSecret": ""
+  },
+  "assistant": {
+    "baseUrl": ""
   }
 }

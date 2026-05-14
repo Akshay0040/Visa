@@ -1,5 +1,6 @@
 {
   "baseUrl": "http://localhost:<port>/api",
   "clientId": "<local-client-id>",
-  "clientSecret": "<local-client-secret>"
+  "clientSecret": "<local-client-secret>",
+  "assistantBaseUrl": "http://localhost:<assistant-port>"
 }

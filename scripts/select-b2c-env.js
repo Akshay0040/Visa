@@ -22,6 +22,9 @@ const normalizeProfile = profile => ({
   baseUrl: (profile.baseUrl || profile.B2C_BASE_URL || profile.B2C_API_BASE_URL || '').trim(),
   clientId: (profile.clientId || profile.B2C_CLIENT_ID || '').trim(),
   clientSecret: (profile.clientSecret || profile.B2C_CLIENT_SECRET || '').trim(),
+  // Optional — the AI assistant (JETT.VISA.Assistant.Api) base URL. Not part of
+  // ensureComplete(); the app runs fine without the assistant configured.
+  assistantBaseUrl: (profile.assistantBaseUrl || profile.ASSISTANT_BASE_URL || '').trim(),
 });
 
 const profileFromEnv = () =>
@@ -29,6 +32,7 @@ const profileFromEnv = () =>
     baseUrl: process.env.B2C_BASE_URL || process.env.B2C_API_BASE_URL,
     clientId: process.env.B2C_CLIENT_ID,
     clientSecret: process.env.B2C_CLIENT_SECRET,
+    assistantBaseUrl: process.env.ASSISTANT_BASE_URL,
   });
 
 const ensureComplete = (profile, sourceLabel) => {
@@ -52,6 +56,9 @@ const clearConfig = () => {
     baseUrl: '',
     clientId: '',
     clientSecret: '',
+  };
+  appJson.assistant = {
+    baseUrl: '',
   };
   writeJson(appJsonPath, appJson);
   console.log('Cleared app.json B2C runtime config.');
@@ -88,8 +95,12 @@ const selectConfig = name => {
 
   const { profile, source } = loadProfile(name);
   const appJson = readJson(appJsonPath);
+  // Split the assistant base URL into its own app.json block — index.js injects
+  // `b2c` and `assistant` into separate globals.
+  const { assistantBaseUrl, ...b2c } = profile;
   appJson.b2cEnv = name;
-  appJson.b2c = profile;
+  appJson.b2c = b2c;
+  appJson.assistant = { baseUrl: assistantBaseUrl };
   writeJson(appJsonPath, appJson);
   console.log(`Selected B2C ${name} config from ${source}.`);
   console.log('app.json now contains runtime B2C values. Do not commit real secrets.');

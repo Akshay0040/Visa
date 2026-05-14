@@ -17,7 +17,6 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import { useLocalizedUserData } from '../../hooks/useLocalizedUserData';
-import { mockTopDestinations } from '../../data/mockDestinations';
 import FastImage from '@d11/react-native-fast-image';
 import { AppColors } from '../../common/Colors';
 import { useHomepageContext } from '../../hooks/useHomepage';
@@ -121,17 +120,6 @@ const TopDestinationCard = ({
   );
 };
 
-const getMockDestinations = (): DestinationItem[] =>
-  mockTopDestinations.map((item) => ({
-    id: item.IsoCode2,
-    code: item.IsoCode2,
-    country: item.Name,
-    image: item.Images[0].Filename,
-    visaType: item.VisaType,
-    price: item.StartingPrice,
-    duration: item.GetVisaDays,
-  }));
-
 const TopDestinations = () => {
   const { t } = useTranslation();
   const [imagesLoaded, setImagesLoaded] = useState<boolean>(false);
@@ -220,20 +208,7 @@ const TopDestinations = () => {
     };
   }, [destinations]);
 
-  // In DEV, if the homepage came back with zero top destinations (e.g. local
-  // BE off, profile misconfigured) fall back to the same mock list the legacy
-  // fetch used. Production keeps the empty state rather than confusing QA
-  // with mock data.
-  const renderDestinations = useMemo<DestinationItem[]>(() => {
-    if (destinations.length > 0) return destinations;
-    if (__DEV__ && !loading) {
-      const mocks = getMockDestinations();
-      if (mocks.length > 0) return mocks;
-    }
-    return destinations;
-  }, [destinations, loading]);
-
-  const chunks = chunkArray(renderDestinations, 2); // 2 cards per column
+  const chunks = chunkArray(destinations, 2); // 2 cards per column
 
   const handleCardPress = (dest: DestinationItem) => {
     const selectedCountry = {
@@ -266,23 +241,35 @@ const TopDestinations = () => {
     </View>
   );
 
+  if (loading || !imagesLoaded) {
+    return (
+      <View style={styles.container}>
+        <TopDestinationsSkeleton />
+      </View>
+    );
+  }
+
+  // No mock fallback. When the /v1/homepage aggregate returns no top
+  // destinations (the TopDestinations collection isn't populated for this
+  // commercial context in QA — JETT.VISA.B2C.Api#3) render nothing rather
+  // than masking the gap with mock content.
+  if (destinations.length === 0) {
+    return null;
+  }
+
   return (
     <View style={styles.container}>
-      {loading || !imagesLoaded ? (
-        <TopDestinationsSkeleton />
-      ) : (
-        <View>
-          <Text style={styles.header}>{t('top_destination')}</Text>
-          <FlatList
-            data={chunks}
-            renderItem={renderColumn}
-            keyExtractor={(_, index) => index.toString()}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 16 }}
-          />
-        </View>
-      )}
+      <View>
+        <Text style={styles.header}>{t('top_destination')}</Text>
+        <FlatList
+          data={chunks}
+          renderItem={renderColumn}
+          keyExtractor={(_, index) => index.toString()}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 16 }}
+        />
+      </View>
     </View>
   );
 };
