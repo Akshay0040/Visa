@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
+import ApiService, { ENTITY_ID } from '../../services/ApiService';
 import TopDestinationsSkeleton from '../skeletons/TopDestinationsSkeleton';
 import { useTranslation } from 'react-i18next';
 import TopDestinationCardSkeleton from '../skeletons/TopDestinationCardSkeleton';
@@ -17,24 +18,9 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import { useLocalizedUserData } from '../../hooks/useLocalizedUserData';
+import { mockTopDestinations } from '../../data/mockDestinations';
 import FastImage from '@d11/react-native-fast-image';
 import { AppColors } from '../../common/Colors';
-import { useHomepageContext } from '../../hooks/useHomepage';
-import type { DestinationSummary } from '../../services/b2cTypes';
-
-// Continent order matches the BE's hardcoded list in GetHomepageQueryHandler.
-// Mobile has no continent picker on this carousel, so we concatenate all
-// continents' top-only destinations into one flat list — same surface area
-// the old /v1/home/topdestination call produced.
-const CONTINENTS = [
-  'Asia',
-  'Europe',
-  'Africa',
-  'North America',
-  'South America',
-  'Oceania',
-  'Antarctica',
-];
 
 interface DestinationItem {
   id: string;
@@ -120,93 +106,136 @@ const TopDestinationCard = ({
   );
 };
 
+const getMockDestinations = (): DestinationItem[] =>
+  mockTopDestinations.map((item) => ({
+    id: item.IsoCode2,
+    code: item.IsoCode2,
+    country: item.Name,
+    image: item.Images[0].Filename,
+    visaType: item.VisaType,
+    price: item.StartingPrice,
+    duration: item.GetVisaDays,
+  }));
+
 const TopDestinations = () => {
   const { t } = useTranslation();
+  const [destinations, setDestinations] = useState<DestinationItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [imagesLoaded, setImagesLoaded] = useState<boolean>(false);
+  const isLoadingImagesRef = useRef<boolean>(false);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { nationality, residency } = useLocalizedUserData();
-  const { data: homepage, loading } = useHomepageContext();
 
-  // Compose a flat top-destinations list from the per-continent slices. Dedupe
-  // by IsoCode2 — same country can theoretically be tagged to multiple
-  // continents and we don't want duplicates in the carousel.
-  const destinations = useMemo<DestinationItem[]>(() => {
-    if (!homepage) return [];
-    const seen = new Set<string>();
-    const flat: DestinationSummary[] = [];
-    for (const continent of CONTINENTS) {
-      const slice =
-        homepage.TopDestinationsByContinent?.[continent]?.Destinations ?? {};
-      for (const dest of Object.values(slice)) {
-        const key = (dest.IsoCode2 || '').toUpperCase();
-        if (!key || seen.has(key)) continue;
-        seen.add(key);
-        flat.push(dest);
-      }
-    }
-    return flat.map((item, index) => ({
-      id: item.IsoCode2 || String(index),
-      code: item.IsoCode2 || String(index),
-      country: item.Name || '',
-      image: item.Image || item.Images?.[0]?.Filename || '',
-      visaType: item.VisaType || item.VisaMode || undefined,
-      // StartingPrice comes from min ACTIVE SkuChannelPricing.SellingPrice on
-      // the BE. If zero/missing, the destination has no priced offer — render
-      // "Unavailable" downstream rather than ₹0.
-      price: item.StartingPrice || 0,
-      duration: `${item.GetVisaDays || ''} ${
-        (item.GetVisaDays || 0) > 1 ? t('days') : t('day')
-      }`.trim(),
-    }));
-  }, [homepage, t]);
-
-  // Preload destination images whenever the list changes, then reveal the
-  // carousel. This is a SINGLE effect on purpose: the prefetch and the
-  // skeleton-gate reset must not race. Previously this was split in two
-  // effects both keyed on [destinations] — the prefetch was guarded by
-  // `!imagesLoaded`, so once the initial empty render had set imagesLoaded
-  // to true, the guard read the stale `true` and skipped the prefetch, while
-  // the sibling effect reset imagesLoaded to false. Net result: real
-  // destinations arrive and the carousel is stuck on the skeleton forever.
-  //
-  // Non-empty list  -> hide carousel, prefetch, reveal on completion.
-  // Empty list      -> reveal immediately so the mock/empty fallback renders.
   useEffect(() => {
-    if (destinations.length === 0) {
+    // Fetch API data
+    fetchTopDestinations();
+  }, []);
+
+  // Preload all images when destinations change
+  useEffect(() => {
+    // Prevent multiple simultaneous loads
+    if (isLoadingImagesRef.current) return;
+    
+    if (destinations.length > 0 && !imagesLoaded) {
+      isLoadingImagesRef.current = true;
+      
+      // Filter out invalid image URLs
+      const validDestinations = destinations.filter(dest => dest.image && dest.image.trim() !== '');
+      
+      if (validDestinations.length === 0) {
+        // No valid images, show UI immediately
+        setImagesLoaded(true);
+        isLoadingImagesRef.current = false;
+        return;
+      }
+      
+      // Use Image.prefetch for all images - more reliable than hidden components
+      const loadPromises = validDestinations.map(dest => {
+        const imageUri = dest.image;
+        return Image.prefetch(imageUri)
+          .then(() => {
+            return imageUri;
+          })
+          .catch(() => {
+            // Still count as loaded to prevent infinite skeleton
+            return imageUri;
+          });
+      });
+      
+      // Wait for all images to load
+      Promise.all(loadPromises)
+        .then(() => {
+          setImagesLoaded(true);
+          isLoadingImagesRef.current = false;
+        })
+        .catch(() => {
+          // Show UI anyway if there's an error
+          setImagesLoaded(true);
+          isLoadingImagesRef.current = false;
+        });
+      
+      // Also preload with FastImage for caching (non-blocking)
+      // const imageUris = validDestinations.map(dest => ({ uri: dest.image }));
+      // FastImage.preload(imageUris);
+    } else if (destinations.length === 0) {
+      // If no destinations, allow UI to render
       setImagesLoaded(true);
-      return;
     }
-
-    setImagesLoaded(false);
-
-    // Filter out invalid image URLs
-    const validDestinations = destinations.filter(
-      dest => dest.image && dest.image.trim() !== '',
-    );
-    if (validDestinations.length === 0) {
-      // No valid images, show UI immediately
-      setImagesLoaded(true);
-      return;
-    }
-
-    let cancelled = false;
-    // Image.prefetch per destination; a rejected prefetch still counts as
-    // "done" so a broken URL can't wedge the skeleton. Promise.all + finally
-    // guarantees the gate flips even if every prefetch fails.
-    const loadPromises = validDestinations.map(dest =>
-      Image.prefetch(dest.image)
-        .then(() => dest.image)
-        .catch(() => dest.image),
-    );
-    Promise.all(loadPromises).finally(() => {
-      if (!cancelled) setImagesLoaded(true);
-    });
-
-    return () => {
-      cancelled = true;
-    };
   }, [destinations]);
+
+  const fetchTopDestinations = async () => {
+    try {
+      setLoading(true);
+      
+      const topdestinations: any = await ApiService.request(
+        `v1/visa/destination/topdestinations?count=10`,
+        '',
+        'GET',
+      );
+
+      if (
+        topdestinations?.Context?.StatusCode === 200 &&
+        Array.isArray(topdestinations.Response)
+      ) {
+        const apiMapped: DestinationItem[] = topdestinations.Response.map(
+          (item: any, index: number) => ({
+            id: item.IsoCode2 || index.toString(),
+            code: item.IsoCode2 || item.isoCode2 || item.isoCode || item.Code || item.code || item.IsoCode || index.toString(),
+            country: item.Name,
+            image: item.Images[0].Filename,
+            // image: destinations1[index % destinations1.length]?.image, // ✅ fallback to static image
+            visaType:
+              item.VisaType || (item.Type === 'COUNTRY' ? 'E-Visa' : undefined),
+            price: item.StartingPrice,
+            // duration: `${item.GetVisaDays} ${item.Unit?.toLowerCase() || 'days'}`,
+            // duration: `${item.GetVisaDays} day${item.GetVisaDays > 1 ? 's' : ''}`,
+            duration: `${item.GetVisaDays} ${
+              item.GetVisaDays > 1 ? t('days') : t('day')
+            }`,
+          }),
+        );
+        // Reset images loaded state only when new destinations are set
+        setImagesLoaded(false);
+        isLoadingImagesRef.current = false;
+        setDestinations(apiMapped);
+      } else {
+        if (__DEV__) {
+          console.warn('[DEV] Empty API response, using mock destinations');
+          setDestinations(getMockDestinations());
+        }
+        setImagesLoaded(true);
+      }
+    } catch (err) {
+      if (__DEV__) {
+        console.warn('[DEV] API unavailable, using mock destinations');
+        setDestinations(getMockDestinations());
+      }
+      setImagesLoaded(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const chunks = chunkArray(destinations, 2); // 2 cards per column
 
@@ -217,8 +246,6 @@ const TopDestinations = () => {
       flag: dest.image,
       nationality: nationality?.name || nationality?.nationality || '',
       residency: residency?.name || residency?.residency || '',
-      nationalityCode: nationality?.code || '',
-      residencyCode: residency?.code || '',
       popularCities: [],
       acronyms: [],
       continent: '',
@@ -241,35 +268,23 @@ const TopDestinations = () => {
     </View>
   );
 
-  if (loading || !imagesLoaded) {
-    return (
-      <View style={styles.container}>
-        <TopDestinationsSkeleton />
-      </View>
-    );
-  }
-
-  // No mock fallback. When the /v1/homepage aggregate returns no top
-  // destinations (the TopDestinations collection isn't populated for this
-  // commercial context in QA — JETT.VISA.B2C.Api#3) render nothing rather
-  // than masking the gap with mock content.
-  if (destinations.length === 0) {
-    return null;
-  }
-
   return (
     <View style={styles.container}>
-      <View>
-        <Text style={styles.header}>{t('top_destination')}</Text>
-        <FlatList
-          data={chunks}
-          renderItem={renderColumn}
-          keyExtractor={(_, index) => index.toString()}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16 }}
-        />
-      </View>
+      {loading || !imagesLoaded ? (
+        <TopDestinationsSkeleton />
+      ) : (
+        <View>
+          <Text style={styles.header}>{t('top_destination')}</Text>
+          <FlatList
+            data={chunks}
+            renderItem={renderColumn}
+            keyExtractor={(_, index) => index.toString()}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: 16 }}
+          />
+        </View>
+      )}
     </View>
   );
 };

@@ -78,7 +78,6 @@ import FooterSkeleton from './src/components/skeletons/FooterSkeleton';
 import { AppColors } from './src/common/Colors';
 import notificationService from './src/notification/notificationService';
 import './src/analytics/tracker';
-import { HomepageProvider } from './src/hooks/useHomepage';
 
 
 function App() {
@@ -202,15 +201,7 @@ function App() {
         }}
       >
         {isConnected ? (
-          // HomepageProvider wraps the full navigation tree so /v1/homepage is
-          // fetched exactly once per app session and every consumer
-          // (DashBoard's TopDestinations + NationalityWidget + Navbar, and
-          // navigated-to VisaModeScreen / NationalityFullView) reads from the
-          // shared aggregate. Resolves to no-op state when the BE is offline,
-          // so OfflineScreen still works without an active fetch.
-          <HomepageProvider>
-            <AppNavigator />
-          </HomepageProvider>
+          <AppNavigator />
         ) : (
           <OfflineScreen onRetry={handleRetry} />
         )}

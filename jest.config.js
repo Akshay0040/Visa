@@ -7,6 +7,5 @@ module.exports = {
   collectCoverage: true,
   coverageReporters: ['text', 'lcov'],
   coverageDirectory: 'coverage',
-  testPathIgnorePatterns: ['/node_modules/', '/.claude/'],
-  coveragePathIgnorePatterns: ['/node_modules/', '/.claude/']
+  coveragePathIgnorePatterns: ['/node_modules/']
 };

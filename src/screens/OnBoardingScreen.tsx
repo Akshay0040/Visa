@@ -24,7 +24,6 @@ import { AppColors } from "../common/Colors";
 import { trackEvent } from "../analytics/tracker";
 import { EventConstants } from "../common/EventsConstant";
 import { mockCountries } from "../data/mockCountries";
-import { getCountrySelectorItems } from "../services/b2cService";
 
 const OnBoardingScreen: React.FC = () => {
     const [countries, setCountries] = useState<any[]>([]);
@@ -79,8 +78,21 @@ const OnBoardingScreen: React.FC = () => {
     useEffect(() => {
         const fetchCountries = async () => {
             try {
-                const mapped = await getCountrySelectorItems();
-                if (Array.isArray(mapped)) {
+                const result: any = await ApiService.request("v1/visa/countries/all", "", "GET");
+                if (result?.response && Array.isArray(result.response)) {
+                    console.log("API12",result?.response )
+                    const mapped = result.response.map((item: any) => ({
+                        id: item.id || item.isoCode || Math.random().toString(),
+                        nationality: item.nationality || "",
+                        residency: item.residency || "",
+                        flag: item.flag || "",
+                        code: item.isoCode || "",
+                        currency: item.currencyCode || "",
+                        continent: item.continent || "",
+                        popularCities: item.popularCities || [],
+                        acronyms: item.acronyms || [],
+                    }));
+
                     setCountries(mapped);
                 } else if (__DEV__) {
                     console.warn('[DEV] Empty API response, using mock countries');

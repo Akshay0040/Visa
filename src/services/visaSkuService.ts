@@ -1,9 +1,4 @@
-import {
-  getSkuDetails,
-  getVisaSkusForDestination,
-  toModalSku,
-  unwrapSkuDetails,
-} from './b2cService';
+import ApiService, { ENTITY_ID } from './ApiService';
 
 export interface VisaSku {
   skuId: string;
@@ -35,41 +30,25 @@ export interface VisaSkuResponse {
  */
 export const fetchVisaSkus = async (
   countryCode: string,
-  _language: string = 'en-US',
-  nationality?: string,
-  residency?: string,
+  language: string = 'en-US'
 ): Promise<VisaSku[]> => {
   try {
-    const response = await getVisaSkusForDestination(
-      countryCode,
-      nationality,
-      residency,
+    const response = await ApiService.request<VisaSkuResponse>(
+      `countries/visaSkus?entityId=${ENTITY_ID}&IsoCode2=${countryCode}&Language=${language}`,
+      {},
+      'GET',
+      true // Skip language append since we're adding it manually
     );
 
-    if (Array.isArray(response)) {
+    if (
+      response?.context?.statusCode === 200 &&
+      Array.isArray(response?.response)
+    ) {
       // Calculate getInDate for each SKU
       const today = new Date();
-      const skusWithDates = await Promise.all(response.map(async (sku) => {
-        const details = sku.Code
-          ? unwrapSkuDetails(
-              await getSkuDetails({
-                IsoCode2: countryCode,
-                SkuCode: sku.Code,
-                Nationality: nationality,
-                Residency: residency,
-              }),
-            )
-          : undefined;
-        const modalSku = toModalSku(sku, details);
-        const getInDays = Math.max(
-          0,
-          Math.ceil(
-            (new Date(modalSku.deliveryDate).getTime() - today.getTime()) /
-              (1000 * 60 * 60 * 24),
-          ),
-        );
+      const skusWithDates = response.response.map((sku) => {
         const getInDate = new Date(today);
-        getInDate.setDate(getInDate.getDate() + getInDays);
+        getInDate.setDate(getInDate.getDate() + sku.getInDays);
         const formattedDate = getInDate.toLocaleDateString('en-GB', {
           day: '2-digit',
           month: 'short',
@@ -77,23 +56,10 @@ export const fetchVisaSkus = async (
         });
 
         return {
-          skuId: modalSku.skuId,
-          visaPurpose: modalSku.purposeCode,
-          processingSpeed: sku.Processing || 'Standard',
-          stayDuration: modalSku.stayDuration,
-          entryType: modalSku.entryType,
-          validityPeriod: modalSku.validity,
-          stayWindow: modalSku.stayWindow,
-          getInDays,
-          totalFees: modalSku.skuPricing,
-          totalFeesFormatted:
-            modalSku.skuPricing > 0 ? `₹${modalSku.skuPricing}` : '',
-          currencySymbol: '₹',
-          isDefault: modalSku.isPrimary,
-          processingTime: getInDays,
-          getInDate: `${getInDays} days on ${formattedDate}`,
+          ...sku,
+          getInDate: `${sku.getInDays} days on ${formattedDate}`,
         };
-      }));
+      });
 
       return skusWithDates;
     }
@@ -197,3 +163,4 @@ const getMockVisaSkus = (countryCode: string): VisaSku[] => {
     },
   ];
 };
+

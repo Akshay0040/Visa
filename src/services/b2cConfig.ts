@@ -1,117 +1,22 @@
 /**
  * B2C API Configuration
  *
- * Week 2 discovery calls use JETT.VISA.B2C.Api directly with JWT bearer auth.
- * Keep this separate from the legacy OAuth1 gateway ApiService.
+ * The B2C API is a thin HTTP proxy — no direct MongoDB access.
+ * It forwards requests to upstream platform services and returns
+ * responses in the real ApiBaseResponse<T> format.
  *
- * Config resolution order:
- * 1. globalThis.__B2C_CONFIG__ for runtime/native/bootstrap injection
- * 2. process.env for bundlers/builds that expose env values
- * 3. app.json b2c config injected by index.js before App loads
- * 4. white-label config at src/config/whiteLabel/defaultConfig.ts or variants
+ * Status: NOT deployed yet. URL will be set when live.
  */
 
-import { whiteLabelConfig } from '../config/whiteLabel/whiteLabel';
-
-export type B2CRuntimeConfig = {
-  B2C_BASE_URL?: string;
-  B2C_API_BASE_URL?: string;
-  B2C_CLIENT_ID?: string;
-  B2C_CLIENT_SECRET?: string;
-  baseUrl?: string;
-  clientId?: string;
-  clientSecret?: string;
-};
-
-const runtimeConfig =
-  ((globalThis as unknown as { __B2C_CONFIG__?: B2CRuntimeConfig })
-    .__B2C_CONFIG__ ?? {}) as B2CRuntimeConfig;
-
-const envConfig =
-  (((globalThis as unknown as { process?: { env?: B2CRuntimeConfig } }).process
-    ?.env ?? {}) as B2CRuntimeConfig);
-
-const appConfig =
-  ((globalThis as unknown as { __B2C_APP_CONFIG__?: B2CRuntimeConfig })
-    .__B2C_APP_CONFIG__ ?? {}) as B2CRuntimeConfig;
-
-const first = (...values: Array<string | undefined>): string | undefined =>
-  values.find(value => typeof value === 'string' && value.trim().length > 0)?.trim();
-
-const normalizeBaseUrl = (url?: string): string | undefined => {
-  if (!url) return undefined;
-  return url.endsWith('/') ? url : `${url}/`;
-};
-
-export const resolveB2CConfig = ({
-  runtime = {},
-  env = {},
-  app = {},
-  whiteLabel = {},
-}: {
-  runtime?: B2CRuntimeConfig;
-  env?: B2CRuntimeConfig;
-  app?: B2CRuntimeConfig;
-  whiteLabel?: B2CRuntimeConfig;
-}) => ({
-  baseUrl: normalizeBaseUrl(
-    first(
-      runtime.B2C_BASE_URL,
-      runtime.B2C_API_BASE_URL,
-      runtime.baseUrl,
-      env.B2C_BASE_URL,
-      env.B2C_API_BASE_URL,
-      env.baseUrl,
-      app.B2C_BASE_URL,
-      app.B2C_API_BASE_URL,
-      app.baseUrl,
-      whiteLabel.B2C_BASE_URL,
-      whiteLabel.B2C_API_BASE_URL,
-      whiteLabel.baseUrl,
-    ),
-  ),
-  clientId:
-    first(
-      runtime.B2C_CLIENT_ID,
-      runtime.clientId,
-      env.B2C_CLIENT_ID,
-      env.clientId,
-      app.B2C_CLIENT_ID,
-      app.clientId,
-      whiteLabel.B2C_CLIENT_ID,
-      whiteLabel.clientId,
-    ) || '',
-  clientSecret:
-    first(
-      runtime.B2C_CLIENT_SECRET,
-      runtime.clientSecret,
-      env.B2C_CLIENT_SECRET,
-      env.clientSecret,
-      app.B2C_CLIENT_SECRET,
-      app.clientSecret,
-      whiteLabel.B2C_CLIENT_SECRET,
-      whiteLabel.clientSecret,
-    ) || '',
-});
-
-const resolvedConfig = resolveB2CConfig({
-  runtime: runtimeConfig,
-  env: envConfig,
-  app: appConfig,
-  whiteLabel: whiteLabelConfig.api.b2c,
-});
-
-export const B2C_BASE_URL = resolvedConfig.baseUrl;
-
-export const B2C_CLIENT_ID = resolvedConfig.clientId;
-
-export const B2C_CLIENT_SECRET = resolvedConfig.clientSecret;
+// B2C API base URL — set per environment when deployed.
+// Until then, components use the existing SaaS gateway via ApiService.
+export const B2C_BASE_URL: string | undefined = undefined;
 
 // Default entity and channel — should move to env-specific config
 // when multiple entities/channels are supported.
 // TODO: move to environment config (e.g. react-native-config)
-export const B2C_ENTITY_ID = '6990c73b21583376d0c6e8d5';
-export const B2C_CHANNEL_ID = 'Musafir B2C';
+export const B2C_ENTITY_ID = '690ad718c3599f253833c901';
+export const B2C_CHANNEL_ID = 'CHA-001';
 
 // Default language
 export const B2C_DEFAULT_LANGUAGE = 'en-US';

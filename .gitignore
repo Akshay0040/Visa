@@ -78,12 +78,5 @@ yarn-error.log
 
 yarn.lock
 package-lock.json
-
-# Local agent worktrees/state
-.claude/
 Podfile.lock
 CLAUDE.md
-
-# Local B2C runtime profiles. Copy from config/b2c/*.json.example.
-config/b2c/local.json
-config/b2c/qa.json

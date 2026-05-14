@@ -6,11 +6,35 @@ import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { useTranslation } from 'react-i18next';
 import ImageViewer from 'react-native-image-zoom-viewer';
+import ApiService, { ENTITY_ID } from '../../services/ApiService';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
-import { getVisaSteps } from '../../services/b2cService';
 
 const { width: screenWidth } = Dimensions.get('window');
+
+interface VisaStepsResponse {
+  context: {
+    statusCode: number;
+    trackingId: string;
+    message: string;
+    tte: null;
+    transactionId: string;
+  };
+  response: Array<{
+    visaMode: string;
+    visaName: string;
+    icon: string;
+    steps: Array<{
+      order: number;
+      title: string;
+      description: string;
+    }>;
+    sampleVisa: {
+      fileName: string;
+    };
+  }>;
+  error: null;
+}
 
 interface Props {
   code?: string;
@@ -41,14 +65,35 @@ const WhatWillYouGetSection: React.FC<Props> = ({ code }) => {
         setLoading(true);
         setError(null);
 
-        await getVisaSteps(code);
-        if (isMounted) {
-          setSampleVisaImageUrl(null);
-          setError(null);
+        const response = await ApiService.request<VisaStepsResponse>(
+          `v1/visa/meta/steps?IsoCode2=${code}`,
+          {},
+          'GET'
+        );
+
+
+        if (
+          response?.context?.statusCode === 200 &&
+          Array.isArray(response?.response) &&
+          response.response.length > 0
+        ) {
+          const visaData = response.response[0];
+          const fileName = visaData?.sampleVisa?.fileName;
+
+          if (fileName) {
+            if (isMounted) {
+              setSampleVisaImageUrl(fileName);
+              setError(null);
+            }
+          } else {
+            throw new Error('No sample visa image found in API response.');
+          }
+        } else {
+          throw new Error('Invalid API response structure.');
         }
       } catch (e: any) {
         if (isMounted) {
-          setError(null);
+          setError(e?.message || 'Failed to load sample visa image.');
           setSampleVisaImageUrl(null);
         }
       } finally {
