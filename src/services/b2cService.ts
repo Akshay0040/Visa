@@ -12,21 +12,18 @@ import type {
   ApiBaseResponse,
   B2CCountry,
   B2CCountryDetails,
-  B2CDestinationCard,
   B2CDocumentsData,
   B2CSkuDetailsData,
-  B2CTopDestination,
   B2CVisaMode,
   B2CVisaSku,
   B2CVisaStepsData,
   B2CToken,
   CountryDetailsResponse,
   CountryListResponse,
-  DestinationGridResponse,
-  DestinationsByVisaModeResponse,
   DocumentsResponse,
+  HomepageAggregateResponse,
+  HomepageResponse,
   SkuDetailsResponse,
-  TopDestinationsResponse,
   VisaDetailsRequest,
   VisaListRequest,
   VisaListResponse,
@@ -187,6 +184,33 @@ const request = async <T>(
 const languageParam = (language = B2C_DEFAULT_LANGUAGE) =>
   `language=${encodeURIComponent(language)}`;
 
+// One-shot homepage aggregate. Replaces what used to be 6+ parallel fetches
+// (countries, flat destinations, per-continent destinations × 7, per-continent
+// top-only destinations × 7, visa modes, processing times). Pricing on the
+// returned DestinationSummary is already gated by ACTIVE SkuChannelPricing for
+// the resolved (ChannelId, EntityId) — do NOT re-filter or re-fetch per
+// destination on the FE.
+export const getHomepage = async (
+  nationality: string,
+  residency: string,
+  language = B2C_DEFAULT_LANGUAGE,
+  entityId = B2C_ENTITY_ID,
+  channelId = B2C_CHANNEL_ID,
+): Promise<HomepageAggregateResponse> => {
+  const params = [
+    nationality ? `nat=${encodeURIComponent(nationality)}` : '',
+    residency ? `res=${encodeURIComponent(residency)}` : '',
+    `language=${encodeURIComponent(language)}`,
+    entityId ? `entityId=${encodeURIComponent(entityId)}` : '',
+    channelId ? `channelId=${encodeURIComponent(channelId)}` : '',
+  ]
+    .filter(Boolean)
+    .join('&');
+
+  const response = await request<HomepageResponse>(`/v1/homepage?${params}`);
+  return response.Response;
+};
+
 export const getCountries = (language = B2C_DEFAULT_LANGUAGE) =>
   request<CountryListResponse>(`/v1/master/country?${languageParam(language)}`);
 
@@ -207,46 +231,6 @@ export const getVisaModes = (language = B2C_DEFAULT_LANGUAGE) =>
 export const getVisaPurposes = (language = B2C_DEFAULT_LANGUAGE) =>
   request<VisaPurposeResponse>(
     `/v1/master/visapurpose?${languageParam(language)}`,
-  );
-
-export const getTopDestinations = (language = B2C_DEFAULT_LANGUAGE) =>
-  request<TopDestinationsResponse>(
-    `/v1/home/topdestination?${languageParam(language)}`,
-  );
-
-export const getDestinationGrid = ({
-  continent,
-  isoCode2,
-  entityId,
-  language = B2C_DEFAULT_LANGUAGE,
-}: {
-  continent?: string;
-  isoCode2?: string;
-  entityId?: string;
-  language?: string;
-}) => {
-  const params = [
-    continent ? `continent=${encodeURIComponent(continent)}` : '',
-    isoCode2 ? `isoCode2=${encodeURIComponent(isoCode2.toUpperCase())}` : '',
-    entityId ? `entityId=${encodeURIComponent(entityId)}` : '',
-    `language=${encodeURIComponent(language)}`,
-  ]
-    .filter(Boolean)
-    .join('&');
-
-  return request<DestinationGridResponse>(
-    `/v1/visa/countries/destinations?${params}`,
-  );
-};
-
-export const getDestinationsByVisaMode = (
-  visaMode: string,
-  language = B2C_DEFAULT_LANGUAGE,
-) =>
-  request<DestinationsByVisaModeResponse>(
-    `/v1/visa/sku/selectbymode?visaMode=${encodeURIComponent(
-      visaMode.toUpperCase(),
-    )}&${languageParam(language)}`,
   );
 
 export const getCountryDetails = (
@@ -368,72 +352,6 @@ export const toVisaModeItem = (
 export const getVisaModeItems = async (language = B2C_DEFAULT_LANGUAGE) => {
   const response = await getVisaModes(language);
   return (response.Response || []).map(mode => toVisaModeItem(mode, language));
-};
-
-export const toDestinationItem = (destination: B2CTopDestination) => ({
-  id: destination.IsoCode2 || '',
-  code: destination.IsoCode2 || '',
-  name: destination.Name || '',
-  country: destination.Name || '',
-  continent: destination.ContinentCode || '',
-  currency: '',
-  image: destination.Images?.[0]?.Filename || '',
-  images: destination.Images?.map(image => ({ filename: image.Filename })) || [],
-  visaMode: destination.VisaMode || '',
-  visaType: destination.VisaType || destination.VisaMode || undefined,
-  startingPrice: destination.StartingPrice,
-  price: destination.StartingPrice || 0,
-  getVisaDays: destination.GetVisaDays,
-  duration: `${destination.GetVisaDays || ''} ${(
-    destination.Unit || 'days'
-  ).toLowerCase()}`.trim(),
-});
-
-export const toLegacyDestinationCard = (destination: B2CDestinationCard) => ({
-  id: destination.IsoCode2 || destination.Id || '',
-  isoCode2: destination.IsoCode2 || destination.Id || '',
-  code: destination.IsoCode2 || destination.Id || '',
-  countryName: destination.CountryName || destination.Name || '',
-  name: destination.Name || destination.CountryName || '',
-  continent: destination.ContinentCode || destination.Continent || '',
-  image:
-    destination.Image ||
-    destination.Images?.[0]?.Filename ||
-    '',
-  images:
-    destination.Images?.map(image => ({ filename: image.Filename || '' })) ||
-    [],
-  startingPrice: destination.StartingPrice || destination.Price || 0,
-  price: destination.Price || destination.StartingPrice || 0,
-  getVisaDays: destination.GetVisaDays || 0,
-  time: destination.Time || `${destination.GetVisaDays || ''}`.trim(),
-  visaMode: destination.VisaMode || '',
-  visaType: destination.VisaType || destination.VisaMode || '',
-});
-
-export const getDestinationGridItems = async (args: {
-  continent?: string;
-  isoCode2?: string;
-  entityId?: string;
-  language?: string;
-}) => {
-  const response = await getDestinationGrid(args);
-  return (response.Response || []).map(toLegacyDestinationCard);
-};
-
-export const getDestinationItemsByVisaMode = async (
-  visaMode: string,
-  language = B2C_DEFAULT_LANGUAGE,
-) => {
-  const response = await getDestinationsByVisaMode(visaMode, language);
-  return (response.Response || []).map(toLegacyDestinationCard);
-};
-
-export const getTopDestinationItems = async (
-  language = B2C_DEFAULT_LANGUAGE,
-) => {
-  const response = await getTopDestinations(language);
-  return (response.Response?.Destinations || []).map(toDestinationItem);
 };
 
 export const toVisaSteps = (data?: B2CVisaStepsData) => ({

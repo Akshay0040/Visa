@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useMemo } from "react";
 import {
     View,
     Text,
@@ -18,8 +18,10 @@ import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import { Images } from "../../assets/images";
 import { AppColors } from "../../common/Colors";
-import { B2C_ENTITY_ID } from "../../services/b2cConfig";
-import { getDestinationGridItems } from "../../services/b2cService";
+import {
+    selectDestinationsByContinent,
+    useHomepageContext,
+} from "../../hooks/useHomepage";
 
 const NationalityFullView = () => {
     const navigation = useNavigation();
@@ -27,45 +29,31 @@ const NationalityFullView = () => {
     const continentName = route.params?.continentName || "";
     const isoCode = route.params?.isoCode || "";
 
-    const [loading, setLoading] = useState(false);
-    const { t, i18n } = useTranslation();
-    const [nationalityValue, setNationalityValue] = useState<any[]>([]);
+    const { t } = useTranslation();
+    const { data: homepage, loading } = useHomepageContext();
 
     // ✅ Use localized user data hook (updates when language changes)
     const { nationality, residency } = useLocalizedUserData();
 
-
-    useEffect(() => {
-        const fetchDestinations = async () => {
-            try {
-                setLoading(true);
-                const result = await getDestinationGridItems({
-                    entityId: B2C_ENTITY_ID,
-                    continent: continentName,
-                    isoCode2: isoCode,
-                    language: i18n.language === 'ar' ? 'ar-AE' : 'en-US',
-                });
-                if (Array.isArray(result)) {
-                    const mapped = result.map((item: any) => ({
-                        id: item.id,
-                        name: item.countryName || item.name,
-                        image: item.image || item.images?.[0]?.filename,
-                        price: item.startingPrice ? `₹${item.startingPrice}` : '',
-                        time: `${item.getVisaDays || item.time || ''}`,
-                        code: item.isoCode2 || item.code || item.id,
-                        continent: item.continent || '',
-                    }));
-                    setNationalityValue(mapped);
-                }
-            } catch (error) {
-                console.error("Error fetching destination data:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchDestinations();
-    }, [continentName, i18n.language, isoCode]);
+    // Derive the full continent grid from the homepage aggregate. The legacy
+    // call took (continent, isoCode2, entityId, language); the aggregate is
+    // already fired with that context at /v1/homepage time, so no second BE
+    // round-trip is needed here. The isoCode route param is no longer used
+    // for fetching but kept for downstream nav payload symmetry.
+    void isoCode;
+    const nationalityValue = useMemo(() => {
+        return selectDestinationsByContinent(homepage, continentName).map(dest => ({
+            id: dest.IsoCode2 || '',
+            name: dest.Name || '',
+            image: dest.Image || dest.Images?.[0]?.Filename || '',
+            // Show "Unavailable" when StartingPrice is 0 (no priced offer);
+            // never render ₹0 — that's the audit's pricing-correctness rule.
+            price: dest.StartingPrice ? `₹${dest.StartingPrice}` : '',
+            time: `${dest.GetVisaDays || dest.Time || ''}`,
+            code: dest.IsoCode2 || '',
+            continent: dest.ContinentCode || continentName,
+        }));
+    }, [homepage, continentName, isoCode]);
 
     // 🔗 Navigate to country screen when a card is pressed
     const handleCardPress = (item: any) => {

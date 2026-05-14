@@ -74,47 +74,6 @@ export interface B2CImageInfo {
   Filename?: string;
 }
 
-export interface B2CTopDestination {
-  IsoCode2?: string;
-  Name?: string;
-  ContinentCode?: string;
-  Type?: string;
-  Order?: number;
-  Images?: B2CImageInfo[];
-  VisaMode?: string;
-  VisaType?: string;
-  GetVisaDays?: number;
-  Unit?: string;
-  StartingPrice?: number;
-  VisaProcessed?: number;
-  Description?: string;
-  Label?: string;
-  ApplyTo?: string[];
-}
-
-export interface B2CTopDestinationsData {
-  Destinations?: B2CTopDestination[];
-  VisaModes?: B2CVisaMode[];
-}
-
-export interface B2CDestinationCard {
-  Id?: string;
-  IsoCode2?: string;
-  CountryName?: string;
-  Name?: string;
-  Continent?: string;
-  ContinentCode?: string;
-  Images?: B2CImageInfo[];
-  Image?: string;
-  StartingPrice?: number;
-  Price?: number;
-  GetVisaDays?: number;
-  Time?: string;
-  Unit?: string;
-  VisaMode?: string;
-  VisaType?: string;
-}
-
 export interface B2CCountryDetailsSku {
   SkuId?: string;
   Code?: string;
@@ -253,12 +212,86 @@ export interface B2CVendorSkuInventory {
   Status?: string;
 }
 
+// /v1/homepage aggregate. Collapses what the FE used to fan out as ~6 calls
+// (countries + flat destinations + per-continent destinations + per-continent
+// top-only + visa modes + processing times) into one BE round-trip. Match the
+// BE record shape in JETT.VISA.B2C.Api DTOs/DestinationDiscoveryResponses.cs;
+// PascalCase keys, dictionary-keyed by ISO2 / continent for direct indexing.
+export interface DestinationSkuSummary {
+  Code?: string;
+  VisaMode?: string;
+  VisaType?: string;
+  Processing?: string;
+  IsPrimary?: boolean;
+}
+
+export interface DestinationSummary {
+  IsoCode2?: string;
+  Name?: string;
+  ContinentCode?: string;
+  VisaMode?: string;
+  VisaType?: string;
+  Images?: B2CImageInfo[];
+  Image?: string;
+  // Price the FE renders on the card. Sourced from the min ACTIVE
+  // SkuChannelPricing.SellingPrice.TotalAmount across the destination's SKUs.
+  // If 0/missing, the destination has no priced offer — render "Unavailable",
+  // never ₹0.
+  StartingPrice: number;
+  Price: number;
+  GetVisaDays?: number;
+  Time?: string;
+  Unit?: string;
+  Skus?: DestinationSkuSummary[];
+}
+
+export interface DestinationDiscoveryResponse {
+  Destinations: Record<string, DestinationSummary>;
+  ProcessingTime: ProcessingTimeOption[];
+}
+
+export interface VisaModeOption {
+  Code?: string;
+  Name?: string;
+  Icon?: string;
+  Count: number;
+}
+
+export interface DestinationVisaModesResponse {
+  VisaModesApplicable: VisaModeOption[];
+}
+
+export interface ProcessingTimeOption {
+  Id: string;
+  Label: string;
+  MinDays?: number;
+  MaxDays?: number;
+  Count: number;
+}
+
+export interface DestinationProcessingTimesResponse {
+  ProcessingTime: ProcessingTimeOption[];
+}
+
+export interface HomepageAggregateResponse {
+  Countries: B2CCountry[];
+  Destinations: DestinationDiscoveryResponse;
+  DestinationsByContinent: Record<string, DestinationDiscoveryResponse>;
+  TopDestinationsByContinent: Record<string, DestinationDiscoveryResponse>;
+  VisaModes: DestinationVisaModesResponse;
+  ProcessingTime: DestinationProcessingTimesResponse;
+  // Per-section failure isolation. Non-empty means one or more sub-queries
+  // failed and that section was filled with an empty default. Surface a soft
+  // "some content unavailable" hint instead of rendering the whole page as
+  // broken.
+  Warnings: string[];
+}
+
+export type HomepageResponse = ApiBaseResponse<HomepageAggregateResponse>;
+
 export type CountryListResponse = ApiBaseResponse<B2CCountry[]>;
 export type VisaModesResponse = ApiBaseResponse<B2CVisaMode[]>;
 export type VisaPurposeResponse = ApiBaseResponse<B2CVisaPurpose[]>;
-export type TopDestinationsResponse = ApiBaseResponse<B2CTopDestinationsData>;
-export type DestinationGridResponse = ApiBaseResponse<B2CDestinationCard[]>;
-export type DestinationsByVisaModeResponse = ApiBaseResponse<B2CDestinationCard[]>;
 export type CountryDetailsResponse = ApiBaseResponse<B2CCountryDetails>;
 export type DocumentsResponse = ApiBaseResponse<B2CDocumentsData>;
 export type VisaStepsResponse = ApiBaseResponse<B2CVisaStepsData>;

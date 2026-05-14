@@ -79,14 +79,16 @@ import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
 import { trackEvent } from '../../analytics/tracker';
 import { EventConstants } from '../../common/EventsConstant';
+import { getCountrySelectorItems } from '../../services/b2cService';
 import {
-  getCountrySelectorItems,
-  getDestinationGridItems,
-} from '../../services/b2cService';
+  selectDestinationsByContinent,
+  useHomepageContext,
+} from '../../hooks/useHomepage';
 import {
   resolveStoredTravellerContext,
 } from '../../utils/travellerContext';
 import type { TravellerContext } from '../../utils/travellerContext';
+import type { DestinationSummary } from '../../services/b2cTypes';
 
 const NationalityWidget: React.FC = () => {
   const panResponder = useRef(
@@ -123,6 +125,7 @@ const NationalityWidget: React.FC = () => {
   const [continentName, setContinentName] = useState<string>("");
   const latestFetchId = useRef(0);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { data: homepage } = useHomepageContext();
 
   const countryFromResidencyContext = React.useCallback((
     travellerContext: TravellerContext,
@@ -197,14 +200,21 @@ const NationalityWidget: React.FC = () => {
     return `${t('in')} ${days} ${t('days')}`;
   };
 
-  // ✅ FIXED: Map API response fields correctly (lowercase)
+  // Derive the per-continent country list from the homepage aggregate instead
+  // of a per-render BE call. The BE has already done eligibility + ACTIVE
+  // SkuChannelPricing filtering for (Channel, Entity, Nationality, Residency)
+  // — we just project the PascalCase DestinationSummary into the lowercase
+  // ApiCountry shape this UI already renders. Note: the legacy call was
+  // parameterised by nationality (isoCode2 in the URL); the aggregate is
+  // already fired with the resolved traveller context at /v1/homepage time,
+  // so we no longer need the per-isoCode2 round trip here.
   const fetchCountriesByContinent = React.useCallback(async (displayContinentName: string) => {
     const fetchId = ++latestFetchId.current;
     setCountriesLoading(true);
     setApiError(false);
     try {
       const apiContinentName = getApiContinentName(displayContinentName);
-      setContinentName(apiContinentName)
+      setContinentName(apiContinentName);
       const isoCode = selectedNationality?.id;
 
       if (!isoCode) {
@@ -213,21 +223,26 @@ const NationalityWidget: React.FC = () => {
         return;
       }
 
-      const mappedCountries: ApiCountry[] = await getDestinationGridItems({
-        continent: apiContinentName,
-        isoCode2: isoCode,
-      });
+      const slice = selectDestinationsByContinent(homepage, apiContinentName);
+      if (fetchId !== latestFetchId.current) return;
 
-      if (fetchId !== latestFetchId.current) {
-        return;
-      }
-      if (Array.isArray(mappedCountries)) {
-        setApiCountries(mappedCountries);
-        setApiError(false);
-      } else {
-        setApiCountries([]);
-        setApiError(false);
-      }
+      const mappedCountries: ApiCountry[] = slice.map(dest => ({
+        id: dest.IsoCode2 || '',
+        name: dest.Name || '',
+        continent: dest.ContinentCode || apiContinentName,
+        // StartingPrice falls back to 0 when no ACTIVE SkuChannelPricing row
+        // exists for this (Channel, Entity); the UI then hides the price
+        // line via the truthy guard on startingPrice + startsPrefix.
+        startingPrice: dest.StartingPrice || 0,
+        visaModeName: dest.VisaType || dest.VisaMode,
+        getVisaDays: dest.GetVisaDays,
+        startsPrefix: dest.StartingPrice ? 'Starts at' : undefined,
+        currencyCode: 'INR',
+        images: (dest.Images || []).map(img => ({ filename: img.Filename || '' })),
+      }));
+
+      setApiCountries(mappedCountries);
+      setApiError(false);
     } catch (error) {
       if (fetchId !== latestFetchId.current) return;
       setApiCountries([]);
@@ -237,7 +252,7 @@ const NationalityWidget: React.FC = () => {
         setCountriesLoading(false);
       }
     }
-  }, [selectedNationality?.id]);
+  }, [homepage, selectedNationality?.id]);
 
   const availableContinents = continents;
   const selectedContinent = availableContinents[selectedContinentIndex];

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import {
     View,
     Text,
@@ -25,9 +25,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Images } from "../assets/images";
 import { AppColors } from "../common/Colors";
 import {
-    getDestinationItemsByVisaMode,
-    getVisaModeItems,
-} from "../services/b2cService";
+    selectVisaModeChips,
+    selectAllDestinations,
+    useHomepageContext,
+} from "../hooks/useHomepage";
 
 interface VisaMode {
     code: string;
@@ -42,13 +43,12 @@ const VisaModeScreen = () => {
     // Use Code from route params (e.g., "EVIS", "VOA", "STKR", "ETA")
     const initialTabFromHome = route.params?.initialTab || "EVIS";
     const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
-    const [visaModes, setVisaModes] = useState<VisaMode[]>([]);
-    const [loading, setLoading] = useState(false);
-    const { t, i18n } = useTranslation();
-    const [visaModeValue, setVisaModeValue] = useState<any[]>([]);
+    const { t } = useTranslation();
     const [natResModalVisible, setNatResModalVisible] = useState(false);
     const [localNationality, setLocalNationality] = useState<Country | null>(null);
     const [localResidency, setLocalResidency] = useState<Country | null>(null);
+
+    const { data: homepage, loading } = useHomepageContext();
 
     // ✅ Use localized user data hook (updates when language changes)
     const { nationality, residency } = useLocalizedUserData();
@@ -59,59 +59,37 @@ const VisaModeScreen = () => {
         setLocalResidency(residency);
     }, [nationality, residency]);
 
-    // ✅ Fetch visa modes from API
-    useEffect(() => {
-        const fetchVisaModes = async () => {
-            setLoading(true);
-            try {
-                const result = await getVisaModeItems();
-                setVisaModes(result);
-            } catch (error) {
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchVisaModes();
-    }, [i18n.language]); // ✅ Re-fetch when language changes
+    // Visa-mode chips come from the aggregate's VisaModes.VisaModesApplicable.
+    // BE returns PascalCase records — map to the legacy lowercase shape this
+    // screen already renders.
+    const visaModes = useMemo<VisaMode[]>(() => {
+        const chips = selectVisaModeChips(homepage);
+        return chips.map(mode => ({
+            code: mode.Code || '',
+            name: mode.Name || mode.Code || '',
+            url: mode.Icon || '',
+        }));
+    }, [homepage]);
 
-    useEffect(() => {
-        const fetchDestinations = async () => {
-            if (!selectedTab) return;
-
-            setLoading(true);
-            console.log("✅ Visa Modes Tab", selectedTab.toLowerCase());
-            try {
-                setVisaModeValue([]);
-                const result = await getDestinationItemsByVisaMode(
-                    selectedTab.toUpperCase(),
-                    i18n.language === 'ar' ? 'ar-AE' : 'en-US',
-                );
-                if (Array.isArray(result)) {
-
-                    const mapped = result.map((item: any) => ({
-                        id: item.id,
-                        name: item.countryName || item.name,
-                        image: item.image || item.images?.[0]?.filename,
-                        price: item.price ? `₹${item.price}` : '',
-                        time: `${item.time || item.getVisaDays || ''}`,
-                        code: item.isoCode2 || item.code || item.id,
-
-                    }));
-                    setVisaModeValue(mapped);
-                } else {
-                    console.log("✅ Visa Modes API Response:Error", result);
-                    setVisaModeValue([]);
-                }
-            } catch (error) {
-                console.log("Error fetching destination data:", error);
-                setVisaModeValue([]);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchDestinations();
-    }, [selectedTab, i18n.language]);
+    // Destinations for the selected mode are an O(n) filter of the aggregate's
+    // flat priced+eligible list. No second BE call.
+    const visaModeValue = useMemo(() => {
+        if (!selectedTab) return [];
+        const target = selectedTab.toUpperCase();
+        return selectAllDestinations(homepage)
+            .filter(d => (d.VisaMode || '').toUpperCase() === target)
+            .map(item => ({
+                id: item.IsoCode2 || '',
+                name: item.Name || '',
+                image: item.Image || item.Images?.[0]?.Filename || '',
+                // Show "Unavailable" when StartingPrice is 0 (no ACTIVE
+                // SkuChannelPricing row for this (Channel, Entity)). Don't
+                // render ₹0.
+                price: item.StartingPrice ? `₹${item.StartingPrice}` : '',
+                time: `${item.Time || item.GetVisaDays || ''}`,
+                code: item.IsoCode2 || '',
+            }));
+    }, [homepage, selectedTab]);
 
     // ✅ Refresh local nationality & residency after modal updates storage
     const handleNatResUpdate = async () => {

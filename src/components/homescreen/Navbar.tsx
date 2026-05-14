@@ -19,7 +19,8 @@ import { useLocalizedUserData } from "../../hooks/useLocalizedUserData";
 import { Country } from "../../common/CountrySelectorModal";
 import { Images } from "../../assets/images";
 import { AppColors } from "../../common/Colors";
-import { getCountrySelectorItems } from "../../services/b2cService";
+import { toCountrySelectorItem } from "../../services/b2cService";
+import { selectCountries, useHomepageContext } from "../../hooks/useHomepage";
 
 export default function Navbar({ username = "A", loading = false, isScrolled = false }) {
   if (loading) {
@@ -56,22 +57,19 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
   }, []);
 
 
-  useEffect(() => {
-    // Only fetch countries when scrolled (for search functionality)
-    if (!isScrolled) return;
-    
-    const fetchCountries = async () => {
-      try {
-        const mappedCountries = await getCountrySelectorItems();
-        if (Array.isArray(mappedCountries)) {
-          setCountries(mappedCountries);
-        }
-      } catch (error) {
-      }
-    };
+  const { data: homepage } = useHomepageContext();
 
-    fetchCountries();
-  }, [isScrolled]);
+  // Derive the destination-request country list from the homepage aggregate
+  // instead of a second `/v1/master/country` round-trip. The legacy code
+  // deferred the fetch until scroll; the aggregate is already in memory by
+  // the time the user reaches this navbar surface, so we can populate it
+  // eagerly. searchCountries (autocomplete) remains a separate endpoint.
+  useEffect(() => {
+    const raw = selectCountries(homepage);
+    if (raw.length === 0) return;
+    const mapped = raw.map(c => toCountrySelectorItem(c));
+    setCountries(mapped);
+  }, [homepage]);
 
   const changeLanguages = async (lng: 'en' | 'ar') => {
     const locale = lng === 'ar' ? 'ar-AE' : 'en-US';

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -20,7 +20,22 @@ import { useLocalizedUserData } from '../../hooks/useLocalizedUserData';
 import { mockTopDestinations } from '../../data/mockDestinations';
 import FastImage from '@d11/react-native-fast-image';
 import { AppColors } from '../../common/Colors';
-import { getTopDestinationItems } from '../../services/b2cService';
+import { useHomepageContext } from '../../hooks/useHomepage';
+import type { DestinationSummary } from '../../services/b2cTypes';
+
+// Continent order matches the BE's hardcoded list in GetHomepageQueryHandler.
+// Mobile has no continent picker on this carousel, so we concatenate all
+// continents' top-only destinations into one flat list — same surface area
+// the old /v1/home/topdestination call produced.
+const CONTINENTS = [
+  'Asia',
+  'Europe',
+  'Africa',
+  'North America',
+  'South America',
+  'Oceania',
+  'Antarctica',
+];
 
 interface DestinationItem {
   id: string;
@@ -119,114 +134,106 @@ const getMockDestinations = (): DestinationItem[] =>
 
 const TopDestinations = () => {
   const { t } = useTranslation();
-  const [destinations, setDestinations] = useState<DestinationItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
   const [imagesLoaded, setImagesLoaded] = useState<boolean>(false);
-  const isLoadingImagesRef = useRef<boolean>(false);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { nationality, residency } = useLocalizedUserData();
+  const { data: homepage, loading } = useHomepageContext();
 
-  useEffect(() => {
-    // Fetch API data
-    fetchTopDestinations();
-  }, []);
-
-  // Preload all images when destinations change
-  useEffect(() => {
-    // Prevent multiple simultaneous loads
-    if (isLoadingImagesRef.current) return;
-    
-    if (destinations.length > 0 && !imagesLoaded) {
-      isLoadingImagesRef.current = true;
-      
-      // Filter out invalid image URLs
-      const validDestinations = destinations.filter(dest => dest.image && dest.image.trim() !== '');
-      
-      if (validDestinations.length === 0) {
-        // No valid images, show UI immediately
-        setImagesLoaded(true);
-        isLoadingImagesRef.current = false;
-        return;
+  // Compose a flat top-destinations list from the per-continent slices. Dedupe
+  // by IsoCode2 — same country can theoretically be tagged to multiple
+  // continents and we don't want duplicates in the carousel.
+  const destinations = useMemo<DestinationItem[]>(() => {
+    if (!homepage) return [];
+    const seen = new Set<string>();
+    const flat: DestinationSummary[] = [];
+    for (const continent of CONTINENTS) {
+      const slice =
+        homepage.TopDestinationsByContinent?.[continent]?.Destinations ?? {};
+      for (const dest of Object.values(slice)) {
+        const key = (dest.IsoCode2 || '').toUpperCase();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        flat.push(dest);
       }
-      
-      // Use Image.prefetch for all images - more reliable than hidden components
-      const loadPromises = validDestinations.map(dest => {
-        const imageUri = dest.image;
-        return Image.prefetch(imageUri)
-          .then(() => {
-            return imageUri;
-          })
-          .catch(() => {
-            // Still count as loaded to prevent infinite skeleton
-            return imageUri;
-          });
-      });
-      
-      // Wait for all images to load
-      Promise.all(loadPromises)
-        .then(() => {
-          setImagesLoaded(true);
-          isLoadingImagesRef.current = false;
-        })
-        .catch(() => {
-          // Show UI anyway if there's an error
-          setImagesLoaded(true);
-          isLoadingImagesRef.current = false;
-        });
-      
-      // Also preload with FastImage for caching (non-blocking)
-      // const imageUris = validDestinations.map(dest => ({ uri: dest.image }));
-      // FastImage.preload(imageUris);
-    } else if (destinations.length === 0) {
-      // If no destinations, allow UI to render
-      setImagesLoaded(true);
     }
+    return flat.map((item, index) => ({
+      id: item.IsoCode2 || String(index),
+      code: item.IsoCode2 || String(index),
+      country: item.Name || '',
+      image: item.Image || item.Images?.[0]?.Filename || '',
+      visaType: item.VisaType || item.VisaMode || undefined,
+      // StartingPrice comes from min ACTIVE SkuChannelPricing.SellingPrice on
+      // the BE. If zero/missing, the destination has no priced offer — render
+      // "Unavailable" downstream rather than ₹0.
+      price: item.StartingPrice || 0,
+      duration: `${item.GetVisaDays || ''} ${
+        (item.GetVisaDays || 0) > 1 ? t('days') : t('day')
+      }`.trim(),
+    }));
+  }, [homepage, t]);
+
+  // Preload destination images whenever the list changes, then reveal the
+  // carousel. This is a SINGLE effect on purpose: the prefetch and the
+  // skeleton-gate reset must not race. Previously this was split in two
+  // effects both keyed on [destinations] — the prefetch was guarded by
+  // `!imagesLoaded`, so once the initial empty render had set imagesLoaded
+  // to true, the guard read the stale `true` and skipped the prefetch, while
+  // the sibling effect reset imagesLoaded to false. Net result: real
+  // destinations arrive and the carousel is stuck on the skeleton forever.
+  //
+  // Non-empty list  -> hide carousel, prefetch, reveal on completion.
+  // Empty list      -> reveal immediately so the mock/empty fallback renders.
+  useEffect(() => {
+    if (destinations.length === 0) {
+      setImagesLoaded(true);
+      return;
+    }
+
+    setImagesLoaded(false);
+
+    // Filter out invalid image URLs
+    const validDestinations = destinations.filter(
+      dest => dest.image && dest.image.trim() !== '',
+    );
+    if (validDestinations.length === 0) {
+      // No valid images, show UI immediately
+      setImagesLoaded(true);
+      return;
+    }
+
+    let cancelled = false;
+    // Image.prefetch per destination; a rejected prefetch still counts as
+    // "done" so a broken URL can't wedge the skeleton. Promise.all + finally
+    // guarantees the gate flips even if every prefetch fails.
+    const loadPromises = validDestinations.map(dest =>
+      Image.prefetch(dest.image)
+        .then(() => dest.image)
+        .catch(() => dest.image),
+    );
+    Promise.all(loadPromises).finally(() => {
+      if (!cancelled) setImagesLoaded(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [destinations]);
 
-  const fetchTopDestinations = async () => {
-    try {
-      setLoading(true);
-      
-      const topdestinations = await getTopDestinationItems();
-
-      if (Array.isArray(topdestinations) && topdestinations.length > 0) {
-        const apiMapped: DestinationItem[] = topdestinations.map(
-          (item: any, index: number) => ({
-            id: item.code || index.toString(),
-            code: item.code || index.toString(),
-            country: item.country,
-            image: item.image,
-            visaType: item.visaType,
-            price: item.price,
-            duration: `${item.getVisaDays} ${
-              item.getVisaDays > 1 ? t('days') : t('day')
-            }`,
-          }),
-        );
-        // Reset images loaded state only when new destinations are set
-        setImagesLoaded(false);
-        isLoadingImagesRef.current = false;
-        setDestinations(apiMapped);
-      } else {
-        if (__DEV__) {
-          console.warn('[DEV] Empty API response, using mock destinations');
-          setDestinations(getMockDestinations());
-        }
-        setImagesLoaded(true);
-      }
-    } catch (err) {
-      if (__DEV__) {
-        console.warn('[DEV] API unavailable, using mock destinations');
-        setDestinations(getMockDestinations());
-      }
-      setImagesLoaded(true);
-    } finally {
-      setLoading(false);
+  // In DEV, if the homepage came back with zero top destinations (e.g. local
+  // BE off, profile misconfigured) fall back to the same mock list the legacy
+  // fetch used. Production keeps the empty state rather than confusing QA
+  // with mock data.
+  const renderDestinations = useMemo<DestinationItem[]>(() => {
+    if (destinations.length > 0) return destinations;
+    if (__DEV__ && !loading) {
+      const mocks = getMockDestinations();
+      if (mocks.length > 0) return mocks;
     }
-  };
+    return destinations;
+  }, [destinations, loading]);
 
-  const chunks = chunkArray(destinations, 2); // 2 cards per column
+  const chunks = chunkArray(renderDestinations, 2); // 2 cards per column
 
   const handleCardPress = (dest: DestinationItem) => {
     const selectedCountry = {

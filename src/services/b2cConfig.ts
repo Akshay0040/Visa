@@ -110,8 +110,8 @@ export const B2C_CLIENT_SECRET = resolvedConfig.clientSecret;
 // Default entity and channel — should move to env-specific config
 // when multiple entities/channels are supported.
 // TODO: move to environment config (e.g. react-native-config)
-export const B2C_ENTITY_ID = '690ad718c3599f253833c901';
-export const B2C_CHANNEL_ID = 'CHA-001';
+export const B2C_ENTITY_ID = '6990c73b21583376d0c6e8d5';
+export const B2C_CHANNEL_ID = 'Musafir B2C';
 
 // Default language
 export const B2C_DEFAULT_LANGUAGE = 'en-US';

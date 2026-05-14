@@ -28,10 +28,12 @@ import { trackEvent } from '../../analytics/tracker';
 import { EventConstants } from '../../common/EventsConstant';
 import { mockCountries } from '../../data/mockCountries';
 import { mockVisaModes } from '../../data/mockVisaModes';
+import { toCountrySelectorItem } from '../../services/b2cService';
 import {
-  getCountrySelectorItems,
-  getVisaModeItems,
-} from '../../services/b2cService';
+  selectCountries,
+  selectVisaModeChips,
+  useHomepageContext,
+} from '../../hooks/useHomepage';
 import { withStoredTravellerContext } from '../../utils/travellerContext';
 
 
@@ -89,55 +91,43 @@ export default function TabSelector() {
   // ✅ Extract countries array safely
   // const countries = countryData?.response || [];
 
+  const { data: homepage } = useHomepageContext();
+
+  // Derive countries + visa modes from the shared homepage aggregate. Both
+  // used to be independent fetches at TabSelector mount; now they read from
+  // /v1/homepage that already ran at app start. Mock fallbacks in __DEV__
+  // preserve the legacy behaviour when the local BE is down.
   useEffect(() => {
-    const fetchCountries = async () => {
-      setLoading(true);
-      try {
-
-        const mappedCountries = await getCountrySelectorItems();
-        if (Array.isArray(mappedCountries)) {
-
-          setCountries(mappedCountries);
-        } else if (__DEV__) {
-          console.warn('[DEV] Empty API response, using mock countries');
-          setCountries(mockCountries.map(c => ({ ...c, id: c.id, name: c.residency })));
-        }
-      } catch (error) {
-        if (__DEV__) {
-          console.warn('[DEV] API unavailable, using mock countries');
-          setCountries(mockCountries.map(c => ({ ...c, id: c.id, name: c.residency })));
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchCountries();
-  }, [i18n.language]); // ✅ Re-fetch when language changes
+    const rawCountries = selectCountries(homepage);
+    if (rawCountries.length > 0) {
+      setCountries(rawCountries.map(c => toCountrySelectorItem(c)));
+      return;
+    }
+    if (__DEV__) {
+      console.warn('[DEV] Empty homepage countries, using mock countries');
+      setCountries(mockCountries.map(c => ({ ...c, id: c.id, name: c.residency })));
+    }
+  }, [homepage, i18n.language]);
 
   useEffect(() => {
-    const fetchVisaModes = async () => {
-      setLoading(true);
-
-      try {
-        const formattedVisaModes = await getVisaModeItems();
-        if (formattedVisaModes.length > 0) {
-          setVisaModes(formattedVisaModes);
-        } else if (__DEV__) {
-          console.warn('[DEV] Empty API response, using mock visa modes');
-          setVisaModes(mockVisaModes);
-        }
-      } catch (error) {
-        if (__DEV__) {
-          console.warn('[DEV] API unavailable, using mock visa modes');
-          setVisaModes(mockVisaModes);
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchVisaModes();
-  }, []);
+    const chips = selectVisaModeChips(homepage);
+    if (chips.length > 0) {
+      // Preserve the legacy { Code, Name, Description, Url } shape this
+      // component already wires into its modal. VisaModeOption from the
+      // aggregate has no Description field — leave it empty.
+      setVisaModes(chips.map(m => ({
+        Code: m.Code || '',
+        Name: m.Name || m.Code || '',
+        Description: '',
+        Url: m.Icon || '',
+      })));
+      return;
+    }
+    if (__DEV__) {
+      console.warn('[DEV] Empty homepage visa modes, using mock visa modes');
+      setVisaModes(mockVisaModes);
+    }
+  }, [homepage]);
   //new Add
   const handleDateClick = (label: any) => {
     const today = new Date();
