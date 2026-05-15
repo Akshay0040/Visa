@@ -61,7 +61,7 @@
 // App.tsx
 import './src/assets/i18n/i18n'; // ✅ Import i18n first
 import React, { useEffect, useState } from 'react';
-import { I18nManager, View, ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
+import { I18nManager, View, ActivityIndicator, ScrollView, StyleSheet, LogBox } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AppNavigator from "./src/navigations/AppNavigator";
@@ -78,6 +78,15 @@ import FooterSkeleton from './src/components/skeletons/FooterSkeleton';
 import { AppColors } from './src/common/Colors';
 import notificationService from './src/notification/notificationService';
 import './src/analytics/tracker';
+
+LogBox.ignoreLogs([
+  'Require cycle:',
+  'This method is deprecated (as well as all React Native Firebase namespaced API)',
+]);
+
+if (__DEV__) {
+  LogBox.ignoreAllLogs(true);
+}
 
 
 function App() {
@@ -221,4 +230,3 @@ const styles = StyleSheet.create({
 });
 
 export default App;
-

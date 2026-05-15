@@ -15,7 +15,10 @@ import { Card } from 'react-native-paper';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import TravelDateSelector from './TravelDateSelector';
-import ApiService from '../../services/ApiService';
+import {
+  getCountrySelectorItems,
+  getVisaModeItems,
+} from '../../services/b2cService';
 import SearchDestinationModal from "../homescreen/SearchDestinationModal";
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import Icon from "react-native-vector-icons/MaterialIcons";
@@ -47,14 +50,6 @@ export type Destination = {
   popularCities: string[]; // <-- This is fine
   acronyms: string[];      // <-- Also fine
 };
-interface VisaMode {
-  code: string;
-  name: string;
-  description?: string;
-  url?: string;
-
-}
-
 type Props = {
   visible: boolean;
   title?: string;
@@ -88,21 +83,8 @@ export default function TabSelector() {
       setLoading(true);
       try {
 
-        const result: any = await ApiService.request("v1/visa/countries/all", "", 'GET');
-        if (result?.response && Array.isArray(result.response)) {
-          const mappedCountries = result.response.map((item: any) => ({
-            id: item.id || item.isoCode || Math.random().toString(), // fallback
-            name: item.residency || "",                               // display name
-            flag: item.flag || "", // optional CDN path
-            code: item.isoCode || "",
-            currency: item.currencyCode || "",
-            continent: item.continent || "",
-            nationality: item.nationality || "",
-            residency: item.residency || "",
-            popularCities: item.popularCities || [], // if exists
-            acronyms: item.acronyms || [],           // if exists
-          }));
-
+        const mappedCountries = await getCountrySelectorItems();
+        if (mappedCountries.length > 0) {
           setCountries(mappedCountries);
         } else if (__DEV__) {
           console.warn('[DEV] Empty API response, using mock countries');
@@ -126,15 +108,16 @@ export default function TabSelector() {
       setLoading(true);
 
       try {
-        const result: any = await ApiService.request("v1/visa/modes", "", 'GET');
-        if (result?.response) {
-          const formattedVisaModes = result.response.map((item: VisaMode) => ({
-            Code: item.code,
-            Name: item.name,
-            Description: item.description,
-            Url: item.url,
-          }));
-          setVisaModes(formattedVisaModes);
+        const result = await getVisaModeItems();
+        if (result.length > 0) {
+          setVisaModes(
+            result.map(item => ({
+              Code: item.Code,
+              Name: item.Name,
+              Description: item.Description,
+              Url: item.Url,
+            })),
+          );
         } else if (__DEV__) {
           console.warn('[DEV] Empty API response, using mock visa modes');
           setVisaModes(mockVisaModes);

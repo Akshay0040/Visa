@@ -89,7 +89,11 @@ class ApiService {
                 throw new Error("Invalid authorization response structure");
             }
         } catch (error: any) {
-            console.error("❌ Authorization failed:", error);
+            if (__DEV__) {
+                console.log("Legacy authorization unavailable, falling back:", error?.message || error);
+            } else {
+                console.error("❌ Authorization failed:", error);
+            }
             throw error;
         }
     }
@@ -191,7 +195,11 @@ class ApiService {
             } catch (error: any) {
                 lastError = error?.response?.data || { message: error.message || "Network error" };
 
-                console.warn(`API attempt ${attempt} failed:`, lastError);
+                if (__DEV__) {
+                    console.log(`Legacy API attempt ${attempt} failed, falling back:`, lastError);
+                } else {
+                    console.warn(`API attempt ${attempt} failed:`, lastError);
+                }
 
                 if (attempt < MAX_RETRIES) {
                     // exponential backoff before retry

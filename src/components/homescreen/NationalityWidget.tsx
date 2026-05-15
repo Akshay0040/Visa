@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -50,7 +50,13 @@ import CountrySelectorModal, {
   Country as ModalCountry,
 } from '../../common/CountrySelectorModal';
 import { storeUserData, getUserData } from '../../utils/onBoardStorage';
-import ApiService, { ENTITY_ID } from '../../services/ApiService';
+import {
+  getCountries,
+  getHomepage,
+  toCountrySelectorItem,
+} from '../../services/b2cService';
+import type { DestinationSummary } from '../../services/b2cTypes';
+import { resolveStoredTravellerContext } from '../../utils/travellerContext';
 import SearchBarSkeleton from '../skeletons/SearchBarSkeleton';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -95,10 +101,15 @@ const NationalityWidget: React.FC = () => {
   const [apiError, setApiError] = useState<boolean>(false);
   const [continentName, setContinentName] = useState<string>("");
   const latestFetchId = useRef(0);
+  const didPickInitialAvailableContinent = useRef(false);
+  const lastAutoPickNationality = useRef<string | null>(null);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const getFlagUrl = (countryId: string) =>
     `https://flagcdn.com/w80/${countryId.toLowerCase()}.png`;
+
+  const imageFromDestination = (destination: DestinationSummary) =>
+    destination.Image || destination.Images?.[0]?.Filename || '';
 
   const formatPrice = (price: number, prefix: string) => {
     return `${prefix} ₹${price}`;
@@ -121,56 +132,77 @@ const NationalityWidget: React.FC = () => {
     return mapping[displayName] || displayName;
   };
 
-  // ✅ FIXED: Map API response fields correctly (lowercase)
-  const fetchCountriesByContinent = async (continentName: string) => {
+  const fetchCountriesByContinent = useCallback(async (displayContinentName: string) => {
     const fetchId = ++latestFetchId.current;
     setCountriesLoading(true);
     setApiError(false);
     try {
-      const apiContinentName = getApiContinentName(continentName);
-      setContinentName(apiContinentName)
-      const isoCode = selectedNationality?.id;
+      const apiContinentName = getApiContinentName(displayContinentName);
+      setContinentName(apiContinentName);
+      const selectedIsoCode = selectedNationality?.id;
 
-      if (!isoCode) {
+      if (!selectedIsoCode) {
         setApiCountries([]);
         setApiError(false);
         return;
       }
 
-      const result: any = await ApiService.request(
-        `v1/visa/countries/destinations?continent=${apiContinentName}&isoCode2=${isoCode}`,
-        '',
-        'GET',
+      if (lastAutoPickNationality.current !== selectedIsoCode) {
+        lastAutoPickNationality.current = selectedIsoCode;
+        didPickInitialAvailableContinent.current = false;
+      }
+
+      const travellerContext = await resolveStoredTravellerContext({
+        profileContext: { nationalityCode: selectedIsoCode },
+      });
+      const homepage = await getHomepage(
+        travellerContext.nationalityCode || selectedIsoCode,
+        travellerContext.residencyCode || selectedIsoCode,
       );
 
       if (fetchId !== latestFetchId.current) {
-        // This response is outdated, so ignore it
         return;
       }
-      // ✅ FIXED: Check for 'response' (lowercase) instead of 'Response'
-      if (result?.response && Array.isArray(result.response)) {
-        const mappedCountries: ApiCountry[] = result.response.map(
-          (item: any) => {
-            return {
-              // ✅ FIXED: Use correct field names from API response (lowercase)
-              id: item.isoCode2 || item.id,
-              name: item.countryName || '',
-              continent: item.continent || '',
-              startingPrice: item.startingPrice,
-              visaModeName: item.visaModeName,
-              getVisaDays: item.getVisaDays,
-              startsPrefix: item.startsPrefix,
-              currencyCode: item.currencyCode,
-              images: item.images, // ✅ This is lowercase in API
-            };
-          },
+
+      const destinations = Object.values(
+        homepage.DestinationsByContinent?.[apiContinentName]?.Destinations ?? {},
+      );
+
+      if (!destinations.length && !didPickInitialAvailableContinent.current) {
+        const firstAvailableIndex = continents.findIndex(continent =>
+          Object.keys(
+            homepage.DestinationsByContinent?.[continent.englishName]
+              ?.Destinations ?? {},
+          ).length > 0,
         );
-        setApiCountries(mappedCountries);
-        setApiError(false);
-      } else {
-        setApiCountries([]);
-        setApiError(false);
+
+        if (
+          firstAvailableIndex >= 0 &&
+          firstAvailableIndex !== selectedContinentIndex
+        ) {
+          didPickInitialAvailableContinent.current = true;
+          setSelectedContinentIndex(firstAvailableIndex);
+          return;
+        }
       }
+
+      didPickInitialAvailableContinent.current = true;
+      const mappedCountries: ApiCountry[] = destinations.map(item => ({
+        id: item.IsoCode2 || item.Name || '',
+        name: item.Name || item.IsoCode2 || '',
+        continent: apiContinentName,
+        startingPrice: item.StartingPrice || item.Price || undefined,
+        visaModeName: item.VisaType || item.VisaMode || undefined,
+        getVisaDays: item.GetVisaDays,
+        startsPrefix: t('starts'),
+        currencyCode: '',
+        images: imageFromDestination(item)
+          ? [{ filename: imageFromDestination(item) }]
+          : [],
+      }));
+
+      setApiCountries(mappedCountries);
+      setApiError(false);
     } catch (error) {
       if (fetchId !== latestFetchId.current) return;
       setApiCountries([]);
@@ -180,7 +212,7 @@ const NationalityWidget: React.FC = () => {
         setCountriesLoading(false);
       }
     }
-  };
+  }, [continents, selectedContinentIndex, selectedNationality?.id, t]);
 
   const availableContinents = continents;
   const selectedContinent = availableContinents[selectedContinentIndex];
@@ -279,28 +311,16 @@ const NationalityWidget: React.FC = () => {
     const fetchDropdownCountries = async () => {
       setLoading(true);
       try {
-        const result: any = await ApiService.request(
-          'v1/visa/countries/all',
-          '',
-          'GET',
-        );
+        const result = await getCountries();
+        const mapped = (result.Response || []).map(country => {
+          const item = toCountrySelectorItem(country);
+          return {
+            ...item,
+            flag: item.code ? getFlagUrl(item.code) : item.flag,
+          };
+        });
 
-        if (result?.response && Array.isArray(result.response)) {
-          const mapped = result.response.map((item: any) => ({
-            id: item.id || item.isoCode || Math.random().toString(),
-            nationality: item.nationality || '',
-            residency: item.residency || '',
-            flag: item.flag || '',
-            code: item.isoCode || '',
-            currency: item.currencyCode || '',
-            continent: item.continent || '',
-            popularCities: item.popularCities || [],
-            acronyms: item.acronyms || [],
-          }));
-
-          setDropdownCountries(mapped);
-        } else {
-        }
+        setDropdownCountries(mapped);
       } catch (error) {
       } finally {
         setLoading(false);
@@ -308,7 +328,7 @@ const NationalityWidget: React.FC = () => {
     };
 
     fetchDropdownCountries();
-  }, []);
+  }, [t]);
 
   // Manual continent list - no need for mock data
   useEffect(() => {
@@ -344,7 +364,7 @@ const NationalityWidget: React.FC = () => {
     ];
 
     setContinents(manualContinents);
-  }, []);
+  }, [t]);
 
   // Get nationalities from API response (dropdownCountries)
   useEffect(() => {
@@ -442,7 +462,7 @@ const NationalityWidget: React.FC = () => {
     }, 0);
 
     return () => clearTimeout(timeout);
-  }, [selectedContinentIndex, apiCountries.length]);
+  }, [selectedContinentIndex, apiCountries.length, scrollX]);
 
   useEffect(() => {
     if (selectedContinent?.englishName && selectedNationality?.id) {
@@ -451,8 +471,9 @@ const NationalityWidget: React.FC = () => {
       fetchCountriesByContinent(selectedContinent.englishName);
     }
   }, [
+    fetchCountriesByContinent,
+    selectedContinent?.englishName,
     selectedContinentIndex,
-    selectedContinent?.name,
     selectedNationality?.id,
   ]);
 
@@ -504,7 +525,6 @@ const NationalityWidget: React.FC = () => {
 
             <View style={styles.countriesAbsolute}>{renderCountries()}</View>
 
-            {/* Show All button when there are more than 2 countries */}
             {apiCountries.length > 5 && !countriesLoading && !apiError && (
               <View style={styles.showAllButtonAbsolute}>
                 <TouchableOpacity
@@ -585,7 +605,6 @@ const NationalityWidget: React.FC = () => {
       );
     }
 
-    // Error State: API failed
     if (apiError) {
       return (
         <View style={styles.errorBannerContainer}>
@@ -603,7 +622,6 @@ const NationalityWidget: React.FC = () => {
           : apiCountries.slice(0, 5)
         : [];
 
-    // Empty State: No visas found
     if (countriesToShow.length === 0 && !countriesLoading && !apiError) {
       return (
         <View style={styles.emptyStateContainer}>
@@ -652,7 +670,6 @@ const NationalityWidget: React.FC = () => {
               extrapolate: 'clamp',
             });
 
-            // ✅ Store image source once to avoid repetition
             const imageSource =
               (item as ApiCountry).images &&
                 (item as ApiCountry).images!.length > 0 &&
@@ -674,14 +691,12 @@ const NationalityWidget: React.FC = () => {
                     <View style={styles.countryImageWrapper}>
                       {/* ✅ Single image source used */}
                       <Image source={imageSource} style={styles.countryImage} />
-                      {/* Light grey overlay on top of image, behind text - Only show when centered */}
                       <Animated.View
                         style={[
                           styles.lightGreyOverlay,
                           { opacity: isCentered },
                         ]}
                       />
-                      {/* ✅ FIXED: Use lowercase field names - Only show visa badge when centered */}
                       <Animated.View
                         style={[
                           styles.visaBadgeContainer,
@@ -725,7 +740,6 @@ const NationalityWidget: React.FC = () => {
                                 {item.name}
                               </Text>
                             </Animated.View>
-                            {/* ✅ FIXED: Use lowercase field names - Only show price when centered */}
                             <Animated.View style={{ opacity: isCentered }}>
                               {(item as ApiCountry).startingPrice &&
                                 (item as ApiCountry).startsPrefix && (
@@ -737,7 +751,6 @@ const NationalityWidget: React.FC = () => {
                                   </Text>
                                 )}
                             </Animated.View>
-                            {/* ✅ FIXED: Use lowercase field names - Only show duration when centered */}
                             <Animated.View style={{ opacity: isCentered }}>
                               {(item as ApiCountry).getVisaDays && (
                                 <Text style={styles.duration}>

@@ -12,7 +12,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import RNRestart from 'react-native-restart';
 import SearchDestinationModal, { Destination } from "./SearchDestinationModal";
-import ApiService from "../../services/ApiService";
+import { getCountrySelectorItems } from "../../services/b2cService";
 import { useTranslation } from "react-i18next";
 
 import { RootStackParamList } from "../../navigations/AppNavigator";
@@ -62,20 +62,8 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
     
     const fetchCountries = async () => {
       try {
-        const result: any = await ApiService.request("v1/visa/countries/all", "", 'GET');
-        if (result?.response && Array.isArray(result.response)) {
-          const mappedCountries = result.response.map((item: any) => ({
-            id: item.id || item.isoCode || Math.random().toString(),
-            name: item.residency || "",
-            flag: item.flag || "",
-            code: item.isoCode || "",
-            currency: item.currencyCode || "",
-            continent: item.continent || "",
-            nationality: item.nationality || "",
-            residency: item.residency || "",
-            popularCities: item.popularCities || [],
-            acronyms: item.acronyms || [],
-          }));
+        const mappedCountries = await getCountrySelectorItems();
+        if (mappedCountries.length > 0) {
           setCountries(mappedCountries);
         }
       } catch (error) {

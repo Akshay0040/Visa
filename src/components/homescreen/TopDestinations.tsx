@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -6,10 +6,12 @@ import {
   FlatList,
   StyleSheet,
   TouchableOpacity,
+  Dimensions,
 } from 'react-native';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
-import ApiService, { ENTITY_ID } from '../../services/ApiService';
+import { getHomepage } from '../../services/b2cService';
+import { resolveStoredTravellerContext } from '../../utils/travellerContext';
 import TopDestinationsSkeleton from '../skeletons/TopDestinationsSkeleton';
 import { useTranslation } from 'react-i18next';
 import TopDestinationCardSkeleton from '../skeletons/TopDestinationCardSkeleton';
@@ -21,6 +23,7 @@ import { useLocalizedUserData } from '../../hooks/useLocalizedUserData';
 import { mockTopDestinations } from '../../data/mockDestinations';
 import FastImage from '@d11/react-native-fast-image';
 import { AppColors } from '../../common/Colors';
+import { Images } from '../../assets/images';
 
 interface DestinationItem {
   id: string;
@@ -40,6 +43,27 @@ const chunkArray = (arr: DestinationItem[], size: number) => {
   }
   return result;
 };
+
+const TOP_DESTINATION_CONTINENTS = [
+  'Asia',
+  'Europe',
+  'Africa',
+  'North America',
+  'South America',
+  'Oceania',
+  'Antarctica',
+];
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const SECTION_HORIZONTAL_PADDING = ScaleFont(10);
+const LIST_HORIZONTAL_PADDING = ScaleFont(16);
+const CARD_GAP = ScaleFont(12);
+const CARD_WIDTH =
+  (SCREEN_WIDTH - SECTION_HORIZONTAL_PADDING * 2 - LIST_HORIZONTAL_PADDING * 2 - CARD_GAP) / 2;
+const CARD_HEIGHT = CARD_WIDTH * (212 / 172);
+const ROW_GAP = ScaleFont(16);
+const LIST_HEIGHT = CARD_HEIGHT * 2 + ROW_GAP * 2;
+
 const TopDestinationCard = ({
   dest,
   onPress,
@@ -56,7 +80,7 @@ const TopDestinationCard = ({
       {!imageLoaded && <TopDestinationCardSkeleton />}
 
       <FastImage
-        source={{ uri: dest.image }}
+        source={(dest.image ? { uri: dest.image } : Images.sampleCountryImgIcon) as any}
         style={[
           styles.image,
           {
@@ -95,11 +119,13 @@ const TopDestinationCard = ({
             </Text>
           </View>
 
-          <View style={styles.durationBadge}>
-            <Text style={styles.duration}>
-              {t('in')} {dest.duration}
-            </Text>
-          </View>
+          {dest.duration.trim().length > 0 && (
+            <View style={styles.durationBadge}>
+              <Text style={styles.duration}>
+                {t('in')} {dest.duration}
+              </Text>
+            </View>
+          )}
         </View>
       </LinearGradient>
     </TouchableOpacity>
@@ -127,10 +153,96 @@ const TopDestinations = () => {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { nationality, residency } = useLocalizedUserData();
 
+  const fetchTopDestinations = useCallback(async () => {
+    try {
+      setLoading(true);
+
+      const travellerContext = await resolveStoredTravellerContext({
+        profileContext: {
+          nationalityCode: nationality?.code,
+          nationalityName: nationality?.name || nationality?.nationality,
+          residencyCode: residency?.code,
+          residencyName: residency?.name || residency?.residency,
+        },
+      });
+      const homepage = await getHomepage(
+        travellerContext.nationalityCode || '',
+        travellerContext.residencyCode || '',
+      );
+      const seen = new Set<string>();
+      const continentTopDestinations = TOP_DESTINATION_CONTINENTS.flatMap(continent =>
+        Object.values(
+          homepage.TopDestinationsByContinent?.[continent]?.Destinations ?? {},
+        ),
+      );
+      const topDestinations = (
+        continentTopDestinations.length > 0
+          ? continentTopDestinations
+          : Object.values(homepage.Destinations?.Destinations ?? {})
+      ).filter(item => {
+        const key = (item.IsoCode2 || '').toUpperCase();
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+
+      if (topDestinations.length > 0) {
+        const apiMapped: DestinationItem[] = topDestinations
+          .map((item, index) => {
+            const code = item.IsoCode2 || index.toString();
+            const price = item.StartingPrice || item.Price || 0;
+            const days =
+              typeof item.GetVisaDays === 'number' ? item.GetVisaDays : 0;
+            const duration =
+              days > 0
+                ? `${days} ${days > 1 ? t('days') : t('day')}`
+                : [item.Time, item.Unit].filter(Boolean).join(' ');
+
+            return {
+              id: code,
+              code,
+              country: item.Name || '',
+              image:
+                item.Image ||
+                item.Images?.[0]?.Filename ||
+                '',
+              visaType: item.VisaType || item.VisaMode || undefined,
+              price,
+              duration,
+            };
+          })
+          .filter(item => item.country && item.price > 0)
+          .slice(0, 10);
+
+        if (apiMapped.length === 0) {
+          throw new Error('No priced top destinations returned from homepage');
+        }
+
+        setImagesLoaded(false);
+        isLoadingImagesRef.current = false;
+        setDestinations(apiMapped);
+      } else {
+        if (__DEV__) {
+          console.warn('[DEV] Empty API response, using mock destinations');
+          setDestinations(getMockDestinations());
+        }
+        setImagesLoaded(true);
+      }
+    } catch (err) {
+      if (__DEV__) {
+        console.warn('[DEV] API unavailable, using mock destinations');
+        setDestinations(getMockDestinations());
+      }
+      setImagesLoaded(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [nationality, residency, t]);
+
   useEffect(() => {
     // Fetch API data
     fetchTopDestinations();
-  }, []);
+  }, [fetchTopDestinations]);
 
   // Preload all images when destinations change
   useEffect(() => {
@@ -182,60 +294,7 @@ const TopDestinations = () => {
       // If no destinations, allow UI to render
       setImagesLoaded(true);
     }
-  }, [destinations]);
-
-  const fetchTopDestinations = async () => {
-    try {
-      setLoading(true);
-      
-      const topdestinations: any = await ApiService.request(
-        `v1/visa/destination/topdestinations?count=10`,
-        '',
-        'GET',
-      );
-
-      if (
-        topdestinations?.Context?.StatusCode === 200 &&
-        Array.isArray(topdestinations.Response)
-      ) {
-        const apiMapped: DestinationItem[] = topdestinations.Response.map(
-          (item: any, index: number) => ({
-            id: item.IsoCode2 || index.toString(),
-            code: item.IsoCode2 || item.isoCode2 || item.isoCode || item.Code || item.code || item.IsoCode || index.toString(),
-            country: item.Name,
-            image: item.Images[0].Filename,
-            // image: destinations1[index % destinations1.length]?.image, // ✅ fallback to static image
-            visaType:
-              item.VisaType || (item.Type === 'COUNTRY' ? 'E-Visa' : undefined),
-            price: item.StartingPrice,
-            // duration: `${item.GetVisaDays} ${item.Unit?.toLowerCase() || 'days'}`,
-            // duration: `${item.GetVisaDays} day${item.GetVisaDays > 1 ? 's' : ''}`,
-            duration: `${item.GetVisaDays} ${
-              item.GetVisaDays > 1 ? t('days') : t('day')
-            }`,
-          }),
-        );
-        // Reset images loaded state only when new destinations are set
-        setImagesLoaded(false);
-        isLoadingImagesRef.current = false;
-        setDestinations(apiMapped);
-      } else {
-        if (__DEV__) {
-          console.warn('[DEV] Empty API response, using mock destinations');
-          setDestinations(getMockDestinations());
-        }
-        setImagesLoaded(true);
-      }
-    } catch (err) {
-      if (__DEV__) {
-        console.warn('[DEV] API unavailable, using mock destinations');
-        setDestinations(getMockDestinations());
-      }
-      setImagesLoaded(true);
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [destinations, imagesLoaded]);
 
   const chunks = chunkArray(destinations, 2); // 2 cards per column
 
@@ -280,8 +339,10 @@ const TopDestinations = () => {
             renderItem={renderColumn}
             keyExtractor={(_, index) => index.toString()}
             horizontal
+            style={styles.list}
+            removeClippedSubviews={false}
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 16 }}
+            contentContainerStyle={styles.listContent}
           />
         </View>
       )}
@@ -329,9 +390,18 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: AppColors.white,
-    paddingHorizontal: ScaleFont(10),
+    paddingHorizontal: SECTION_HORIZONTAL_PADDING,
     paddingVertical: ScaleFont(10),
+    paddingBottom: ScaleFont(50),
+    minHeight: LIST_HEIGHT + ScaleFont(86),
     marginVertical: ScaleFont(10),
+  },
+  list: {
+    height: LIST_HEIGHT,
+    overflow: 'visible',
+  },
+  listContent: {
+    paddingHorizontal: LIST_HORIZONTAL_PADDING,
   },
   overlayImage: {
     position: 'absolute',
@@ -341,8 +411,8 @@ const styles = StyleSheet.create({
   },
   column: {
     flexDirection: 'column',
-    marginRight: ScaleFont(5),
-    width: ScaleFont(172),
+    marginRight: CARD_GAP,
+    width: CARD_WIDTH,
   },
   image: {
     width: '100%',
@@ -416,13 +486,13 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsRegular,
   },
   card: {
-    width: ScaleFont(172),
-    height: ScaleFont(212),
+    width: CARD_WIDTH,
+    height: CARD_HEIGHT,
     borderRadius: 20,
     borderWidth: 4,
     borderColor: AppColors.blue_007,
     overflow: 'hidden',
-    marginBottom: 16,
+    marginBottom: ROW_GAP,
     shadowColor: AppColors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
