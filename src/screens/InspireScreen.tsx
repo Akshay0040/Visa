@@ -34,19 +34,8 @@ import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Images } from '../assets/images';
 import { AppColors } from '../common/Colors';
-import { useHomepageContext } from '../hooks/useHomepage';
-import { resolveStoredTravellerContext } from '../utils/travellerContext';
-import {
-  buildDiscoveryContext,
-  getDiscoveryAnswer,
-  type AssistantChatMessage,
-} from '../services/assistantService';
 
 const { width } = Dimensions.get('window');
-
-// A single chat bubble. `pending` marks the transient "…" placeholder shown
-// while the assistant request is in flight.
-type ChatMessage = { text: string; sender: 'user' | 'bot'; pending?: boolean };
 
 const InspireScreen = () => {
   const { t, i18n } = useTranslation();
@@ -78,8 +67,9 @@ const InspireScreen = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [showOptions, setShowOptions] = useState(true);
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  const { data: homepage } = useHomepageContext();
+  const [chatMessages, setChatMessages] = useState<
+    { text: string; sender: 'user' | 'bot' }[]
+  >([]);
   const flatListRef = useRef<FlatList>(null);
   const route = useRoute<RouteProp<RootStackParamList, 'InspireScreen'>>();
   const fromLauncher = route.params?.fromLauncher ?? false;
@@ -134,49 +124,9 @@ const InspireScreen = () => {
     }
   }, [chatMessages]);
 
-  // Send a user turn to JETT.VISA.Assistant.Api and append its reply. A
-  // transient "…" bot bubble stands in while the request is in flight and is
-  // dropped when the real answer (or a soft failure message) lands. The
-  // discovery context is built from the shared /v1/homepage aggregate +
-  // stored traveller context — the assistant is stateless and never calls B2C.
-  const respondTo = async (userMessage: string, priorMessages: ChatMessage[]) => {
-    setChatMessages(prev => [...prev, { text: '…', sender: 'bot', pending: true }]);
-    try {
-      const traveller = await resolveStoredTravellerContext();
-      const context = buildDiscoveryContext({
-        homepage,
-        nationalityCode: traveller.nationalityCode,
-        nationalityLabel: traveller.nationalityName,
-        residencyCode: traveller.residencyCode,
-        residencyName: traveller.residencyName,
-        language: i18n.language,
-      });
-      const history: AssistantChatMessage[] = priorMessages
-        .filter(message => !message.pending)
-        .map(message => ({
-          role: message.sender === 'user' ? 'user' : 'assistant',
-          content: message.text,
-        }));
-      const reply = await getDiscoveryAnswer(userMessage, context, history);
-      setChatMessages(prev => [
-        ...prev.filter(message => !message.pending),
-        { text: reply.Answer, sender: 'bot' },
-      ]);
-    } catch (error) {
-      setChatMessages(prev => [
-        ...prev.filter(message => !message.pending),
-        {
-          text: "I couldn't reach the assistant just now. Please try again in a moment.",
-          sender: 'bot',
-        },
-      ]);
-    }
-  };
-
   const handleSearch = () => {
     if (input.trim() !== '') {
       const userMessage = input.trim();
-      const priorMessages = chatMessages;
       setChatMessages(prev => [...prev, { text: userMessage, sender: 'user' }]);
       setInput('');
       setShowOptions(false);
@@ -186,7 +136,15 @@ const InspireScreen = () => {
         setShowLauncherChips(false);
       }
 
-      void respondTo(userMessage, priorMessages);
+      setTimeout(() => {
+        setChatMessages(prev => [
+          ...prev,
+          {
+            text: t('heres_suggestion_for_you_based_on_request'),
+            sender: 'bot',
+          },
+        ]);
+      }, 500);
     }
   };
   const [bubbleHeight, setBubbleHeight] = useState(0);
@@ -199,11 +157,18 @@ const InspireScreen = () => {
     setBubbleHeight(height + ScaleFont(6)); // extra padding for outer border
   };
   const sendMessage = (message: string) => {
-    const priorMessages = chatMessages;
     setChatMessages(prev => [...prev, { text: message, sender: 'user' }]);
     setShowOptions(false);
     setInput('');
-    void respondTo(message, priorMessages);
+    setTimeout(() => {
+      setChatMessages(prev => [
+        ...prev,
+        {
+          text: t('heres_suggestion_for_you_based_on_request'),
+          sender: 'bot',
+        },
+      ]);
+    }, 500);
   };
 
   const handleScroll = (event: any) => {

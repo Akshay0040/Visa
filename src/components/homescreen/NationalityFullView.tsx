@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import {
     View,
     Text,
@@ -13,15 +13,12 @@ import type { RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { RootStackParamList } from "../../navigations/AppNavigator";
 import { useLocalizedUserData } from "../../hooks/useLocalizedUserData";
+import ApiService, { ENTITY_ID } from "../../services/ApiService";
 import DestinationGrid from "../searchResultsScreen/DestinationGrid";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import { Images } from "../../assets/images";
 import { AppColors } from "../../common/Colors";
-import {
-    selectDestinationsByContinent,
-    useHomepageContext,
-} from "../../hooks/useHomepage";
 
 const NationalityFullView = () => {
     const navigation = useNavigation();
@@ -29,31 +26,46 @@ const NationalityFullView = () => {
     const continentName = route.params?.continentName || "";
     const isoCode = route.params?.isoCode || "";
 
-    const { t } = useTranslation();
-    const { data: homepage, loading } = useHomepageContext();
+    const [loading, setLoading] = useState(false);
+    const { t, i18n } = useTranslation();
+    const [nationalityValue, setNationalityValue] = useState<any[]>([]);
 
     // ✅ Use localized user data hook (updates when language changes)
     const { nationality, residency } = useLocalizedUserData();
 
-    // Derive the full continent grid from the homepage aggregate. The legacy
-    // call took (continent, isoCode2, entityId, language); the aggregate is
-    // already fired with that context at /v1/homepage time, so no second BE
-    // round-trip is needed here. The isoCode route param is no longer used
-    // for fetching but kept for downstream nav payload symmetry.
-    void isoCode;
-    const nationalityValue = useMemo(() => {
-        return selectDestinationsByContinent(homepage, continentName).map(dest => ({
-            id: dest.IsoCode2 || '',
-            name: dest.Name || '',
-            image: dest.Image || dest.Images?.[0]?.Filename || '',
-            // Show "Unavailable" when StartingPrice is 0 (no priced offer);
-            // never render ₹0 — that's the audit's pricing-correctness rule.
-            price: dest.StartingPrice ? `₹${dest.StartingPrice}` : '',
-            time: `${dest.GetVisaDays || dest.Time || ''}`,
-            code: dest.IsoCode2 || '',
-            continent: dest.ContinentCode || continentName,
-        }));
-    }, [homepage, continentName, isoCode]);
+
+    useEffect(() => {
+        const fetchDestinations = async () => {
+            try {
+                const result: any = await ApiService.request(
+                    `v1/visa/countries/destinations?entityId=${ENTITY_ID}&continent=${continentName}&isoCode2=${isoCode}`,
+                    '',
+                    'GET',
+                );
+                if (result?.response && Array.isArray(result.response)) {
+
+                    const mapped = result.response.map((item: any) => ({
+                        id: item.id,
+                        name: item.countryName,  // ✅ correct
+                        image: item.images[0].filename, // ✅ correct
+                        price: `₹${item.startingPrice}`, // ✅ correct
+                        // time: `${item.time} ${item.days}`, // ✅ correct
+                        time: `${item.getVisaDays}`, // ✅ correct
+                        // Try to capture ISO country code if API provides it
+                        code: item.isoCode2 || item.IsoCode2 || item.isoCode || item.code || item.id,
+
+                    }));
+                    setNationalityValue(mapped);
+                }
+            } catch (error) {
+                console.error("Error fetching destination data:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchDestinations();
+    }, [i18n.language]);
 
     // 🔗 Navigate to country screen when a card is pressed
     const handleCardPress = (item: any) => {
@@ -63,8 +75,6 @@ const NationalityFullView = () => {
             flag: item.image,
             nationality: nationality?.name || nationality?.nationality || '',
             residency: residency?.name || residency?.residency || '',
-            nationalityCode: nationality?.code || '',
-            residencyCode: residency?.code || '',
             popularCities: [],
             acronyms: [],
             continent: item.continent || '',

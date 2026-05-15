@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -46,30 +46,17 @@ type ApiCountry = Country & {
   images?: Array<{ filename: string }>;
 };
 
-const API_CONTINENT_NAMES: Record<string, string> = {
-  Asia: 'Asia',
-  'North America': 'North America',
-  'South America': 'South America',
-  Europe: 'Europe',
-  Africa: 'Africa',
-  Oceania: 'Oceania',
-  Antarctica: 'Antarctica',
-};
-
-const getApiContinentName = (displayName: string): string =>
-  API_CONTINENT_NAMES[displayName] || displayName;
-
-const getFlagUrl = (countryId: string) =>
-  `https://flagcdn.com/w80/${countryId.toLowerCase()}.png`;
-
 import CountrySelectorModal, {
   Country as ModalCountry,
 } from '../../common/CountrySelectorModal';
+import { storeUserData, getUserData } from '../../utils/onBoardStorage';
 import {
-  storeNationalityData,
-  storeUserData,
-  getUserData,
-} from '../../utils/onBoardStorage';
+  getCountries,
+  getHomepage,
+  toCountrySelectorItem,
+} from '../../services/b2cService';
+import type { DestinationSummary } from '../../services/b2cTypes';
+import { resolveStoredTravellerContext } from '../../utils/travellerContext';
 import SearchBarSkeleton from '../skeletons/SearchBarSkeleton';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -79,16 +66,6 @@ import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
 import { trackEvent } from '../../analytics/tracker';
 import { EventConstants } from '../../common/EventsConstant';
-import { getCountrySelectorItems } from '../../services/b2cService';
-import {
-  selectDestinationsByContinent,
-  useHomepageContext,
-} from '../../hooks/useHomepage';
-import {
-  resolveStoredTravellerContext,
-} from '../../utils/travellerContext';
-import type { TravellerContext } from '../../utils/travellerContext';
-import type { DestinationSummary } from '../../services/b2cTypes';
 
 const NationalityWidget: React.FC = () => {
   const panResponder = useRef(
@@ -124,73 +101,15 @@ const NationalityWidget: React.FC = () => {
   const [apiError, setApiError] = useState<boolean>(false);
   const [continentName, setContinentName] = useState<string>("");
   const latestFetchId = useRef(0);
+  const didPickInitialAvailableContinent = useRef(false);
+  const lastAutoPickNationality = useRef<string | null>(null);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { data: homepage } = useHomepageContext();
 
-  const countryFromResidencyContext = React.useCallback((
-    travellerContext: TravellerContext,
-  ): ModalCountry | null => {
-    if (!travellerContext.residencyCode) return null;
+  const getFlagUrl = (countryId: string) =>
+    `https://flagcdn.com/w80/${countryId.toLowerCase()}.png`;
 
-    const match = dropdownCountries.find(
-      c =>
-        c.code?.toLowerCase() ===
-        travellerContext.residencyCode?.toLowerCase(),
-    );
-
-    if (match) {
-      return {
-        code: match.code || travellerContext.residencyCode,
-        name:
-          match.residency ||
-          match.name ||
-          travellerContext.residencyName ||
-          travellerContext.residencyCode,
-        flag: match.flag || getFlagUrl(travellerContext.residencyCode),
-        nationality: match.nationality || match.name || '',
-        residency:
-          match.residency ||
-          match.name ||
-          travellerContext.residencyName ||
-          travellerContext.residencyCode,
-        popularCities: match.popularCities || [],
-        acronyms: match.acronyms || [],
-      };
-    }
-
-    return {
-      code: travellerContext.residencyCode,
-      name: travellerContext.residencyName || travellerContext.residencyCode,
-      flag: getFlagUrl(travellerContext.residencyCode),
-      residency: travellerContext.residencyName || travellerContext.residencyCode,
-      popularCities: [],
-      acronyms: [],
-    };
-  }, [dropdownCountries]);
-
-  const syncSelectedNationality = React.useCallback(async (isActive = true) => {
-    const travellerContext = await resolveStoredTravellerContext();
-    const code = travellerContext.nationalityCode;
-
-    if (!isActive || !code) {
-      if (isActive) {
-        setSelectedNationality(null);
-      }
-      return;
-    }
-
-    const match = dropdownCountries.find(
-      c => c.code?.toLowerCase() === code.toLowerCase(),
-    );
-    setSelectedNationality({
-      id: match?.code || code,
-      name:
-        match?.nationality ||
-        match?.name ||
-        travellerContext.nationalityName ||
-        code,
-    });
-  }, [dropdownCountries]);
+  const imageFromDestination = (destination: DestinationSummary) =>
+    destination.Image || destination.Images?.[0]?.Filename || '';
 
   const formatPrice = (price: number, prefix: string) => {
     return `${prefix} ₹${price}`;
@@ -200,45 +119,86 @@ const NationalityWidget: React.FC = () => {
     return `${t('in')} ${days} ${t('days')}`;
   };
 
-  // Derive the per-continent country list from the homepage aggregate instead
-  // of a per-render BE call. The BE has already done eligibility + ACTIVE
-  // SkuChannelPricing filtering for (Channel, Entity, Nationality, Residency)
-  // — we just project the PascalCase DestinationSummary into the lowercase
-  // ApiCountry shape this UI already renders. Note: the legacy call was
-  // parameterised by nationality (isoCode2 in the URL); the aggregate is
-  // already fired with the resolved traveller context at /v1/homepage time,
-  // so we no longer need the per-isoCode2 round trip here.
-  const fetchCountriesByContinent = React.useCallback(async (displayContinentName: string) => {
+  const getApiContinentName = (displayName: string): string => {
+    const mapping: Record<string, string> = {
+      Asia: 'Asia',
+      'North America': 'North America',
+      'South America': 'South America',
+      Europe: 'Europe',
+      Africa: 'Africa',
+      Oceania: 'Oceania',
+      Antarctica: 'Antarctica',
+    };
+    return mapping[displayName] || displayName;
+  };
+
+  const fetchCountriesByContinent = useCallback(async (displayContinentName: string) => {
     const fetchId = ++latestFetchId.current;
     setCountriesLoading(true);
     setApiError(false);
     try {
       const apiContinentName = getApiContinentName(displayContinentName);
       setContinentName(apiContinentName);
-      const isoCode = selectedNationality?.id;
+      const selectedIsoCode = selectedNationality?.id;
 
-      if (!isoCode) {
+      if (!selectedIsoCode) {
         setApiCountries([]);
         setApiError(false);
         return;
       }
 
-      const slice = selectDestinationsByContinent(homepage, apiContinentName);
-      if (fetchId !== latestFetchId.current) return;
+      if (lastAutoPickNationality.current !== selectedIsoCode) {
+        lastAutoPickNationality.current = selectedIsoCode;
+        didPickInitialAvailableContinent.current = false;
+      }
 
-      const mappedCountries: ApiCountry[] = slice.map(dest => ({
-        id: dest.IsoCode2 || '',
-        name: dest.Name || '',
-        continent: dest.ContinentCode || apiContinentName,
-        // StartingPrice falls back to 0 when no ACTIVE SkuChannelPricing row
-        // exists for this (Channel, Entity); the UI then hides the price
-        // line via the truthy guard on startingPrice + startsPrefix.
-        startingPrice: dest.StartingPrice || 0,
-        visaModeName: dest.VisaType || dest.VisaMode,
-        getVisaDays: dest.GetVisaDays,
-        startsPrefix: dest.StartingPrice ? 'Starts at' : undefined,
-        currencyCode: 'INR',
-        images: (dest.Images || []).map(img => ({ filename: img.Filename || '' })),
+      const travellerContext = await resolveStoredTravellerContext({
+        profileContext: { nationalityCode: selectedIsoCode },
+      });
+      const homepage = await getHomepage(
+        travellerContext.nationalityCode || selectedIsoCode,
+        travellerContext.residencyCode || selectedIsoCode,
+      );
+
+      if (fetchId !== latestFetchId.current) {
+        return;
+      }
+
+      const destinations = Object.values(
+        homepage.DestinationsByContinent?.[apiContinentName]?.Destinations ?? {},
+      );
+
+      if (!destinations.length && !didPickInitialAvailableContinent.current) {
+        const firstAvailableIndex = continents.findIndex(continent =>
+          Object.keys(
+            homepage.DestinationsByContinent?.[continent.englishName]
+              ?.Destinations ?? {},
+          ).length > 0,
+        );
+
+        if (
+          firstAvailableIndex >= 0 &&
+          firstAvailableIndex !== selectedContinentIndex
+        ) {
+          didPickInitialAvailableContinent.current = true;
+          setSelectedContinentIndex(firstAvailableIndex);
+          return;
+        }
+      }
+
+      didPickInitialAvailableContinent.current = true;
+      const mappedCountries: ApiCountry[] = destinations.map(item => ({
+        id: item.IsoCode2 || item.Name || '',
+        name: item.Name || item.IsoCode2 || '',
+        continent: apiContinentName,
+        startingPrice: item.StartingPrice || item.Price || undefined,
+        visaModeName: item.VisaType || item.VisaMode || undefined,
+        getVisaDays: item.GetVisaDays,
+        startsPrefix: t('starts'),
+        currencyCode: '',
+        images: imageFromDestination(item)
+          ? [{ filename: imageFromDestination(item) }]
+          : [],
       }));
 
       setApiCountries(mappedCountries);
@@ -252,7 +212,7 @@ const NationalityWidget: React.FC = () => {
         setCountriesLoading(false);
       }
     }
-  }, [homepage, selectedNationality?.id]);
+  }, [continents, selectedContinentIndex, selectedNationality?.id, t]);
 
   const availableContinents = continents;
   const selectedContinent = availableContinents[selectedContinentIndex];
@@ -284,17 +244,13 @@ const NationalityWidget: React.FC = () => {
         name: country.nationality || country.name || '',
       });
 
-      const [stored, travellerContext] = await Promise.all([
-        getUserData(),
-        resolveStoredTravellerContext(),
-      ]);
-      const existingResidency =
-        stored?.residency || countryFromResidencyContext(travellerContext);
+      const stored = await getUserData();
+      const existingResidency = stored?.residency;
 
       if (existingResidency) {
         await storeUserData(country, existingResidency);
       } else {
-        await storeNationalityData(country);
+        await storeUserData(country, country);
       }
     } catch (error) {
     } finally {
@@ -304,14 +260,14 @@ const NationalityWidget: React.FC = () => {
 
   const handleCountrySelect = async (country: ApiCountry) => {
     try {
-      const travellerContext = await resolveStoredTravellerContext();
+      const stored = await getUserData();
+      const nationality = stored?.nationality || null;
+      const residency = stored?.residency || null;
 
       const selectedCountry: Destination = {
         popularCities: country.id ? [] : [],
-        residency: travellerContext.residencyName || '',
-        nationality: travellerContext.nationalityName || '',
-        residencyCode: travellerContext.residencyCode || '',
-        nationalityCode: travellerContext.nationalityCode || '',
+        residency: residency?.name || residency?.residency || '',
+        nationality: nationality?.name || nationality?.nationality || '',
         acronyms: [],
         continent: country.continent || '',
         currency: country.currencyCode || '',
@@ -355,7 +311,15 @@ const NationalityWidget: React.FC = () => {
     const fetchDropdownCountries = async () => {
       setLoading(true);
       try {
-        const mapped = await getCountrySelectorItems();
+        const result = await getCountries();
+        const mapped = (result.Response || []).map(country => {
+          const item = toCountrySelectorItem(country);
+          return {
+            ...item,
+            flag: item.code ? getFlagUrl(item.code) : item.flag,
+          };
+        });
+
         setDropdownCountries(mapped);
       } catch (error) {
       } finally {
@@ -364,7 +328,7 @@ const NationalityWidget: React.FC = () => {
     };
 
     fetchDropdownCountries();
-  }, []);
+  }, [t]);
 
   // Manual continent list - no need for mock data
   useEffect(() => {
@@ -407,7 +371,20 @@ const NationalityWidget: React.FC = () => {
     let isMounted = true;
     (async () => {
       try {
-        await syncSelectedNationality(isMounted);
+        const stored = await getUserData();
+        const storedNat = stored?.nationality;
+        if (!storedNat?.code) return;
+
+        // Find nationality from dropdownCountries (API data)
+        const match = dropdownCountries.find(
+          c => c.code?.toLowerCase() === storedNat.code.toLowerCase(),
+        );
+        if (match && isMounted) {
+          setSelectedNationality({
+            id: match.code,
+            name: match.nationality || match.name || '',
+          });
+        }
       } catch (e) {
         // no-op
       }
@@ -415,20 +392,33 @@ const NationalityWidget: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [syncSelectedNationality]);
+  }, [dropdownCountries]);
 
   useFocusEffect(
     React.useCallback(() => {
       let isActive = true;
       (async () => {
         try {
-          await syncSelectedNationality(isActive);
+          const stored = await getUserData();
+          const storedNat = stored?.nationality;
+          if (!isActive || !storedNat?.code) return;
+
+          // Find from dropdownCountries (API data)
+          const match = dropdownCountries.find(
+            c => c.code?.toLowerCase() === storedNat.code.toLowerCase(),
+          );
+          if (match) {
+            setSelectedNationality({
+              id: match.code,
+              name: match.nationality || match.name || '',
+            });
+          }
         } catch { }
       })();
       return () => {
         isActive = false;
       };
-    }, [syncSelectedNationality]),
+    }, [dropdownCountries]),
   );
 
   useEffect(() => {
@@ -436,22 +426,21 @@ const NationalityWidget: React.FC = () => {
     const interval = setInterval(async () => {
       if (!isMounted) return;
       try {
-        const travellerContext = await resolveStoredTravellerContext();
-        const code = travellerContext.nationalityCode;
+        const stored = await getUserData();
+        const code = stored?.nationality?.code;
         if (!code) return;
         const currentCode = selectedNationality?.id;
         if (!currentCode || currentCode.toLowerCase() !== code.toLowerCase()) {
+          // Find from dropdownCountries (API data)
           const match = dropdownCountries.find(
             c => c.code?.toLowerCase() === code.toLowerCase(),
           );
-          setSelectedNationality({
-            id: match?.code || code,
-            name:
-              match?.nationality ||
-              match?.name ||
-              travellerContext.nationalityName ||
-              code,
-          });
+          if (match) {
+            setSelectedNationality({
+              id: match.code,
+              name: match.nationality || match.name || '',
+            });
+          }
         }
       } catch { }
     }, 1500);
@@ -485,7 +474,6 @@ const NationalityWidget: React.FC = () => {
     fetchCountriesByContinent,
     selectedContinent?.englishName,
     selectedContinentIndex,
-    selectedContinent?.name,
     selectedNationality?.id,
   ]);
 
@@ -503,14 +491,7 @@ const NationalityWidget: React.FC = () => {
           />
         )}
         <Text style={styles.nationalityText}>
-          {selectedNationality?.name ??
-            (loading ? (
-              <SearchBarSkeleton />
-            ) : (
-              <Text style={styles.nationalityPlaceholderText}>
-                {t('select_nationality')}
-              </Text>
-            ))}
+          {selectedNationality?.name ?? (loading ? <SearchBarSkeleton /> : '')}
         </Text>
         <Image
           source={Images.downArrowIcon}
@@ -544,7 +525,6 @@ const NationalityWidget: React.FC = () => {
 
             <View style={styles.countriesAbsolute}>{renderCountries()}</View>
 
-            {/* Show All button when there are more than 2 countries */}
             {apiCountries.length > 5 && !countriesLoading && !apiError && (
               <View style={styles.showAllButtonAbsolute}>
                 <TouchableOpacity
@@ -603,14 +583,6 @@ const NationalityWidget: React.FC = () => {
     const countryCards = [1, 2, 3];
     if (!selectedContinent) return null;
 
-    if (!selectedNationality) {
-      return (
-        <View style={styles.emptyStateContainer}>
-          <Text style={styles.emptyStateText}>{t('select_nationality')}</Text>
-        </View>
-      );
-    }
-
     if (countriesLoading) {
       return (
         <View style={styles.halfCircleWrapper}>
@@ -633,7 +605,6 @@ const NationalityWidget: React.FC = () => {
       );
     }
 
-    // Error State: API failed
     if (apiError) {
       return (
         <View style={styles.errorBannerContainer}>
@@ -651,7 +622,6 @@ const NationalityWidget: React.FC = () => {
           : apiCountries.slice(0, 5)
         : [];
 
-    // Empty State: No visas found
     if (countriesToShow.length === 0 && !countriesLoading && !apiError) {
       return (
         <View style={styles.emptyStateContainer}>
@@ -700,7 +670,6 @@ const NationalityWidget: React.FC = () => {
               extrapolate: 'clamp',
             });
 
-            // ✅ Store image source once to avoid repetition
             const imageSource =
               (item as ApiCountry).images &&
                 (item as ApiCountry).images!.length > 0 &&
@@ -722,14 +691,12 @@ const NationalityWidget: React.FC = () => {
                     <View style={styles.countryImageWrapper}>
                       {/* ✅ Single image source used */}
                       <Image source={imageSource} style={styles.countryImage} />
-                      {/* Light grey overlay on top of image, behind text - Only show when centered */}
                       <Animated.View
                         style={[
                           styles.lightGreyOverlay,
                           { opacity: isCentered },
                         ]}
                       />
-                      {/* ✅ FIXED: Use lowercase field names - Only show visa badge when centered */}
                       <Animated.View
                         style={[
                           styles.visaBadgeContainer,
@@ -773,7 +740,6 @@ const NationalityWidget: React.FC = () => {
                                 {item.name}
                               </Text>
                             </Animated.View>
-                            {/* ✅ FIXED: Use lowercase field names - Only show price when centered */}
                             <Animated.View style={{ opacity: isCentered }}>
                               {(item as ApiCountry).startingPrice &&
                                 (item as ApiCountry).startsPrefix && (
@@ -785,7 +751,6 @@ const NationalityWidget: React.FC = () => {
                                   </Text>
                                 )}
                             </Animated.View>
-                            {/* ✅ FIXED: Use lowercase field names - Only show duration when centered */}
                             <Animated.View style={{ opacity: isCentered }}>
                               {(item as ApiCountry).getVisaDays && (
                                 <Text style={styles.duration}>
@@ -920,12 +885,6 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
     color: AppColors.black,
     textAlign: 'left',
-  },
-  nationalityPlaceholderText: {
-    color: AppColors.black_031,
-    fontFamily: Fonts.PoppinsMedium,
-    fontSize: ScaleFont(14),
-    lineHeight: ScaleFont(22),
   },
   continentOuter: {
     alignItems: 'center',

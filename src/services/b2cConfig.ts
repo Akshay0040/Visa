@@ -98,7 +98,7 @@ const resolvedConfig = resolveB2CConfig({
   runtime: runtimeConfig,
   env: envConfig,
   app: appConfig,
-  whiteLabel: whiteLabelConfig.api.b2c,
+  whiteLabel: whiteLabelConfig.api,
 });
 
 export const B2C_BASE_URL = resolvedConfig.baseUrl;

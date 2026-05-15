@@ -4,9 +4,8 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import OnBoardingScreen from '../screens/OnBoardingScreen';
 import DashBoard from '../screens/DashBoard';
-import { resolveStoredTravellerContext } from '../utils/travellerContext';
-import type { TravellerContext } from '../utils/travellerContext';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { getUserData } from '../utils/onBoardStorage'; // import your AsyncStorage helper
+import { ActivityIndicator, View } from 'react-native';
 import InspireScreen from '../screens/InspireScreen';
 import TopDestinations from '../components/homescreen/TopDestinations';
 import CountryScreen from '../screens/countryScreen';
@@ -107,19 +106,22 @@ export type RootStackParamList = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-export const getInitialRouteForTravellerContext = (
-  travellerContext: TravellerContext,
-): keyof RootStackParamList =>
-  travellerContext.source === 'default' ? 'OnBoarding' : 'DashBoard';
-
 const AppNavigator = () => {
   const [initialRoute, setInitialRoute] = useState<string | null>(null);
 
   useEffect(() => {
     const checkOnboardingStatus = async () => {
       try {
-        const travellerContext = await resolveStoredTravellerContext();
-        setInitialRoute(getInitialRouteForTravellerContext(travellerContext));
+        const data = await getUserData();
+        if (data.nationality && data.residency) {
+          // User has already completed onboarding
+          setInitialRoute('DashBoard');
+          // setInitialRoute('NotificationSettingsScreen');
+          // setInitialRoute("CompareVisaScreen");
+        } else {
+          // 🆕 New user — go to onboarding
+          setInitialRoute('OnBoarding');
+        }
       } catch (error) {
         setInitialRoute('OnBoarding'); // fallback
       }
@@ -131,7 +133,7 @@ const AppNavigator = () => {
   if (!initialRoute) {
     // While loading AsyncStorage
     return (
-      <View style={styles.loadingContainer}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
         <ActivityIndicator size="large" color={AppColors.blue_059} />
       </View>
     );
@@ -193,13 +195,5 @@ const AppNavigator = () => {
     </NavigationContainer>
   );
 };
-
-const styles = StyleSheet.create({
-  loadingContainer: {
-    alignItems: 'center',
-    flex: 1,
-    justifyContent: 'center',
-  },
-});
 
 export default AppNavigator;

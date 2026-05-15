@@ -6,6 +6,7 @@ import {
     StyleSheet,
     TouchableOpacity,
     Image,
+    ScrollView,
     TouchableWithoutFeedback,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
@@ -13,10 +14,10 @@ import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import CountrySelectorModal, { Country } from "../../common/CountrySelectorModal";
 import { getUserData, storeUserData } from "../../utils/onBoardStorage";
+import { getCountrySelectorItems } from "../../services/b2cService";
 import { useTranslation } from "react-i18next";
 import { Images } from "../../assets/images";
 import { AppColors } from "../../common/Colors";
-import { getCountrySelectorItems } from "../../services/b2cService";
 
 type Props = {
     visible: boolean;
@@ -40,8 +41,7 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
             setLoading(true);
             try {
                 const mapped = await getCountrySelectorItems();
-
-                if (Array.isArray(mapped)) {
+                if (mapped.length > 0) {
                     setCountries(mapped);
 
                     // ✅ After fetching countries, match stored data with localized names

@@ -15,6 +15,10 @@ import { Card } from 'react-native-paper';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import TravelDateSelector from './TravelDateSelector';
+import {
+  getCountrySelectorItems,
+  getVisaModeItems,
+} from '../../services/b2cService';
 import SearchDestinationModal from "../homescreen/SearchDestinationModal";
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import Icon from "react-native-vector-icons/MaterialIcons";
@@ -28,13 +32,6 @@ import { trackEvent } from '../../analytics/tracker';
 import { EventConstants } from '../../common/EventsConstant';
 import { mockCountries } from '../../data/mockCountries';
 import { mockVisaModes } from '../../data/mockVisaModes';
-import { toCountrySelectorItem } from '../../services/b2cService';
-import {
-  selectCountries,
-  selectVisaModeChips,
-  useHomepageContext,
-} from '../../hooks/useHomepage';
-import { withStoredTravellerContext } from '../../utils/travellerContext';
 
 
 
@@ -49,20 +46,10 @@ export type Destination = {
   currency: string;
   continent: string;
   nationality: string;
-  nationalityCode?: string;
   residency: string;
-  residencyCode?: string;
   popularCities: string[]; // <-- This is fine
   acronyms: string[];      // <-- Also fine
 };
-interface VisaMode {
-  code: string;
-  name: string;
-  description?: string;
-  url?: string;
-
-}
-
 type Props = {
   visible: boolean;
   title?: string;
@@ -91,43 +78,61 @@ export default function TabSelector() {
   // ✅ Extract countries array safely
   // const countries = countryData?.response || [];
 
-  const { data: homepage } = useHomepageContext();
-
-  // Derive countries + visa modes from the shared homepage aggregate. Both
-  // used to be independent fetches at TabSelector mount; now they read from
-  // /v1/homepage that already ran at app start. Mock fallbacks in __DEV__
-  // preserve the legacy behaviour when the local BE is down.
   useEffect(() => {
-    const rawCountries = selectCountries(homepage);
-    if (rawCountries.length > 0) {
-      setCountries(rawCountries.map(c => toCountrySelectorItem(c)));
-      return;
-    }
-    if (__DEV__) {
-      console.warn('[DEV] Empty homepage countries, using mock countries');
-      setCountries(mockCountries.map(c => ({ ...c, id: c.id, name: c.residency })));
-    }
-  }, [homepage, i18n.language]);
+    const fetchCountries = async () => {
+      setLoading(true);
+      try {
+
+        const mappedCountries = await getCountrySelectorItems();
+        if (mappedCountries.length > 0) {
+          setCountries(mappedCountries);
+        } else if (__DEV__) {
+          console.warn('[DEV] Empty API response, using mock countries');
+          setCountries(mockCountries.map(c => ({ ...c, id: c.id, name: c.residency })));
+        }
+      } catch (error) {
+        if (__DEV__) {
+          console.warn('[DEV] API unavailable, using mock countries');
+          setCountries(mockCountries.map(c => ({ ...c, id: c.id, name: c.residency })));
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCountries();
+  }, [i18n.language]); // ✅ Re-fetch when language changes
 
   useEffect(() => {
-    const chips = selectVisaModeChips(homepage);
-    if (chips.length > 0) {
-      // Preserve the legacy { Code, Name, Description, Url } shape this
-      // component already wires into its modal. VisaModeOption from the
-      // aggregate has no Description field — leave it empty.
-      setVisaModes(chips.map(m => ({
-        Code: m.Code || '',
-        Name: m.Name || m.Code || '',
-        Description: '',
-        Url: m.Icon || '',
-      })));
-      return;
-    }
-    if (__DEV__) {
-      console.warn('[DEV] Empty homepage visa modes, using mock visa modes');
-      setVisaModes(mockVisaModes);
-    }
-  }, [homepage]);
+    const fetchVisaModes = async () => {
+      setLoading(true);
+
+      try {
+        const result = await getVisaModeItems();
+        if (result.length > 0) {
+          setVisaModes(
+            result.map(item => ({
+              Code: item.Code,
+              Name: item.Name,
+              Description: item.Description,
+              Url: item.Url,
+            })),
+          );
+        } else if (__DEV__) {
+          console.warn('[DEV] Empty API response, using mock visa modes');
+          setVisaModes(mockVisaModes);
+        }
+      } catch (error) {
+        if (__DEV__) {
+          console.warn('[DEV] API unavailable, using mock visa modes');
+          setVisaModes(mockVisaModes);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchVisaModes();
+  }, []);
   //new Add
   const handleDateClick = (label: any) => {
     const today = new Date();
@@ -350,13 +355,9 @@ export default function TabSelector() {
             title='Search destination'
             destinations={countries}
             onClose={() => setShowDestinationModal(false)}
-            onSelect={async (country) => {
+            onSelect={(country) => {
               setShowDestinationModal(false);
-              const selectedCountryWithContext =
-                await withStoredTravellerContext(country);
-              navigation.navigate("CountryScreen", {
-                selectedCountry: selectedCountryWithContext,
-              });
+              navigation.navigate("CountryScreen", { selectedCountry: country });
             }}
             isRequestDestination={false}
           />

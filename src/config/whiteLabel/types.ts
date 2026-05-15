@@ -30,16 +30,8 @@ export interface WhiteLabelConfig {
   // API Configuration
   api: {
     baseUrl: string;
-    b2c?: {
-      baseUrl?: string;
-      clientId?: string;
-      clientSecret?: string;
-    };
     endpoints?: Record<string, string>;
   };
-
-  // Market / Domain Defaults
-  marketDomain?: string;
   
   // Colors & Theme
   colors: {
@@ -143,3 +135,4 @@ export interface WhiteLabelConfig {
     website: string;
   };
 }
+

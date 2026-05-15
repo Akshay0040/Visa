@@ -12,6 +12,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import RNRestart from 'react-native-restart';
 import SearchDestinationModal, { Destination } from "./SearchDestinationModal";
+import { getCountrySelectorItems } from "../../services/b2cService";
 import { useTranslation } from "react-i18next";
 
 import { RootStackParamList } from "../../navigations/AppNavigator";
@@ -19,8 +20,6 @@ import { useLocalizedUserData } from "../../hooks/useLocalizedUserData";
 import { Country } from "../../common/CountrySelectorModal";
 import { Images } from "../../assets/images";
 import { AppColors } from "../../common/Colors";
-import { toCountrySelectorItem } from "../../services/b2cService";
-import { selectCountries, useHomepageContext } from "../../hooks/useHomepage";
 
 export default function Navbar({ username = "A", loading = false, isScrolled = false }) {
   if (loading) {
@@ -57,19 +56,22 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
   }, []);
 
 
-  const { data: homepage } = useHomepageContext();
-
-  // Derive the destination-request country list from the homepage aggregate
-  // instead of a second `/v1/master/country` round-trip. The legacy code
-  // deferred the fetch until scroll; the aggregate is already in memory by
-  // the time the user reaches this navbar surface, so we can populate it
-  // eagerly. searchCountries (autocomplete) remains a separate endpoint.
   useEffect(() => {
-    const raw = selectCountries(homepage);
-    if (raw.length === 0) return;
-    const mapped = raw.map(c => toCountrySelectorItem(c));
-    setCountries(mapped);
-  }, [homepage]);
+    // Only fetch countries when scrolled (for search functionality)
+    if (!isScrolled) return;
+    
+    const fetchCountries = async () => {
+      try {
+        const mappedCountries = await getCountrySelectorItems();
+        if (mappedCountries.length > 0) {
+          setCountries(mappedCountries);
+        }
+      } catch (error) {
+      }
+    };
+
+    fetchCountries();
+  }, [isScrolled]);
 
   const changeLanguages = async (lng: 'en' | 'ar') => {
     const locale = lng === 'ar' ? 'ar-AE' : 'en-US';

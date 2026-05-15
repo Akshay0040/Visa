@@ -8,7 +8,6 @@ import notifee, {
 } from '@notifee/react-native';
 import { navigate } from './navigationService';
 import { NotificationTypes } from './notificationTypes';
-import { buildCountryFromNotificationData } from '../utils/travellerContext';
 
 class NotificationService {
   async init() {
@@ -85,7 +84,7 @@ class NotificationService {
   }
 
   handleNavigation(notification: Notification) {
-    const data: any = notification?.data || {};
+    const data = notification?.data;
 
     const {type, applicationId}: any = data;
 
@@ -103,14 +102,19 @@ class NotificationService {
         navigate('ApplicationProgress', { applicationId , type: 'insurance' });
         break;
       case NotificationTypes.SHOW_COUNTRY:
-        {
-          const selectedCountry = buildCountryFromNotificationData(data);
-          if (!selectedCountry) {
-            break;
-          }
-
+        if (data?.countryName && data?.countryCode) {
           navigate('CountryScreen', {
-            selectedCountry,
+            selectedCountry: {
+              name: data.countryName as string,
+              code: data.countryCode as string,
+              flag: (data.flag as string) || '',
+              currency: (data.currency as string) || '',
+              continent: (data.continent as string) || '',
+              nationality: (data.nationality as string) || '',
+              residency: (data.residency as string) || '',
+              popularCities: [],
+              acronyms: [],
+            },
           });
         }
         break;

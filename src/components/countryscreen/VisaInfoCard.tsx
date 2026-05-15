@@ -18,8 +18,6 @@ interface VisaDetails {
   validity: string;
   processingTime: string;
   stayValidity?: string;
-  skuCode?: string;
-  mode?: string;
 }
 
 interface Props {
@@ -32,8 +30,6 @@ interface Props {
   onShowToast?: () => void;
   countryName: string;
   code: string;
-  nationalityCode?: string;
-  residencyCode?: string;
   setToastVisible: (visible: boolean) => void;
   setToastMessage: (message: string) => void;
 }
@@ -48,8 +44,6 @@ const VisaInfoCard: React.FC<Props> = ({
   onShowToast,
   countryName,
   code,
-  nationalityCode,
-  residencyCode,
   setToastVisible,
   setToastMessage
 }) => {
@@ -210,11 +204,10 @@ const VisaInfoCard: React.FC<Props> = ({
         onClose={handleModalClose}
         currentVisa={currentVisa}
         onVisaUpdate={handleVisaUpdate}
+        currentSelections={currentSelections}
         onShowToast={onShowToast}
         countryName={countryName}
         isoCode2={code}
-        nationalityCode={nationalityCode}
-        residencyCode={residencyCode}
         setToastVisible={setToastVisible}
         setToastMessage={setToastMessage}
       />

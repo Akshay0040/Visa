@@ -1,27 +1,14 @@
 import { useState, useEffect } from 'react';
+import { getUserData } from '../utils/onBoardStorage';
+import ApiService from '../services/ApiService';
 import { useTranslation } from 'react-i18next';
 import { Country } from '../common/CountrySelectorModal';
-import { getCountrySelectorItems } from '../services/b2cService';
-import { resolveStoredTravellerContext } from '../utils/travellerContext';
 
 interface LocalizedUserData {
     nationality: Country | null;
     residency: Country | null;
     loading: boolean;
 }
-
-const fallbackCountryFromContext = (
-    code?: string,
-    name?: string,
-): Country | null =>
-    code
-        ? {
-            code,
-            id: code,
-            name: name || code,
-            flag: `https://flagcdn.com/w80/${code.toLowerCase()}.png`,
-        }
-        : null;
 
 /**
  * Hook to get user nationality and residency with localized names
@@ -37,15 +24,29 @@ export const useLocalizedUserData = (): LocalizedUserData => {
         const fetchLocalizedData = async () => {
             setLoading(true);
             try {
-                const mapped = await getCountrySelectorItems();
+                // Fetch countries with current language
+                const result: any = await ApiService.request("v1/visa/countries/all", "", "GET");
 
-                if (Array.isArray(mapped)) {
-                    const travellerContext = await resolveStoredTravellerContext();
+                if (result?.response && Array.isArray(result.response)) {
+                    const mapped = result.response.map((item: any) => ({
+                        id: item.id || item.isoCode || Math.random().toString(),
+                        nationality: item.nationality || "",
+                        residency: item.residency || "",
+                        flag: item.flag || "",
+                        code: item.isoCode || "",
+                        currency: item.currencyCode || "",
+                        continent: item.continent || "",
+                        popularCities: item.popularCities || [],
+                        acronyms: item.acronyms || [],
+                    }));
 
-                    // Match resolved nationality with localized data by code
-                    if (travellerContext.nationalityCode) {
+                    // Get stored user data
+                    const storedData = await getUserData();
+
+                    // Match stored nationality with localized data by code
+                    if (storedData.nationality && storedData.nationality.code) {
                         const matchedNationality = mapped.find(
-                            (c: any) => c.code === travellerContext.nationalityCode
+                            (c: any) => c.code === storedData.nationality!.code
                         );
                         if (matchedNationality) {
                             setNationality({
@@ -53,21 +54,17 @@ export const useLocalizedUserData = (): LocalizedUserData => {
                                 name: matchedNationality.nationality, // Use localized nationality name
                             });
                         } else {
-                            setNationality(
-                                fallbackCountryFromContext(
-                                    travellerContext.nationalityCode,
-                                    travellerContext.nationalityName,
-                                ),
-                            );
+                            // Fallback to stored data if not found
+                            setNationality(storedData.nationality);
                         }
                     } else {
                         setNationality(null);
                     }
 
-                    // Match resolved residency with localized data by code
-                    if (travellerContext.residencyCode) {
+                    // Match stored residency with localized data by code
+                    if (storedData.residency && storedData.residency.code) {
                         const matchedResidency = mapped.find(
-                            (c: any) => c.code === travellerContext.residencyCode
+                            (c: any) => c.code === storedData.residency!.code
                         );
                         if (matchedResidency) {
                             setResidency({
@@ -75,45 +72,23 @@ export const useLocalizedUserData = (): LocalizedUserData => {
                                 name: matchedResidency.residency, // Use localized residency name
                             });
                         } else {
-                            setResidency(
-                                fallbackCountryFromContext(
-                                    travellerContext.residencyCode,
-                                    travellerContext.residencyName,
-                                ),
-                            );
+                            // Fallback to stored data if not found
+                            setResidency(storedData.residency);
                         }
                     } else {
                         setResidency(null);
                     }
                 } else {
-                    const travellerContext = await resolveStoredTravellerContext();
-                    setNationality(
-                        fallbackCountryFromContext(
-                            travellerContext.nationalityCode,
-                            travellerContext.nationalityName,
-                        ),
-                    );
-                    setResidency(
-                        fallbackCountryFromContext(
-                            travellerContext.residencyCode,
-                            travellerContext.residencyName,
-                        ),
-                    );
+                    // Fallback: use stored data directly if API fails
+                    const storedData = await getUserData();
+                    setNationality(storedData.nationality);
+                    setResidency(storedData.residency);
                 }
             } catch (error) {
-                const travellerContext = await resolveStoredTravellerContext();
-                setNationality(
-                    fallbackCountryFromContext(
-                        travellerContext.nationalityCode,
-                        travellerContext.nationalityName,
-                    ),
-                );
-                setResidency(
-                    fallbackCountryFromContext(
-                        travellerContext.residencyCode,
-                        travellerContext.residencyName,
-                    ),
-                );
+                // Fallback: use stored data directly on error
+                const storedData = await getUserData();
+                setNationality(storedData.nationality);
+                setResidency(storedData.residency);
             } finally {
                 setLoading(false);
             }
@@ -124,3 +99,4 @@ export const useLocalizedUserData = (): LocalizedUserData => {
 
     return { nationality, residency, loading };
 };
+

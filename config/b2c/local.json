@@ -1,0 +1,6 @@
+{
+  "baseUrl": "http://10.0.2.2:5039",
+  "clientId": "shiftora-dev",
+  "clientSecret": "RRcC8kgYcJtogQIUhwjefU8r2G9gLRXIfFRdkdKYUsjrKXwXNVMgCyG92MotMWhg",
+  "assistantBaseUrl": "http://10.0.2.2:5041"
+}

@@ -1,6 +1,10 @@
 import { getUserData } from './onBoardStorage';
 import { whiteLabelConfig } from '../config/whiteLabel/whiteLabel';
 
+const whiteLabelRuntimeConfig = whiteLabelConfig as typeof whiteLabelConfig & {
+  marketDomain?: string;
+};
+
 type CountryRouteData = {
   [key: string]: unknown;
   nationality?: string;
@@ -157,7 +161,7 @@ const runtimeMarketConfig = () => {
 export const resolveConfiguredMarketTravellerContext = () => {
   const runtime = runtimeMarketConfig();
   return resolveMarketTravellerContext(
-    firstString(runtime.domain, whiteLabelConfig.marketDomain),
+    firstString(runtime.domain, whiteLabelRuntimeConfig.marketDomain),
     {
       enableIndiaNationalityDefault: runtime.enableIndiaNationalityDefault,
     },

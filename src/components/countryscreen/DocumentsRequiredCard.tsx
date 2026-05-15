@@ -12,10 +12,9 @@ import { Fonts } from '../../common/Fonts';
 import DocumentsModal from './DocumentsModal';
 import { useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import ApiService from '../../services/ApiService';
 import DocumentsRequiredCardSkeleton from '../skeletons/DocumentsRequiredCardSkeleton';
 import { AppColors } from '../../common/Colors';
-import { getDocuments, toDocumentItems } from '../../services/b2cService';
-import { Images } from '../../assets/images';
 
 interface DocumentItem {
   id: string;
@@ -40,12 +39,21 @@ const DocumentsRequiredCard: React.FC<Props> = () => {
     async function fetchDocuments() {
       try {
         setLoading(true); // start loading
-        const res = await getDocuments(selectedCountry?.code || 'DE');
+        const res: any = await ApiService.request(
+          `v1/visa/destination/documents?isoCode2=${selectedCountry?.isoCode2 || 'DE'}`,
+          '',
+          'GET'
+        );
 
-        const apiDocs = toDocumentItems(res.Response).map(doc => ({
-          ...doc,
-          icon: doc.icon || Images.documentIcon,
-        }));
+        console.log('## API Response:', res);
+
+        const apiDocs =
+          res?.Response?.Documents?.map((doc: any) => ({
+            id: doc.Id,
+            name: doc.Name,
+            desc: doc.Desc,
+            icon: { uri: doc.Icon } as ImageSourcePropType,
+          })) || [];
 
         setDocuments(apiDocs);
       } catch (e) {

@@ -36,19 +36,10 @@ const defaultConfig: WhiteLabelConfig = {
   // API Configuration
   api: {
     baseUrl: 'https://jettvisa.dev.api.musafirbiz.com/api/',
-    b2c: {
-      baseUrl: '',
-      clientId: '',
-      clientSecret: '',
-    },
     endpoints: {
       // Add custom endpoints here if needed
     },
   },
-
-  // Explicit market domain for traveller-context defaults.
-  // Do not infer this from deep-link or support URLs.
-  marketDomain: 'in.musafir.com',
   
   // Colors & Theme
   colors: {
@@ -118,7 +109,6 @@ const defaultConfig: WhiteLabelConfig = {
     enableBiometric: true,
     enablePushNotifications: true,
     enableAnalytics: true,
-    enableIndiaNationalityMarketDefault: false,
   },
   
   // Localization
@@ -163,3 +153,4 @@ const defaultConfig: WhiteLabelConfig = {
 };
 
 export default defaultConfig;
+
