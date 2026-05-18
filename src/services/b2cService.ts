@@ -440,25 +440,26 @@ export const toHeaderDataFromPdp = (
     flag?: string;
     currency?: string;
   } | null,
-) => ({
-  IsoCode2: header?.IsoCode2 || fallback?.code,
-  Name: header?.Name || fallback?.name,
-  Images:
-    header?.Images && header.Images.length > 0
-      ? header.Images
-      : fallback?.flag
-        ? [{ Filename: fallback.flag, Url: fallback.flag, ImageUrl: fallback.flag }]
-        : undefined,
-  GetVisaDays: header?.GetVisaDays,
-  Unit: header?.ProcessingLabel,
-  VisaProcessed: header?.VisaProcessed,
-  Label: header?.Label || header?.ProcessingLabel,
-  Description: header?.Description,
-  StartingPrice: header?.StartingPrice,
-  CurrencyCode: header?.CurrencyCode || fallback?.currency,
-  appliedBefore: header?.AppliedBefore,
-  estimatedDelivery: header?.EstimatedDelivery,
-});
+) => {
+  const imageUri = resolveB2CImageUri(undefined, header?.Images) || fallback?.flag;
+
+  return {
+    IsoCode2: header?.IsoCode2 || fallback?.code,
+    Name: header?.Name || fallback?.name,
+    Images: imageUri
+      ? [{ Filename: imageUri, Url: imageUri, ImageUrl: imageUri }]
+      : undefined,
+    GetVisaDays: header?.GetVisaDays,
+    Unit: header?.ProcessingLabel,
+    VisaProcessed: header?.VisaProcessed,
+    Label: header?.Label || header?.ProcessingLabel,
+    Description: header?.Description,
+    StartingPrice: header?.StartingPrice,
+    CurrencyCode: header?.CurrencyCode || fallback?.currency,
+    appliedBefore: header?.AppliedBefore,
+    estimatedDelivery: header?.EstimatedDelivery,
+  };
+};
 
 export const toHeaderData = (details?: B2CCountryDetails) => ({
   IsoCode2: details?.IsoCode2,
