@@ -1,14 +1,14 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Image, StyleSheet, View, TouchableOpacity } from 'react-native';
 import { Text } from 'react-native-paper';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
-import ApiService, { ENTITY_ID } from '../../services/ApiService'; // ✅ Use your API service
-import HowToGetVisaSectionSkeleton from '../skeletons/HowToGetVisaSectionSkeleton';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
+import { toVisaSteps } from '../../services/b2cService';
+import type { PdpSteps } from '../../services/b2cTypes';
 
 type StepItem = {
   order: number;
@@ -25,99 +25,36 @@ interface Props {
   countryName?: string;
   code?: string;
   nationality?: string;
+  stepsData?: PdpSteps;
   onPressViewAllSteps?: () => void;
 }
 
 const HowToGetVisaSection: React.FC<Props> = ({
   countryName,
-  code,
   nationality,
+  stepsData,
   onPressViewAllSteps,
 }) => {
-  const [data, setData] = useState<HowToGetVisaData | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
   const [showAll, setShowAll] = useState(false);
   const { t } = useTranslation();
 
-  useEffect(() => {
-    let isMounted = true;
-
-    const fetchVisaSteps = async () => {
-      if (!code) {
-        if (isMounted) {
-          setLoading(false);
-          setError('Country code is required');
-        }
-        return;
-      }
-
-      try {
-        setLoading(true);
-        setError(null);
-
-        const endpoint = `v1/visa/meta/steps?IsoCode2=${code}`;
-        const response = await ApiService.request<any>(endpoint, {}, 'GET');
-
-        if (
-          response?.context?.statusCode === 200 &&
-          Array.isArray(response?.response) &&
-          response.response.length > 0
-        ) {
-          const visaData = response.response[0];
-          const steps = visaData?.steps || [];
-
-          if (steps.length > 0) {
-            const formattedData: HowToGetVisaData = {
-              countryName: countryName || visaData?.countryName || '',
-              steps: steps,
-            };
-
-            if (isMounted) {
-              setData(formattedData);
-              setError(null);
-            }
-          } else {
-            throw new Error('No steps found in visa data.');
-          }
-        } else {
-          throw new Error('Invalid API response structure.');
-        }
-      } catch (e: any) {
-        if (isMounted) {
-          setError(
-            e?.message || 'Failed to load visa steps. Please try again later.',
-          );
-          setData(null);
-        }
-      } finally {
-        if (isMounted) setLoading(false);
-      }
+  const data = useMemo<HowToGetVisaData | null>(() => {
+    const formatted = toVisaSteps(stepsData);
+    if (!formatted.steps.length) return null;
+    return {
+      countryName: countryName || formatted.countryName,
+      steps: formatted.steps,
     };
-
-    fetchVisaSteps();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [code, countryName]);
+  }, [countryName, stepsData]);
 
   const sectionTitle = useMemo(() => {
     const resolvedName = nationality;
     return `${t('how_to_get')} ${resolvedName ? nationality + ' ' : ''}${t(
       'visa',
     )}?`;
-  }, [countryName, data?.countryName]);
+  }, [nationality, t]);
 
-  if (loading) {
-    return (
-      <View style={styles.container}>
-        <HowToGetVisaSectionSkeleton />
-      </View>
-    );
-  }
-
-  if (error || !data || !data.steps || data.steps.length === 0) {
+  if (!data || !data.steps || data.steps.length === 0) {
     return null;
   }
 

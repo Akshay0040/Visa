@@ -31,7 +31,13 @@ import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/nativ
 import { useTranslation } from 'react-i18next';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigations/AppNavigator';
-import ApiService, { ENTITY_ID } from '../services/ApiService';
+import { B2C_ENTITY_ID } from '../services/b2cConfig';
+import {
+  getVisaPdp,
+  selectPdpOption,
+  toHeaderDataFromPdp,
+  toVisaInfoFromPdpOption,
+} from '../services/b2cService';
 import FaqSectionCountry from '../components/countryscreen/FaqSectionCountry';
 import VisaInfoCardSkeleton from '../components/skeletons/VisaInfoCardSkeleton';
 import CountryHeaderSkeleton from '../components/skeletons/CountryHeaderSkeleton';
@@ -42,12 +48,16 @@ import { Images } from '../assets/images';
 import { AppColors } from '../common/Colors';
 import { trackEvent } from '../analytics/tracker';
 import { EventConstants } from '../common/EventsConstant';
+import { useApiLanguage } from '../hooks/useApiLanguage';
+import { resolveStoredTravellerContext } from '../utils/travellerContext';
+import type { PdpAggregateResponse } from '../services/b2cTypes';
 
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const CountryScreen: React.FC = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const apiLanguage = useApiLanguage();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const [data, setData] = useState<VisaInfo | null>(null);
@@ -68,6 +78,7 @@ const CountryScreen: React.FC = () => {
   const lastScrollY = useRef<number>(0);
   const tabWidthsRef = useRef<number[]>([]); // 👈 Store actual tab widths
   const [headerData, setHeaderData] = useState<any>(null);
+  const [pdpData, setPdpData] = useState<PdpAggregateResponse | null>(null);
   const [headerLoading, setHeaderLoading] = useState(true);
   const [visaSKUCode, setVisaSKUCode] = useState("");
   const [isFavorite, setIsFavorite] = useState(false);
@@ -163,48 +174,45 @@ const CountryScreen: React.FC = () => {
 
     const fetchData = async () => {
       try {
-        const url = `v1/visa/destination/headerSection?isoCode2=${selectedCountry.code}`;
-        const res: any = await ApiService.request(url, '', 'GET');
+        if (!selectedCountry?.code) {
+          setHeaderData(toHeaderDataFromPdp(undefined, selectedCountry));
+          setPdpData(null);
+          setHasVisaData(false);
+          return;
+        }
 
-        if (mounted && res?.Context?.StatusCode === 200) {
-          if (res?.Response?.VisaSkuDetail?.length > 0) {
-          setHeaderData(res.Response.CountryDetails);
-            const skuCode = res.Response.VisaSkuDetail[0].VisaSKU_Code;
-            const visaUrl = `v1/visa/sku/selectbycode?skucode=${skuCode}`;
-            const visaDetails: any = await ApiService.request(visaUrl, '', 'GET');
+        const travellerContext = await resolveStoredTravellerContext({
+          profileContext: {
+            nationalityName: selectedCountry?.nationality,
+            residencyName: selectedCountry?.residency,
+          },
+        });
+        const pdp = await getVisaPdp({
+          isoCode2: selectedCountry.code,
+          nationality: travellerContext.nationalityCode || '',
+          residency: travellerContext.residencyCode || '',
+          language: apiLanguage,
+        });
 
-            if (visaDetails?.context?.statusCode === 200 && visaDetails?.response?.length > 0) {
-              // Find the first item where isPrimary is true, fallback to first item if none
-              const detail = visaDetails.response.find((item: any) => item.isPrimary) || visaDetails.response[0];
+        if (mounted) {
+          setPdpData(pdp);
+          setHeaderData(toHeaderDataFromPdp(pdp.Header, selectedCountry));
 
-              const formattedVisa = {
-                price: `₹${detail.skuPricing}`,
-                visaType: `${detail.purposeCode} • ${detail.stayDuration} • ${detail.entryType}`,
-                getDate: `${t('get_date')} ${new Date(detail.deliveryDate).toLocaleDateString(i18n.language === 'ar' ? 'ar-EG' : 'en-GB', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric',
-                })}`,
-                validity: `${detail.validity}`,
-                stayValidity: detail.stayWindow ?? '',
-                isPrimary: detail.isPrimary,
-                purposeCode: detail.purposeCode || ''
-              };
-
-              setVisaInfo(formattedVisa);
-              setHasVisaData(true);
-            } else {
-              setHasVisaData(false);
-            }
+          const selectedOption = selectPdpOption(pdp);
+          if (selectedOption) {
+            setVisaSKUCode(selectedOption.SkuCode || '');
+            setVisaInfo(toVisaInfoFromPdpOption(selectedOption, t));
+            setHasVisaData(true);
           } else {
+            setVisaSKUCode('');
             setHasVisaData(false);
           }
-        } else {
-          setHasVisaData(false);
         }
       } catch (error) {
-        console.error('Error fetching visa info:', error);
+        console.error('Error fetching B2C PDP:', error);
         if (mounted) {
+          setPdpData(null);
+          setHeaderData(toHeaderDataFromPdp(undefined, selectedCountry));
           setHasVisaData(false);
         }
       } finally {
@@ -220,7 +228,7 @@ const CountryScreen: React.FC = () => {
     return () => {
       mounted = false;
     };
-  }, [selectedCountry?.code, selectedCountry?.entityId]);
+  }, [selectedCountry, apiLanguage, t]);
 
    useEffect(() => {
     }, [showSubHeaderTitle]);
@@ -571,7 +579,7 @@ const CountryScreen: React.FC = () => {
     });
 
     navigation.navigate("CompareVisaScreen", {
-      entityId: ENTITY_ID,
+      entityId: B2C_ENTITY_ID,
       isoCode: selectedCountry?.code || 'DE',
       purposeCode: cleanedPurposeCode
     });
@@ -841,7 +849,10 @@ const CountryScreen: React.FC = () => {
 
             {/* Documents Required */}
             <View onLayout={handleSectionLayout('documents')}>
-              <DocumentsRequiredCard onPressViewAllDocuments={handleViewAllDocuments} />
+              <DocumentsRequiredCard
+                documents={pdpData?.Documents}
+                onPressViewAllDocuments={handleViewAllDocuments}
+              />
             </View>
 
             <SecurityNote />
@@ -857,6 +868,7 @@ const CountryScreen: React.FC = () => {
                 countryName={selectedCountry?.name || t('country')}
                 code={selectedCountry?.code || ''}
                 nationality={selectedCountry?.nationality || t('country')}
+                stepsData={pdpData?.Steps}
                 onPressViewAllSteps={handleViewAllSteps} />
             </View>
 
@@ -869,6 +881,7 @@ const CountryScreen: React.FC = () => {
             <View onLayout={handleSectionLayout('sampleVisa')}>
               <WhatWillYouGetSection
                 code={selectedCountry?.code || ''}
+                stepsData={pdpData?.Steps}
               />
             </View>
 
@@ -1064,7 +1077,6 @@ const styles = StyleSheet.create({
 // import { useTranslation } from 'react-i18next';
 // import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 // import { RootStackParamList } from '../navigations/AppNavigator';
-// import ApiService, { ENTITY_ID } from '../services/ApiService';
 // import FaqSectionCountry from '../components/countryscreen/FaqSectionCountry';
 // import VisaInfoCardSkeleton from '../components/skeletons/VisaInfoCardSkeleton';
 // import CountryHeaderSkeleton from '../components/skeletons/CountryHeaderSkeleton';
@@ -1153,15 +1165,13 @@ const styles = StyleSheet.create({
 
 //     const fetchData = async () => {
 //       try {
-//         const url = `v1/visa/destination/headerSection?isoCode2=${selectedCountry.code}&entityId=${ENTITY_ID}`;
-//         const res: any = await ApiService.request(url, '', 'GET');
+//         // Legacy PDP fan-out removed. Use /v1/visa/pdp through b2cService.
 
 //         if (mounted && res?.Context?.StatusCode === 200) {
 //           if (res?.Response?.VisaSkuDetail?.length > 0) {
 //             setHeaderData(res.Response.CountryDetails);
 //             const skuCode = res.Response.VisaSkuDetail[0].VisaSKU_Code;
-//             const visaUrl = `v1/visa/sku/selectbycode?skucode=${skuCode}`;
-//             const visaDetails: any = await ApiService.request(visaUrl, '', 'GET');
+//             // Legacy SKU select removed. Use /v1/visa/sku/details through b2cService.
 
 //             if (visaDetails?.context?.statusCode === 200 && visaDetails?.response?.length > 0) {
 //               const detail = visaDetails.response.find((item: any) => item.isPrimary) || visaDetails.response[0];
@@ -1474,7 +1484,7 @@ const styles = StyleSheet.create({
 //     const cleanedPurposeCode = rawPurposeCode ? rawPurposeCode.replace(/\s+visa$/i, '').trim() : undefined;
 
 //     navigation.navigate("CompareVisaScreen", {
-//       entityId: ENTITY_ID,
+//       entityId: B2C_ENTITY_ID,
 //       isoCode: selectedCountry?.code || 'DE',
 //       purposeCode: cleanedPurposeCode
 //     });

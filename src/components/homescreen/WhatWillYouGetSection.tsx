@@ -1,112 +1,26 @@
 
-import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, Image, Dimensions, TouchableOpacity, Modal, ActivityIndicator } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, View, Image, Dimensions, TouchableOpacity, Modal } from 'react-native';
 import { Text } from 'react-native-paper';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { useTranslation } from 'react-i18next';
 import ImageViewer from 'react-native-image-zoom-viewer';
-import ApiService, { ENTITY_ID } from '../../services/ApiService';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
+import type { PdpSteps } from '../../services/b2cTypes';
 
 const { width: screenWidth } = Dimensions.get('window');
 
-interface VisaStepsResponse {
-  context: {
-    statusCode: number;
-    trackingId: string;
-    message: string;
-    tte: null;
-    transactionId: string;
-  };
-  response: Array<{
-    visaMode: string;
-    visaName: string;
-    icon: string;
-    steps: Array<{
-      order: number;
-      title: string;
-      description: string;
-    }>;
-    sampleVisa: {
-      fileName: string;
-    };
-  }>;
-  error: null;
-}
-
 interface Props {
   code?: string;
+  stepsData?: PdpSteps;
 }
 
-const WhatWillYouGetSection: React.FC<Props> = ({ code }) => {
+const WhatWillYouGetSection: React.FC<Props> = ({ stepsData }) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const [sampleVisaImageUrl, setSampleVisaImageUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const sampleVisaImageUrl: string | null = null;
   const { t } = useTranslation();
-
-  // Fetch sample visa image from API
-  useEffect(() => {
-    let isMounted = true;
-
-    const fetchSampleVisa = async () => {
-      if (!code) {
-        // Fallback to local image if no code provided
-        if (isMounted) {
-          setSampleVisaImageUrl(null);
-          setLoading(false);
-        }
-        return;
-      }
-
-      try {
-        setLoading(true);
-        setError(null);
-
-        const response = await ApiService.request<VisaStepsResponse>(
-          `v1/visa/meta/steps?IsoCode2=${code}`,
-          {},
-          'GET'
-        );
-
-
-        if (
-          response?.context?.statusCode === 200 &&
-          Array.isArray(response?.response) &&
-          response.response.length > 0
-        ) {
-          const visaData = response.response[0];
-          const fileName = visaData?.sampleVisa?.fileName;
-
-          if (fileName) {
-            if (isMounted) {
-              setSampleVisaImageUrl(fileName);
-              setError(null);
-            }
-          } else {
-            throw new Error('No sample visa image found in API response.');
-          }
-        } else {
-          throw new Error('Invalid API response structure.');
-        }
-      } catch (e: any) {
-        if (isMounted) {
-          setError(e?.message || 'Failed to load sample visa image.');
-          setSampleVisaImageUrl(null);
-        }
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
-
-    fetchSampleVisa();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [code]);
 
   // Helper function to get fallback image source
   const getFallbackImageSource = () => {
@@ -137,22 +51,7 @@ const WhatWillYouGetSection: React.FC<Props> = ({ code }) => {
         },
       ];
 
-  // Show loading state
-  if (loading) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.widgetContainer}>
-          <Text style={styles.heading}>{t('what_you_will_get')}</Text>
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={AppColors.blue_015} />
-          </View>
-        </View>
-      </View>
-    );
-  }
-
-  // Don't render if there's an error and no fallback
-  if (error && !sampleVisaImageUrl) {
+  if (!stepsData) {
     return null;
   }
 
@@ -162,7 +61,7 @@ const WhatWillYouGetSection: React.FC<Props> = ({ code }) => {
         <Text style={styles.heading}>{t('what_you_will_get')}</Text>
 
         <View style={styles.visaContainer}>
-          <TouchableOpacity onPress={openGallery} style={styles.visaImageContainer} disabled={loading}>
+          <TouchableOpacity onPress={openGallery} style={styles.visaImageContainer}>
             {sampleVisaImageUrl ? (
               <Image
                 source={{ uri: sampleVisaImageUrl }}

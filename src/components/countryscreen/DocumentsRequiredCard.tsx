@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -12,9 +12,10 @@ import { Fonts } from '../../common/Fonts';
 import DocumentsModal from './DocumentsModal';
 import { useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import ApiService from '../../services/ApiService';
-import DocumentsRequiredCardSkeleton from '../skeletons/DocumentsRequiredCardSkeleton';
 import { AppColors } from '../../common/Colors';
+import { Images } from '../../assets/images';
+import { toDocumentItems } from '../../services/b2cService';
+import type { PdpDocuments } from '../../services/b2cTypes';
 
 interface DocumentItem {
   id: string;
@@ -24,54 +25,35 @@ interface DocumentItem {
 }
 
 type Props = {
+  documents?: PdpDocuments;
   onPressViewAllDocuments?: () => void;
 };
 
-const DocumentsRequiredCard: React.FC<Props> = () => {
+const DocumentsRequiredCard: React.FC<Props> = ({
+  documents: pdpDocuments,
+  onPressViewAllDocuments,
+}) => {
   const route = useRoute();
   const { selectedCountry }: any = route.params || {};
   const [modalVisible, setModalVisible] = useState(false);
-  const [documents, setDocuments] = useState<DocumentItem[]>([]);
-  const [loading, setLoading] = useState(true); // 👈 added loading state
   const { t } = useTranslation();
 
-  useEffect(() => {
-    async function fetchDocuments() {
-      try {
-        setLoading(true); // start loading
-        const res: any = await ApiService.request(
-          `v1/visa/destination/documents?isoCode2=${selectedCountry?.isoCode2 || 'DE'}`,
-          '',
-          'GET'
-        );
-
-        console.log('## API Response:', res);
-
-        const apiDocs =
-          res?.Response?.Documents?.map((doc: any) => ({
-            id: doc.Id,
-            name: doc.Name,
-            desc: doc.Desc,
-            icon: { uri: doc.Icon } as ImageSourcePropType,
-          })) || [];
-
-        setDocuments(apiDocs);
-      } catch (e) {
-        console.error('Failed to fetch documents:', e);
-      } finally {
-        setLoading(false); // stop loading
-      }
-    }
-
-    fetchDocuments();
-  }, [selectedCountry]);
+  const documents = useMemo<DocumentItem[]>(
+    () =>
+      toDocumentItems(pdpDocuments).map(doc => ({
+        id: doc.id,
+        name: doc.name,
+        desc: doc.desc,
+        icon: (doc.icon as ImageSourcePropType | undefined) || Images.documentModalIcon,
+      })),
+    [pdpDocuments],
+  );
 
   const displayedDocs = documents.slice(0, 3);
   const totalDocs = documents.length;
 
-  // 👇 Show skeleton when loading
-  if (loading) {
-    return <DocumentsRequiredCardSkeleton />;
+  if (totalDocs === 0) {
+    return null;
   }
 
   return (
@@ -91,7 +73,10 @@ const DocumentsRequiredCard: React.FC<Props> = () => {
 
         {totalDocs > 3 && (
           <TouchableOpacity
-            onPress={() => setModalVisible(true)}
+            onPress={() => {
+              onPressViewAllDocuments?.();
+              setModalVisible(true);
+            }}
             activeOpacity={0.8}
           >
             <View style={styles.viewAllContainer}>

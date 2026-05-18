@@ -14,7 +14,6 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import type { FaqItem } from '../../services/visaInfoService';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import ApiService from '../../services/ApiService';
 import LinearGradient from 'react-native-linear-gradient';
 import FastImage from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
@@ -36,6 +35,7 @@ import { EventConstants } from '../../common/EventsConstant';
 type Props = {
   items: {
     code?: string;
+    faqs?: FaqItem[];
   };
 };
 
@@ -60,7 +60,7 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
     await trackEvent(EventConstants.VISA_FAQ_OPEN, params);
     setExpandedIndex(expandedIndex === index ? null : index);
   };
-  const [faqItems, setFaqItems] = useState<FaqItem[]>([]);
+  const faqItems = items.faqs || [];
 
   const navigation = useNavigation<NavigationProp>();
   const scaleAnim = useRef(new Animated.Value(1)).current;
@@ -80,29 +80,6 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
     [],
   );
 
-
-  useEffect(() => {
-    async function fetchFaqs() {
-      try {
-        // Replace with your actual props/params
-        const res: any = await ApiService.request(
-          'v1/visa/countries/faqs?skuid=690a0f99c3599f253833c8eb&countryCode=' +
-            (items.code || ''),
-          '',
-          'GET',
-        );
-        // Flatten the response to a single list if only one category,
-        // Or adjust if you want categories shown
-        const allItems = res?.response?.flatMap((cat: any) => cat.items) || [];
-        setFaqItems(allItems);
-      } catch (e) {
-        // setError("Failed to fetch FAQs");
-      } finally {
-        // setLoading(false);
-      }
-    }
-    fetchFaqs();
-  }, []);
 
   const handlePressIn = () => {
     Animated.spring(scaleAnim, {
