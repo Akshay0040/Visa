@@ -200,6 +200,8 @@ export interface B2CSkuChannelPricing {
   VendorId?: string;
   SellingPrice?: B2CPriceInfo;
   BuyingPrice?: B2CPriceInfo;
+  AdjustedTotalAmount?: number;
+  AppliedAdjustment?: number;
   Status?: string;
 }
 
@@ -227,6 +229,13 @@ export interface DestinationSkuSummary {
   VisaType?: string;
   Processing?: string;
   IsPrimary?: boolean;
+  Price?: number;
+  CurrencyCode?: string;
+  ProcessingId?: string;
+  ProcessingMinDays?: number;
+  ProcessingMaxDays?: number;
+  ProcessingLabel?: string;
+  Label?: string;
 }
 
 export interface DestinationSummary {

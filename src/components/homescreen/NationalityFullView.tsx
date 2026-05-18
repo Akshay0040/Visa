@@ -13,8 +13,11 @@ import type { RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { RootStackParamList } from "../../navigations/AppNavigator";
 import { useLocalizedUserData } from "../../hooks/useLocalizedUserData";
-import { getHomepage } from "../../services/b2cService";
-import { resolveStoredTravellerContext } from "../../utils/travellerContext";
+import { resolveB2CImageUri } from "../../services/b2cService";
+import {
+    selectDestinationsByContinent,
+    useHomepageContext,
+} from "../../hooks/useHomepage";
 import DestinationGrid from "../searchResultsScreen/DestinationGrid";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
@@ -25,10 +28,9 @@ const NationalityFullView = () => {
     const navigation = useNavigation();
     const route = useRoute<RouteProp<RootStackParamList, "NationalityFullView">>();
     const continentName = route.params?.continentName || "";
-    const isoCode = route.params?.isoCode || "";
 
-    const [loading, setLoading] = useState(false);
-    const { t, i18n } = useTranslation();
+    const { data: homepage, loading } = useHomepageContext();
+    const { t } = useTranslation();
     const [nationalityValue, setNationalityValue] = useState<any[]>([]);
 
     // ✅ Use localized user data hook (updates when language changes)
@@ -52,45 +54,19 @@ const NationalityFullView = () => {
     };
 
     useEffect(() => {
-        const fetchDestinations = async () => {
-            setLoading(true);
-            try {
-                const travellerContext = await resolveStoredTravellerContext({
-                    profileContext: {
-                        nationalityCode: isoCode || nationality?.code,
-                        nationalityName: nationality?.name || nationality?.nationality,
-                        residencyCode: residency?.code,
-                        residencyName: residency?.name || residency?.residency,
-                    },
-                });
-                const homepage = await getHomepage(
-                    travellerContext.nationalityCode || isoCode || '',
-                    travellerContext.residencyCode || '',
-                );
-                const destinations = Object.values(
-                    homepage.DestinationsByContinent?.[continentName]?.Destinations ?? {},
-                );
-                const mapped = destinations.map((item: any) => ({
-                    id: item.IsoCode2 || item.Name,
-                    name: item.Name || item.IsoCode2,
-                    image: item.Image || item.Images?.[0]?.Filename || '',
-                    price: formatPrice(item.StartingPrice || item.Price, item.CurrencyCode),
-                    time: item.GetVisaDays ? `${item.GetVisaDays}` : item.Time || '',
-                    code: item.IsoCode2,
-                    continent: continentName,
-                    currency: item.CurrencyCode || '',
-                }));
-                setNationalityValue(mapped);
-            } catch (error) {
-                console.error("Error fetching destination data:", error);
-                setNationalityValue([]);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchDestinations();
-    }, [continentName, i18n.language, isoCode, nationality, residency]);
+        const destinations = selectDestinationsByContinent(homepage, continentName);
+        const mapped = destinations.map(item => ({
+            id: item.IsoCode2 || item.Name,
+            name: item.Name || item.IsoCode2,
+            image: resolveB2CImageUri(item.Image, item.Images),
+            price: formatPrice(item.StartingPrice || item.Price, item.CurrencyCode),
+            time: item.GetVisaDays ? `${item.GetVisaDays}` : item.Time || '',
+            code: item.IsoCode2,
+            continent: continentName,
+            currency: item.CurrencyCode || '',
+        }));
+        setNationalityValue(mapped);
+    }, [continentName, homepage]);
 
     // 🔗 Navigate to country screen when a card is pressed
     const handleCardPress = (item: any) => {

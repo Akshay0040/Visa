@@ -15,10 +15,15 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import ApiService from '../../services/ApiService';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
+import {
+  getSkuDetails,
+  toModalSku,
+  unwrapSkuDetails,
+} from '../../services/b2cService';
+import { resolveStoredTravellerContext } from '../../utils/travellerContext';
 
 interface VisaOption {
   id: string;
@@ -62,8 +67,9 @@ interface SkuResponse {
   deliveryDate: string;
   stayWindow: string;
   isPrimary: boolean;
-  setToastVisible: (visible: boolean) => void;
-  setToastMessage: (message: string) => void;
+  hasPrice?: boolean;
+  setToastVisible?: (visible: boolean) => void;
+  setToastMessage?: (message: string) => void;
 }
 
 interface Props {
@@ -218,21 +224,17 @@ const VisaSelectionModal: React.FC<Props> = ({
     setError(null);
 
     try {
-      const response = await ApiService.request<{
-        context: any;
-        response: SkuResponse[];
-        error: any;
-      }>(
-        `v1/visa/sku/select?isoCode2=${isoCode2}`,
-        {},
-        'GET',
-      );
+      const travellerContext = await resolveStoredTravellerContext();
+      const response = await getSkuDetails({
+        IsoCode2: isoCode2,
+        Nationality: travellerContext.nationalityCode || '',
+        Residency: travellerContext.residencyCode || '',
+      });
+      const details = unwrapSkuDetails(response);
 
-      if (response.error) {
-        throw new Error(response.error.message || 'Failed to fetch visa data');
-      }
-
-      const activeSkus = response.response.filter(
+      const activeSkus = (details.Pricing?.Skus || [])
+        .map(sku => toModalSku(sku, details) as SkuResponse)
+        .filter(
         sku => sku.status === 'ACTIVE',
       );
       setAllSkuData(activeSkus);

@@ -33,6 +33,7 @@ import PaymentScreen from '../screens/PaymentScreen';
 import GetHelpScreen from '../screens/GetHelpScreen';
 import { AppColors } from '../common/Colors';
 import { flushPendingNavigation, navigationRef } from '../notification/navigationService';
+import { HomepageProvider } from '../hooks/useHomepage';
 
 export type RootStackParamList = {
   OnBoarding: undefined;
@@ -141,57 +142,59 @@ const AppNavigator = () => {
 
   return (
     <NavigationContainer ref={navigationRef} onReady={flushPendingNavigation}>
-      <Stack.Navigator
-        initialRouteName={initialRoute as keyof RootStackParamList}
-        // initialRouteName={"AccountScreen"}
-        screenOptions={{ headerShown: false }}
-      >
-        <Stack.Screen name="OnBoarding" component={OnBoardingScreen} />
-        <Stack.Screen name="DashBoard" component={DashBoard} />
-        <Stack.Screen name="LoginMainScreen" component={LoginMainScreen} />
-        <Stack.Screen
-          name="OTPVerificationScreen"
-          component={OTPVerificationScreen}
-        />
-        <Stack.Screen name="InspireScreen" component={InspireScreen} />
-        <Stack.Screen name="TopDestinations" component={TopDestinations} />
-        <Stack.Screen name="CountryScreen" component={CountryScreen} />
-        <Stack.Screen name="VisaModeScreen" component={VisaModeScreen} />
-        <Stack.Screen name="TravelDateScreen" component={TravelDateScreen} />
-        <Stack.Screen
-          name="VerificationScreen"
-          component={VerificationScreen}
-        />
-        {/* <Stack.Screen name="RegisterScreen" component={RegisterScreen} /> */}
-        <Stack.Screen name="LoginDetails" component={LoginDetails} />
-        <Stack.Screen name="CompareVisaScreen" component={CompareVisaScreen} />
-        <Stack.Screen name="ApplicationScreen" component={ApplicationScreen} />
-        <Stack.Screen name="AccountScreen" component={AccountScreen} />
-        <Stack.Screen
-          name="RequestCallbackScreen"
-          component={RequestCallbackScreen}
-        />
-        <Stack.Screen
-          name="NationalityFullView"
-          component={NationalityFullView}
-        />
-        <Stack.Screen name="MyApplication" component={MyApplication} />
-        <Stack.Screen name="History" component={History} />
-        <Stack.Screen name="Drafts" component={Drafts} />
-        <Stack.Screen name="MyDocuments" component={MyDocuments} />
-        <Stack.Screen name="Wishlist" component={Wishlist} />
-        <Stack.Screen name="Language" component={Language} />
-        <Stack.Screen
-          name="NotificationSettingsScreen"
-          component={NotificationSettingsScreen}
-        />
-        <Stack.Screen
-          name="ApplicationProgress"
-          component={ApplicationProgressScreen}
-        />
-        <Stack.Screen name="PaymentScreen" component={PaymentScreen} />
-        <Stack.Screen name="GetHelpScreen" component={GetHelpScreen} />
-      </Stack.Navigator>
+      <HomepageProvider>
+        <Stack.Navigator
+          initialRouteName={initialRoute as keyof RootStackParamList}
+          // initialRouteName={"AccountScreen"}
+          screenOptions={{ headerShown: false }}
+        >
+          <Stack.Screen name="OnBoarding" component={OnBoardingScreen} />
+          <Stack.Screen name="DashBoard" component={DashBoard} />
+          <Stack.Screen name="LoginMainScreen" component={LoginMainScreen} />
+          <Stack.Screen
+            name="OTPVerificationScreen"
+            component={OTPVerificationScreen}
+          />
+          <Stack.Screen name="InspireScreen" component={InspireScreen} />
+          <Stack.Screen name="TopDestinations" component={TopDestinations} />
+          <Stack.Screen name="CountryScreen" component={CountryScreen} />
+          <Stack.Screen name="VisaModeScreen" component={VisaModeScreen} />
+          <Stack.Screen name="TravelDateScreen" component={TravelDateScreen} />
+          <Stack.Screen
+            name="VerificationScreen"
+            component={VerificationScreen}
+          />
+          {/* <Stack.Screen name="RegisterScreen" component={RegisterScreen} /> */}
+          <Stack.Screen name="LoginDetails" component={LoginDetails} />
+          <Stack.Screen name="CompareVisaScreen" component={CompareVisaScreen} />
+          <Stack.Screen name="ApplicationScreen" component={ApplicationScreen} />
+          <Stack.Screen name="AccountScreen" component={AccountScreen} />
+          <Stack.Screen
+            name="RequestCallbackScreen"
+            component={RequestCallbackScreen}
+          />
+          <Stack.Screen
+            name="NationalityFullView"
+            component={NationalityFullView}
+          />
+          <Stack.Screen name="MyApplication" component={MyApplication} />
+          <Stack.Screen name="History" component={History} />
+          <Stack.Screen name="Drafts" component={Drafts} />
+          <Stack.Screen name="MyDocuments" component={MyDocuments} />
+          <Stack.Screen name="Wishlist" component={Wishlist} />
+          <Stack.Screen name="Language" component={Language} />
+          <Stack.Screen
+            name="NotificationSettingsScreen"
+            component={NotificationSettingsScreen}
+          />
+          <Stack.Screen
+            name="ApplicationProgress"
+            component={ApplicationProgressScreen}
+          />
+          <Stack.Screen name="PaymentScreen" component={PaymentScreen} />
+          <Stack.Screen name="GetHelpScreen" component={GetHelpScreen} />
+        </Stack.Navigator>
+      </HomepageProvider>
     </NavigationContainer>
   );
 };

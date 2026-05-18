@@ -9,8 +9,6 @@ import {
     I18nManager,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import visaDestinations from "../visaData/mockVisaData.json";
-import { useFilteredDestinations } from "../hooks/useFilteredDestinations";
 import SelectableTabs from "../components/searchResultsScreen/SelectableTabs";
 import DestinationGrid from "../components/searchResultsScreen/DestinationGrid";
 import { useLocalizedUserData } from "../hooks/useLocalizedUserData";
@@ -19,7 +17,6 @@ import { ScaleFont } from '../common/ScaleFonts';
 import type { RouteProp } from "@react-navigation/native";
 import type { RootStackParamList } from "../navigations/AppNavigator";
 import { useTranslation } from "react-i18next";
-import ApiService, { ENTITY_ID } from "../services/ApiService";
 import NationalityResidencyModal from "../components/homescreen/NationalityResidencyModal";
 import type { Country } from "../common/CountrySelectorModal";
 import { getUserData } from "../utils/onBoardStorage";
@@ -27,6 +24,12 @@ import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Images } from "../assets/images";
 import { AppColors } from "../common/Colors";
+import {
+    selectAllDestinations,
+    selectVisaModeChips,
+    useHomepageContext,
+} from "../hooks/useHomepage";
+import { resolveB2CImageUri } from "../services/b2cService";
 
 interface VisaMode {
     code: string;
@@ -41,10 +44,8 @@ const VisaModeScreen = () => {
     // Use Code from route params (e.g., "EVIS", "VOA", "STKR", "ETA")
     const initialTabFromHome = route.params?.initialTab || "EVIS";
     const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
-    const [visaModes, setVisaModes] = useState<VisaMode[]>([]);
-    const [loading, setLoading] = useState(false);
-    const { t, i18n } = useTranslation();
-    const [visaModeValue, setVisaModeValue] = useState<any[]>([]);
+    const { data: homepage, loading } = useHomepageContext();
+    const { t } = useTranslation();
     const [natResModalVisible, setNatResModalVisible] = useState(false);
     const [localNationality, setLocalNationality] = useState<Country | null>(null);
     const [localResidency, setLocalResidency] = useState<Country | null>(null);
@@ -57,72 +58,6 @@ const VisaModeScreen = () => {
         setLocalNationality(nationality);
         setLocalResidency(residency);
     }, [nationality, residency]);
-
-    // ✅ Fetch visa modes from API
-    useEffect(() => {
-        const fetchVisaModes = async () => {
-            setLoading(true);
-            try {
-                const result: any = await ApiService.request("v1/visa/modes", "", 'GET');
-                if (result?.response && Array.isArray(result.response)) {
-                    console.log("@@@API",result?.response)
-                    setVisaModes(result.response);
-                }
-            } catch (error) {
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchVisaModes();
-    }, [i18n.language]); // ✅ Re-fetch when language changes
-
-    useEffect(() => {
-        const fetchDestinations = async () => {
-            if (!selectedTab) return;
-
-            setLoading(true);
-            console.log("✅ Visa Modes Tab", selectedTab.toLowerCase());
-            try {
-                // const result: any = await ApiService.request(
-                //     `v1/sku/visamodeselection`,
-                //     { visaMode: selectedTab.toLowerCase() },
-                //     "GET",
-                // );
-                setVisaModeValue([]);
-                const result: any = await ApiService.request(
-                    `v1/visa/sku/selectbymode?visaMode=${selectedTab.toUpperCase()}`,
-                    {},
-                    "GET"
-                );
-                console.log("✅ Visa Modes API Response:", result);
-                if (result?.response && Array.isArray(result.response)) {
-
-                    const mapped = result.response.map((item: any) => ({
-                        id: item.id,
-                        name: item.name,  // ✅ correct
-                        image: item.image, // ✅ correct
-                        price: `₹${item.price}`, // ✅ correct
-                        // time: `${item.time} ${item.days}`, // ✅ correct
-                        time: `${item.time}`, // ✅ correct
-                        // Try to capture ISO country code if API provides it
-                        code: item.isoCode2 || item.IsoCode2 || item.isoCode || item.code || item.id,
-
-                    }));
-                    setVisaModeValue(mapped);
-                } else {
-                    console.log("✅ Visa Modes API Response:Error", result);
-                    setVisaModeValue([]);
-                }
-            } catch (error) {
-                console.log("Error fetching destination data:", error);
-                setVisaModeValue([]);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchDestinations();
-    }, [selectedTab, i18n.language]);
 
     // ✅ Refresh local nationality & residency after modal updates storage
     const handleNatResUpdate = async () => {
@@ -142,6 +77,14 @@ const VisaModeScreen = () => {
 
     // ✅ Map API visa modes to tab format
     // Use Code as tab ID to match mockVisaData.json code field
+    const visaModes = selectVisaModeChips(homepage)
+        .map(mode => ({
+            code: mode.Code || '',
+            name: mode.Name || mode.Code || '',
+            url: mode.Icon,
+        }))
+        .filter(mode => mode.code && mode.name);
+
     const visaTabs = visaModes.map((mode) => {
         return {
             id: mode.code, // Use Code (e.g., "EVIS", "VOA", "STKR", "ETA") to match mock data
@@ -165,30 +108,41 @@ const VisaModeScreen = () => {
         }
     }, [route.params?.initialTab, visaModes.length]);
 
-    // ✅ Filter by code field instead of visaType
-    const filtered = visaDestinations.filter(
-        (item) => item.code && item.code.toUpperCase() === selectedTab.toUpperCase()
-    );
+    const normalizeVisaMode = (value?: string) => {
+        const code = (value || '').toUpperCase();
+        const aliases: Record<string, string> = {
+            EVIS: 'EV',
+            EVISA: 'EV',
+            STKR: 'SV',
+            STICKER: 'SV',
+            ETA: 'ET',
+            OFFV: 'OFF',
+        };
+        return aliases[code] || code;
+    };
 
-    // 🧠 Find the earliest time (e.g. "In 1 day")
-    const times = filtered
-        .map((item) => parseInt(item.time.replace(/\D/g, "")))
-        .filter((n) => !isNaN(n));
-
-    const minDays = times.length > 0 ? Math.min(...times) : 0;
-
-    // 🟢 Add flag for earliest destinations
-    const withEarliestFlag = filtered.map((item) => {
-        const days = parseInt(item.time.replace(/\D/g, ""));
-        return { ...item, isEarliest: days === minDays };
-    });
-
-    // 🔽 Sort: earliest destinations first
-    const filteredData = withEarliestFlag.sort((a, b) => {
-        if (a.isEarliest && !b.isEarliest) return -1;
-        if (!a.isEarliest && b.isEarliest) return 1;
-        return 0;
-    });
+    const selectedMode = normalizeVisaMode(selectedTab);
+    const visaModeValue = selectAllDestinations(homepage)
+        .filter(item => {
+            const destinationMode = normalizeVisaMode(item.VisaMode);
+            const skuMatches = item.Skus?.some(
+                sku => normalizeVisaMode(sku.VisaMode) === selectedMode,
+            );
+            return destinationMode === selectedMode || skuMatches;
+        })
+        .map(item => ({
+            id: item.IsoCode2 || item.Name || '',
+            name: item.Name || item.IsoCode2 || '',
+            image: resolveB2CImageUri(item.Image, item.Images),
+            price: item.StartingPrice || item.Price
+                ? `${item.CurrencyCode || ''} ${item.StartingPrice || item.Price}`.trim()
+                : '',
+            time: item.GetVisaDays ? `${item.GetVisaDays}` : item.Time || '',
+            code: item.IsoCode2 || '',
+            continent: item.ContinentCode || '',
+            currency: item.CurrencyCode || '',
+        }))
+        .filter(item => item.id && item.name);
 
     // 🔗 Navigate to country screen when a card is pressed
     const handleCardPress = (item: any) => {

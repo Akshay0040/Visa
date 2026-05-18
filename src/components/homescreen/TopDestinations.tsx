@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState, useRef } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -10,8 +10,7 @@ import {
 } from 'react-native';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
-import { getHomepage } from '../../services/b2cService';
-import { resolveStoredTravellerContext } from '../../utils/travellerContext';
+import { resolveB2CImageUri } from '../../services/b2cService';
 import TopDestinationsSkeleton from '../skeletons/TopDestinationsSkeleton';
 import { useTranslation } from 'react-i18next';
 import TopDestinationCardSkeleton from '../skeletons/TopDestinationCardSkeleton';
@@ -23,6 +22,11 @@ import { useLocalizedUserData } from '../../hooks/useLocalizedUserData';
 import FastImage from '@d11/react-native-fast-image';
 import { AppColors } from '../../common/Colors';
 import { Images } from '../../assets/images';
+import {
+  selectAllDestinations,
+  selectTopDestinations,
+  useHomepageContext,
+} from '../../hooks/useHomepage';
 
 interface DestinationItem {
   id: string;
@@ -150,105 +154,59 @@ const TopDestinationCard = ({
 
 const TopDestinations = () => {
   const { t } = useTranslation();
-  const [destinations, setDestinations] = useState<DestinationItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const { data: homepage, loading } = useHomepageContext();
   const [imagesLoaded, setImagesLoaded] = useState<boolean>(false);
   const isLoadingImagesRef = useRef<boolean>(false);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { nationality, residency } = useLocalizedUserData();
 
-  const fetchTopDestinations = useCallback(async () => {
-    try {
-      setLoading(true);
+  const destinations = useMemo<DestinationItem[]>(() => {
+    const seen = new Set<string>();
+    const continentTopDestinations = TOP_DESTINATION_CONTINENTS.flatMap(continent =>
+      selectTopDestinations(homepage, continent),
+    );
+    const topDestinations = (
+      continentTopDestinations.length > 0
+        ? continentTopDestinations
+        : selectAllDestinations(homepage)
+    ).filter(item => {
+      const key = (item.IsoCode2 || '').toUpperCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 
-      const travellerContext = await resolveStoredTravellerContext({
-        profileContext: {
-          nationalityCode: nationality?.code,
-          nationalityName: nationality?.name || nationality?.nationality,
-          residencyCode: residency?.code,
-          residencyName: residency?.name || residency?.residency,
-        },
-      });
-      const homepage = await getHomepage(
-        travellerContext.nationalityCode || '',
-        travellerContext.residencyCode || '',
-      );
-      const seen = new Set<string>();
-      const continentTopDestinations = TOP_DESTINATION_CONTINENTS.flatMap(continent =>
-        Object.values(
-          homepage.TopDestinationsByContinent?.[continent]?.Destinations ?? {},
-        ),
-      );
-      const topDestinations = (
-        continentTopDestinations.length > 0
-          ? continentTopDestinations
-          : Object.values(homepage.Destinations?.Destinations ?? {})
-      ).filter(item => {
-        const key = (item.IsoCode2 || '').toUpperCase();
-        if (!key || seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
+    return topDestinations
+      .map((item, index) => {
+        const code = item.IsoCode2 || index.toString();
+        const price = item.StartingPrice || item.Price || 0;
+        const days =
+          typeof item.GetVisaDays === 'number' ? item.GetVisaDays : 0;
+        const duration =
+          days > 0
+            ? `${days} ${days > 1 ? t('days') : t('day')}`
+            : [item.Time, item.Unit].filter(Boolean).join(' ');
 
-      if (topDestinations.length > 0) {
-        const apiMapped: DestinationItem[] = topDestinations
-          .map((item, index) => {
-            const code = item.IsoCode2 || index.toString();
-            const price = item.StartingPrice || item.Price || 0;
-            const days =
-              typeof item.GetVisaDays === 'number' ? item.GetVisaDays : 0;
-            const duration =
-              days > 0
-                ? `${days} ${days > 1 ? t('days') : t('day')}`
-                : [item.Time, item.Unit].filter(Boolean).join(' ');
-
-            return {
-              id: code,
-              code,
-              country: item.Name || '',
-              image:
-                item.Image ||
-                item.Images?.[0]?.Filename ||
-                '',
-              visaType: item.VisaType || item.VisaMode || undefined,
-              price,
-              currencyCode: item.CurrencyCode,
-              duration,
-            };
-          })
-          .filter(item => item.country && item.price > 0)
-          .slice(0, 10);
-
-        if (apiMapped.length === 0) {
-          throw new Error('No priced top destinations returned from homepage');
-        }
-
-        setImagesLoaded(false);
-        isLoadingImagesRef.current = false;
-        setDestinations(apiMapped);
-      } else {
-        if (__DEV__) {
-          console.warn('[DEV] Empty B2C homepage top destinations response');
-        }
-        setDestinations([]);
-        setImagesLoaded(true);
-      }
-    } catch (err) {
-      if (__DEV__) {
-        console.warn('[DEV] B2C homepage unavailable for top destinations');
-      }
-      setDestinations([]);
-      setImagesLoaded(true);
-    } finally {
-      setLoading(false);
-    }
-  }, [nationality, residency, t]);
+        return {
+          id: code,
+          code,
+          country: item.Name || '',
+          image: resolveB2CImageUri(item.Image, item.Images),
+          visaType: item.VisaType || item.VisaMode || undefined,
+          price,
+          currencyCode: item.CurrencyCode,
+          duration,
+        };
+      })
+      .filter(item => item.country && item.price > 0)
+      .slice(0, 10);
+  }, [homepage, t]);
 
   useEffect(() => {
-    // Fetch API data
-    fetchTopDestinations();
-  }, [fetchTopDestinations]);
+    setImagesLoaded(false);
+    isLoadingImagesRef.current = false;
+  }, [destinations]);
 
   // Preload all images when destinations change
   useEffect(() => {

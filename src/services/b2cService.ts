@@ -22,7 +22,6 @@ import type {
   B2CToken,
   CountryDetailsResponse,
   CountryListResponse,
-  DocumentsResponse,
   HomepageAggregateResponse,
   HomepageResponse,
   SkuDetailsResponse,
@@ -31,7 +30,6 @@ import type {
   VisaListResponse,
   VisaModesResponse,
   VisaPurposeResponse,
-  VisaStepsResponse,
 } from './b2cTypes';
 
 type B2CImageLike = {
@@ -243,7 +241,11 @@ export const getHomepage = async (
     residency ? `res=${encodeURIComponent(residency)}` : '',
     `language=${encodeURIComponent(normalizeLanguage(language))}`,
     entityId ? `entityId=${encodeURIComponent(entityId)}` : '',
-    channelId ? `channelId=${encodeURIComponent(channelId)}` : '',
+    B2C_DOMAIN
+      ? `domain=${encodeURIComponent(B2C_DOMAIN)}`
+      : channelId
+        ? `channelId=${encodeURIComponent(channelId)}`
+        : '',
   ]
     .filter(Boolean)
     .join('&');
@@ -272,39 +274,6 @@ export const getVisaModes = (language = B2C_DEFAULT_LANGUAGE) =>
 export const getVisaPurposes = (language = B2C_DEFAULT_LANGUAGE) =>
   request<VisaPurposeResponse>(
     `/v1/master/visapurpose?${languageParam(language)}`,
-  );
-
-export const getCountryDetails = (
-  isoCode2: string,
-  language = B2C_DEFAULT_LANGUAGE,
-  entityId?: string,
-) => {
-  const entityQuery = entityId ? `&entityId=${encodeURIComponent(entityId)}` : '';
-  return request<CountryDetailsResponse>(
-    `/v1/visa/country/details?isoCode2=${encodeURIComponent(
-      isoCode2,
-    )}&${languageParam(language)}${entityQuery}`,
-  );
-};
-
-export const getDocuments = (
-  isoCode2: string,
-  language = B2C_DEFAULT_LANGUAGE,
-) =>
-  request<DocumentsResponse>(
-    `/v1/visa/documents?isoCode2=${encodeURIComponent(
-      isoCode2,
-    )}&${languageParam(language)}`,
-  );
-
-export const getVisaSteps = (
-  isoCode2: string,
-  language = B2C_DEFAULT_LANGUAGE,
-) =>
-  request<VisaStepsResponse>(
-    `/v1/visa/steps?isoCode2=${encodeURIComponent(
-      isoCode2,
-    )}&${languageParam(language)}`,
   );
 
 export const getVisaList = (requestBody: VisaListRequest) =>
@@ -452,7 +421,11 @@ const getSkuCommercials = (
     inventory?.ProcessingDays?.Min ||
     inventory?.MinLeadDays ||
     0;
-  const amount = pricing?.SellingPrice?.TotalAmount || fallbackPrice || 0;
+  const amount =
+    pricing?.AdjustedTotalAmount ??
+    pricing?.SellingPrice?.TotalAmount ??
+    fallbackPrice ??
+    0;
 
   return {
     amount,

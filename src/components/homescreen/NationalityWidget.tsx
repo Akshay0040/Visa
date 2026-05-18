@@ -52,11 +52,14 @@ import CountrySelectorModal, {
 import { storeUserData, getUserData } from '../../utils/onBoardStorage';
 import {
   getCountries,
-  getHomepage,
+  resolveB2CImageUri,
   toCountrySelectorItem,
 } from '../../services/b2cService';
 import type { DestinationSummary } from '../../services/b2cTypes';
-import { resolveStoredTravellerContext } from '../../utils/travellerContext';
+import {
+  selectDestinationsByContinent,
+  useHomepageContext,
+} from '../../hooks/useHomepage';
 import SearchBarSkeleton from '../skeletons/SearchBarSkeleton';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -105,12 +108,17 @@ const NationalityWidget: React.FC = () => {
   const didPickInitialAvailableContinent = useRef(false);
   const lastAutoPickNationality = useRef<string | null>(null);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const {
+    data: homepage,
+    loading: homepageLoading,
+    error: homepageError,
+  } = useHomepageContext();
 
   const getFlagUrl = (countryId: string) =>
     `https://flagcdn.com/w80/${countryId.toLowerCase()}.png`;
 
   const imageFromDestination = (destination: DestinationSummary) =>
-    destination.Image || destination.Images?.[0]?.Filename || '';
+    resolveB2CImageUri(destination.Image, destination.Images);
 
   const formatPrice = (price: number, prefix: string, currencyCode?: string) => {
     const symbols: Record<string, string> = {
@@ -145,95 +153,88 @@ const NationalityWidget: React.FC = () => {
     return mapping[displayName] || displayName;
   };
 
-  const fetchCountriesByContinent = useCallback(async (displayContinentName: string) => {
+  const fetchCountriesByContinent = useCallback((displayContinentName: string) => {
     const fetchId = ++latestFetchId.current;
-    setCountriesLoading(true);
-    setApiError(false);
-    try {
-      const apiContinentName = getApiContinentName(displayContinentName);
-      setContinentName(apiContinentName);
-      const selectedIsoCode = selectedNationality?.id;
+    const apiContinentName = getApiContinentName(displayContinentName);
+    setContinentName(apiContinentName);
+    setCountriesLoading(homepageLoading);
 
-      if (!selectedIsoCode) {
-        setApiCountries([]);
-        setApiError(false);
-        return;
-      }
-
-      if (lastAutoPickNationality.current !== selectedIsoCode) {
-        lastAutoPickNationality.current = selectedIsoCode;
-        didPickInitialAvailableContinent.current = false;
-      }
-
-      const travellerContext = await resolveStoredTravellerContext({
-        profileContext: { nationalityCode: selectedIsoCode },
-      });
-      const homepage = await getHomepage(
-        travellerContext.nationalityCode || selectedIsoCode,
-        travellerContext.residencyCode || selectedIsoCode,
-      );
-
-      if (fetchId !== latestFetchId.current) {
-        return;
-      }
-
-      const nextAvailableContinents = continents.filter(continent =>
-        Object.keys(
-          homepage.DestinationsByContinent?.[continent.englishName]
-            ?.Destinations ?? {},
-        ).length > 0,
-      );
-      setAvailableContinentNames(
-        nextAvailableContinents.map(continent => continent.englishName),
-      );
-
-      const destinations = Object.values(
-        homepage.DestinationsByContinent?.[apiContinentName]?.Destinations ?? {},
-      );
-
-      if (nextAvailableContinents.length > 0) {
-        const selectedAvailableIndex = nextAvailableContinents.findIndex(
-          continent => continent.englishName === apiContinentName,
-        );
-
-        if (selectedAvailableIndex >= 0 && selectedAvailableIndex !== selectedContinentIndex) {
-          setSelectedContinentIndex(selectedAvailableIndex);
-        }
-
-        if (!destinations.length && !didPickInitialAvailableContinent.current) {
-          didPickInitialAvailableContinent.current = true;
-          setSelectedContinentIndex(0);
-          return;
-        }
-      }
-
-      didPickInitialAvailableContinent.current = true;
-      const mappedCountries: ApiCountry[] = destinations.map(item => ({
-        id: item.IsoCode2 || item.Name || '',
-        name: item.Name || item.IsoCode2 || '',
-        continent: apiContinentName,
-        startingPrice: item.StartingPrice || item.Price || undefined,
-        visaModeName: item.VisaType || item.VisaMode || undefined,
-        getVisaDays: item.GetVisaDays,
-        startsPrefix: t('starts'),
-        currencyCode: item.CurrencyCode,
-        images: imageFromDestination(item)
-          ? [{ filename: imageFromDestination(item) }]
-          : [],
-      }));
-
-      setApiCountries(mappedCountries);
+    const selectedIsoCode = selectedNationality?.id;
+    if (!selectedIsoCode || homepageLoading) {
+      setApiCountries([]);
       setApiError(false);
-    } catch (error) {
-      if (fetchId !== latestFetchId.current) return;
+      return;
+    }
+
+    if (lastAutoPickNationality.current !== selectedIsoCode) {
+      lastAutoPickNationality.current = selectedIsoCode;
+      didPickInitialAvailableContinent.current = false;
+    }
+
+    if (fetchId !== latestFetchId.current) {
+      return;
+    }
+
+    if (homepageError) {
       setApiCountries([]);
       setApiError(true);
-    } finally {
-      if (fetchId === latestFetchId.current) {
+      setCountriesLoading(false);
+      return;
+    }
+
+    const nextAvailableContinents = continents.filter(continent =>
+      selectDestinationsByContinent(homepage, continent.englishName).length > 0,
+    );
+    setAvailableContinentNames(
+      nextAvailableContinents.map(continent => continent.englishName),
+    );
+
+    const destinations = selectDestinationsByContinent(homepage, apiContinentName);
+
+    if (nextAvailableContinents.length > 0) {
+      const selectedAvailableIndex = nextAvailableContinents.findIndex(
+        continent => continent.englishName === apiContinentName,
+      );
+
+      if (selectedAvailableIndex >= 0 && selectedAvailableIndex !== selectedContinentIndex) {
+        setSelectedContinentIndex(selectedAvailableIndex);
+      }
+
+      if (!destinations.length && !didPickInitialAvailableContinent.current) {
+        didPickInitialAvailableContinent.current = true;
+        setSelectedContinentIndex(0);
         setCountriesLoading(false);
+        return;
       }
     }
-  }, [continents, selectedContinentIndex, selectedNationality?.id, t]);
+
+    didPickInitialAvailableContinent.current = true;
+    const mappedCountries: ApiCountry[] = destinations.map(item => ({
+      id: item.IsoCode2 || item.Name || '',
+      name: item.Name || item.IsoCode2 || '',
+      continent: apiContinentName,
+      startingPrice: item.StartingPrice || item.Price || undefined,
+      visaModeName: item.VisaType || item.VisaMode || undefined,
+      getVisaDays: item.GetVisaDays,
+      startsPrefix: t('starts'),
+      currencyCode: item.CurrencyCode,
+      images: imageFromDestination(item)
+        ? [{ filename: imageFromDestination(item) }]
+        : [],
+    }));
+
+    setApiCountries(mappedCountries);
+    setApiError(false);
+    setCountriesLoading(false);
+  }, [
+    continents,
+    homepage,
+    homepageError,
+    homepageLoading,
+    selectedContinentIndex,
+    selectedNationality?.id,
+    t,
+  ]);
 
   const availableContinents =
     availableContinentNames.length > 0
