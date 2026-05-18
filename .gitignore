@@ -80,3 +80,6 @@ yarn.lock
 package-lock.json
 Podfile.lock
 CLAUDE.md
+
+# Local dev launcher (workspace-managed, not per-repo).
+dev.sh
