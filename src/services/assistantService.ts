@@ -138,7 +138,9 @@ export const buildDiscoveryContext = ({
         : d.Time || undefined,
       PriceLabel:
         typeof d.StartingPrice === 'number' && d.StartingPrice > 0
-          ? `From ₹${d.StartingPrice}`
+          ? d.CurrencyCode?.trim().toUpperCase() === 'INR'
+            ? `From ₹${d.StartingPrice}`
+            : `From ${d.CurrencyCode || ''} ${d.StartingPrice}`.trim()
           : undefined,
       // Mobile navigates by route params, not URLs — no href to send.
     })),

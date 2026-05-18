@@ -20,7 +20,6 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigations/AppNavigator';
 import { useLocalizedUserData } from '../../hooks/useLocalizedUserData';
-import { mockTopDestinations } from '../../data/mockDestinations';
 import FastImage from '@d11/react-native-fast-image';
 import { AppColors } from '../../common/Colors';
 import { Images } from '../../assets/images';
@@ -32,6 +31,7 @@ interface DestinationItem {
   visaType?: string;
   country: string;
   price: number;
+  currencyCode?: string;
   duration: string;
 }
 
@@ -63,6 +63,22 @@ const CARD_WIDTH =
 const CARD_HEIGHT = CARD_WIDTH * (212 / 172);
 const ROW_GAP = ScaleFont(16);
 const LIST_HEIGHT = CARD_HEIGHT * 2 + ROW_GAP * 2;
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  AED: 'AED',
+  INR: '₹',
+  USD: '$',
+  EUR: '€',
+  GBP: '£',
+};
+
+const formatPrice = (amount: number, currencyCode?: string) => {
+  const code = currencyCode?.trim().toUpperCase();
+  if (code === 'INR') {
+    return `₹${amount}`;
+  }
+  const prefix = code ? CURRENCY_SYMBOLS[code] || code : '';
+  return prefix ? `${prefix} ${amount}` : `${amount}`;
+};
 
 const TopDestinationCard = ({
   dest,
@@ -114,8 +130,8 @@ const TopDestinationCard = ({
             >
               {dest.country}
             </Text>
-            <Text style={styles.price}>
-              {t('starts')} ₹{dest.price}
+            <Text style={styles.price} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>
+              {t('starts')} {formatPrice(dest.price, dest.currencyCode)}
             </Text>
           </View>
 
@@ -131,17 +147,6 @@ const TopDestinationCard = ({
     </TouchableOpacity>
   );
 };
-
-const getMockDestinations = (): DestinationItem[] =>
-  mockTopDestinations.map((item) => ({
-    id: item.IsoCode2,
-    code: item.IsoCode2,
-    country: item.Name,
-    image: item.Images[0].Filename,
-    visaType: item.VisaType,
-    price: item.StartingPrice,
-    duration: item.GetVisaDays,
-  }));
 
 const TopDestinations = () => {
   const { t } = useTranslation();
@@ -208,6 +213,7 @@ const TopDestinations = () => {
                 '',
               visaType: item.VisaType || item.VisaMode || undefined,
               price,
+              currencyCode: item.CurrencyCode,
               duration,
             };
           })
@@ -223,16 +229,16 @@ const TopDestinations = () => {
         setDestinations(apiMapped);
       } else {
         if (__DEV__) {
-          console.warn('[DEV] Empty API response, using mock destinations');
-          setDestinations(getMockDestinations());
+          console.warn('[DEV] Empty B2C homepage top destinations response');
         }
+        setDestinations([]);
         setImagesLoaded(true);
       }
     } catch (err) {
       if (__DEV__) {
-        console.warn('[DEV] API unavailable, using mock destinations');
-        setDestinations(getMockDestinations());
+        console.warn('[DEV] B2C homepage unavailable for top destinations');
       }
+      setDestinations([]);
       setImagesLoaded(true);
     } finally {
       setLoading(false);

@@ -46,6 +46,7 @@ export const AppColors = {
     white_044: 'rgba(163, 38, 247, 0.1)',
     white_045: 'rgba(255,255,255,0.40)',
     white_046: 'rgba(255,255,255,0.3)',
+    white_047: '#F9FAFB',
 
     black: '#000000',
     black_001: '#0000001c',
@@ -199,6 +200,9 @@ export const AppColors = {
     blue_077: '#D9E5F4',
     blue_078: '#E8ECFF',
     blue_079: '#E1E6EE',
+    blue_080: '#EFF6FF',
+    blue_081: '#DBEAFE',
+    blue_082: '#F4FCFF',
 
     yellow_001: '#FFECB0',
     yellow_002: '#B58A00',
@@ -209,6 +213,8 @@ export const AppColors = {
     yellow_007: '#FFE66D',
     yellow_008: '#FFD93D',
     yellow_009: '#FFF89C',
+    yellow_010: '#FFFBEF',
+    yellow_011: '#FFF5D3',
 
     orange_001: '#FDF0EA',
     orange_002: '#E86C30',
@@ -216,6 +222,9 @@ export const AppColors = {
     orange_004: '#FF9933',
     orange_005: '#FF6B35',
     orange_006: '#FF9500',
+    orange_007: '#FFF7ED',
+    orange_008: '#FFEDD5',
+    orange_009: '#F97316',
 
     red: '#FF0000',
     red_001: '#F8E7E7',
@@ -253,6 +262,8 @@ export const AppColors = {
     green_012: '#6EDDD5',
     green_013: '#E6F5EC',
     green_014: '#0FA958',
+    green_015: '#F0FDF4',
+    green_016: '#DCFCE7',
 
     purple_001: '#D536F6',
     purple_002: '#F3E8FF',
@@ -268,6 +279,7 @@ export const AppColors = {
     purple_012: '#F3ECFF',
     purple_013: '#E6D9FF',
     purple_014: 'rgba(213,54,246,0.25)',
+    purple_015: '#FAF5FF',
 
     cyan_001: '#75ECF3',
     cyan_002: '#68C8DD',

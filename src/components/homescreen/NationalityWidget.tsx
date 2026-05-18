@@ -100,6 +100,7 @@ const NationalityWidget: React.FC = () => {
   const [countriesLoading, setCountriesLoading] = useState(false);
   const [apiError, setApiError] = useState<boolean>(false);
   const [continentName, setContinentName] = useState<string>("");
+  const [availableContinentNames, setAvailableContinentNames] = useState<string[]>([]);
   const latestFetchId = useRef(0);
   const didPickInitialAvailableContinent = useRef(false);
   const lastAutoPickNationality = useRef<string | null>(null);
@@ -111,8 +112,20 @@ const NationalityWidget: React.FC = () => {
   const imageFromDestination = (destination: DestinationSummary) =>
     destination.Image || destination.Images?.[0]?.Filename || '';
 
-  const formatPrice = (price: number, prefix: string) => {
-    return `${prefix} ₹${price}`;
+  const formatPrice = (price: number, prefix: string, currencyCode?: string) => {
+    const symbols: Record<string, string> = {
+      AED: 'AED',
+      INR: '₹',
+      USD: '$',
+      EUR: '€',
+      GBP: '£',
+    };
+    const code = currencyCode?.trim().toUpperCase();
+    if (code === 'INR') {
+      return `${prefix} ₹${price}`;
+    }
+    const currency = code ? symbols[code] || code : '';
+    return `${prefix} ${currency ? `${currency} ` : ''}${price}`;
   };
 
   const formatVisaDays = (days: number) => {
@@ -164,24 +177,32 @@ const NationalityWidget: React.FC = () => {
         return;
       }
 
+      const nextAvailableContinents = continents.filter(continent =>
+        Object.keys(
+          homepage.DestinationsByContinent?.[continent.englishName]
+            ?.Destinations ?? {},
+        ).length > 0,
+      );
+      setAvailableContinentNames(
+        nextAvailableContinents.map(continent => continent.englishName),
+      );
+
       const destinations = Object.values(
         homepage.DestinationsByContinent?.[apiContinentName]?.Destinations ?? {},
       );
 
-      if (!destinations.length && !didPickInitialAvailableContinent.current) {
-        const firstAvailableIndex = continents.findIndex(continent =>
-          Object.keys(
-            homepage.DestinationsByContinent?.[continent.englishName]
-              ?.Destinations ?? {},
-          ).length > 0,
+      if (nextAvailableContinents.length > 0) {
+        const selectedAvailableIndex = nextAvailableContinents.findIndex(
+          continent => continent.englishName === apiContinentName,
         );
 
-        if (
-          firstAvailableIndex >= 0 &&
-          firstAvailableIndex !== selectedContinentIndex
-        ) {
+        if (selectedAvailableIndex >= 0 && selectedAvailableIndex !== selectedContinentIndex) {
+          setSelectedContinentIndex(selectedAvailableIndex);
+        }
+
+        if (!destinations.length && !didPickInitialAvailableContinent.current) {
           didPickInitialAvailableContinent.current = true;
-          setSelectedContinentIndex(firstAvailableIndex);
+          setSelectedContinentIndex(0);
           return;
         }
       }
@@ -195,7 +216,7 @@ const NationalityWidget: React.FC = () => {
         visaModeName: item.VisaType || item.VisaMode || undefined,
         getVisaDays: item.GetVisaDays,
         startsPrefix: t('starts'),
-        currencyCode: '',
+        currencyCode: item.CurrencyCode,
         images: imageFromDestination(item)
           ? [{ filename: imageFromDestination(item) }]
           : [],
@@ -214,7 +235,12 @@ const NationalityWidget: React.FC = () => {
     }
   }, [continents, selectedContinentIndex, selectedNationality?.id, t]);
 
-  const availableContinents = continents;
+  const availableContinents =
+    availableContinentNames.length > 0
+      ? continents.filter(continent =>
+        availableContinentNames.includes(continent.englishName),
+      )
+      : continents;
   const selectedContinent = availableContinents[selectedContinentIndex];
 
   const handlePrevContinent = () => {
@@ -476,6 +502,15 @@ const NationalityWidget: React.FC = () => {
     selectedContinentIndex,
     selectedNationality?.id,
   ]);
+
+  useEffect(() => {
+    if (
+      availableContinents.length > 0 &&
+      selectedContinentIndex >= availableContinents.length
+    ) {
+      setSelectedContinentIndex(0);
+    }
+  }, [availableContinents.length, selectedContinentIndex]);
 
   const renderNationalityDropdown = () => (
     <View style={styles.dropdownWrapper}>
@@ -747,6 +782,7 @@ const NationalityWidget: React.FC = () => {
                                     {formatPrice(
                                       (item as ApiCountry).startingPrice!,
                                       (item as ApiCountry).startsPrefix!,
+                                      (item as ApiCountry).currencyCode,
                                     )}
                                   </Text>
                                 )}

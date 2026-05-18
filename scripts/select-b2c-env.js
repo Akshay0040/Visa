@@ -22,9 +22,32 @@ const normalizeProfile = profile => ({
   baseUrl: (profile.baseUrl || profile.B2C_BASE_URL || profile.B2C_API_BASE_URL || '').trim(),
   clientId: (profile.clientId || profile.B2C_CLIENT_ID || '').trim(),
   clientSecret: (profile.clientSecret || profile.B2C_CLIENT_SECRET || '').trim(),
+  language: (profile.language || profile.B2C_LANGUAGE || '').trim(),
+  defaultNationality: (
+    profile.defaultNationality ||
+    profile.B2C_DEFAULT_NATIONALITY ||
+    ''
+  ).trim(),
+  defaultResidency: (
+    profile.defaultResidency ||
+    profile.B2C_DEFAULT_RESIDENCY ||
+    ''
+  ).trim(),
+  defaultContinent: (
+    profile.defaultContinent ||
+    profile.B2C_DEFAULT_CONTINENT ||
+    ''
+  ).trim(),
+  entityId: (profile.entityId || profile.B2C_ENTITY_ID || '').trim(),
+  domain: (profile.domain || profile.B2C_DOMAIN || '').trim(),
   // Optional — the AI assistant (JETT.VISA.Assistant.Api) base URL. Not part of
   // ensureComplete(); the app runs fine without the assistant configured.
-  assistantBaseUrl: (profile.assistantBaseUrl || profile.ASSISTANT_BASE_URL || '').trim(),
+  assistantBaseUrl: (
+    profile.assistantBaseUrl ||
+    profile.ASSISTANT_API_BASE_URL ||
+    profile.ASSISTANT_BASE_URL ||
+    ''
+  ).trim(),
 });
 
 const profileFromEnv = () =>
@@ -32,7 +55,14 @@ const profileFromEnv = () =>
     baseUrl: process.env.B2C_BASE_URL || process.env.B2C_API_BASE_URL,
     clientId: process.env.B2C_CLIENT_ID,
     clientSecret: process.env.B2C_CLIENT_SECRET,
-    assistantBaseUrl: process.env.ASSISTANT_BASE_URL,
+    language: process.env.B2C_LANGUAGE,
+    defaultNationality: process.env.B2C_DEFAULT_NATIONALITY,
+    defaultResidency: process.env.B2C_DEFAULT_RESIDENCY,
+    defaultContinent: process.env.B2C_DEFAULT_CONTINENT,
+    entityId: process.env.B2C_ENTITY_ID,
+    domain: process.env.B2C_DOMAIN,
+    assistantBaseUrl:
+      process.env.ASSISTANT_API_BASE_URL || process.env.ASSISTANT_BASE_URL,
   });
 
 const ensureComplete = (profile, sourceLabel) => {
@@ -56,6 +86,12 @@ const clearConfig = () => {
     baseUrl: '',
     clientId: '',
     clientSecret: '',
+    language: '',
+    defaultNationality: '',
+    defaultResidency: '',
+    defaultContinent: '',
+    entityId: '',
+    domain: '',
   };
   appJson.assistant = {
     baseUrl: '',

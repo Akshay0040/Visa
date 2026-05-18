@@ -1,11 +1,13 @@
 import axios, { AxiosRequestConfig } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+  B2C_ASSET_BASE_URL,
   B2C_BASE_URL,
   B2C_CHANNEL_ID,
   B2C_CLIENT_ID,
   B2C_CLIENT_SECRET,
   B2C_DEFAULT_LANGUAGE,
+  B2C_DOMAIN,
   B2C_ENTITY_ID,
 } from './b2cConfig';
 import type {
@@ -32,6 +34,12 @@ import type {
   VisaStepsResponse,
 } from './b2cTypes';
 
+type B2CImageLike = {
+  Filename?: string;
+  Url?: string;
+  ImageUrl?: string;
+};
+
 const TOKEN_STORAGE_KEY = 'b2c.jwt.tokens.v1';
 const EXPIRY_SKEW_MS = 60 * 1000;
 
@@ -56,6 +64,37 @@ const requireConfig = () => {
 const endpointUrl = (endpoint: string) => {
   requireConfig();
   return `${B2C_BASE_URL}${endpoint.replace(/^\/+/, '')}`;
+};
+
+const normalizeLanguage = (language = B2C_DEFAULT_LANGUAGE) =>
+  /^[a-z]{2}-[A-Z]{2}$/.test(language) ? language : B2C_DEFAULT_LANGUAGE;
+
+const isAbsoluteUrl = (value: string) => /^https?:\/\//i.test(value);
+
+export const resolveB2CImageUri = (
+  image?: string | null,
+  images?: B2CImageLike[] | null,
+) => {
+  const candidate =
+    image?.trim() ||
+    images?.find(item => item.Url?.trim() || item.ImageUrl?.trim() || item.Filename?.trim());
+
+  const raw =
+    typeof candidate === 'string'
+      ? candidate
+      : candidate?.Url?.trim() ||
+        candidate?.ImageUrl?.trim() ||
+        candidate?.Filename?.trim() ||
+        '';
+
+  if (!raw) return '';
+  if (isAbsoluteUrl(raw)) return raw;
+  if (B2C_ASSET_BASE_URL) return `${B2C_ASSET_BASE_URL}${raw.replace(/^\/+/, '')}`;
+
+  // Current B2C QA data often returns only asset filenames. A bare filename is
+  // not a loadable React Native URI, so let callers use their existing fallback
+  // image instead of rendering a gray failed network image.
+  return '';
 };
 
 const readStoredToken = async (): Promise<StoredToken | null> => {
@@ -154,6 +193,8 @@ const request = async <T>(
     headers: {
       Authorization: `Bearer ${token.accessToken}`,
       'Content-Type': 'application/json',
+      ...(B2C_ENTITY_ID ? { 'X-Entity-Id': B2C_ENTITY_ID } : {}),
+      ...(B2C_DOMAIN ? { 'X-B2C-Domain': B2C_DOMAIN } : {}),
     },
     timeout: 10000,
   };
@@ -182,7 +223,7 @@ const request = async <T>(
 };
 
 const languageParam = (language = B2C_DEFAULT_LANGUAGE) =>
-  `language=${encodeURIComponent(language)}`;
+  `language=${encodeURIComponent(normalizeLanguage(language))}`;
 
 // One-shot homepage aggregate. Replaces what used to be 6+ parallel fetches
 // (countries, flat destinations, per-continent destinations × 7, per-continent
@@ -200,7 +241,7 @@ export const getHomepage = async (
   const params = [
     nationality ? `nat=${encodeURIComponent(nationality)}` : '',
     residency ? `res=${encodeURIComponent(residency)}` : '',
-    `language=${encodeURIComponent(language)}`,
+    `language=${encodeURIComponent(normalizeLanguage(language))}`,
     entityId ? `entityId=${encodeURIComponent(entityId)}` : '',
     channelId ? `channelId=${encodeURIComponent(channelId)}` : '',
   ]

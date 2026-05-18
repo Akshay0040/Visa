@@ -1,5 +1,9 @@
 import { getUserData } from './onBoardStorage';
 import { whiteLabelConfig } from '../config/whiteLabel/whiteLabel';
+import {
+  B2C_DEFAULT_NATIONALITY,
+  B2C_DEFAULT_RESIDENCY,
+} from '../services/b2cConfig';
 
 const whiteLabelRuntimeConfig = whiteLabelConfig as typeof whiteLabelConfig & {
   marketDomain?: string;
@@ -34,6 +38,7 @@ type ResolveTravellerContextOptions = {
   profileContext?: TravellerContextInput | null;
   storageContext?: TravellerContextInput | null;
   marketContext?: TravellerContextInput | null;
+  defaultContext?: TravellerContextInput | null;
 };
 
 type MarketTravellerContextOptions = {
@@ -191,6 +196,7 @@ export const resolveTravellerContext = ({
   profileContext,
   storageContext,
   marketContext,
+  defaultContext,
 }: ResolveTravellerContextOptions = {}): TravellerContext => {
   const candidates: Array<{
     source: TravellerContextSource;
@@ -199,6 +205,7 @@ export const resolveTravellerContext = ({
     { source: 'profile', context: profileContext },
     { source: 'storage', context: storageContext },
     { source: 'market', context: marketContext },
+    { source: 'default', context: defaultContext },
   ];
 
   for (const candidate of candidates) {
@@ -235,6 +242,10 @@ export const resolveStoredTravellerContext = async ({
     profileContext,
     storageContext: storedDataToTravellerContextInput(stored),
     marketContext,
+    defaultContext: {
+      nationalityCode: B2C_DEFAULT_NATIONALITY,
+      residencyCode: B2C_DEFAULT_RESIDENCY,
+    },
   });
 };
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View, Dimensions, TouchableOpacity, Image } from 'react-native';
 import Navbar from './Navbar';
-import TabSelector from './TabSelector';
+import SearchVisaGoHero from './SearchVisaGoHero';
 import Svg, {
   Defs,
   LinearGradient,
@@ -102,7 +102,7 @@ export default function BannerSection({ loading = false }) {
         }}
       >
         <Navbar />
-        <TabSelector />
+        <SearchVisaGoHero />
 
         <View style={styles.centerCta}>
           <TouchableOpacity activeOpacity={0.8} onPress={() => navigation.navigate('InspireScreen', { fromLauncher: false })}>

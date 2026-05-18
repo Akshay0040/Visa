@@ -3,18 +3,15 @@ import {
   ScrollView,
   StyleSheet,
   View,
-  Dimensions,
 } from 'react-native';
 import {
   SafeAreaProvider,
-  useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { fetchVisaInfo, type VisaInfo } from '../services/visaInfoService';
-import Svg, { Defs, LinearGradient, Stop, Path } from 'react-native-svg';
-import { ScaleFont } from '../common/ScaleFonts';
 
 // Sections
 import BannerSection from '../components/homescreen/BannerSection';
+import WhereCanITravelEasilySection from '../components/homescreen/WhereCanITravelEasilySection';
 import TopDestinations from '../components/homescreen/TopDestinations';
 import NationalityWidget from '../components/homescreen/NationalityWidget';
 import HowToApplySection from '../components/homescreen/HowToApplySection';
@@ -23,7 +20,7 @@ import TestimonialsCarousel from '../components/homescreen/TestimonialsCarousel'
 import FaqSection from '../components/homescreen/FaqSection';
 import FooterSection from '../components/homescreen/FooterSection';
 import OffersSection from '../components/homescreen/OffersSection';
-import Navbar from '../components/homescreen/Navbar';
+import AddNationalityBanner from '../components/homescreen/AddNationalityBanner';
 
 // Skeleton
 import BannerSkeleton from '../components/skeletons/BannerSkeleton';
@@ -38,15 +35,10 @@ import OfferSkeleton from '../components/skeletons/OfferSkeleton';
 import ChatbotLauncher from '../components/homescreen/ChatbotLauncher';
 import { AppColors } from '../common/Colors';
 
-const { width } = Dimensions.get('window');
-const CORNER_RADIUS = 30;
-
 const VisaInfoSection: React.FC = () => {
   const [data, setData] = useState<VisaInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
-  const insets = useSafeAreaInsets();
-  const [navbarHeight, setNavbarHeight] = useState(0);
   const [bannerHeight, setBannerHeight] = useState(0);
 
   useEffect(() => {
@@ -68,114 +60,11 @@ const VisaInfoSection: React.FC = () => {
     setIsScrolled(scrollY > bannerHeight);
   };
 
-  // Generate SVG path for rectangle with only bottom corners rounded
-  const getBottomRoundedPath = (w: number, h: number, r: number) => {
-    return `
-      M0,0 
-      H${w}
-      V${h - r}
-      Q${w},${h} ${w - r},${h}
-      H${r}
-      Q0,${h} 0,${h - r}
-      Z
-    `;
-  };
-
   return (
     <SafeAreaProvider>
       <View style={styles.wrapper}>
-        {/* Sticky Navbar - Only visible when scrolled */}
-        {isScrolled && (
-          <View
-            style={[styles.stickyNavbar, { paddingTop: insets.top }]}
-            onLayout={event => {
-              const { height } = event.nativeEvent.layout;
-              // Only count the actual content height, not including extra padding
-              const contentHeight = height - insets.top;
-              setNavbarHeight(contentHeight + insets.top);
-            }}
-          >
-            {/* Gradient background with rounded bottom corners */}
-            <View
-              style={[
-                styles.gradientContainer,
-                { height: navbarHeight || 100 },
-              ]}
-            >
-              <Svg height={navbarHeight || 100} width={width}>
-                <Defs>
-                  <LinearGradient
-                    id="stickyGrad"
-                    x1="0%"
-                    y1="100%"
-                    x2="100%"
-                    y2="0%"
-                  >
-                    <Stop offset="0%" stopColor={AppColors.purple_003} stopOpacity="0.2" />
-                    <Stop offset="35%" stopColor={AppColors.cyan_001} stopOpacity="0.4" />
-                    <Stop offset="150%" stopColor={AppColors.purple_001} stopOpacity="0.2" />
-                  </LinearGradient>
-                  <LinearGradient
-                    id="inspireBorderGrad"
-                    x1="0%"
-                    y1="0%"
-                    x2="100%"
-                    y2="0%"
-                  >
-                    <Stop offset="0%" stopColor={AppColors.purple_001} />
-                    <Stop offset="100%" stopColor={AppColors.blue_034} />
-                  </LinearGradient>
-                </Defs>
-                {/* White background first */}
-                <Path
-                  d={getBottomRoundedPath(
-                    width,
-                    navbarHeight || 100,
-                    CORNER_RADIUS,
-                  )}
-                  fill={AppColors.white}
-                />
-                {/* Gradient overlay */}
-                <Path
-                  d={getBottomRoundedPath(
-                    width,
-                    navbarHeight || 100,
-                    CORNER_RADIUS,
-                  )}
-                  fill="url(#stickyGrad)"
-                />
-                {/* Bottom border as filled 1.5px strip - creates consistent visual width */}
-                <Path
-                  d={`M0,${(navbarHeight || 100) - CORNER_RADIUS}
-                      Q0,${navbarHeight || 100} ${CORNER_RADIUS},${
-                    navbarHeight || 100
-                  }
-                      L${width - CORNER_RADIUS},${navbarHeight || 100}
-                      Q${width},${navbarHeight || 100} ${width},${
-                    (navbarHeight || 100) - CORNER_RADIUS
-                  }
-                      L${width},${(navbarHeight || 100) - CORNER_RADIUS - 1.5}
-                      Q${width},${(navbarHeight || 100) - 1.5} ${
-                    width - (CORNER_RADIUS - 0.75)
-                  },${(navbarHeight || 100) - 1.5}
-                      L${CORNER_RADIUS - 0.75},${(navbarHeight || 100) - 1.5}
-                      Q0,${(navbarHeight || 100) - 1.5} 0,${
-                    (navbarHeight || 100) - CORNER_RADIUS - 1.5
-                  }
-                      Z`}
-                  fill="url(#inspireBorderGrad)"
-                />
-              </Svg>
-            </View>
-            {/* Navbar content */}
-            <View style={styles.navbarContent}>
-              <Navbar isScrolled={true} />
-            </View>
-          </View>
-        )}
-
         <ScrollView
-          contentContainerStyle={styles.container}
+          contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           onScroll={handleScroll}
@@ -196,6 +85,7 @@ const VisaInfoSection: React.FC = () => {
                 <BannerSection />
               </View>
             )}
+            {!loading && <WhereCanITravelEasilySection />}
             {loading ? <TopDestinationsSkeleton /> : <TopDestinations />}
             {loading ? <OfferSkeleton /> : <OffersSection />}
             {loading ? <NationalityWidgetSkeleton /> : <NationalityWidget />}
@@ -226,6 +116,7 @@ const VisaInfoSection: React.FC = () => {
         {isScrolled && <View style={styles.chatbotLauncherFixed}>
           <ChatbotLauncher fromLauncher={false} />
         </View>}
+        <AddNationalityBanner />
       </View>
     </SafeAreaProvider>
   );
@@ -239,30 +130,8 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: AppColors.white,
   },
-  stickyNavbar: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 1000,
-    paddingHorizontal: ScaleFont(12),
+  scrollContent: {
     backgroundColor: AppColors.white,
-    paddingBottom: 0,
-  },
-  gradientContainer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    overflow: 'hidden',
-    zIndex: 0,
-  },
-  navbarContent: {
-    zIndex: 1,
-    paddingTop: 0,
-    paddingBottom: 0,
-    marginTop: 0,
-    marginBottom: 0,
   },
   chatbotLauncherFixed: {
     position: 'absolute',

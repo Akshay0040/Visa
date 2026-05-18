@@ -129,11 +129,9 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
   return (
     <>
       <View style={[styles.container, isScrolled && styles.containerScrolled]}>
-        <Image
-          source={Images.logoIcon}
-          style={styles.logo}
-          resizeMode="contain"
-        />
+        <View style={styles.logoMark}>
+          <Text style={styles.logoMarkText}>m</Text>
+        </View>
         <View style={styles.rightGroup}>
 
           {/* Profile Button with Blue Dot */}
@@ -154,7 +152,7 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
         </View>
       </View>
 
-      <View style={styles.bottomRowWrapper}>
+      {isScrolled && <View style={styles.bottomRowWrapper}>
           <View style={[styles.bottomRow, isScrolled && styles.nationalityResidencyscrolled]}>
             <View style={styles.scrollWrapper}>
               <ScrollView
@@ -206,7 +204,7 @@ export default function Navbar({ username = "A", loading = false, isScrolled = f
             />
           </TouchableOpacity>
         </View>
-      </View>
+      </View>}
 
       {/* Nationality Residency Modal */}
       <NationalityResidencyModal
@@ -284,9 +282,24 @@ const styles = StyleSheet.create({
   langOption: {
     padding: ScaleFont(8),
   },
-  logo: {
-    width: ScaleFont(134),
-    height: ScaleFont(28),
+  logoMark: {
+    width: ScaleFont(30),
+    height: ScaleFont(30),
+    borderRadius: ScaleFont(15),
+    backgroundColor: AppColors.white,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: AppColors.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  logoMarkText: {
+    fontFamily: Fonts.PoppinsSemiBold,
+    fontSize: ScaleFont(22),
+    lineHeight: ScaleFont(26),
+    color: AppColors.blue_001,
   },
   rightGroup: {
     flexDirection: "row",

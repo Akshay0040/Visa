@@ -13,7 +13,8 @@ import type { RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { RootStackParamList } from "../../navigations/AppNavigator";
 import { useLocalizedUserData } from "../../hooks/useLocalizedUserData";
-import ApiService, { ENTITY_ID } from "../../services/ApiService";
+import { getHomepage } from "../../services/b2cService";
+import { resolveStoredTravellerContext } from "../../utils/travellerContext";
 import DestinationGrid from "../searchResultsScreen/DestinationGrid";
 import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
@@ -33,39 +34,63 @@ const NationalityFullView = () => {
     // ✅ Use localized user data hook (updates when language changes)
     const { nationality, residency } = useLocalizedUserData();
 
+    const formatPrice = (amount?: number, currencyCode?: string) => {
+        if (!amount || amount <= 0) return '';
+        const symbols: Record<string, string> = {
+            AED: 'AED',
+            INR: '₹',
+            USD: '$',
+            EUR: '€',
+            GBP: '£',
+        };
+        const code = currencyCode?.trim().toUpperCase();
+        if (code === 'INR') {
+            return `₹${amount}`;
+        }
+        const currency = code ? symbols[code] || code : '';
+        return currency ? `${currency} ${amount}` : `${amount}`;
+    };
 
     useEffect(() => {
         const fetchDestinations = async () => {
+            setLoading(true);
             try {
-                const result: any = await ApiService.request(
-                    `v1/visa/countries/destinations?entityId=${ENTITY_ID}&continent=${continentName}&isoCode2=${isoCode}`,
-                    '',
-                    'GET',
+                const travellerContext = await resolveStoredTravellerContext({
+                    profileContext: {
+                        nationalityCode: isoCode || nationality?.code,
+                        nationalityName: nationality?.name || nationality?.nationality,
+                        residencyCode: residency?.code,
+                        residencyName: residency?.name || residency?.residency,
+                    },
+                });
+                const homepage = await getHomepage(
+                    travellerContext.nationalityCode || isoCode || '',
+                    travellerContext.residencyCode || '',
                 );
-                if (result?.response && Array.isArray(result.response)) {
-
-                    const mapped = result.response.map((item: any) => ({
-                        id: item.id,
-                        name: item.countryName,  // ✅ correct
-                        image: item.images[0].filename, // ✅ correct
-                        price: `₹${item.startingPrice}`, // ✅ correct
-                        // time: `${item.time} ${item.days}`, // ✅ correct
-                        time: `${item.getVisaDays}`, // ✅ correct
-                        // Try to capture ISO country code if API provides it
-                        code: item.isoCode2 || item.IsoCode2 || item.isoCode || item.code || item.id,
-
-                    }));
-                    setNationalityValue(mapped);
-                }
+                const destinations = Object.values(
+                    homepage.DestinationsByContinent?.[continentName]?.Destinations ?? {},
+                );
+                const mapped = destinations.map((item: any) => ({
+                    id: item.IsoCode2 || item.Name,
+                    name: item.Name || item.IsoCode2,
+                    image: item.Image || item.Images?.[0]?.Filename || '',
+                    price: formatPrice(item.StartingPrice || item.Price, item.CurrencyCode),
+                    time: item.GetVisaDays ? `${item.GetVisaDays}` : item.Time || '',
+                    code: item.IsoCode2,
+                    continent: continentName,
+                    currency: item.CurrencyCode || '',
+                }));
+                setNationalityValue(mapped);
             } catch (error) {
                 console.error("Error fetching destination data:", error);
+                setNationalityValue([]);
             } finally {
                 setLoading(false);
             }
         };
 
         fetchDestinations();
-    }, [i18n.language]);
+    }, [continentName, i18n.language, isoCode, nationality, residency]);
 
     // 🔗 Navigate to country screen when a card is pressed
     const handleCardPress = (item: any) => {

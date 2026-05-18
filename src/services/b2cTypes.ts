@@ -72,6 +72,10 @@ export interface B2CVisaPurpose {
 
 export interface B2CImageInfo {
   Filename?: string;
+  Url?: string;
+  ImageUrl?: string;
+  Kind?: string;
+  IsDefault?: boolean;
 }
 
 export interface B2CCountryDetailsSku {
@@ -236,9 +240,10 @@ export interface DestinationSummary {
   // Price the FE renders on the card. Sourced from the min ACTIVE
   // SkuChannelPricing.SellingPrice.TotalAmount across the destination's SKUs.
   // If 0/missing, the destination has no priced offer — render "Unavailable",
-  // never ₹0.
+  // never a fabricated zero price.
   StartingPrice: number;
   Price: number;
+  CurrencyCode?: string;
   GetVisaDays?: number;
   Time?: string;
   Unit?: string;
