@@ -246,9 +246,9 @@ export interface DestinationSummary {
   VisaType?: string;
   Images?: B2CImageInfo[];
   Image?: string;
-  // Price the FE renders on the card. Sourced from the min ACTIVE
-  // SkuChannelPricing.SellingPrice.TotalAmount across the destination's SKUs.
-  // If 0/missing, the destination has no priced offer — render "Unavailable",
+  // Price the FE renders on the card. Already channel/entity-gated and adjusted
+  // by the B2C API; do not recalculate it from raw SellingPrice on the client.
+  // If 0/missing, the destination has no priced offer; render "Unavailable",
   // never a fabricated zero price.
   StartingPrice: number;
   Price: number;
@@ -311,6 +311,119 @@ export type DocumentsResponse = ApiBaseResponse<B2CDocumentsData>;
 export type VisaStepsResponse = ApiBaseResponse<B2CVisaStepsData>;
 export type VisaListResponse = ApiBaseResponse<B2CVisaSku[]>;
 export type SkuDetailsResponse = ApiBaseResponse<B2CSkuDetailsData>;
+
+export interface PdpHeader {
+  IsoCode2?: string;
+  Name?: string;
+  Label?: string;
+  Description?: string;
+  Images?: B2CImageInfo[];
+  StartingPrice?: number;
+  CurrencyCode?: string;
+  ProcessingLabel?: string;
+  GetVisaDays?: number;
+  AppliedBefore?: string;
+  EstimatedDelivery?: string;
+  TimeAbbreviation?: string;
+  VisaProcessed?: number;
+}
+
+export interface PdpTravelerPrice {
+  SkuId?: string;
+  SkuCode?: string;
+  TravelerType?: string;
+  Label?: string;
+  AgeLabel?: string;
+  Price?: number;
+  CurrencyCode?: string;
+  IsRepresentative?: boolean;
+}
+
+export interface PdpVisaOption {
+  SkuId?: string;
+  SkuCode?: string;
+  Title?: string;
+  DifferentiatorLabel?: string;
+  Price?: number;
+  CurrencyCode?: string;
+  IsPrimary?: boolean;
+  VisaModeCode?: string;
+  VisaModeLabel?: string;
+  PurposeCode?: string;
+  PurposeLabel?: string;
+  StayDurationCode?: string;
+  StayDurationLabel?: string;
+  ValidityCode?: string;
+  ValidityLabel?: string;
+  EntryTypeCode?: string;
+  EntryTypeLabel?: string;
+  StayWindowCode?: string;
+  StayWindowLabel?: string;
+  ProcessingCode?: string;
+  ProcessingLabel?: string;
+  ProcessingMinDays?: number;
+  ProcessingMaxDays?: number;
+  GetVisaDays?: number;
+  Inclusions?: string[];
+  Exclusions?: string[];
+  TravelerPrices?: PdpTravelerPrice[];
+}
+
+export interface PdpVisaGroup {
+  GroupKey?: string;
+  Title?: string;
+  GroupBy?: string;
+  StartingPrice?: number;
+  CurrencyCode?: string;
+  ProcessingLabel?: string;
+  Options?: PdpVisaOption[];
+}
+
+export interface PdpDocument {
+  Code?: string;
+  Name?: string;
+  Description?: string;
+  Notes?: string;
+  Icon?: string;
+  IsMandatory?: boolean;
+  IsOcrSupported?: boolean;
+  Status?: string;
+}
+
+export interface PdpDocuments {
+  IsoCode2?: string;
+  CountryName?: string;
+  Nationality?: string;
+  Documents?: PdpDocument[];
+}
+
+export interface PdpStep {
+  Step?: number;
+  Icon?: string;
+  Title?: string;
+  Description?: string;
+  DurationLabel?: string;
+}
+
+export interface PdpSteps {
+  IsoCode2?: string;
+  CountryName?: string;
+  Caption?: string;
+  TotalTimelineLabel?: string;
+  Disclaimer?: string;
+  Steps?: PdpStep[];
+}
+
+export interface PdpAggregateResponse {
+  Header?: PdpHeader;
+  VisaGroups?: PdpVisaGroup[];
+  SelectedOptionCode?: string;
+  Documents?: PdpDocuments;
+  Steps?: PdpSteps;
+  Warnings?: string[];
+}
+
+export type PdpResponse = ApiBaseResponse<PdpAggregateResponse>;
 
 export interface VisaListRequest {
   Nationality?: string;

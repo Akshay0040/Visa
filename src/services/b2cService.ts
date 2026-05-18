@@ -24,6 +24,12 @@ import type {
   CountryListResponse,
   HomepageAggregateResponse,
   HomepageResponse,
+  PdpAggregateResponse,
+  PdpDocuments,
+  PdpHeader,
+  PdpResponse,
+  PdpSteps,
+  PdpVisaOption,
   SkuDetailsResponse,
   VisaDetailsRequest,
   VisaListRequest,
@@ -175,6 +181,19 @@ const buildRequestContext = () => ({
   IpAddress: '',
 });
 
+const commercialRequestFields = () => ({
+  ...(B2C_ENTITY_ID ? { EntityId: B2C_ENTITY_ID } : {}),
+  ...(!B2C_DOMAIN && B2C_CHANNEL_ID ? { ChannelId: B2C_CHANNEL_ID } : {}),
+});
+
+const commercialQueryParams = (
+  entityId = B2C_ENTITY_ID,
+  channelId = B2C_CHANNEL_ID,
+) => [
+  entityId ? `entityId=${encodeURIComponent(entityId)}` : '',
+  !B2C_DOMAIN && channelId ? `channelId=${encodeURIComponent(channelId)}` : '',
+];
+
 const request = async <T>(
   endpoint: string,
   method: B2CMethod = 'GET',
@@ -280,8 +299,7 @@ export const getVisaList = (requestBody: VisaListRequest) =>
   request<VisaListResponse>('/v1/visa/list', 'POST', {
     Context: buildRequestContext(),
     Request: {
-      EntityId: B2C_ENTITY_ID,
-      ChannelId: B2C_CHANNEL_ID,
+      ...commercialRequestFields(),
       ...requestBody,
       IsoCode2: requestBody.IsoCode2?.toUpperCase(),
       Nationality: requestBody.Nationality?.toUpperCase() || '',
@@ -293,14 +311,42 @@ export const getSkuDetails = (requestBody: VisaDetailsRequest) =>
   request<SkuDetailsResponse>('/v1/visa/sku/details', 'POST', {
     Context: buildRequestContext(),
     Request: {
-      EntityId: B2C_ENTITY_ID,
-      ChannelId: B2C_CHANNEL_ID,
+      ...commercialRequestFields(),
       ...requestBody,
       IsoCode2: requestBody.IsoCode2?.toUpperCase(),
       Nationality: requestBody.Nationality?.toUpperCase() || '',
       Residency: requestBody.Residency?.toUpperCase() || '',
     },
   });
+
+export const getVisaPdp = async ({
+  isoCode2,
+  nationality,
+  residency,
+  language = B2C_DEFAULT_LANGUAGE,
+  entityId = B2C_ENTITY_ID,
+  channelId = B2C_CHANNEL_ID,
+}: {
+  isoCode2: string;
+  nationality?: string;
+  residency?: string;
+  language?: string;
+  entityId?: string;
+  channelId?: string;
+}): Promise<PdpAggregateResponse> => {
+  const params = [
+    isoCode2 ? `isoCode2=${encodeURIComponent(isoCode2.toUpperCase())}` : '',
+    nationality ? `nat=${encodeURIComponent(nationality.toUpperCase())}` : '',
+    residency ? `res=${encodeURIComponent(residency.toUpperCase())}` : '',
+    `language=${encodeURIComponent(normalizeLanguage(language))}`,
+    ...commercialQueryParams(entityId, channelId),
+  ]
+    .filter(Boolean)
+    .join('&');
+
+  const response = await request<PdpResponse>(`/v1/visa/pdp?${params}`);
+  return response.Response;
+};
 
 const getContent = <T>(
   item: { Contents?: Record<string, T | undefined> },
@@ -364,23 +410,55 @@ export const getVisaModeItems = async (language = B2C_DEFAULT_LANGUAGE) => {
   return (response.Response || []).map(mode => toVisaModeItem(mode, language));
 };
 
-export const toVisaSteps = (data?: B2CVisaStepsData) => ({
+export const toVisaSteps = (data?: B2CVisaStepsData | PdpSteps) => ({
   countryName: data?.CountryName || '',
   steps:
     data?.Steps?.map(step => ({
       order: step.Step || 0,
       title: step.Title || '',
       description: step.Description || '',
+      durationLabel: 'DurationLabel' in step ? step.DurationLabel || '' : '',
     })) || [],
 });
 
-export const toDocumentItems = (data?: B2CDocumentsData) =>
+export const toDocumentItems = (data?: B2CDocumentsData | PdpDocuments) =>
   data?.Documents?.map(doc => ({
     id: doc.Code || doc.Name || '',
     name: doc.Name || '',
-    desc: doc.Description || doc.Notes?.join('\n') || '',
+    desc:
+      doc.Description ||
+      (Array.isArray(doc.Notes) ? doc.Notes.join('\n') : doc.Notes) ||
+      '',
     icon: doc.Icon ? { uri: doc.Icon } : undefined,
   })) || [];
+
+export const toHeaderDataFromPdp = (
+  header?: PdpHeader,
+  fallback?: {
+    code?: string;
+    name?: string;
+    flag?: string;
+    currency?: string;
+  } | null,
+) => ({
+  IsoCode2: header?.IsoCode2 || fallback?.code,
+  Name: header?.Name || fallback?.name,
+  Images:
+    header?.Images && header.Images.length > 0
+      ? header.Images
+      : fallback?.flag
+        ? [{ Filename: fallback.flag, Url: fallback.flag, ImageUrl: fallback.flag }]
+        : undefined,
+  GetVisaDays: header?.GetVisaDays,
+  Unit: header?.ProcessingLabel,
+  VisaProcessed: header?.VisaProcessed,
+  Label: header?.Label || header?.ProcessingLabel,
+  Description: header?.Description,
+  StartingPrice: header?.StartingPrice,
+  CurrencyCode: header?.CurrencyCode || fallback?.currency,
+  appliedBefore: header?.AppliedBefore,
+  estimatedDelivery: header?.EstimatedDelivery,
+});
 
 export const toHeaderData = (details?: B2CCountryDetails) => ({
   IsoCode2: details?.IsoCode2,
@@ -436,8 +514,11 @@ const getSkuCommercials = (
   };
 };
 
-const formatAmount = (amount: number) =>
-  amount > 0 ? `₹${amount}` : 'Price unavailable';
+const formatAmount = (amount: number, currencyCode = 'INR') => {
+  if (amount <= 0) return 'Price unavailable';
+  if (currencyCode === 'INR') return `₹${amount}`;
+  return `${currencyCode} ${amount}`;
+};
 
 export const toModalSku = (
   sku: B2CVisaSku,
@@ -472,7 +553,7 @@ export const toVisaInfoFromSku = (
 ) => {
   const commercials = getSkuCommercials(sku, details, fallbackPrice);
   return {
-    price: formatAmount(commercials.amount),
+    price: formatAmount(commercials.amount, commercials.currencyCode),
     visaType: `${sku.Purpose || ''} • ${sku.StayDuration || ''} • ${
       sku.EntryType || ''
     }`,
@@ -485,6 +566,44 @@ export const toVisaInfoFromSku = (
     isPrimary: sku.IsPrimary || false,
     purposeCode: sku.Purpose || '',
     skuCode: sku.Code || '',
+  };
+};
+
+export const selectPdpOption = (pdp?: PdpAggregateResponse | null) => {
+  const options = pdp?.VisaGroups?.flatMap(group => group.Options || []) || [];
+  return (
+    options.find(option => option.SkuCode === pdp?.SelectedOptionCode) ||
+    options.find(option => option.IsPrimary) ||
+    options[0]
+  );
+};
+
+export const toVisaInfoFromPdpOption = (
+  option: PdpVisaOption,
+  t: (key: string) => string,
+) => {
+  const processingDays =
+    option.GetVisaDays ||
+    option.ProcessingMaxDays ||
+    option.ProcessingMinDays ||
+    0;
+  const deliveryDate = getSkuDate(processingDays);
+  const purpose = option.PurposeLabel || option.PurposeCode || '';
+  const stayDuration = option.StayDurationLabel || option.StayDurationCode || '';
+  const entryType = option.EntryTypeLabel || option.EntryTypeCode || '';
+
+  return {
+    price: formatAmount(option.Price || 0, option.CurrencyCode || 'INR'),
+    visaType: [purpose, stayDuration, entryType].filter(Boolean).join(' • '),
+    getDate: `${t('get_date')} ${new Date(deliveryDate).toLocaleDateString(
+      'en-GB',
+      { day: '2-digit', month: 'short', year: 'numeric' },
+    )}`,
+    validity: option.ValidityLabel || option.ValidityCode || '',
+    stayValidity: option.StayWindowLabel || option.StayWindowCode || '',
+    isPrimary: option.IsPrimary || false,
+    purposeCode: option.PurposeCode || purpose,
+    skuCode: option.SkuCode || '',
   };
 };
 
