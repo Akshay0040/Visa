@@ -34,6 +34,7 @@ import FooterSkeleton from '../components/skeletons/FooterSkeleton';
 import OfferSkeleton from '../components/skeletons/OfferSkeleton';
 import ChatbotLauncher from '../components/homescreen/ChatbotLauncher';
 import { AppColors } from '../common/Colors';
+import B2CDomainSwitcher from '../components/homescreen/B2CDomainSwitcher';
 
 const VisaInfoSection: React.FC = () => {
   const [data, setData] = useState<VisaInfo | null>(null);
@@ -117,6 +118,7 @@ const VisaInfoSection: React.FC = () => {
           <ChatbotLauncher fromLauncher={false} />
         </View>}
         <AddNationalityBanner />
+        <B2CDomainSwitcher />
       </View>
     </SafeAreaProvider>
   );

@@ -2,5 +2,8 @@
   "baseUrl": "http://localhost:<port>/api",
   "clientId": "<local-client-id>",
   "clientSecret": "<local-client-secret>",
-  "assistantBaseUrl": "http://localhost:<assistant-port>"
+  "assistantBaseUrl": "http://localhost:<assistant-port>",
+  "entityId": "69b8f6acee280d210873034b",
+  "domain": "musafir.com",
+  "assetBaseUrl": "http://10.0.2.2:3000/"
 }

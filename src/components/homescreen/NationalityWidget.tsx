@@ -118,7 +118,7 @@ const NationalityWidget: React.FC = () => {
     `https://flagcdn.com/w80/${countryId.toLowerCase()}.png`;
 
   const imageFromDestination = (destination: DestinationSummary) =>
-    resolveB2CImageUri(destination.Image, destination.Images);
+    resolveB2CImageUri(destination.Image, destination.Images, destination.IsoCode2);
 
   const formatPrice = (price: number, prefix: string, currencyCode?: string) => {
     const symbols: Record<string, string> = {

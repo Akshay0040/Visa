@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import {
     View,
     Text,
@@ -8,10 +8,8 @@ import {
     StyleSheet,
     I18nManager,
 } from "react-native";
-import { useNavigation, useRoute, RouteProp, useFocusEffect } from "@react-navigation/native";
+import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { useLocalizedUserData } from "../hooks/useLocalizedUserData";
-import visaDestinations from "../visaData/mockVisaData.json";
-import { useFilteredDestinations } from "../hooks/useFilteredDestinations";
 import SelectableTabs from "../components/searchResultsScreen/SelectableTabs";
 import DestinationGrid from "../components/searchResultsScreen/DestinationGrid";
 import TravelDateSelector from "../components/homescreen/TravelDateSelector";
@@ -19,10 +17,116 @@ import { Fonts } from '../common/Fonts';
 import { ScaleFont } from '../common/ScaleFonts';
 import type { RootStackParamList } from "../navigations/AppNavigator";
 import { useTranslation } from "react-i18next";
-import ApiService, { ENTITY_ID } from "../services/ApiService";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { Images } from "../assets/images";
 import { AppColors } from "../common/Colors";
+import { selectAllDestinations, useHomepageContext } from "../hooks/useHomepage";
+import { resolveB2CImageUri } from "../services/b2cService";
+import type { DestinationSkuSummary, DestinationSummary } from "../services/b2cTypes";
+
+const TRAVEL_TAB_BUCKETS: Record<string, string[]> = {
+    instantwith2week: ["instant", "week"],
+    withinmonth: ["month"],
+    morethanmonth: [],
+};
+
+const isUnfilteredTravelTab = (tabId: string) => tabId === "morethanmonth";
+
+const normalizeBucketId = (value?: string) =>
+    (value || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
+
+const firstFiniteNumber = (...values: Array<number | undefined>) =>
+    values.find(value => typeof value === "number" && Number.isFinite(value));
+
+const parseProcessingDaysFromLabel = (label?: string) => {
+    if (!label) return undefined;
+    const normalized = label.trim().toLowerCase();
+    const values = normalized.match(/\d+/g)?.map(value => Number(value)).filter(Number.isFinite) ?? [];
+    if (values.length === 0) return /instant|same\s*day/.test(normalized) ? 1 : undefined;
+    const maxValue = Math.max(...values);
+    return /hour|hr/.test(normalized) ? Math.max(1, Math.ceil(maxValue / 24)) : maxValue;
+};
+
+const skuProcessingDays = (sku?: DestinationSkuSummary) =>
+    firstFiniteNumber(
+        sku?.ProcessingMaxDays,
+        sku?.ProcessingMinDays,
+        parseProcessingDaysFromLabel(sku?.ProcessingLabel || sku?.Processing),
+    );
+
+const destinationProcessingDays = (destination: DestinationSummary) =>
+    firstFiniteNumber(
+        destination.GetVisaDays,
+        parseProcessingDaysFromLabel(destination.Time),
+    );
+
+const dayMatchesTravelTab = (days: number | undefined, tabId: string) => {
+    if (typeof days !== "number" || !Number.isFinite(days)) return false;
+    if (tabId === "instantwith2week") return days <= 14;
+    if (tabId === "withinmonth") return days >= 15 && days <= 30;
+    if (tabId === "morethanmonth") return days > 30;
+    return true;
+};
+
+const skuMatchesTravelTab = (sku: DestinationSkuSummary, tabId: string) => {
+    if (isUnfilteredTravelTab(tabId)) return true;
+    const buckets = TRAVEL_TAB_BUCKETS[tabId] ?? [];
+    const processingId = normalizeBucketId(sku.ProcessingId);
+    if (processingId && buckets.includes(processingId)) return true;
+    return dayMatchesTravelTab(skuProcessingDays(sku), tabId);
+};
+
+const cheapestSku = (skus: DestinationSkuSummary[]) =>
+    skus.reduce<DestinationSkuSummary | undefined>((best, sku) => {
+        const price = typeof sku.Price === "number" && Number.isFinite(sku.Price)
+            ? sku.Price
+            : Number.POSITIVE_INFINITY;
+        const bestPrice = typeof best?.Price === "number" && Number.isFinite(best.Price)
+            ? best.Price
+            : Number.POSITIVE_INFINITY;
+        return !best || price < bestPrice ? sku : best;
+    }, undefined);
+
+const formatPrice = (amount?: number, currencyCode?: string) => {
+    if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) return "";
+    const code = (currencyCode || "").trim().toUpperCase();
+    if (code === "INR") return `₹${amount}`;
+    return `${code} ${amount}`.trim();
+};
+
+const mapDestinationForTravelDate = (
+    destination: DestinationSummary,
+    selectedTab: string,
+) => {
+    const skus = destination.Skus ?? [];
+    const matchingSkus = skus.filter(sku => skuMatchesTravelTab(sku, selectedTab));
+    const representativeSku = cheapestSku(matchingSkus);
+    const fallbackDays = destinationProcessingDays(destination);
+
+    if (
+        !isUnfilteredTravelTab(selectedTab) &&
+        !representativeSku &&
+        !dayMatchesTravelTab(fallbackDays, selectedTab)
+    ) {
+        return null;
+    }
+
+    const displayDays = skuProcessingDays(representativeSku) ?? fallbackDays;
+    const price = representativeSku?.Price ?? destination.StartingPrice ?? destination.Price;
+    const currencyCode = representativeSku?.CurrencyCode || destination.CurrencyCode;
+
+    return {
+        id: destination.IsoCode2 || destination.Name || "",
+        name: destination.Name || destination.IsoCode2 || "",
+        image: resolveB2CImageUri(destination.Image, destination.Images, destination.IsoCode2),
+        price: formatPrice(price, currencyCode),
+        time: displayDays ? `${displayDays}` : "",
+        code: destination.IsoCode2 || "",
+        continent: destination.ContinentCode || "",
+        currency: currencyCode || "",
+        dayCount: displayDays ?? Number.POSITIVE_INFINITY,
+    };
+};
 
 const TravelDateScreen = () => {
     const navigation = useNavigation();
@@ -31,8 +135,7 @@ const TravelDateScreen = () => {
     const selectedDateFromHome = route.params?.selectedDate;
     const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
     const { t, i18n } = useTranslation();
-    const [travelDateValue, setTravelDateValue] = useState<any[]>([]);
-    const [loading, setLoading] = useState(false);
+    const { data: homepage, loading } = useHomepageContext();
 
 
     // Tabs for travel date filter
@@ -45,24 +148,16 @@ const TravelDateScreen = () => {
     const [isCalendarVisible, setIsCalendarVisible] = useState(false);
     const [headerDateRange, setHeaderDateRange] = useState<string>("");
     const [selectedCalendarDate, setSelectedCalendarDate] = useState<Date | null>(null);
-    const [formattedApiDate, setFormattedApiDate] = useState<string>("");
-
-
     // ✅ Use localized user data hook (updates when language changes)
     const { nationality, residency } = useLocalizedUserData();
 
-    const filteredData = useFilteredDestinations(
-        visaDestinations,
-        "date",
-        selectedTab
-    );
-
-    const formatDateForAPI = (date: Date): string => {
-        const day = String(date.getDate()).padStart(2, "0");
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const year = date.getFullYear();
-        return `${day}/${month}/${year}`;
-    };
+    const travelDateValue = useMemo(() => {
+        const destinations = selectAllDestinations(homepage);
+        return destinations
+            .map(destination => mapDestinationForTravelDate(destination, selectedTab))
+            .filter((item): item is NonNullable<typeof item> => Boolean(item && item.id && item.name))
+            .map(({ dayCount, ...item }) => item);
+    }, [homepage, selectedTab]);
 
     // Helper: format date nicely with localization
     const formatDate = (date: Date, includeDay = false) => {
@@ -85,50 +180,6 @@ const TravelDateScreen = () => {
             });
         }
     };
-
-    useEffect(() => {
-        const fetchDestinations = async () => {
-            setLoading(true);
-            console.log("✅ Visa Modes Tab", selectedTab.toLowerCase());
-            try {
-                // const result1: any = await ApiService.request(
-                //     `v1/sku/skubytraveldate?travelDate=${formattedApiDate}`,
-                //     "",
-                //     "GET",
-                // );
-                const result: any = await ApiService.request(
-                    `v1/visa/sku/modebytraveldate?travelDate=${formattedApiDate}&entityId=${ENTITY_ID}`,
-                    "",
-                    "GET",
-                );
-                console.log("✅ Visa Date API Response:", result);
-                if (result?.response && Array.isArray(result.response)) {
-
-                    const mapped = result.response.map((item: any) => ({
-                        id: item.id,
-                        name: item.name,  // ✅ correct
-                        image: item.image, // ✅ correct
-                        price: `₹${item.price}`, // ✅ correct
-                        // time: `${item.time} ${item.days}`, // ✅ correct
-                        time: `${item.time}`, // ✅ correct
-                        // Try to capture ISO country code if API provides it
-                        code: item.isoCode2 || item.IsoCode2 || item.isoCode || item.code || item.id,
-
-                    }));
-                    setTravelDateValue(mapped);
-                }
-            } catch (error) {
-                console.log("Error fetching destination data:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchDestinations();
-    }, [selectedTab, formattedApiDate]);
-
-
-
 
     // 🆕 Helper: Determine tab based on date difference from today
     const getTabFromDate = (selectedDate: Date): string => {
@@ -228,57 +279,9 @@ const TravelDateScreen = () => {
         setHeaderDateRange(getDateRangeForTab("instantwith2week"));
     }, []);
 
-    const getApiDateForTab = (tabId: string, calendarDate?: Date): string => {
-        const date = getDateForTab(tabId, calendarDate);
-        return formatDateForAPI(date);
-    };
-
-    const getDateForTab = (tabId: string, calendarDate?: Date): Date => {
-        // ✅ Priority 1: Use date from route params (home screen)
-        if (selectedDateFromHome) {
-            return new Date(selectedDateFromHome);
-        }
-
-        // ✅ Priority 2: Use manually selected calendar date
-        if (calendarDate) {
-            return calendarDate;
-        }
-
-        // ✅ Priority 3: Calculate based on tab selection
-        const today = new Date();
-        const addDays = (days: number) => {
-            const newDate = new Date(today);
-            newDate.setDate(today.getDate() + days);
-            return newDate;
-        };
-
-        switch (tabId) {
-            case "instantwith2week":
-                return addDays(14);
-            case "withinmonth":
-                return addDays(30);
-            case "morethanmonth":
-                return addDays(30);
-            default:
-                return today;
-        }
-    };
-    useEffect(() => {
-        const initialHeaderDate = getDateRangeForTab("instantwith2week");
-        const initialApiDate = getApiDateForTab("instantwith2week");
-
-        setHeaderDateRange(initialHeaderDate);
-        console.log("###DATE")
-        setFormattedApiDate(initialApiDate);
-    }, []);
-
     const handleTabSelect = (tabId: string) => {
         setSelectedTab(tabId);
         setSelectedCalendarDate(null); // reset manual date mode
-
-        // Calculate the API date for the new tab
-        const apiDate = getApiDateForTab(tabId);
-        setFormattedApiDate(apiDate);
 
         // Update header date range
         const headerDate = getDateRangeForTab(tabId);
@@ -288,8 +291,6 @@ const TravelDateScreen = () => {
 
     // 🆕 Handle selected date from home screen
     useEffect(() => {
-        const fromDatePicker = route.params?.fromDatePicker || false;
-
         if (selectedDateFromHome) {
             const selected = new Date(selectedDateFromHome);
 

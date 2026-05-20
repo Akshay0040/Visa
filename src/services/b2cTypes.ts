@@ -72,6 +72,7 @@ export interface B2CVisaPurpose {
 
 export interface B2CImageInfo {
   Filename?: string;
+  FileName?: string;
   Url?: string;
   ImageUrl?: string;
   Kind?: string;

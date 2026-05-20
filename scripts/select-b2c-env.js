@@ -9,6 +9,22 @@ const profileDir = path.join(root, 'config', 'b2c');
 const allowedEnvs = new Set(['local', 'qa']);
 
 const envName = process.argv[2];
+const domainName = process.argv[3];
+
+const domainProfiles = [
+  {
+    domain: 'musafir.com',
+    entityId: '69b8f6acee280d210873034b',
+    defaultNationality: 'AE',
+    defaultResidency: 'AE',
+  },
+  {
+    domain: 'in.musafir.com',
+    entityId: '69fb5916e20c71a3975a976e',
+    defaultNationality: 'IN',
+    defaultResidency: 'IN',
+  },
+];
 
 const readJson = filePath => JSON.parse(fs.readFileSync(filePath, 'utf8'));
 
@@ -40,6 +56,12 @@ const normalizeProfile = profile => ({
   ).trim(),
   entityId: (profile.entityId || profile.B2C_ENTITY_ID || '').trim(),
   domain: (profile.domain || profile.B2C_DOMAIN || '').trim(),
+  assetBaseUrl: (
+    profile.assetBaseUrl ||
+    profile.B2C_ASSET_BASE_URL ||
+    profile.NEXT_PUBLIC_B2C_ASSET_BASE_URL ||
+    ''
+  ).trim(),
   // Optional — the AI assistant (JETT.VISA.Assistant.Api) base URL. Not part of
   // ensureComplete(); the app runs fine without the assistant configured.
   assistantBaseUrl: (
@@ -49,6 +71,34 @@ const normalizeProfile = profile => ({
     ''
   ).trim(),
 });
+
+const getDomainProfile = domain => {
+  if (!nonEmpty(domain)) return null;
+  const normalized = domain.trim().toLowerCase();
+  return domainProfiles.find(profile => profile.domain === normalized) || null;
+};
+
+const applyDomainProfile = (profile, requestedDomain) => {
+  const domainProfile = getDomainProfile(requestedDomain || profile.domain);
+  if (!domainProfile) {
+    if (nonEmpty(requestedDomain)) {
+      throw new Error(
+        `Unknown B2C domain "${requestedDomain}". Expected one of: ${domainProfiles
+          .map(profile => profile.domain)
+          .join(', ')}`,
+      );
+    }
+    return profile;
+  }
+
+  return {
+    ...profile,
+    domain: domainProfile.domain,
+    entityId: domainProfile.entityId,
+    defaultNationality: domainProfile.defaultNationality,
+    defaultResidency: domainProfile.defaultResidency,
+  };
+};
 
 const profileFromEnv = () =>
   normalizeProfile({
@@ -61,6 +111,9 @@ const profileFromEnv = () =>
     defaultContinent: process.env.B2C_DEFAULT_CONTINENT,
     entityId: process.env.B2C_ENTITY_ID,
     domain: process.env.B2C_DOMAIN,
+    assetBaseUrl:
+      process.env.B2C_ASSET_BASE_URL ||
+      process.env.NEXT_PUBLIC_B2C_ASSET_BASE_URL,
     assistantBaseUrl:
       process.env.ASSISTANT_API_BASE_URL || process.env.ASSISTANT_BASE_URL,
   });
@@ -92,6 +145,7 @@ const clearConfig = () => {
     defaultContinent: '',
     entityId: '',
     domain: '',
+    assetBaseUrl: '',
   };
   appJson.assistant = {
     baseUrl: '',
@@ -108,7 +162,10 @@ const loadProfile = name => {
     nonEmpty(envProfile.clientSecret)
   ) {
     ensureComplete(envProfile, 'B2C environment variables');
-    return { profile: envProfile, source: 'environment variables' };
+    return {
+      profile: applyDomainProfile(envProfile, domainName),
+      source: 'environment variables',
+    };
   }
 
   const profilePath = path.join(profileDir, `${name}.json`);
@@ -121,7 +178,10 @@ const loadProfile = name => {
 
   const fileProfile = normalizeProfile(readJson(profilePath));
   ensureComplete(fileProfile, path.relative(root, profilePath));
-  return { profile: fileProfile, source: path.relative(root, profilePath) };
+  return {
+    profile: applyDomainProfile(fileProfile, domainName),
+    source: path.relative(root, profilePath),
+  };
 };
 
 const selectConfig = name => {
@@ -139,6 +199,11 @@ const selectConfig = name => {
   appJson.assistant = { baseUrl: assistantBaseUrl };
   writeJson(appJsonPath, appJson);
   console.log(`Selected B2C ${name} config from ${source}.`);
+  if (profile.domain) {
+    console.log(
+      `Commercial domain: ${profile.domain} (${profile.defaultNationality}/${profile.defaultResidency}, entity ${profile.entityId})`,
+    );
+  }
   console.log('app.json now contains runtime B2C values. Do not commit real secrets.');
 };
 

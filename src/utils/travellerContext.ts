@@ -1,9 +1,6 @@
 import { getUserData } from './onBoardStorage';
 import { whiteLabelConfig } from '../config/whiteLabel/whiteLabel';
-import {
-  B2C_DEFAULT_NATIONALITY,
-  B2C_DEFAULT_RESIDENCY,
-} from '../services/b2cConfig';
+import { getB2CConfig } from '../services/b2cConfig';
 
 const whiteLabelRuntimeConfig = whiteLabelConfig as typeof whiteLabelConfig & {
   marketDomain?: string;
@@ -238,13 +235,14 @@ export const resolveStoredTravellerContext = async ({
   marketContext = resolveConfiguredMarketTravellerContext(),
 }: Omit<ResolveTravellerContextOptions, 'storageContext'> = {}) => {
   const stored = await getUserData();
+  const b2cConfig = getB2CConfig();
   return resolveTravellerContext({
     profileContext,
     storageContext: storedDataToTravellerContextInput(stored),
     marketContext,
     defaultContext: {
-      nationalityCode: B2C_DEFAULT_NATIONALITY,
-      residencyCode: B2C_DEFAULT_RESIDENCY,
+      nationalityCode: b2cConfig.defaultNationality,
+      residencyCode: b2cConfig.defaultResidency,
     },
   });
 };

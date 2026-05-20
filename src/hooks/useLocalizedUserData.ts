@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { getUserData } from '../utils/onBoardStorage';
+import { DeviceEventEmitter } from 'react-native';
+import { getUserData, USER_DATA_CHANGED_EVENT } from '../utils/onBoardStorage';
 import ApiService from '../services/ApiService';
 import { useTranslation } from 'react-i18next';
 import { Country } from '../common/CountrySelectorModal';
@@ -18,7 +19,16 @@ export const useLocalizedUserData = (): LocalizedUserData => {
     const [nationality, setNationality] = useState<Country | null>(null);
     const [residency, setResidency] = useState<Country | null>(null);
     const [loading, setLoading] = useState(true);
+    const [refreshTick, setRefreshTick] = useState(0);
     const { i18n } = useTranslation();
+
+    useEffect(() => {
+        const subscription = DeviceEventEmitter.addListener(
+            USER_DATA_CHANGED_EVENT,
+            () => setRefreshTick(tick => tick + 1),
+        );
+        return () => subscription.remove();
+    }, []);
 
     useEffect(() => {
         const fetchLocalizedData = async () => {
@@ -95,8 +105,7 @@ export const useLocalizedUserData = (): LocalizedUserData => {
         };
 
         fetchLocalizedData();
-    }, [i18n.language]); // ✅ Re-fetch when language changes
+    }, [i18n.language, refreshTick]); // ✅ Re-fetch when language/traveller context changes
 
     return { nationality, residency, loading };
 };
-

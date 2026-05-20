@@ -4,9 +4,10 @@
   "clientSecret": "RRcC8kgYcJtogQIUhwjefU8r2G9gLRXIfFRdkdKYUsjrKXwXNVMgCyG92MotMWhg",
   "assistantBaseUrl": "http://10.0.2.2:5041",
   "language": "en-US",
-  "defaultNationality": "IN",
-  "defaultResidency": "IN",
+  "defaultNationality": "AE",
+  "defaultResidency": "AE",
   "defaultContinent": "Asia",
   "entityId": "69b8f6acee280d210873034b",
-  "domain": "musafir.com"
+  "domain": "musafir.com",
+  "assetBaseUrl": "http://10.0.2.2:3000/"
 }

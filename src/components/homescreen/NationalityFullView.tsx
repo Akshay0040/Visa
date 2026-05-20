@@ -58,7 +58,7 @@ const NationalityFullView = () => {
         const mapped = destinations.map(item => ({
             id: item.IsoCode2 || item.Name,
             name: item.Name || item.IsoCode2,
-            image: resolveB2CImageUri(item.Image, item.Images),
+            image: resolveB2CImageUri(item.Image, item.Images, item.IsoCode2),
             price: formatPrice(item.StartingPrice || item.Price, item.CurrencyCode),
             time: item.GetVisaDays ? `${item.GetVisaDays}` : item.Time || '',
             code: item.IsoCode2,

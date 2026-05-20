@@ -7,50 +7,60 @@ import {
   Dimensions,
   TouchableOpacity,
   I18nManager,
-  ImageSourcePropType,
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from 'react-native';
 import { Text } from 'react-native-paper';
-import LinearGradient from 'react-native-linear-gradient';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
-import { useTranslation } from 'react-i18next';
 import { AppColors } from '../../common/Colors';
-import { Images } from '../../assets/images';
+import { getB2CConfig } from '../../services/b2cConfig';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const CARD_WIDTH = SCREEN_WIDTH - ScaleFont(32);
-const CARD_HEIGHT = ScaleFont(126);
+const CARD_WIDTH = Math.min(ScaleFont(315), SCREEN_WIDTH - ScaleFont(32));
+const CARD_HEIGHT = CARD_WIDTH * (838 / 1879);
+const OFFER_DOT_COUNT = 3;
 
 type Offer = {
   id: string;
-  title: string;
-  subtitle: string;
-  image: ImageSourcePropType;
+  alt: string;
+  imagePath: string;
 };
 
-// Mock data — will be replaced with Strapi CMS data
-const mockOffers: Offer[] = [
+const offerSlides: Offer[] = [
   {
     id: '1',
-    title: 'UAE Family Bundle',
-    subtitle: 'Based on your nationality',
-    image: Images.sampleCountryImgIcon,
+    alt: 'UAE family bundle offer',
+    imagePath: 'images/offers/mock-offer-1.png',
   },
   {
     id: '2',
-    title: 'Schengen Special',
-    subtitle: 'Limited time offer',
-    image: Images.gradientBackgroundIcon,
+    alt: 'Schengen saver offer',
+    imagePath: 'images/offers/mock-offer-2.png',
+  },
+  {
+    id: '3',
+    alt: 'Express visa days offer',
+    imagePath: 'images/offers/mock-offer-3.png',
+  },
+  {
+    id: '4',
+    alt: 'Travel visa discount offer',
+    imagePath: 'images/rectangle-22514.png',
   },
 ];
 
+const offerImageUri = (path: string) => {
+  const baseUrl = getB2CConfig().assetBaseUrl;
+  if (!baseUrl) return '';
+  return `${baseUrl}${path.replace(/^\/+/, '')}`;
+};
+
 const OffersSection: React.FC = () => {
-  const { t } = useTranslation();
   const isRTL = I18nManager.isRTL;
   const [activeIndex, setActiveIndex] = useState(0);
   const listRef = useRef<FlatList<Offer>>(null);
+  const indicators = offerSlides.slice(0, OFFER_DOT_COUNT);
 
   const handleMomentumEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetX = event.nativeEvent.contentOffset.x;
@@ -60,23 +70,21 @@ const OffersSection: React.FC = () => {
 
   const renderCard = ({ item }: { item: Offer }) => (
     <TouchableOpacity activeOpacity={0.9} style={styles.card}>
-      <Image source={item.image} style={styles.cardImage} resizeMode="cover" />
-      <LinearGradient
-        colors={[AppColors.black_049, AppColors.black_067]}
-        style={styles.cardGradient}
-      >
-        <Text style={styles.cardTitle}>{item.title}</Text>
-        <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
-      </LinearGradient>
+      <Image
+        accessibilityLabel={item.alt}
+        source={{ uri: offerImageUri(item.imagePath) }}
+        style={styles.cardImage}
+        resizeMode="cover"
+      />
     </TouchableOpacity>
   );
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>{t('offers')}</Text>
+      <Text style={styles.heading}>Offers</Text>
       <FlatList
         ref={listRef}
-        data={mockOffers}
+        data={offerSlides}
         keyExtractor={item => item.id}
         renderItem={renderCard}
         horizontal
@@ -89,9 +97,9 @@ const OffersSection: React.FC = () => {
           isRTL && { flexDirection: 'row-reverse' },
         ]}
       />
-      {mockOffers.length > 1 && (
+      {indicators.length > 1 && (
         <View style={styles.indicators}>
-          {mockOffers.map((_, i) => (
+          {indicators.map((_, i) => (
             <View
               key={i}
               style={[
@@ -115,45 +123,28 @@ const styles = StyleSheet.create({
   heading: {
     fontFamily: Fonts.PoppinsSemiBold,
     fontSize: ScaleFont(16),
-    color: AppColors.black,
-    marginBottom: ScaleFont(12),
-    paddingHorizontal: ScaleFont(16),
+    color: AppColors.blue_004,
+    marginBottom: ScaleFont(20),
+    paddingHorizontal: (SCREEN_WIDTH - CARD_WIDTH) / 2,
   },
   listContent: {
-    paddingHorizontal: ScaleFont(16),
+    paddingHorizontal: (SCREEN_WIDTH - CARD_WIDTH) / 2,
   },
   card: {
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
-    borderRadius: ScaleFont(20),
+    borderRadius: ScaleFont(12),
     overflow: 'hidden',
     marginRight: ScaleFont(12),
   },
   cardImage: {
     width: '100%',
     height: '100%',
-    position: 'absolute',
-  },
-  cardGradient: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    padding: ScaleFont(16),
-  },
-  cardTitle: {
-    fontFamily: Fonts.PoppinsSemiBold,
-    fontSize: ScaleFont(18),
-    color: AppColors.white,
-  },
-  cardSubtitle: {
-    fontFamily: Fonts.PoppinsRegular,
-    fontSize: ScaleFont(12),
-    color: AppColors.white,
-    opacity: 0.9,
   },
   indicators: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: ScaleFont(10),
+    marginTop: ScaleFont(20),
   },
   dot: {
     width: ScaleFont(6),
@@ -162,7 +153,7 @@ const styles = StyleSheet.create({
     marginHorizontal: ScaleFont(3),
   },
   dotActive: {
-    backgroundColor: AppColors.blue_034,
+    backgroundColor: AppColors.blue_001,
   },
   dotInactive: {
     backgroundColor: AppColors.white_008,

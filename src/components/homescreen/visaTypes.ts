@@ -2,6 +2,7 @@ import { AppColors } from '../../common/Colors';
 import { Images } from '../../assets/images';
 
 export type VisaTypeKey =
+  | 'all'
   | 'visa_free'
   | 'on_arrival'
   | 'sticker_visa'
@@ -18,6 +19,14 @@ export interface VisaTypeConfig {
 }
 
 export const VISA_TYPES: VisaTypeConfig[] = [
+  {
+    key: 'all',
+    labelKey: 'all',
+    defaultLabel: 'All',
+    bg: AppColors.blue_080,
+    border: AppColors.blue_081,
+    iconTint: AppColors.blue_001,
+  },
   {
     key: 'visa_free',
     labelKey: 'visa_free',

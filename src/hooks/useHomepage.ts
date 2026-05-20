@@ -6,8 +6,10 @@ import React, {
   useMemo,
   useState,
 } from 'react';
+import { DeviceEventEmitter } from 'react-native';
 import { getHomepage } from '../services/b2cService';
 import { useApiLanguage } from './useApiLanguage';
+import { USER_DATA_CHANGED_EVENT } from '../utils/onBoardStorage';
 import { resolveStoredTravellerContext } from '../utils/travellerContext';
 import type {
   B2CCountry,
@@ -45,17 +47,17 @@ export const useHomepage = (): UseHomepageState => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
-  const [travellerKey, setTravellerKey] = useState('');
+  const [travellerKey, setTravellerKey] = useState<string | null>(null);
 
   useEffect(() => {
+    if (travellerKey === null) return;
+
     let cancelled = false;
     setLoading(true);
 
     (async () => {
       try {
-        const ctx = await resolveStoredTravellerContext();
-        const nationality = ctx.nationalityCode || '';
-        const residency = ctx.residencyCode || '';
+        const [nationality = '', residency = ''] = travellerKey.split('|');
         const result = await getHomepage(nationality, residency, language);
         if (!cancelled) {
           setData(result);
@@ -96,9 +98,14 @@ export const useHomepage = (): UseHomepageState => {
     };
     checkContext();
     const interval = setInterval(checkContext, TRAVELLER_POLL_INTERVAL_MS);
+    const subscription = DeviceEventEmitter.addListener(
+      USER_DATA_CHANGED_EVENT,
+      checkContext,
+    );
     return () => {
       cancelled = true;
       clearInterval(interval);
+      subscription.remove();
     };
   }, []);
 

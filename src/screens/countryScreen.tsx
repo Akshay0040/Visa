@@ -31,7 +31,7 @@ import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/nativ
 import { useTranslation } from 'react-i18next';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigations/AppNavigator';
-import { B2C_ENTITY_ID } from '../services/b2cConfig';
+import { getB2CConfig } from '../services/b2cConfig';
 import {
   getVisaPdp,
   selectPdpOption,
@@ -579,7 +579,7 @@ const CountryScreen: React.FC = () => {
     });
 
     navigation.navigate("CompareVisaScreen", {
-      entityId: B2C_ENTITY_ID,
+      entityId: getB2CConfig().entityId,
       isoCode: selectedCountry?.code || 'DE',
       purposeCode: cleanedPurposeCode
     });

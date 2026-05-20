@@ -1,15 +1,6 @@
 import axios, { AxiosRequestConfig } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  B2C_ASSET_BASE_URL,
-  B2C_BASE_URL,
-  B2C_CHANNEL_ID,
-  B2C_CLIENT_ID,
-  B2C_CLIENT_SECRET,
-  B2C_DEFAULT_LANGUAGE,
-  B2C_DOMAIN,
-  B2C_ENTITY_ID,
-} from './b2cConfig';
+import { getB2CConfig } from './b2cConfig';
 import type {
   ApiBaseResponse,
   B2CCountry,
@@ -40,6 +31,7 @@ import type {
 
 type B2CImageLike = {
   Filename?: string;
+  FileName?: string;
   Url?: string;
   ImageUrl?: string;
 };
@@ -57,49 +49,112 @@ type B2CMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
 let refreshPromise: Promise<StoredToken> | null = null;
 
+const currentConfig = () => getB2CConfig();
+
 const requireConfig = () => {
-  if (!B2C_BASE_URL || !B2C_CLIENT_ID || !B2C_CLIENT_SECRET) {
+  const config = currentConfig();
+  if (!config.baseUrl || !config.clientId || !config.clientSecret) {
     throw new Error(
       'B2C API is not configured. Set B2C_BASE_URL, B2C_CLIENT_ID, and B2C_CLIENT_SECRET.',
     );
   }
+  return config;
 };
 
 const endpointUrl = (endpoint: string) => {
-  requireConfig();
-  return `${B2C_BASE_URL}${endpoint.replace(/^\/+/, '')}`;
+  const config = requireConfig();
+  return `${config.baseUrl}${endpoint.replace(/^\/+/, '')}`;
 };
 
-const normalizeLanguage = (language = B2C_DEFAULT_LANGUAGE) =>
-  /^[a-z]{2}-[A-Z]{2}$/.test(language) ? language : B2C_DEFAULT_LANGUAGE;
+const normalizeLanguage = (language?: string) => {
+  const defaultLanguage = currentConfig().language;
+  return language && /^[a-z]{2}-[A-Z]{2}$/.test(language)
+    ? language
+    : defaultLanguage;
+};
 
 const isAbsoluteUrl = (value: string) => /^https?:\/\//i.test(value);
 
-export const resolveB2CImageUri = (
+const isLocalWebAssetBaseUrl = (assetBaseUrl?: string) => {
+  if (!assetBaseUrl) return false;
+  return /^https?:\/\/(10\.0\.2\.2|127\.0\.0\.1|localhost)(:3000)?\//i.test(
+    assetBaseUrl,
+  );
+};
+
+const buildAssetUrl = (key: string) => {
+  const assetBaseUrl = currentConfig().assetBaseUrl;
+  if (!assetBaseUrl) return '';
+  const normalizedKey = key.replace(/^\/+/, '');
+  if (
+    !/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(normalizedKey) ||
+    normalizedKey.includes('..') ||
+    normalizedKey.includes('\\')
+  ) {
+    return '';
+  }
+  return `${assetBaseUrl}${normalizedKey}`;
+};
+
+const uniqueStrings = (values: string[]) =>
+  values.filter((value, index) => value && values.indexOf(value) === index);
+
+export const resolveB2CImageUris = (
   image?: string | null,
   images?: B2CImageLike[] | null,
+  isoCode2?: string | null,
 ) => {
   const candidate =
     image?.trim() ||
-    images?.find(item => item.Url?.trim() || item.ImageUrl?.trim() || item.Filename?.trim());
+    images?.find(
+      item =>
+        item.Url?.trim() ||
+        item.ImageUrl?.trim() ||
+        item.FileName?.trim() ||
+        item.Filename?.trim(),
+    );
 
   const raw =
     typeof candidate === 'string'
       ? candidate
       : candidate?.Url?.trim() ||
         candidate?.ImageUrl?.trim() ||
+        candidate?.FileName?.trim() ||
         candidate?.Filename?.trim() ||
         '';
 
-  if (!raw) return '';
-  if (isAbsoluteUrl(raw)) return raw;
-  if (B2C_ASSET_BASE_URL) return `${B2C_ASSET_BASE_URL}${raw.replace(/^\/+/, '')}`;
+  const localCountryImageFromIso = () => {
+    const code = isoCode2?.trim().toUpperCase();
+    if (!code || !/^[A-Z]{2}$/.test(code)) return '';
+    return buildAssetUrl(`images/countries/${code}.webp`);
+  };
 
-  // Current B2C QA data often returns only asset filenames. A bare filename is
-  // not a loadable React Native URI, so let callers use their existing fallback
-  // image instead of rendering a gray failed network image.
-  return '';
+  const placeholder = buildAssetUrl('images/destination-placeholder.jpg');
+  const localCountryImage = localCountryImageFromIso();
+  const rawCandidates: string[] = [];
+
+  if (raw) {
+    if (isAbsoluteUrl(raw)) {
+      rawCandidates.push(raw);
+    } else if (raw.startsWith('/')) {
+      rawCandidates.push(buildAssetUrl(raw));
+    } else if (!isLocalWebAssetBaseUrl(currentConfig().assetBaseUrl)) {
+      rawCandidates.push(buildAssetUrl(raw));
+    }
+  }
+
+  return uniqueStrings([
+    ...rawCandidates,
+    localCountryImage,
+    placeholder,
+  ]);
 };
+
+export const resolveB2CImageUri = (
+  image?: string | null,
+  images?: B2CImageLike[] | null,
+  isoCode2?: string | null,
+) => resolveB2CImageUris(image, images, isoCode2)[0] || '';
 
 const readStoredToken = async (): Promise<StoredToken | null> => {
   const raw = await AsyncStorage.getItem(TOKEN_STORAGE_KEY);
@@ -125,12 +180,12 @@ const writeStoredToken = async (token: B2CToken): Promise<StoredToken> => {
 };
 
 const requestToken = async (): Promise<StoredToken> => {
-  requireConfig();
+  const config = requireConfig();
   const response = await axios.post<ApiBaseResponse<B2CToken>>(
     endpointUrl('/v1/auth/token'),
     {
-      ClientId: B2C_CLIENT_ID,
-      ClientSecret: B2C_CLIENT_SECRET,
+      ClientId: config.clientId,
+      ClientSecret: config.clientSecret,
     },
     { headers: { 'Content-Type': 'application/json' }, timeout: 10000 },
   );
@@ -181,18 +236,30 @@ const buildRequestContext = () => ({
   IpAddress: '',
 });
 
-const commercialRequestFields = () => ({
-  ...(B2C_ENTITY_ID ? { EntityId: B2C_ENTITY_ID } : {}),
-  ...(!B2C_DOMAIN && B2C_CHANNEL_ID ? { ChannelId: B2C_CHANNEL_ID } : {}),
-});
+const commercialRequestFields = () => {
+  const config = currentConfig();
+  return {
+    ...(config.entityId ? { EntityId: config.entityId } : {}),
+    ...(!config.domain && config.channelId ? { ChannelId: config.channelId } : {}),
+  };
+};
 
 const commercialQueryParams = (
-  entityId = B2C_ENTITY_ID,
-  channelId = B2C_CHANNEL_ID,
-) => [
-  entityId ? `entityId=${encodeURIComponent(entityId)}` : '',
-  !B2C_DOMAIN && channelId ? `channelId=${encodeURIComponent(channelId)}` : '',
-];
+  entityId?: string,
+  channelId?: string,
+) => {
+  const config = currentConfig();
+  const resolvedEntityId = entityId || config.entityId;
+  const resolvedChannelId = channelId || config.channelId;
+  return [
+    resolvedEntityId ? `entityId=${encodeURIComponent(resolvedEntityId)}` : '',
+    config.domain
+      ? `domain=${encodeURIComponent(config.domain)}`
+      : resolvedChannelId
+        ? `channelId=${encodeURIComponent(resolvedChannelId)}`
+        : '',
+  ];
+};
 
 const request = async <T>(
   endpoint: string,
@@ -201,8 +268,9 @@ const request = async <T>(
   hasRetried = false,
 ): Promise<T> => {
   const token = await getValidToken();
+  const b2cConfig = currentConfig();
 
-  const config: AxiosRequestConfig = {
+  const requestConfig: AxiosRequestConfig = {
     url: endpointUrl(endpoint),
     method,
     data: method !== 'GET' && method !== 'DELETE' ? payload : undefined,
@@ -210,14 +278,14 @@ const request = async <T>(
     headers: {
       Authorization: `Bearer ${token.accessToken}`,
       'Content-Type': 'application/json',
-      ...(B2C_ENTITY_ID ? { 'X-Entity-Id': B2C_ENTITY_ID } : {}),
-      ...(B2C_DOMAIN ? { 'X-B2C-Domain': B2C_DOMAIN } : {}),
+      ...(b2cConfig.entityId ? { 'X-Entity-Id': b2cConfig.entityId } : {}),
+      ...(b2cConfig.domain ? { 'X-B2C-Domain': b2cConfig.domain } : {}),
     },
     timeout: 10000,
   };
 
   try {
-    const response = await axios.request<T>(config);
+    const response = await axios.request<T>(requestConfig);
     return response.data;
   } catch (error: any) {
     if (error?.response?.status === 401 && !hasRetried) {
@@ -239,7 +307,12 @@ const request = async <T>(
   }
 };
 
-const languageParam = (language = B2C_DEFAULT_LANGUAGE) =>
+export const clearB2CTokenStorage = async () => {
+  refreshPromise = null;
+  await AsyncStorage.removeItem(TOKEN_STORAGE_KEY);
+};
+
+const languageParam = (language?: string) =>
   `language=${encodeURIComponent(normalizeLanguage(language))}`;
 
 // One-shot homepage aggregate. Replaces what used to be 6+ parallel fetches
@@ -251,35 +324,49 @@ const languageParam = (language = B2C_DEFAULT_LANGUAGE) =>
 export const getHomepage = async (
   nationality: string,
   residency: string,
-  language = B2C_DEFAULT_LANGUAGE,
-  entityId = B2C_ENTITY_ID,
-  channelId = B2C_CHANNEL_ID,
+  language?: string,
+  entityId?: string,
+  channelId?: string,
 ): Promise<HomepageAggregateResponse> => {
+  const b2cConfig = currentConfig();
+  const resolvedEntityId = entityId || b2cConfig.entityId;
+  const resolvedChannelId = channelId || b2cConfig.channelId;
   const params = [
     nationality ? `nat=${encodeURIComponent(nationality)}` : '',
     residency ? `res=${encodeURIComponent(residency)}` : '',
     `language=${encodeURIComponent(normalizeLanguage(language))}`,
-    entityId ? `entityId=${encodeURIComponent(entityId)}` : '',
-    B2C_DOMAIN
-      ? `domain=${encodeURIComponent(B2C_DOMAIN)}`
-      : channelId
-        ? `channelId=${encodeURIComponent(channelId)}`
+    resolvedEntityId ? `entityId=${encodeURIComponent(resolvedEntityId)}` : '',
+    b2cConfig.domain
+      ? `domain=${encodeURIComponent(b2cConfig.domain)}`
+      : resolvedChannelId
+        ? `channelId=${encodeURIComponent(resolvedChannelId)}`
         : '',
   ]
     .filter(Boolean)
     .join('&');
 
+  if (typeof __DEV__ !== 'undefined' && __DEV__) {
+    console.log('[B2C homepage] request context', {
+      nationality,
+      residency,
+      language: normalizeLanguage(language),
+      entityId: resolvedEntityId,
+      domain: b2cConfig.domain,
+      channelId: b2cConfig.domain ? undefined : resolvedChannelId,
+    });
+  }
+
   const response = await request<HomepageResponse>(`/v1/homepage?${params}`);
   return response.Response;
 };
 
-export const getCountries = (language = B2C_DEFAULT_LANGUAGE) =>
+export const getCountries = (language?: string) =>
   request<CountryListResponse>(`/v1/master/country?${languageParam(language)}`);
 
 export const searchCountries = (
   searchTerm: string,
   limit = 10,
-  language = B2C_DEFAULT_LANGUAGE,
+  language?: string,
 ) =>
   request<CountryListResponse>(
     `/v1/master/country/search?search=${encodeURIComponent(
@@ -287,10 +374,10 @@ export const searchCountries = (
     )}&limit=${limit}&${languageParam(language)}`,
   );
 
-export const getVisaModes = (language = B2C_DEFAULT_LANGUAGE) =>
+export const getVisaModes = (language?: string) =>
   request<VisaModesResponse>(`/v1/master/visamodes?${languageParam(language)}`);
 
-export const getVisaPurposes = (language = B2C_DEFAULT_LANGUAGE) =>
+export const getVisaPurposes = (language?: string) =>
   request<VisaPurposeResponse>(
     `/v1/master/visapurpose?${languageParam(language)}`,
   );
@@ -323,9 +410,9 @@ export const getVisaPdp = async ({
   isoCode2,
   nationality,
   residency,
-  language = B2C_DEFAULT_LANGUAGE,
-  entityId = B2C_ENTITY_ID,
-  channelId = B2C_CHANNEL_ID,
+  language,
+  entityId,
+  channelId,
 }: {
   isoCode2: string;
   nationality?: string;
@@ -350,8 +437,11 @@ export const getVisaPdp = async ({
 
 const getContent = <T>(
   item: { Contents?: Record<string, T | undefined> },
-  language: string,
-) => item.Contents?.[language] || item.Contents?.[B2C_DEFAULT_LANGUAGE];
+  language?: string,
+) => {
+  const resolvedLanguage = normalizeLanguage(language);
+  return item.Contents?.[resolvedLanguage] || item.Contents?.[currentConfig().language];
+};
 
 const flagUrl = (isoCode2?: string, fallback?: string) =>
   fallback ||
@@ -359,7 +449,7 @@ const flagUrl = (isoCode2?: string, fallback?: string) =>
 
 export const toCountrySelectorItem = (
   country: B2CCountry,
-  language = B2C_DEFAULT_LANGUAGE,
+  language?: string,
 ) => {
   const content = getContent(country, language);
   const isoCode2 = country.Codes?.IsoCode2 || '';
@@ -379,9 +469,7 @@ export const toCountrySelectorItem = (
   };
 };
 
-export const getCountrySelectorItems = async (
-  language = B2C_DEFAULT_LANGUAGE,
-) => {
+export const getCountrySelectorItems = async (language?: string) => {
   const response = await getCountries(language);
   return (response.Response || []).map(country =>
     toCountrySelectorItem(country, language),
@@ -390,7 +478,7 @@ export const getCountrySelectorItems = async (
 
 export const toVisaModeItem = (
   mode: B2CVisaMode,
-  language = B2C_DEFAULT_LANGUAGE,
+  language?: string,
 ) => {
   const content = getContent(mode, language);
   return {
@@ -405,7 +493,7 @@ export const toVisaModeItem = (
   };
 };
 
-export const getVisaModeItems = async (language = B2C_DEFAULT_LANGUAGE) => {
+export const getVisaModeItems = async (language?: string) => {
   const response = await getVisaModes(language);
   return (response.Response || []).map(mode => toVisaModeItem(mode, language));
 };
@@ -441,7 +529,9 @@ export const toHeaderDataFromPdp = (
     currency?: string;
   } | null,
 ) => {
-  const imageUri = resolveB2CImageUri(undefined, header?.Images) || fallback?.flag;
+  const imageUri =
+    resolveB2CImageUri(undefined, header?.Images, header?.IsoCode2 || fallback?.code) ||
+    fallback?.flag;
 
   return {
     IsoCode2: header?.IsoCode2 || fallback?.code,
@@ -528,7 +618,7 @@ export const toModalSku = (
 ) => {
   const commercials = getSkuCommercials(sku, details, fallbackPrice);
   return {
-    entityId: B2C_ENTITY_ID,
+    entityId: currentConfig().entityId,
     skuId: sku.Id || '',
     code: sku.Code || '',
     isoCode2: sku.IsoCode2 || '',

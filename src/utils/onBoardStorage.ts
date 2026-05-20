@@ -1,13 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { DeviceEventEmitter } from 'react-native';
 import { Country } from '../common/CountrySelectorModal';
 
 const NATIONALITY_KEY = 'userNationality';
 const RESIDENCY_KEY = 'userResidency';
+export const USER_DATA_CHANGED_EVENT = 'userDataChanged';
 
 export const storeUserData = async (nationality: Country, residency: Country) => {
     try {
         await AsyncStorage.setItem(NATIONALITY_KEY, JSON.stringify(nationality));
         await AsyncStorage.setItem(RESIDENCY_KEY, JSON.stringify(residency));
+        DeviceEventEmitter.emit(USER_DATA_CHANGED_EVENT);
     } catch (error) {
     }
 };
@@ -32,6 +35,7 @@ export const getUserData = async (): Promise<{
 export const clearUserData = async () => {
     try {
         await AsyncStorage.multiRemove([NATIONALITY_KEY, RESIDENCY_KEY]);
+        DeviceEventEmitter.emit(USER_DATA_CHANGED_EVENT);
     } catch (error) {
     }
 };

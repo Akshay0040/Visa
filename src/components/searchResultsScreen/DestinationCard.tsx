@@ -20,6 +20,7 @@ interface Props {
 
 const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, module, isEarliest, onPress }) => {
     const { t } = useTranslation();
+    const timeUnit = time.trim() === "1" ? t("day") : t("days");
 
     const [loaded, setLoaded] = useState(false);
     const [imgSource, setImgSource] = useState<{ uri?: string } | number>(
@@ -33,6 +34,21 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, mod
     };
 
     const handleError = () => {
+        const failedUri = typeof imgSource === "object" ? imgSource.uri || "" : "";
+        const placeholderUri = failedUri.replace(
+            /images\/countries\/[^/?#]+/i,
+            "images/destination-placeholder.jpg",
+        );
+
+        if (
+            placeholderUri &&
+            placeholderUri !== failedUri &&
+            !failedUri.includes("destination-placeholder.jpg")
+        ) {
+            setImgSource({ uri: placeholderUri });
+            return;
+        }
+
         console.warn("⚠️ Invalid image, loading dummy");
         setImgSource(Images.dummyIcon);
         reveal(); // still show image and hide skeleton
@@ -72,7 +88,7 @@ const DestinationCard: React.FC<Props> = ({ image, name, price, time, width, mod
                             <Text style={styles.name}>{name}</Text>
                             <Text style={styles.price}>{t("starts")} {price}</Text>
                             <View style={styles.tag}>
-                                <Text style={styles.tagText}>{time+" "+t('days')}</Text>
+                                <Text style={styles.tagText}>{time} {timeUnit}</Text>
                             </View>
                         </View>
                     </View>

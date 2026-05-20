@@ -41,17 +41,51 @@ export type B2CRuntimeConfig = {
   assetBaseUrl?: string;
 };
 
-const runtimeConfig =
-  ((globalThis as unknown as { __B2C_CONFIG__?: B2CRuntimeConfig })
-    .__B2C_CONFIG__ ?? {}) as B2CRuntimeConfig;
+export type B2CDomainProfile = {
+  domain: string;
+  entityId: string;
+  nationality: string;
+  residency: string;
+};
 
-const envConfig =
-  (((globalThis as unknown as { process?: { env?: B2CRuntimeConfig } }).process
-    ?.env ?? {}) as B2CRuntimeConfig);
+export const B2C_DOMAIN_PROFILES: B2CDomainProfile[] = [
+  {
+    domain: 'musafir.com',
+    entityId: '69b8f6acee280d210873034b',
+    nationality: 'AE',
+    residency: 'AE',
+  },
+  {
+    domain: 'in.musafir.com',
+    entityId: '69fb5916e20c71a3975a976e',
+    nationality: 'IN',
+    residency: 'IN',
+  },
+];
 
-const appConfig =
-  ((globalThis as unknown as { __B2C_APP_CONFIG__?: B2CRuntimeConfig })
-    .__B2C_APP_CONFIG__ ?? {}) as B2CRuntimeConfig;
+export const getDomainProfile = (domain?: string) => {
+  if (!domain) return undefined;
+  const normalized = domain.trim().toLowerCase();
+  return B2C_DOMAIN_PROFILES.find(profile => profile.domain === normalized);
+};
+
+let runtimeOverride: B2CRuntimeConfig = {};
+
+const globalB2CConfig = () =>
+  globalThis as unknown as {
+    __B2C_CONFIG__?: B2CRuntimeConfig;
+    __B2C_APP_CONFIG__?: B2CRuntimeConfig;
+    process?: { env?: B2CRuntimeConfig };
+  };
+
+const getRuntimeConfig = (): B2CRuntimeConfig =>
+  globalB2CConfig().__B2C_CONFIG__ ?? {};
+
+const getEnvConfig = (): B2CRuntimeConfig =>
+  globalB2CConfig().process?.env ?? {};
+
+const getAppConfig = (): B2CRuntimeConfig =>
+  globalB2CConfig().__B2C_APP_CONFIG__ ?? {};
 
 const first = (...values: Array<string | undefined>): string | undefined =>
   values.find(value => typeof value === 'string' && value.trim().length > 0)?.trim();
@@ -209,25 +243,73 @@ export const resolveB2CConfig = ({
   ),
 });
 
-const resolvedConfig = resolveB2CConfig({
-  runtime: runtimeConfig,
-  env: envConfig,
-  app: appConfig,
+export const setB2CRuntimeOverride = (override: B2CRuntimeConfig) => {
+  runtimeOverride = {
+    ...runtimeOverride,
+    ...override,
+  };
+
+  const config = globalB2CConfig();
+  config.__B2C_CONFIG__ = {
+    ...(config.__B2C_CONFIG__ ?? {}),
+    ...runtimeOverride,
+  };
+};
+
+export const clearB2CRuntimeOverride = () => {
+  runtimeOverride = {};
+  const config = globalB2CConfig();
+  config.__B2C_CONFIG__ = {};
+};
+
+export const getB2CConfig = () =>
+  resolveB2CConfig({
+    runtime: {
+      ...getRuntimeConfig(),
+      ...runtimeOverride,
+    },
+    env: getEnvConfig(),
+    app: getAppConfig(),
+    whiteLabel: whiteLabelConfig.api,
+  });
+
+const resolvedConfig = getB2CConfig();
+
+export const getInitialB2CConfig = () => resolvedConfig;
+
+export const resetB2CConfigForProfile = (profile: B2CDomainProfile) =>
+  setB2CRuntimeOverride({
+    B2C_DOMAIN: profile.domain,
+    B2C_MARKET_DOMAIN: profile.domain,
+    B2C_ENTITY_ID: profile.entityId,
+    B2C_DEFAULT_NATIONALITY: profile.nationality,
+    B2C_DEFAULT_RESIDENCY: profile.residency,
+    domain: profile.domain,
+    marketDomain: profile.domain,
+    entityId: profile.entityId,
+    defaultNationality: profile.nationality,
+    defaultResidency: profile.residency,
+  });
+
+const compatibilityResolvedConfig = resolveB2CConfig({
+  runtime: getRuntimeConfig(),
+  env: getEnvConfig(),
+  app: getAppConfig(),
   whiteLabel: whiteLabelConfig.api,
 });
 
-export const B2C_BASE_URL = resolvedConfig.baseUrl;
+export const B2C_BASE_URL = compatibilityResolvedConfig.baseUrl;
 
-export const B2C_CLIENT_ID = resolvedConfig.clientId;
+export const B2C_CLIENT_ID = compatibilityResolvedConfig.clientId;
 
-export const B2C_CLIENT_SECRET = resolvedConfig.clientSecret;
+export const B2C_CLIENT_SECRET = compatibilityResolvedConfig.clientSecret;
 
-export const B2C_ENTITY_ID = resolvedConfig.entityId;
-export const B2C_CHANNEL_ID = resolvedConfig.channelId;
+export const B2C_ENTITY_ID = compatibilityResolvedConfig.entityId;
+export const B2C_CHANNEL_ID = compatibilityResolvedConfig.channelId;
 
-export const B2C_DEFAULT_LANGUAGE = resolvedConfig.language;
-export const B2C_DEFAULT_NATIONALITY = resolvedConfig.defaultNationality;
-export const B2C_DEFAULT_RESIDENCY = resolvedConfig.defaultResidency;
-export const B2C_DEFAULT_CONTINENT = resolvedConfig.defaultContinent;
-export const B2C_DOMAIN = resolvedConfig.domain;
-export const B2C_ASSET_BASE_URL = resolvedConfig.assetBaseUrl;
+export const B2C_DEFAULT_LANGUAGE = compatibilityResolvedConfig.language;
+export const B2C_DEFAULT_NATIONALITY = compatibilityResolvedConfig.defaultNationality;
+export const B2C_DEFAULT_RESIDENCY = compatibilityResolvedConfig.defaultResidency;
+export const B2C_DEFAULT_CONTINENT = compatibilityResolvedConfig.defaultContinent;
+export const B2C_DOMAIN = compatibilityResolvedConfig.domain;
+export const B2C_ASSET_BASE_URL = compatibilityResolvedConfig.assetBaseUrl;

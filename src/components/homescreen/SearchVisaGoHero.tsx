@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   I18nManager,
+  DeviceEventEmitter,
 } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -18,7 +19,7 @@ import { AppColors } from '../../common/Colors';
 import { getCountrySelectorItems } from '../../services/b2cService';
 import { trackEvent } from '../../analytics/tracker';
 import { EventConstants } from '../../common/EventsConstant';
-import { getUserData } from '../../utils/onBoardStorage';
+import { getUserData, USER_DATA_CHANGED_EVENT } from '../../utils/onBoardStorage';
 import type { Country } from '../../common/CountrySelectorModal';
 
 import SearchDestinationModal, { Destination } from './SearchDestinationModal';
@@ -58,6 +59,14 @@ export default function SearchVisaGoHero() {
 
   useEffect(() => {
     syncUserData();
+  }, [syncUserData]);
+
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener(
+      USER_DATA_CHANGED_EVENT,
+      syncUserData,
+    );
+    return () => subscription.remove();
   }, [syncUserData]);
 
   useFocusEffect(

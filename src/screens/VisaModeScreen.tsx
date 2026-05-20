@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import {
     View,
     Text,
@@ -7,6 +7,7 @@ import {
     ScrollView,
     StyleSheet,
     I18nManager,
+    TextInput,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import SelectableTabs from "../components/searchResultsScreen/SelectableTabs";
@@ -41,9 +42,10 @@ interface VisaMode {
 const VisaModeScreen = () => {
     const navigation = useNavigation();
     const route = useRoute<RouteProp<RootStackParamList, "VisaModeScreen">>();
-    // Use Code from route params (e.g., "EVIS", "VOA", "STKR", "ETA")
-    const initialTabFromHome = route.params?.initialTab || "EVIS";
+    // Use Code from route params (e.g., "ALL", "EV", "SV", "VOA").
+    const initialTabFromHome = route.params?.initialTab || "ALL";
     const [selectedTab, setSelectedTab] = useState(initialTabFromHome);
+    const [searchTerm, setSearchTerm] = useState("");
     const { data: homepage, loading } = useHomepageContext();
     const { t } = useTranslation();
     const [natResModalVisible, setNatResModalVisible] = useState(false);
@@ -85,28 +87,25 @@ const VisaModeScreen = () => {
         }))
         .filter(mode => mode.code && mode.name);
 
-    const visaTabs = visaModes.map((mode) => {
-        return {
-            id: mode.code, // Use Code (e.g., "EVIS", "VOA", "STKR", "ETA") to match mock data
-            label: mode.name, // Localized name for display
-            icon: mode.url ? { uri: mode.url } : undefined,
-        };
-    });
+    const visaTabs = useMemo(
+        () => [
+            { id: "ALL", label: t('all', { defaultValue: 'All' }), icon: undefined },
+            ...visaModes.map((mode) => ({
+                id: mode.code,
+                label: mode.name,
+                icon: mode.url ? { uri: mode.url } : undefined,
+            })),
+        ],
+        [t, visaModes],
+    );
 
     // ✅ Update selected tab when route params change or visa modes load
     useEffect(() => {
-        if (visaModes.length > 0) {
-            if (route.params?.initialTab && route.params.initialTab !== selectedTab) {
-                setSelectedTab(route.params.initialTab);
-            } else if (!route.params?.initialTab && selectedTab === "EVIS") {
-                // If no route param and still on default, set to first tab's Code
-                const firstTab = visaModes[0];
-                if (firstTab && firstTab.code !== selectedTab) {
-                    setSelectedTab(firstTab.code);
-                }
-            }
+        const nextTab = route.params?.initialTab || "ALL";
+        if (nextTab !== selectedTab) {
+            setSelectedTab(nextTab);
         }
-    }, [route.params?.initialTab, visaModes.length]);
+    }, [route.params?.initialTab]);
 
     const normalizeVisaMode = (value?: string) => {
         const code = (value || '').toUpperCase();
@@ -122,8 +121,10 @@ const VisaModeScreen = () => {
     };
 
     const selectedMode = normalizeVisaMode(selectedTab);
+    const normalizedSearchTerm = searchTerm.trim().toLowerCase();
     const visaModeValue = selectAllDestinations(homepage)
         .filter(item => {
+            if (selectedMode === "ALL") return true;
             const destinationMode = normalizeVisaMode(item.VisaMode);
             const skuMatches = item.Skus?.some(
                 sku => normalizeVisaMode(sku.VisaMode) === selectedMode,
@@ -133,7 +134,7 @@ const VisaModeScreen = () => {
         .map(item => ({
             id: item.IsoCode2 || item.Name || '',
             name: item.Name || item.IsoCode2 || '',
-            image: resolveB2CImageUri(item.Image, item.Images),
+            image: resolveB2CImageUri(item.Image, item.Images, item.IsoCode2),
             price: item.StartingPrice || item.Price
                 ? `${item.CurrencyCode || ''} ${item.StartingPrice || item.Price}`.trim()
                 : '',
@@ -142,7 +143,14 @@ const VisaModeScreen = () => {
             continent: item.ContinentCode || '',
             currency: item.CurrencyCode || '',
         }))
-        .filter(item => item.id && item.name);
+        .filter(item => item.id && item.name)
+        .filter(item => {
+            if (!normalizedSearchTerm) return true;
+            return (
+                item.name.toLowerCase().includes(normalizedSearchTerm) ||
+                item.code.toLowerCase().includes(normalizedSearchTerm)
+            );
+        });
 
     // 🔗 Navigate to country screen when a card is pressed
     const handleCardPress = (item: any) => {
@@ -184,7 +192,11 @@ const VisaModeScreen = () => {
                         style={[styles.backIcon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] },]}
                     />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>{t('visa_mode')}</Text>
+                <Text style={styles.headerTitle}>
+                    {selectedMode === "ALL"
+                        ? t('search_all_destinations', { defaultValue: 'Search all destinations' })
+                        : t('visa_mode')}
+                </Text>
             </View>
 
             {/* ==== Tabs ==== */}
@@ -205,6 +217,20 @@ const VisaModeScreen = () => {
                     selectedTab={selectedTab}
                 />
             ) : null}
+
+            {!loading && (
+                <View style={styles.searchBox}>
+                    <TextInput
+                        accessibilityLabel={t('search_by_country_or_city')}
+                        placeholder={t('search_by_country_or_city')}
+                        placeholderTextColor={AppColors.black_005}
+                        value={searchTerm}
+                        onChangeText={setSearchTerm}
+                        style={styles.searchInput}
+                    />
+                    <Image source={Images.searchIcon} style={styles.searchIcon} />
+                </View>
+            )}
 
 
             {/* ==== Grid + Info ==== */}
@@ -288,6 +314,32 @@ const styles = StyleSheet.create({
         fontSize: ScaleFont(14),
         color: AppColors.white_004,
         fontFamily: Fonts.PoppinsRegular,
+    },
+    searchBox: {
+        minHeight: ScaleFont(48),
+        marginHorizontal: ScaleFont(16),
+        marginTop: ScaleFont(12),
+        paddingHorizontal: ScaleFont(16),
+        borderWidth: 1,
+        borderColor: AppColors.blue_007,
+        borderRadius: ScaleFont(14),
+        backgroundColor: AppColors.white,
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    searchInput: {
+        flex: 1,
+        paddingVertical: 0,
+        fontSize: ScaleFont(14),
+        color: AppColors.blue_003,
+        fontFamily: Fonts.PoppinsRegular,
+        textAlign: 'left',
+    },
+    searchIcon: {
+        width: ScaleFont(18),
+        height: ScaleFont(18),
+        resizeMode: 'contain',
+        marginLeft: ScaleFont(8),
     },
     tabsSkeletonContainer: {
         marginHorizontal: ScaleFont(16),

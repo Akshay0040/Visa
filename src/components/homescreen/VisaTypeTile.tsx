@@ -10,6 +10,7 @@ import {
   AirplaneTakeoffIcon,
   DotsNineIcon,
   FileTextIcon,
+  GlobeIcon,
   IdentificationCardIcon,
   StampIcon,
 } from 'phosphor-react-native';
@@ -31,6 +32,8 @@ const ICON_SIZE = ScaleFont(20);
 
 const renderIcon = (key: VisaTypeKey | 'more', tint: string) => {
   switch (key) {
+    case 'all':
+      return <GlobeIcon size={ICON_SIZE} color={tint} weight="regular" />;
     case 'visa_free':
       return <IdentificationCardIcon size={ICON_SIZE} color={tint} weight="fill" />;
     case 'on_arrival':

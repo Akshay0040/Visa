@@ -7,7 +7,10 @@
     "ios": "react-native run-ios",
     "lint": "eslint .",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "b2c:local": "node scripts/select-b2c-env.js local",
+    "b2c:local:ae": "node scripts/select-b2c-env.js local musafir.com",
+    "b2c:local:in": "node scripts/select-b2c-env.js local in.musafir.com"
   },
   "dependencies": {
     "@d11/react-native-fast-image": "^8.13.0",

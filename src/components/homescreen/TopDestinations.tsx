@@ -1,8 +1,7 @@
-import React, { useEffect, useMemo, useState, useRef } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
-  Image,
   FlatList,
   StyleSheet,
   TouchableOpacity,
@@ -10,10 +9,9 @@ import {
 } from 'react-native';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
-import { resolveB2CImageUri } from '../../services/b2cService';
+import { resolveB2CImageUris } from '../../services/b2cService';
 import TopDestinationsSkeleton from '../skeletons/TopDestinationsSkeleton';
 import { useTranslation } from 'react-i18next';
-import TopDestinationCardSkeleton from '../skeletons/TopDestinationCardSkeleton';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -23,7 +21,6 @@ import FastImage from '@d11/react-native-fast-image';
 import { AppColors } from '../../common/Colors';
 import { Images } from '../../assets/images';
 import {
-  selectAllDestinations,
   selectTopDestinations,
   useHomepageContext,
 } from '../../hooks/useHomepage';
@@ -32,6 +29,7 @@ interface DestinationItem {
   id: string;
   code: string;
   image: string;
+  imageCandidates: string[];
   visaType?: string;
   country: string;
   price: number;
@@ -87,27 +85,28 @@ const formatPrice = (amount: number, currencyCode?: string) => {
 const TopDestinationCard = ({
   dest,
   onPress,
-  imageLoaded,
 }: {
   dest: DestinationItem;
   onPress?: () => void;
-  imageLoaded?: boolean;
 }) => {
   const { t } = useTranslation();
+  const [imageIndex, setImageIndex] = useState(0);
+  const imageUri = dest.imageCandidates[imageIndex] || dest.image;
+
+  useEffect(() => {
+    setImageIndex(0);
+  }, [dest.id, dest.imageCandidates]);
 
   return (
     <TouchableOpacity key={dest.id} style={styles.card} activeOpacity={0.8} onPress={onPress}>
-      {!imageLoaded && <TopDestinationCardSkeleton />}
-
       <FastImage
-        source={(dest.image ? { uri: dest.image } : Images.sampleCountryImgIcon) as any}
-        style={[
-          styles.image,
-          {
-            position: imageLoaded ? 'relative' : 'absolute',
-            opacity: imageLoaded ? 1 : 0,
-          },
-        ]}
+        source={(imageUri ? { uri: imageUri } : Images.sampleCountryImgIcon) as any}
+        onError={() => {
+          setImageIndex(index =>
+            index + 1 < dest.imageCandidates.length ? index + 1 : index,
+          );
+        }}
+        style={styles.image}
       />
 
       {dest.visaType && (
@@ -155,21 +154,14 @@ const TopDestinationCard = ({
 const TopDestinations = () => {
   const { t } = useTranslation();
   const { data: homepage, loading } = useHomepageContext();
-  const [imagesLoaded, setImagesLoaded] = useState<boolean>(false);
-  const isLoadingImagesRef = useRef<boolean>(false);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { nationality, residency } = useLocalizedUserData();
 
   const destinations = useMemo<DestinationItem[]>(() => {
     const seen = new Set<string>();
-    const continentTopDestinations = TOP_DESTINATION_CONTINENTS.flatMap(continent =>
+    const topDestinations = TOP_DESTINATION_CONTINENTS.flatMap(continent =>
       selectTopDestinations(homepage, continent),
-    );
-    const topDestinations = (
-      continentTopDestinations.length > 0
-        ? continentTopDestinations
-        : selectAllDestinations(homepage)
     ).filter(item => {
       const key = (item.IsoCode2 || '').toUpperCase();
       if (!key || seen.has(key)) return false;
@@ -187,12 +179,14 @@ const TopDestinations = () => {
           days > 0
             ? `${days} ${days > 1 ? t('days') : t('day')}`
             : [item.Time, item.Unit].filter(Boolean).join(' ');
+        const imageCandidates = resolveB2CImageUris(item.Image, item.Images, code);
 
         return {
           id: code,
           code,
           country: item.Name || '',
-          image: resolveB2CImageUri(item.Image, item.Images),
+          image: imageCandidates[0] || '',
+          imageCandidates,
           visaType: item.VisaType || item.VisaMode || undefined,
           price,
           currencyCode: item.CurrencyCode,
@@ -203,64 +197,11 @@ const TopDestinations = () => {
       .slice(0, 10);
   }, [homepage, t]);
 
-  useEffect(() => {
-    setImagesLoaded(false);
-    isLoadingImagesRef.current = false;
-  }, [destinations]);
-
-  // Preload all images when destinations change
-  useEffect(() => {
-    // Prevent multiple simultaneous loads
-    if (isLoadingImagesRef.current) return;
-    
-    if (destinations.length > 0 && !imagesLoaded) {
-      isLoadingImagesRef.current = true;
-      
-      // Filter out invalid image URLs
-      const validDestinations = destinations.filter(dest => dest.image && dest.image.trim() !== '');
-      
-      if (validDestinations.length === 0) {
-        // No valid images, show UI immediately
-        setImagesLoaded(true);
-        isLoadingImagesRef.current = false;
-        return;
-      }
-      
-      // Use Image.prefetch for all images - more reliable than hidden components
-      const loadPromises = validDestinations.map(dest => {
-        const imageUri = dest.image;
-        return Image.prefetch(imageUri)
-          .then(() => {
-            return imageUri;
-          })
-          .catch(() => {
-            // Still count as loaded to prevent infinite skeleton
-            return imageUri;
-          });
-      });
-      
-      // Wait for all images to load
-      Promise.all(loadPromises)
-        .then(() => {
-          setImagesLoaded(true);
-          isLoadingImagesRef.current = false;
-        })
-        .catch(() => {
-          // Show UI anyway if there's an error
-          setImagesLoaded(true);
-          isLoadingImagesRef.current = false;
-        });
-      
-      // Also preload with FastImage for caching (non-blocking)
-      // const imageUris = validDestinations.map(dest => ({ uri: dest.image }));
-      // FastImage.preload(imageUris);
-    } else if (destinations.length === 0) {
-      // If no destinations, allow UI to render
-      setImagesLoaded(true);
-    }
-  }, [destinations, imagesLoaded]);
-
   const chunks = chunkArray(destinations, 2); // 2 cards per column
+
+  const openAllDestinations = () => {
+    navigation.navigate('VisaModeScreen', { initialTab: 'ALL' });
+  };
 
   const handleCardPress = (dest: DestinationItem) => {
     const selectedCountry = {
@@ -285,7 +226,6 @@ const TopDestinations = () => {
           key={dest.id}
           dest={dest}
           onPress={() => handleCardPress(dest)}
-          imageLoaded={imagesLoaded}
         />
       ))}
     </View>
@@ -293,21 +233,33 @@ const TopDestinations = () => {
 
   return (
     <View style={styles.container}>
-      {loading || !imagesLoaded ? (
+      {loading ? (
         <TopDestinationsSkeleton />
       ) : (
         <View>
-          <Text style={styles.header}>{t('top_destination')}</Text>
-          <FlatList
-            data={chunks}
-            renderItem={renderColumn}
-            keyExtractor={(_, index) => index.toString()}
-            horizontal
-            style={styles.list}
-            removeClippedSubviews={false}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.listContent}
-          />
+          <View style={styles.headerRow}>
+            <Text style={styles.header}>{t('top_destination')}</Text>
+            <TouchableOpacity activeOpacity={0.8} onPress={openAllDestinations}>
+              <Text style={styles.viewAll}>{t('view_all', { defaultValue: 'View all' })}</Text>
+            </TouchableOpacity>
+          </View>
+          {destinations.length > 0 ? (
+            <FlatList
+              data={chunks}
+              renderItem={renderColumn}
+              keyExtractor={(_, index) => index.toString()}
+              horizontal
+              style={styles.list}
+              removeClippedSubviews={false}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.listContent}
+            />
+          ) : (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyTitle}>This passport combo is being a little picky.</Text>
+              <Text style={styles.emptyHelper}>Try changing passport or residency.</Text>
+            </View>
+          )}
         </View>
       )}
     </View>
@@ -359,6 +311,18 @@ const styles = StyleSheet.create({
     paddingBottom: ScaleFont(50),
     minHeight: LIST_HEIGHT + ScaleFont(86),
     marginVertical: ScaleFont(10),
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingRight: LIST_HORIZONTAL_PADDING,
+  },
+  viewAll: {
+    color: AppColors.blue_001,
+    fontFamily: Fonts.PoppinsMedium,
+    fontSize: ScaleFont(12),
+    marginBottom: ScaleFont(16),
   },
   list: {
     height: LIST_HEIGHT,
@@ -469,6 +433,32 @@ const styles = StyleSheet.create({
     color: AppColors.blue_004,
     paddingHorizontal: 16,
     textAlign: 'left',
+  },
+  emptyState: {
+    marginHorizontal: LIST_HORIZONTAL_PADDING,
+    marginTop: ScaleFont(2),
+    minHeight: ScaleFont(136),
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: AppColors.blue_007,
+    borderRadius: ScaleFont(16),
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: ScaleFont(18),
+  },
+  emptyTitle: {
+    color: AppColors.blue_003,
+    fontFamily: Fonts.PoppinsSemiBold,
+    fontSize: ScaleFont(13),
+    textAlign: 'center',
+    lineHeight: ScaleFont(19),
+  },
+  emptyHelper: {
+    color: AppColors.blue_004,
+    fontFamily: Fonts.PoppinsRegular,
+    fontSize: ScaleFont(11),
+    marginTop: ScaleFont(8),
+    textAlign: 'center',
   },
 });
 
