@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,7 @@ import {
   Linking,
   StyleSheet,
   Image,
-  FlatList,
+  Animated,
   I18nManager,
   AppState,
   Platform,
@@ -23,10 +23,43 @@ import { AppColors } from '../../common/Colors';
 import { trackEvent } from '../../analytics/tracker';
 import { EventConstants } from '../../common/EventsConstant';
 
+const FALLBACK_BRANDING_DATA = {
+  mainBranding: 'Why book with Musafir?',
+  trustBanner: 'Trusted visa assistance from eligibility to approval',
+  valuePropositions: [
+    {
+      icon: Images.trustIcon,
+      title: 'Expert support',
+      description: 'Get guided at every step of your visa application.',
+    },
+    {
+      icon: Images.securityIcon,
+      title: 'Secure documents',
+      description: 'Your documents are handled with bank-grade care.',
+    },
+    {
+      icon: Images.liveChatIcon,
+      title: 'Help when needed',
+      description: 'Reach support if you need help completing your journey.',
+    },
+  ],
+  contactIcons: [],
+};
+
+const imageSource = (source: any) =>
+  typeof source === 'string' ? { uri: source } : source;
+
+const CARD_WIDTH = ScaleFont(180);
+const CARD_SPACING = ScaleFont(16);
+const CARD_STRIDE = CARD_WIDTH + CARD_SPACING;
+const AUTO_SCROLL_MS = 2500;
+
 const CompanyHighlight = () => {
   const [brandingData, setBrandingData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const cardIndexRef = useRef(0);
+  const carouselTranslateX = useRef(new Animated.Value(0)).current;
   const { t, i18n } = useTranslation();
 
   const fetchCompanyHighlight = async () => {
@@ -59,10 +92,10 @@ const CompanyHighlight = () => {
 
         setBrandingData(formattedData);
       } else {
-        setError('No company highlight data found');
+        setBrandingData(FALLBACK_BRANDING_DATA);
       }
     } catch (err: any) {
-      setError('Failed to load company highlight');
+      setBrandingData(FALLBACK_BRANDING_DATA);
     } finally {
       setLoading(false);
     }
@@ -71,6 +104,25 @@ const CompanyHighlight = () => {
   useEffect(() => {
     fetchCompanyHighlight();
   }, []);
+
+  useEffect(() => {
+    const cardCount = brandingData?.valuePropositions?.length || 0;
+    if (cardCount < 2) return;
+
+    cardIndexRef.current = 0;
+    carouselTranslateX.setValue(0);
+    const timer = setInterval(() => {
+      const nextIndex = (cardIndexRef.current + 1) % cardCount;
+      cardIndexRef.current = nextIndex;
+      Animated.timing(carouselTranslateX, {
+        toValue: -nextIndex * CARD_STRIDE,
+        duration: 450,
+        useNativeDriver: true,
+      }).start();
+    }, AUTO_SCROLL_MS);
+
+    return () => clearInterval(timer);
+  }, [brandingData?.valuePropositions?.length, carouselTranslateX]);
 
   // Refetch data when language changes
   useEffect(() => {
@@ -111,13 +163,7 @@ const CompanyHighlight = () => {
     return <CompanyHighlightSkeleton />;
   }
 
-  if (error || !brandingData) {
-    return (
-      <View style={styles.loadingContainer}>
-        <Text style={styles.errorText}>{error || t('no_data_found')}</Text>
-      </View>
-    );
-  }
+  if (error || !brandingData) return null;
 
   const isRTL = I18nManager.isRTL;
 
@@ -137,37 +183,37 @@ const CompanyHighlight = () => {
         </View>
 
         {/* Value Propositions */}
-        <FlatList
-          data={brandingData.valuePropositions}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyExtractor={(_, index) => index.toString()}
-          contentContainerStyle={[
-            styles.scrollViewContent,
-            isRTL && styles.scrollViewContentRTL
-          ]}
+        <View
           style={[
-            styles.scrollView,
+            styles.carouselViewport,
             { marginTop: ScaleFont(60) },
             isRTL && styles.scrollViewRTL
           ]}
-          inverted={false}
-          renderItem={({ item }) => (
-            <View style={[
-              styles.valueCard,
-              isRTL && styles.valueCardRTL
-            ]}>
-              <View style={styles.cardImageContainer}>
-                <Image
-                  source={{uri: item.icon}}
-                  style={styles.cardImage}
-                />
+        >
+          <Animated.View
+            style={[
+              styles.carouselTrack,
+              isRTL && styles.carouselTrackRTL,
+              { transform: [{ translateX: carouselTranslateX }] },
+            ]}
+          >
+            {brandingData.valuePropositions.map((item: any, index: number) => (
+              <View style={[
+                styles.valueCard,
+                isRTL && styles.valueCardRTL
+              ]} key={`${item.title || 'value'}-${index}`}>
+                <View style={styles.cardImageContainer}>
+                  <Image
+                    source={imageSource(item.icon)}
+                    style={styles.cardImage}
+                  />
+                </View>
+                <Text style={styles.cardTitle}>{item.title}</Text>
+                <Text style={styles.cardDescription}>{item.description}</Text>
               </View>
-              <Text style={styles.cardTitle}>{item.title}</Text>
-              <Text style={styles.cardDescription}>{item.description}</Text>
-            </View>
-          )}
-        />
+            ))}
+          </Animated.View>
+        </View>
 
         {/* Contact Buttons */}
         <View style={styles.communicationButtons}>
@@ -179,7 +225,7 @@ const CompanyHighlight = () => {
               activeOpacity={0.7}
             >
               <Image
-                source={{ uri: item.icon }}
+                source={imageSource(item.icon)}
                 style={styles.starIcon}
                 resizeMode="contain"
               />
@@ -296,28 +342,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
     lineHeight: ScaleFont(18),
   },
-  scrollView: {
+  carouselViewport: {
     paddingLeft: 16,
     marginBottom: 24,
+    overflow: 'hidden',
   },
   scrollViewRTL: {
     paddingLeft: 0,
     paddingRight: 16,
   },
-  scrollViewContent: {
-    paddingRight: 16,
+  carouselTrack: {
+    flexDirection: 'row',
   },
-  scrollViewContentRTL: {
-    paddingLeft: 16,
-    paddingRight: 0,
+  carouselTrackRTL: {
+    flexDirection: 'row-reverse',
   },
   valueCard: {
     backgroundColor: AppColors.white,
     borderRadius: ScaleFont(6),
     padding: ScaleFont(10),
-    width: ScaleFont(180),
+    width: CARD_WIDTH,
     // height: ScaleFont(130),
-    marginRight: ScaleFont(16),
+    marginRight: CARD_SPACING,
     alignItems: 'center',
   },
   valueCardRTL: {

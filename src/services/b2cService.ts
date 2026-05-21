@@ -580,10 +580,14 @@ const getSkuCommercials = (
   fallbackPrice?: number,
 ) => {
   const pricing = details?.Pricing?.ChannelPricing?.find(
-    item => item.SkuId === sku.Id || item.SkuId === sku.Code,
+    item =>
+      item.Status !== 'INACTIVE' &&
+      (item.SkuId === sku.Id || item.SkuId === sku.Code),
   );
   const inventory = details?.Pricing?.Inventory?.find(
-    item => item.SkuId === sku.Id || item.SkuId === sku.Code,
+    item =>
+      item.Status !== 'INACTIVE' &&
+      (item.SkuId === sku.Id || item.SkuId === sku.Code),
   );
   const processingDays =
     inventory?.ProcessingDays?.Max ||
@@ -628,11 +632,14 @@ export const toModalSku = (
     entryType: sku.EntryType || '',
     mode: sku.VisaMode || '',
     skuPricing: commercials.amount,
+    currencyCode: commercials.currencyCode,
     hasPrice: commercials.hasPrice,
     status: sku.Status || 'ACTIVE',
     deliveryDate: commercials.deliveryDate,
     stayWindow: sku.StayWindow || '',
     isPrimary: sku.IsPrimary || false,
+    inclusions: sku.Inclusions || [],
+    exclusions: sku.Exclusions || [],
   };
 };
 
@@ -657,6 +664,9 @@ export const toVisaInfoFromSku = (
     isPrimary: sku.IsPrimary || false,
     purposeCode: sku.Purpose || '',
     skuCode: sku.Code || '',
+    mode: sku.VisaMode || '',
+    inclusions: sku.Inclusions || [],
+    exclusions: sku.Exclusions || [],
   };
 };
 
@@ -695,6 +705,9 @@ export const toVisaInfoFromPdpOption = (
     isPrimary: option.IsPrimary || false,
     purposeCode: option.PurposeCode || purpose,
     skuCode: option.SkuCode || '',
+    mode: option.VisaModeCode || option.VisaModeLabel || '',
+    inclusions: option.Inclusions || [],
+    exclusions: option.Exclusions || [],
   };
 };
 

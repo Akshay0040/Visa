@@ -41,6 +41,7 @@ interface Props {
     onEditPress?: () => void; // 👈 optional callback for pencil icon
     module: string | null;
     onCardPress?: (item: Destination) => void; // 👈 callback for card press
+    emptyText?: string;
 }
 
 const CARD_MARGIN = 8;
@@ -52,7 +53,8 @@ const DestinationGrid: React.FC<Props> = ({
     residency,
     onEditPress,
     module,
-    onCardPress
+    onCardPress,
+    emptyText,
 }) => {
     const { t } = useTranslation();
 
@@ -137,7 +139,14 @@ const DestinationGrid: React.FC<Props> = ({
                     </View>
                 )}
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 60, paddingTop: 10 }}
+                contentContainerStyle={styles.listContent}
+                ListEmptyComponent={
+                    emptyText ? (
+                        <View style={styles.emptyContainer}>
+                            <Text style={styles.emptyText}>{emptyText}</Text>
+                        </View>
+                    ) : null
+                }
                 style={{ flexGrow: 0 }}
             />
         </View>
@@ -217,5 +226,21 @@ const styles = StyleSheet.create({
     },
     cardContainer: {
         marginBottom: ScaleFont(10),
+    },
+    listContent: {
+        paddingBottom: ScaleFont(60),
+        paddingTop: ScaleFont(10),
+    },
+    emptyContainer: {
+        alignItems: "center",
+        justifyContent: "center",
+        paddingVertical: ScaleFont(100),
+        paddingHorizontal: ScaleFont(10),
+    },
+    emptyText: {
+        color: AppColors.white_004,
+        fontSize: ScaleFont(14),
+        fontFamily: Fonts.PoppinsMedium,
+        textAlign: "center",
     },
 });

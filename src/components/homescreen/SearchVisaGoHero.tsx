@@ -1,11 +1,10 @@
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useMemo, useState, useEffect } from 'react';
 import {
   View,
   Text,
   Image,
   TouchableOpacity,
   StyleSheet,
-  I18nManager,
   DeviceEventEmitter,
 } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -16,11 +15,12 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
-import { getCountrySelectorItems } from '../../services/b2cService';
+import { toCountrySelectorItem } from '../../services/b2cService';
 import { trackEvent } from '../../analytics/tracker';
 import { EventConstants } from '../../common/EventsConstant';
 import { getUserData, USER_DATA_CHANGED_EVENT } from '../../utils/onBoardStorage';
 import type { Country } from '../../common/CountrySelectorModal';
+import { selectAllDestinations, selectCountries, useHomepageContext } from '../../hooks/useHomepage';
 
 import SearchDestinationModal, { Destination } from './SearchDestinationModal';
 import TravelDateSelector from './TravelDateSelector';
@@ -41,15 +41,49 @@ const TRAVEL_CHIPS: { id: TravelChipKey; labelKey: string; defaultLabel: string;
 export default function SearchVisaGoHero() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { t, i18n } = useTranslation();
+  const { data: homepage } = useHomepageContext();
 
   const [showDestinationModal, setShowDestinationModal] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const [showNatResModal, setShowNatResModal] = useState(false);
-  const [countries, setCountries] = useState<Destination[]>([]);
   // selectedChip state retained for handleChipPress side-effect; chip visuals are static per Figma
   const [, setSelectedChip] = useState<TravelChipKey>('instant');
   const [nationality, setNationality] = useState<Country | null>(null);
   const [residency, setResidency] = useState<Country | null>(null);
+
+  const destinations = useMemo<Destination[]>(() => {
+    const countriesByCode = new Map(
+      selectCountries(homepage)
+        .map(country => toCountrySelectorItem(country, i18n.language))
+        .filter(country => country.code)
+        .map(country => [country.code.toUpperCase(), country] as const),
+    );
+
+    const destinationItems: Destination[] = [];
+
+    selectAllDestinations(homepage).forEach(destination => {
+        const code = (destination.IsoCode2 || '').trim().toUpperCase();
+        if (!code) return;
+
+        const country = countriesByCode.get(code);
+        const name = destination.Name || country?.name || code;
+
+        destinationItems.push({
+          id: country?.id || code,
+          popularCities: country?.popularCities || [],
+          residency: country?.residency || name,
+          nationality: country?.nationality || name,
+          acronyms: country?.acronyms || [],
+          continent: destination.ContinentCode || country?.continent || '',
+          currency: destination.CurrencyCode || country?.currency || '',
+          name,
+          code,
+          flag: country?.flag || getFlagUrl(code),
+        });
+      });
+
+    return destinationItems.sort((a, b) => a.name.localeCompare(b.name));
+  }, [homepage, i18n.language]);
 
   const syncUserData = useCallback(async () => {
     const stored = await getUserData();
@@ -75,20 +109,6 @@ export default function SearchVisaGoHero() {
     }, [syncUserData]),
   );
 
-  useEffect(() => {
-    const fetchCountries = async () => {
-      try {
-        setCountries(await getCountrySelectorItems(i18n.language));
-      } catch (error) {
-        if (__DEV__) {
-          console.warn('[DEV] B2C countries unavailable for search hero');
-        }
-        setCountries([]);
-      }
-    };
-    fetchCountries();
-  }, [i18n.language]);
-
   const handleChipPress = async (chip: TravelChipKey) => {
     setSelectedChip(chip);
     if (chip === 'select_dates') {
@@ -113,15 +133,6 @@ export default function SearchVisaGoHero() {
 
   return (
     <View style={styles.container}>
-      {/* Headline — single PNG with plane + trails + baked text */}
-      <View style={styles.headlineRow}>
-        <Image
-          source={Images.searchBannerIcon}
-          style={[styles.heroBanner, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
-          resizeMode="contain"
-        />
-      </View>
-
       {/* Passport / Residency chip */}
       {(nationality || residency) && (
         <TouchableOpacity
@@ -210,7 +221,7 @@ export default function SearchVisaGoHero() {
       <SearchDestinationModal
         visible={showDestinationModal}
         title={t('search_destination')}
-        destinations={countries}
+        destinations={destinations}
         onClose={() => setShowDestinationModal(false)}
         onSelect={country => {
           setShowDestinationModal(false);
@@ -246,16 +257,6 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingHorizontal: ScaleFont(20),
     marginTop: ScaleFont(0),
-  },
-  headlineRow: {
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: -ScaleFont(4),
-  },
-  heroBanner: {
-    width: '100%',
-    height: ScaleFont(150),
   },
   searchCard: {
     borderRadius: ScaleFont(14),

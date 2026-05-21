@@ -13,9 +13,11 @@ import { useLocalizedUserData } from "../hooks/useLocalizedUserData";
 import SelectableTabs from "../components/searchResultsScreen/SelectableTabs";
 import DestinationGrid from "../components/searchResultsScreen/DestinationGrid";
 import TravelDateSelector from "../components/homescreen/TravelDateSelector";
+import NationalityResidencyModal from "../components/homescreen/NationalityResidencyModal";
 import { Fonts } from '../common/Fonts';
 import { ScaleFont } from '../common/ScaleFonts';
 import type { RootStackParamList } from "../navigations/AppNavigator";
+import type { Country } from "../common/CountrySelectorModal";
 import { useTranslation } from "react-i18next";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { Images } from "../assets/images";
@@ -23,6 +25,7 @@ import { AppColors } from "../common/Colors";
 import { selectAllDestinations, useHomepageContext } from "../hooks/useHomepage";
 import { resolveB2CImageUri } from "../services/b2cService";
 import type { DestinationSkuSummary, DestinationSummary } from "../services/b2cTypes";
+import { getUserData } from "../utils/onBoardStorage";
 
 const TRAVEL_TAB_BUCKETS: Record<string, string[]> = {
     instantwith2week: ["instant", "week"],
@@ -150,6 +153,16 @@ const TravelDateScreen = () => {
     const [selectedCalendarDate, setSelectedCalendarDate] = useState<Date | null>(null);
     // ✅ Use localized user data hook (updates when language changes)
     const { nationality, residency } = useLocalizedUserData();
+    const [natResModalVisible, setNatResModalVisible] = useState(false);
+    const [localNationality, setLocalNationality] = useState<Country | null>(null);
+    const [localResidency, setLocalResidency] = useState<Country | null>(null);
+    const activeNationality = localNationality || nationality;
+    const activeResidency = localResidency || residency;
+
+    useEffect(() => {
+        setLocalNationality(nationality);
+        setLocalResidency(residency);
+    }, [nationality, residency]);
 
     const travelDateValue = useMemo(() => {
         const destinations = selectAllDestinations(homepage);
@@ -316,8 +329,8 @@ const TravelDateScreen = () => {
             name: item.name,
             code: item.code || item.id,
             flag: item.image,
-            nationality: nationality?.name || nationality?.nationality || '',
-            residency: residency?.name || residency?.residency || '',
+            nationality: activeNationality?.name || activeNationality?.nationality || '',
+            residency: activeResidency?.name || activeResidency?.residency || '',
             popularCities: [],
             acronyms: [],
             continent: item.continent || '',
@@ -328,8 +341,30 @@ const TravelDateScreen = () => {
         navigation.navigate("CountryScreen", { selectedCountry });
     };
 
+    const handleNatResUpdate = async () => {
+        try {
+            const stored = await getUserData();
+            if (stored?.nationality) {
+                setLocalNationality(stored.nationality);
+            }
+            if (stored?.residency) {
+                setLocalResidency(stored.residency);
+            }
+        } catch (error) {
+            // no-op
+        }
+    };
+
     return (
         <View style={styles.container}>
+            <NationalityResidencyModal
+                visible={natResModalVisible}
+                onClose={() => setNatResModalVisible(false)}
+                onUpdate={async () => {
+                    await handleNatResUpdate();
+                    setNatResModalVisible(false);
+                }}
+            />
             {/* ==== Header ==== */}
             <View style={styles.headerContainer}>
                 {/* 🔙 Back Button */}
@@ -396,18 +431,16 @@ const TravelDateScreen = () => {
                             </View>
                         </SkeletonPlaceholder>
                     </View>
-                ) : travelDateValue && travelDateValue.length > 0 ? (
+                ) : (
                     <DestinationGrid
                         data={travelDateValue}
-                        nationality={nationality}
-                        residency={residency}
+                        nationality={activeNationality}
+                        residency={activeResidency}
+                        onEditPress={() => setNatResModalVisible(true)}
                         module="TravelDate"
                         onCardPress={handleCardPress}
+                        emptyText={t('no_record_found_travel_date')}
                     />
-                ) : (
-                    <View style={styles.noDataContainer}>
-                        <Text style={styles.noDataText}>{t('no_record_found_travel_date')}</Text>
-                    </View>
                 )}
             </ScrollView>
 

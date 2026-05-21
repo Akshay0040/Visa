@@ -40,7 +40,12 @@ export type RootStackParamList = {
   DashBoard: undefined;
   InspireScreen: { fromLauncher?: boolean };
   TopDestinations: undefined;
-  CountryScreen: { selectedCountry: Destination };
+  CountryScreen: {
+    selectedCountry: Destination;
+    selectedVisaSkuCode?: string;
+    selectedVisaSkuId?: string;
+    selectedVisaSelectionToken?: number;
+  };
   VisaModeScreen: { initialTab?: string } | undefined;
   TravelDateScreen: {
     initialTab?: string;
@@ -71,7 +76,13 @@ export type RootStackParamList = {
   };
   ApplicationScreen?: { draftId?: string };
   AccountScreen: undefined;
-  CompareVisaScreen: { entityId: string; isoCode: string; purposeCode?: string };
+  CompareVisaScreen: {
+    entityId: string;
+    isoCode: string;
+    purposeCode?: string;
+    countryName?: string;
+    selectedCountry?: Destination;
+  };
   RequestCallbackScreen: { visaAvailable: boolean; headerTitle?: string };
   NationalityFullView: { continentName: string; isoCode: string };
   MyApplication: undefined;

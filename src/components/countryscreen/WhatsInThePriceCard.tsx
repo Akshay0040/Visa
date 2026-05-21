@@ -15,44 +15,76 @@ import WhatsInThePriceModal from './WhatsInThePriceModal';
 
 export type PriceTabType = 'included' | 'excluded';
 
+export type PriceListItem = {
+  title: string;
+  description: string;
+};
+
 type Props = {
+  inclusions?: string[];
+  exclusions?: string[];
   onPressViewFullList?: () => void;
 };
 
-const WhatsInThePriceCard: React.FC<Props> = ({ onPressViewFullList }) => {
+const DEFAULT_INCLUDED_ITEMS: PriceListItem[] = [
+  {
+    title: 'Document checklist',
+    description: 'We review your document for completeness and correctness before submission',
+  },
+  {
+    title: 'Document verification',
+    description: 'We review your document for completeness and correctness before submission',
+  },
+  {
+    title: 'Application form filling assistance',
+    description: 'We review your document for completeness and correctness before submission',
+  },
+];
+
+const DEFAULT_EXCLUDED_ITEMS: PriceListItem[] = [
+  {
+    title: 'Travel insurance',
+    description: 'Travel insurance must be purchased separately',
+  },
+  {
+    title: 'Courier charges',
+    description: 'Document or passport courier services not included',
+  },
+];
+
+const toPriceItems = (
+  values: string[] | undefined,
+  fallbackDescription: string,
+) =>
+  values
+    ?.map(value => value.trim())
+    .filter(Boolean)
+    .map(title => ({
+      title,
+      description: fallbackDescription,
+    })) || [];
+
+const WhatsInThePriceCard: React.FC<Props> = ({
+  inclusions,
+  exclusions,
+  onPressViewFullList,
+}) => {
   const { t } = useTranslation();
   const [modalVisible, setModalVisible] = useState(false);
   const [activeTab, setActiveTab] = useState<PriceTabType>('included');
 
-  const includedItems = [
-    {
-      title: 'Document checklist',  
-      description: 'We review your document for completeness and correctness before submission'
-    },
-    {
-      title: 'Document verification',
-      description: 'We review your document for completeness and correctness before submission'
-    },
-    {
-      title: 'Application form filling assistance',
-      description: 'We review your document for completeness and correctness before submission'
-    },
-  ];
-
-  const excludedItems = [
-    {
-      title: 'Visa fees',
-      description: 'Payable directly to the embassy'
-    },
-    {
-      title: 'Visa fees', 
-      description: 'Payable directly to the embassy'
-    },
-    {
-      title: 'Visa fees',
-      description: 'Payable directly to the embassy'
-    },
-  ];
+  const pdpIncludedItems = toPriceItems(
+    inclusions,
+    'Included in this visa service package.',
+  );
+  const pdpExcludedItems = toPriceItems(
+    exclusions,
+    'Not included in this visa service package.',
+  );
+  const includedItems =
+    pdpIncludedItems.length > 0 ? pdpIncludedItems : DEFAULT_INCLUDED_ITEMS;
+  const excludedItems =
+    pdpExcludedItems.length > 0 ? pdpExcludedItems : DEFAULT_EXCLUDED_ITEMS;
 
   const items = activeTab === 'included' ? includedItems : excludedItems;
 
@@ -139,6 +171,8 @@ const WhatsInThePriceCard: React.FC<Props> = ({ onPressViewFullList }) => {
       <WhatsInThePriceModal
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
+        includedItems={includedItems}
+        excludedItems={excludedItems}
         onViewFullList={() => {
           setModalVisible(false);
           onPressViewFullList?.();

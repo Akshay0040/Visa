@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { StyleSheet, View, ScrollView } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -11,37 +11,26 @@ import { RootStackParamList } from '../../navigations/AppNavigator';
 import { trackEvent } from '../../analytics/tracker';
 import { EventConstants } from '../../common/EventsConstant';
 
-import { selectVisaModeChips, useHomepageContext } from '../../hooks/useHomepage';
-
 import { VISA_TYPES, VisaTypeConfig, VisaTypeKey } from './visaTypes';
 import VisaTypeTile from './VisaTypeTile';
+import VisaTypesBottomSheet from './VisaTypesBottomSheet';
 
 const VISA_MODE_TAB: Record<VisaTypeKey, string> = {
   all: 'ALL',
   visa_free: 'VF',
-  on_arrival: 'VOA',
+  on_arrival: 'VA',
   sticker_visa: 'SV',
   e_visa: 'EV',
 };
 
+const HOME_VISA_TYPES = VISA_TYPES.filter(
+  type => type.key !== 'all',
+) as VisaTypeConfig[];
+
 const WhereCanITravelEasilySection: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { data: homepage } = useHomepageContext();
-  const visibleVisaTypes = useMemo(() => {
-    const availableModes = new Set(
-      selectVisaModeChips(homepage)
-        .map(mode => (mode.Code || '').trim().toUpperCase())
-        .filter(Boolean),
-    );
-    const allTile = VISA_TYPES.find(type => type.key === 'all');
-    const enabledTiles = VISA_TYPES.filter(type => {
-      if (type.key === 'all') return false;
-      return availableModes.size === 0 || availableModes.has(VISA_MODE_TAB[type.key]);
-    });
-
-    return [allTile, ...enabledTiles].filter(Boolean) as VisaTypeConfig[];
-  }, [homepage]);
+  const [showVisaTypesSheet, setShowVisaTypesSheet] = useState(false);
 
   const handleVisaTypePress = async (key: VisaTypeKey) => {
     try {
@@ -55,6 +44,11 @@ const WhereCanITravelEasilySection: React.FC = () => {
     navigation.navigate('VisaModeScreen', { initialTab: VISA_MODE_TAB[key] });
   };
 
+  const handleSheetSelect = (key: VisaTypeKey) => {
+    setShowVisaTypesSheet(false);
+    handleVisaTypePress(key);
+  };
+
   return (
     <View style={styles.container}>
       <SectionHeader
@@ -64,27 +58,29 @@ const WhereCanITravelEasilySection: React.FC = () => {
         style={styles.header}
       />
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.row}
-      >
-        {visibleVisaTypes.map(v => (
+      <View style={styles.row}>
+        {HOME_VISA_TYPES.map(v => (
           <VisaTypeTile
             key={v.key}
             config={v}
             onPress={() => handleVisaTypePress(v.key)}
           />
         ))}
-        <VisaTypeTile isMore onPress={() => handleVisaTypePress('all')} />
-      </ScrollView>
+        <VisaTypeTile isMore onPress={() => setShowVisaTypesSheet(true)} />
+      </View>
+
+      <VisaTypesBottomSheet
+        visible={showVisaTypesSheet}
+        onClose={() => setShowVisaTypesSheet(false)}
+        onSelect={handleSheetSelect}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: ScaleFont(30),
+    paddingHorizontal: ScaleFont(16),
     paddingVertical: ScaleFont(16),
     backgroundColor: AppColors.white,
   },
@@ -93,8 +89,7 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    gap: ScaleFont(12),
-    paddingRight: ScaleFont(56),
+    justifyContent: 'space-between',
   },
 });
 

@@ -51,9 +51,13 @@ function resolveIcon(path: string) {
   const map: Record<string, any> = {
     // Legacy paths
     '../assets/tap.webp': Images.tapIcon,
+    '../assets/tap.png': Images.tapIcon,
     '../assets/hour_clock.webp': Images.hourClockIcon,
+    '../assets/hour_clock.png': Images.hourClockIcon,
     '../assets/mobile_app.webp': Images.mobileAppIcon,
+    '../assets/mobile_app.png': Images.mobileAppIcon,
     '../assets/clear_pricing.webp': Images.clearPricingIcon,
+    '../assets/clear_pricing.png': Images.clearPricingIcon,
     // API icon names
     'icon-visa-discovery.webp': Images.tapIcon,
     'icon-quick-trusted.webp': Images.hourClockIcon,

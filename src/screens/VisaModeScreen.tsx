@@ -250,7 +250,7 @@ const VisaModeScreen = () => {
                             </View>
                         </SkeletonPlaceholder>
                     </View>
-                ) : visaModeValue && visaModeValue.length > 0 ? (
+                ) : (
                     <DestinationGrid
                         data={visaModeValue}
                         nationality={localNationality || nationality}
@@ -258,11 +258,8 @@ const VisaModeScreen = () => {
                         onEditPress={() => setNatResModalVisible(true)}
                         module="VisaMode"
                         onCardPress={handleCardPress}
+                        emptyText={t('no_record_found')}
                     />
-                ) : (
-                    <View style={styles.noDataContainer}>
-                        <Text style={styles.noDataText}>{t('no_record_found')}</Text>
-                    </View>
                 )}
             </ScrollView>
         </SafeAreaView>

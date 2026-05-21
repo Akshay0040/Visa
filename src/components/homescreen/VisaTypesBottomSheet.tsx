@@ -29,7 +29,7 @@ const VisaTypesBottomSheet: React.FC<VisaTypesBottomSheetProps> = ({
       })}
     >
       <View style={styles.grid}>
-        {VISA_TYPES.map(v => (
+        {VISA_TYPES.filter(v => v.key !== 'all').map(v => (
           <VisaTypeTile
             key={v.key}
             config={v}

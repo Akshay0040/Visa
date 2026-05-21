@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ScaleFont } from '../../common/ScaleFonts';
@@ -10,6 +10,7 @@ import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
 import { trackEvent } from '../../analytics/tracker';
 import { EventConstants } from '../../common/EventsConstant';
+import type { PdpVisaOption } from '../../services/b2cTypes';
 
 interface VisaDetails {
   price: string;
@@ -18,6 +19,12 @@ interface VisaDetails {
   validity: string;
   processingTime: string;
   stayValidity?: string;
+  skuCode?: string;
+  purposeCode?: string;
+  mode?: string;
+  isPrimary?: boolean;
+  inclusions?: string[];
+  exclusions?: string[];
 }
 
 interface Props {
@@ -26,6 +33,13 @@ interface Props {
   getDate: string;
   validity: string;
   stayValidity: string;
+  skuCode?: string;
+  purposeCode?: string;
+  mode?: string;
+  isPrimary?: boolean;
+  inclusions?: string[];
+  exclusions?: string[];
+  pdpOptions?: PdpVisaOption[];
   onVisaUpdate?: (visa: VisaDetails) => void;
   onShowToast?: () => void;
   countryName: string;
@@ -40,6 +54,13 @@ const VisaInfoCard: React.FC<Props> = ({
   getDate,
   validity,
   stayValidity,
+  skuCode,
+  purposeCode,
+  mode,
+  isPrimary,
+  inclusions,
+  exclusions,
+  pdpOptions,
   onVisaUpdate,
   onShowToast,
   countryName,
@@ -50,32 +71,69 @@ const VisaInfoCard: React.FC<Props> = ({
   const [modalVisible, setModalVisible] = useState(false);
     const { t } = useTranslation();
   
-  const [currentVisa, setCurrentVisa] = useState<VisaDetails>({
+	  const [currentVisa, setCurrentVisa] = useState<VisaDetails>({
+	    price,
+	    visaType,
+	    getDate,
+	    validity,
+	    stayValidity,
+	    processingTime: '3 days',
+      skuCode,
+      purposeCode,
+      mode,
+      isPrimary,
+      inclusions,
+      exclusions,
+	  });
+  // NEW: Track current selections
+  const [currentSelections, setCurrentSelections] = useState<
+    Record<string, string>
+	  >({
+	    purpose: 'tourist',
+    duration: '30',
+    validity: '60',
+    entry: 'single',
+    window: '90',
+	  });
+
+  useEffect(() => {
+    const nextVisa: VisaDetails = {
+      price,
+      visaType,
+      getDate,
+      validity,
+      stayValidity,
+      processingTime: currentVisa.processingTime || '3 days',
+      skuCode,
+      purposeCode,
+      mode,
+      isPrimary,
+      inclusions,
+      exclusions,
+    };
+    setCurrentVisa(nextVisa);
+    setCurrentSelections(parseVisaToSelections(nextVisa));
+  }, [
     price,
     visaType,
     getDate,
     validity,
     stayValidity,
-    processingTime: '3 days',
-  });
-  // NEW: Track current selections
-  const [currentSelections, setCurrentSelections] = useState<
-    Record<string, string>
-  >({
-    purpose: 'tourist',
-    duration: '30',
-    validity: '60',
-    entry: 'single',
-    window: '90',
-  });
+    skuCode,
+    purposeCode,
+    mode,
+    isPrimary,
+    inclusions,
+    exclusions,
+  ]);
 
-  const handleEditPress = async () => {
-    await trackEvent(EventConstants.VISA_CHANGE_OPEN, {
-      sku_id: '1234567890',
-      destination: 'Test',
-    });
-    setModalVisible(true);
-  };
+	  const handleEditPress = async () => {
+	    await trackEvent(EventConstants.VISA_CHANGE_OPEN, {
+	      sku_id: currentVisa.skuCode || '',
+	      destination: countryName,
+	    });
+	    setModalVisible(true);
+	  };
 
   const handleVisaUpdate = (updatedVisa: VisaDetails) => {
     setCurrentVisa(updatedVisa);
@@ -87,13 +145,15 @@ const VisaInfoCard: React.FC<Props> = ({
   };
 
   // NEW: Helper to parse visa details back to selections
-  const parseVisaToSelections = (visa: VisaDetails): Record<string, string> => {
-    const selections = { ...currentSelections };
-    const visaTypeLower = visa.visaType.toLowerCase();
-    const validityMatch = visa.validity.match(/\d+/);
+	  const parseVisaToSelections = (visa: VisaDetails): Record<string, string> => {
+	    const selections = { ...currentSelections };
+	    const visaTypeLower = visa.visaType.toLowerCase();
+	    const validityMatch = visa.validity.match(/\d+/);
 
-    // Extract purpose
-    if (visaTypeLower.includes('tourist')) {
+	    // Extract purpose
+	    if (visa.purposeCode) {
+	      selections.purpose = visa.purposeCode;
+	    } else if (visaTypeLower.includes('tourist')) {
       selections.purpose = 'tourist';
     } else if (visaTypeLower.includes('business')) {
       selections.purpose = 'business';
@@ -208,6 +268,7 @@ const VisaInfoCard: React.FC<Props> = ({
         onShowToast={onShowToast}
         countryName={countryName}
         isoCode2={code}
+        pdpOptions={pdpOptions}
         setToastVisible={setToastVisible}
         setToastMessage={setToastMessage}
       />

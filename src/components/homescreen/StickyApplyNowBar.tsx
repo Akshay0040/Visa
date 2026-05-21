@@ -36,7 +36,7 @@ import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
 const { width: screenWidth } = Dimensions.get('window');
 
-interface ProcessingOption {
+export interface ProcessingOption {
   id: string;
   type: string;
   price: string;
@@ -52,6 +52,8 @@ interface StickyApplyNowBarProps {
   isPrimary?: boolean;
   hasVisaData?: boolean;
   loading?: boolean;
+  processingOptions?: ProcessingOption[];
+  selectedOptionId?: string;
 }
 
 type StickyApplyNowBarNavigationProp = NativeStackNavigationProp<
@@ -67,16 +69,22 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
   isPrimary = false,
   hasVisaData = false,
   loading = false,
+  processingOptions,
+  selectedOptionId,
 }) => {
   const navigation = useNavigation<StickyApplyNowBarNavigationProp>();
 
   const { i18n } = useTranslation();
   const currentLanguage = i18n.language; // e.g., 'en', 'ar'
 
-  const initialOptions: ProcessingOption[] =
+  const fallbackOptions: ProcessingOption[] =
     currentLanguage === 'ar'
       ? (visaInfo.processingOptionsAR as ProcessingOption[]) || []
       : (visaInfo.processingOptions as ProcessingOption[]) || [];
+  const initialOptions =
+    processingOptions && processingOptions.length > 0
+      ? processingOptions
+      : fallbackOptions;
 
   const [options, setOptions] = useState<ProcessingOption[]>(initialOptions);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -88,23 +96,34 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
 
   const visibleOptions = options.slice(0, optionsCount);
 
-  // Set express visa as selected by default
+  useEffect(() => {
+    setOptions(initialOptions);
+    setSelectedOption(null);
+  }, [processingOptions, currentLanguage]);
+
+  // Set the B2C-selected SKU by default, then fall back to express/first option.
   useEffect(() => {
     if (options.length > 0) {
+      const selectedFromPdp = selectedOptionId
+        ? options.find(option => option.id === selectedOptionId)
+        : undefined;
       const expressVisa = options.find(
         option => option.id === 'express' || option.type.toLowerCase().includes('express')
       );
-      // Select express visa if no option is selected, or if selected option doesn't exist in current options
-      if (expressVisa) {
+      const defaultOption = selectedFromPdp || expressVisa || options[0];
+      if (defaultOption) {
+        if (selectedFromPdp && selectedOption !== selectedFromPdp.id) {
+          setSelectedOption(selectedFromPdp.id);
+          return;
+        }
+
         const currentSelectedExists = selectedOption && options.find(opt => opt.id === selectedOption);
         if (!currentSelectedExists) {
-          setSelectedOption(expressVisa.id);
-          // Also trigger the onOptionSelect callback if provided
-          onOptionSelect?.(expressVisa);
+          setSelectedOption(defaultOption.id);
         }
       }
     }
-  }, [options, currentLanguage]);
+  }, [options, currentLanguage, selectedOptionId, selectedOption]);
 
   const handleOptionSelect = (option: ProcessingOption) => {
     setSelectedOption(option.id);

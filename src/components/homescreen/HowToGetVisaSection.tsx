@@ -48,11 +48,11 @@ const HowToGetVisaSection: React.FC<Props> = ({
   }, [countryName, stepsData]);
 
   const sectionTitle = useMemo(() => {
-    const resolvedName = nationality;
-    return `${t('how_to_get')} ${resolvedName ? nationality + ' ' : ''}${t(
+    const resolvedName = data?.countryName || countryName || nationality;
+    return `${t('how_to_get')} ${resolvedName ? resolvedName + ' ' : ''}${t(
       'visa',
     )}?`;
-  }, [nationality, t]);
+  }, [countryName, data?.countryName, nationality, t]);
 
   if (!data || !data.steps || data.steps.length === 0) {
     return null;

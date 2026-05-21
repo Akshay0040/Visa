@@ -193,15 +193,10 @@ const TopDestinations = () => {
           duration,
         };
       })
-      .filter(item => item.country && item.price > 0)
-      .slice(0, 10);
+      .filter(item => item.country && item.price > 0);
   }, [homepage, t]);
 
   const chunks = chunkArray(destinations, 2); // 2 cards per column
-
-  const openAllDestinations = () => {
-    navigation.navigate('VisaModeScreen', { initialTab: 'ALL' });
-  };
 
   const handleCardPress = (dest: DestinationItem) => {
     const selectedCountry = {
@@ -239,9 +234,6 @@ const TopDestinations = () => {
         <View>
           <View style={styles.headerRow}>
             <Text style={styles.header}>{t('top_destination')}</Text>
-            <TouchableOpacity activeOpacity={0.8} onPress={openAllDestinations}>
-              <Text style={styles.viewAll}>{t('view_all', { defaultValue: 'View all' })}</Text>
-            </TouchableOpacity>
           </View>
           {destinations.length > 0 ? (
             <FlatList
@@ -317,12 +309,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingRight: LIST_HORIZONTAL_PADDING,
-  },
-  viewAll: {
-    color: AppColors.blue_001,
-    fontFamily: Fonts.PoppinsMedium,
-    fontSize: ScaleFont(12),
-    marginBottom: ScaleFont(16),
   },
   list: {
     height: LIST_HEIGHT,

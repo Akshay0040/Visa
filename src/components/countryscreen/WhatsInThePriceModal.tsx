@@ -15,59 +15,24 @@ import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
 import { Images } from '../../assets/images';
 import { AppColors } from '../../common/Colors';
-import { PriceTabType } from './WhatsInThePriceCard';
+import type { PriceListItem, PriceTabType } from './WhatsInThePriceCard';
 
 type Props = {
   visible: boolean;
   onClose: () => void;
+  includedItems: PriceListItem[];
+  excludedItems: PriceListItem[];
   onViewFullList?: () => void;
 };
 
-const WhatsInThePriceModal: React.FC<Props> = ({ visible, onClose }) => {
+const WhatsInThePriceModal: React.FC<Props> = ({
+  visible,
+  onClose,
+  includedItems,
+  excludedItems,
+}) => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<PriceTabType>('included');
-
-  const includedItems = [
-    {
-      title: 'Document checklist',
-      description: 'We review your document for completeness and correctness before submission',
-    },
-    {
-      title: 'Document verification',
-      description: 'We review your document for completeness and correctness before submission',
-    },
-    {
-      title: 'Application form filling assistance',
-      description: 'We review your document for completeness and correctness before submission',
-    },
-    {
-      title: 'Service charges',
-      description: 'We review your document for completeness and correctness before submission',
-    },
-    {
-      title: 'All taxes',
-      description: 'We review your document for completeness and correctness before submission',
-    },
-  ];
-
-  const excludedItems = [
-    {
-      title: 'Travel insurance',
-      description: 'Travel insurance must be purchased separately',
-    },
-    {
-      title: 'Courier charges',
-      description: 'Document or passport courier services not included',
-    },
-    {
-      title: 'Application form filling assistance',
-      description: 'We review your document for completeness and correctness before submission',
-    },
-    {
-      title: 'Application form filling assistance',
-      description: 'We review your document for completeness and correctness before submission',
-    },
-  ];
 
   const items = activeTab === 'included' ? includedItems : excludedItems;
 

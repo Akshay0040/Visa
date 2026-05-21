@@ -75,20 +75,19 @@ const SearchDestinationModal: React.FC<Props> = ({
         const storedRecents = await getRecentDestinations();
         
         // ✅ Match stored recent destinations with current localized destinations by code
-        const localizedRecents = storedRecents.map((stored) => {
+        const localizedRecents = storedRecents.flatMap((stored) => {
             // Find matching destination in current destinations array (which has localized names)
             const matched = destinations.find((dest) => dest.code === stored.code);
             if (matched) {
                 // Use the localized name from current destinations
-                return {
+                return [{
                     ...stored,
                     name: matched.name, // ✅ Use localized name
                     residency: matched.residency, // ✅ Update other localized fields too
                     nationality: matched.nationality,
-                };
+                }];
             }
-            // Fallback to stored data if not found in current destinations
-            return stored;
+            return [];
         });
         
         setRecentSearches(localizedRecents);

@@ -1330,7 +1330,8 @@ import {
   Platform,
   NativeSyntheticEvent,
   NativeScrollEvent,
-  ImageSourcePropType
+  ImageSourcePropType,
+  Dimensions
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -1339,17 +1340,22 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigations/AppNavigator';
 import { Fonts } from '../common/Fonts';
 import { ScaleFont } from '../common/ScaleFonts';
-import ApiService, { ENTITY_ID } from '../services/ApiService';
 import CompareVisaSkeleton from '../components/skeletons/CompareVisaSkeleton';
 import { Images } from '../assets/images';
 import { AppColors } from '../common/Colors';
 import { trackEvent } from '../analytics/tracker';
 import { EventConstants } from '../common/EventsConstant';
+import { getB2CConfig } from '../services/b2cConfig';
+import { getVisaPdp } from '../services/b2cService';
+import type { PdpVisaOption } from '../services/b2cTypes';
+import { useApiLanguage } from '../hooks/useApiLanguage';
+import { resolveStoredTravellerContext } from '../utils/travellerContext';
 
 
 // Types
 interface VisaItem {
   skuId: string;
+  skuCode: string;
   title: string;
   tag: string[];
   stayDuration: string;
@@ -1372,36 +1378,18 @@ interface FilterOption {
   icon: ImageSourcePropType | null;
 }
 
-interface ApiResponse {
-  context: {
-    statusCode: number;
-    message: string;
-  };
-  response: VisaItem[];
-  error: any;
-}
-
-interface FiltersResponse {
-  context: {
-    statusCode: number;
-    message: string;
-  };
-  response: {
-    purposes: Array<{ code: string; displayName: string }>;
-    processingSpeeds: Array<{ code: string; displayName: string; icon?: string }>;
-  };
-  error: any;
-}
-
 const CompareVisaScreen = () => {
   const isRTL = I18nManager.isRTL;
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute();
   const { t } = useTranslation();
+  const apiLanguage = useApiLanguage();
+  const b2cConfig = getB2CConfig();
 
-  const { entityId, isoCode, purposeCode } = (route.params as { entityId: string; isoCode: string; purposeCode?: string }) || {
-    entityId: ENTITY_ID,
-    isoCode: 'DE'
+  const { entityId, isoCode, purposeCode, countryName, selectedCountry } = (route.params as RootStackParamList['CompareVisaScreen']) || {
+    entityId: b2cConfig.entityId,
+    isoCode: 'DE',
+    countryName: 'Germany',
   };
 
   const allLabel = isRTL ? 'الكل' : 'All';
@@ -1417,6 +1405,7 @@ const CompareVisaScreen = () => {
   const [selectedSpeed, setSelectedSpeed] = useState<string>('All');
   const [selectedPurposeLabel, setSelectedPurposeLabel] = useState<string>(allLabel);
   const [selectedSpeedLabel, setSelectedSpeedLabel] = useState<string>(allLabel);
+  const [resolvedCountryName, setResolvedCountryName] = useState<string>(countryName || '');
   const [processingCounts, setProcessingCounts] = useState<Record<string, number>>({});
   const [showPurposeModal, setShowPurposeModal] = useState(false);
   const [showSpeedModal, setShowSpeedModal] = useState(false);
@@ -1426,7 +1415,64 @@ const CompareVisaScreen = () => {
   const scrollingMainRef = useRef(false);
   const scrollingFixedRef = useRef(false);
 
-  // Fetch visa comparison data and filters
+  const formatCurrencyPrefix = (currencyCode?: string) => {
+    if (currencyCode === 'INR') return '₹';
+    return currencyCode ? `${currencyCode} ` : '';
+  };
+
+  const formatProcessingName = (option: PdpVisaOption) => {
+    const code = option.ProcessingCode || '';
+    if (code.toUpperCase() === 'STD') return 'Standard';
+    if (code.toUpperCase() === 'EXPRS') return 'Express';
+    return option.DifferentiatorLabel || option.ProcessingLabel || code;
+  };
+
+  const formatGetInDays = (option: PdpVisaOption) => {
+    if (option.ProcessingLabel) return option.ProcessingLabel;
+    const days =
+      option.GetVisaDays ||
+      option.ProcessingMaxDays ||
+      option.ProcessingMinDays ||
+      0;
+    return days > 0 ? `Get in ${days} days` : '';
+  };
+
+  const optionToVisaItem = (option: PdpVisaOption): VisaItem => ({
+    skuId: option.SkuId || '',
+    skuCode: option.SkuCode || '',
+    title: option.PurposeLabel || option.PurposeCode || '',
+    tag: option.DifferentiatorLabel ? [option.DifferentiatorLabel] : [],
+    stayDuration: option.StayDurationLabel || option.StayDurationCode || '',
+    entryType: option.EntryTypeLabel || option.EntryTypeCode || '',
+    validity: option.ValidityLabel || option.ValidityCode || '',
+    stayWindow: option.StayWindowLabel || option.StayWindowCode || '',
+    getInDays: formatGetInDays(option),
+    totalCost: option.Price || 0,
+    currency: formatCurrencyPrefix(option.CurrencyCode),
+    processing: formatProcessingName(option),
+    processingCode: option.ProcessingCode || option.ProcessingLabel || '',
+    purpose: option.PurposeLabel || option.PurposeCode || '',
+    purposeCode: option.PurposeCode || option.PurposeLabel || '',
+    icon: option.ProcessingCode === 'EXPRS' ? Images.expressIcon : null,
+  });
+
+  const handleVisaSelect = (visa: VisaItem) => {
+    const destination =
+      selectedCountry ||
+      ({
+        code: isoCode,
+        name: resolvedCountryName || countryName || isoCode,
+      } as RootStackParamList['CountryScreen']['selectedCountry']);
+
+    navigation.popTo('CountryScreen', {
+      selectedCountry: destination,
+      selectedVisaSkuCode: visa.skuCode,
+      selectedVisaSkuId: visa.skuId,
+      selectedVisaSelectionToken: Date.now(),
+    });
+  };
+
+  // Fetch B2C PDP once, then filter comparison rows client-side.
   useEffect(() => {
     let isMounted = true;
 
@@ -1434,131 +1480,74 @@ const CompareVisaScreen = () => {
       try {
         setLoading(true);
 
-        // Fetch filters first
-        const filtersEndpoint = `v1/visa/sku/comparison/filters?isoCode=${isoCode}`;
-        const filtersResponse = await ApiService.request<FiltersResponse>(
-          filtersEndpoint,
-          {},
-          'GET'
-        );
+        const travellerContext = await resolveStoredTravellerContext();
+        const pdp = await getVisaPdp({
+          isoCode2: isoCode,
+          nationality: travellerContext.nationalityCode || '',
+          residency: travellerContext.residencyCode || '',
+          language: apiLanguage,
+        });
 
-        if (isMounted && filtersResponse?.context?.statusCode === 200) {
-          const allOptionPurpose: FilterOption = { label: allLabel, value: 'All', icon: null };
-          const allOptionSpeed: FilterOption = { label: allLabel, value: 'All', icon: null };
+        const options = pdp.VisaGroups?.flatMap(group => group.Options || []) || [];
+        const mappedVisas = options.map(optionToVisaItem);
 
-          const purposeOpts: FilterOption[] = [
-            allOptionPurpose,
-            ...(filtersResponse.response?.purposes?.map(p => ({
-              label: (p.displayName || p.code).replace(/\s+visa$/i, ''),
-              value: p.code,
-              icon: null
-            })) || [])
+        const purposeMap = new Map<string, FilterOption>();
+        const speedMap = new Map<string, FilterOption>();
+        const processingCountMap: Record<string, number> = {};
+
+        mappedVisas.forEach(visa => {
+          if (visa.purposeCode) {
+            purposeMap.set(visa.purposeCode, {
+              label: visa.purpose || visa.purposeCode,
+              value: visa.purposeCode,
+              icon: null,
+            });
+          }
+
+          const speedKey = visa.processingCode || visa.processing;
+          if (speedKey) {
+            speedMap.set(speedKey, {
+              label: visa.processing || speedKey,
+              value: speedKey,
+              icon: visa.icon,
+            });
+            processingCountMap[speedKey] =
+              (processingCountMap[speedKey] || 0) + 1;
+          }
+        });
+
+        if (isMounted) {
+          const purposeOpts = [
+            { label: allLabel, value: 'All', icon: null },
+            ...Array.from(purposeMap.values()),
+          ];
+          const speedOpts = [
+            { label: allLabel, value: 'All', icon: null },
+            ...Array.from(speedMap.values()),
           ];
 
-          const speedOpts: FilterOption[] = [
-            allOptionSpeed,
-            ...(filtersResponse.response?.processingSpeeds?.map(p => ({
-              label: p.displayName || p.code,
-              value: p.code,
-              icon: null
-            })) || [])
-          ];
-
+          setVisaList(mappedVisas);
+          setResolvedCountryName(pdp.Header?.Name || countryName || isoCode);
           setPurposeOptions(purposeOpts);
           setSpeedOptions(speedOpts);
+          setProcessingCounts(processingCountMap);
 
-          // Try to match selectedPurpose with filter options (by code or cleaned label)
-          const matchedPurpose = purposeOpts.find(opt => 
-            opt.value === selectedPurpose || 
-            opt.value.toUpperCase() === selectedPurpose.toUpperCase() ||
-            opt.label.replace(/\s+visa$/i, '').trim().toUpperCase() === selectedPurpose.toUpperCase()
+          const purposeToMatch = cleanedPurposeCode || selectedPurpose;
+          const matchedPurpose = purposeOpts.find(
+            opt =>
+              opt.value.toUpperCase() === purposeToMatch.toUpperCase() ||
+              opt.label.toUpperCase() === purposeToMatch.toUpperCase(),
           );
-          
           if (matchedPurpose) {
-            // Update selectedPurpose to use the exact code value from options
             setSelectedPurpose(matchedPurpose.value);
             setSelectedPurposeLabel(matchedPurpose.label);
-          } else if (selectedPurpose !== 'All' && selectedPurpose !== (isRTL ? 'الكل' : 'All')) {
-            // If selectedPurpose doesn't match any option, try to find by cleaned purposeCode
-            if (cleanedPurposeCode) {
-              const matchedByCleaned = purposeOpts.find(opt => 
-                opt.value.toUpperCase() === cleanedPurposeCode.toUpperCase() ||
-                opt.label.replace(/\s+visa$/i, '').trim().toUpperCase() === cleanedPurposeCode.toUpperCase()
-              );
-              if (matchedByCleaned) {
-                setSelectedPurpose(matchedByCleaned.value);
-                setSelectedPurposeLabel(matchedByCleaned.label);
-              } else {
-                // If still no match, reset to 'All'
-                setSelectedPurpose('All');
-                setSelectedPurposeLabel(allLabel);
-              }
-            } else {
-              // If selectedPurpose doesn't match any option, reset to 'All'
-              setSelectedPurpose('All');
-              setSelectedPurposeLabel(allLabel);
-            }
+          } else {
+            setSelectedPurpose('All');
+            setSelectedPurposeLabel(allLabel);
           }
 
           const matchedSpeed = speedOpts.find(opt => opt.value === selectedSpeed);
-          if (matchedSpeed) {
-            setSelectedSpeedLabel(matchedSpeed.label);
-          }
-        }
-
-        // Fetch visa comparison data
-        // Use selectedPurpose for API call (it's already matched to the correct code value)
-        const purposeParam = selectedPurpose === 'All' || (isRTL && selectedPurpose === 'الكل') ? 'All' : selectedPurpose;
-        const processingParam = selectedSpeed === 'All' || (isRTL && selectedSpeed === 'الكل') ? 'All' : selectedSpeed;
-        const comparisonEndpoint = `v1/visa/sku/comparison?isoCode=${isoCode}&purposeCode=${purposeParam}&processing=${processingParam}`;
-        
-        console.log('##CompareVisaScreen API Call:', {
-          purposeParam,
-          processingParam,
-          originalPurposeCode: purposeCode,
-          cleanedPurposeCode,
-          selectedPurpose
-        });
-        const comparisonResponse = await ApiService.request<ApiResponse>(
-          comparisonEndpoint,
-          {},
-          'GET'
-        );
-        console.log("###FilterValues", comparisonResponse)
-
-        if (isMounted && comparisonResponse?.context?.statusCode === 200) {
-          const mappedVisas: VisaItem[] = (comparisonResponse.response || []).map((item: any) => {
-             
-            return ({
-              skuId: item.skuId || '',
-              title: (item.purpose || '').replace(/\s+visa$/i, ''),
-              tag: Array.isArray(item.tag) ? item.tag : (item.tag ? [item.tag] : []),
-              stayDuration: item.stayDuration || '',
-              entryType: item.entryType,
-              validity: item.validity || '',
-              stayWindow: item.stayWindow || '',
-              getInDays: item.getInDays || '',
-              totalCost: item.totalCost || 0,
-              currency: item.currency || '₹',
-              processing:item.processing,
-              processingCode: item.processingCode || '',
-              purpose: item.purpose || '',
-              purposeCode: item.purposeCode || '',
-              icon: item.processingCode === 'EXPRS' ? Images.expressIcon : null
-            });
-          });
-
-          setVisaList(mappedVisas);
-          console.log("###FilterValuesmappedVisas", mappedVisas)
-
-          const processingCountMap: Record<string, number> = {};
-
-          mappedVisas.forEach((visa) => {
-            const processingKey = visa.processingCode || visa.processing || 'UNKNOWN';
-            processingCountMap[processingKey] = (processingCountMap[processingKey] || 0) + 1;
-          });
-
-          setProcessingCounts(processingCountMap);
+          setSelectedSpeedLabel(matchedSpeed?.label || allLabel);
         }
       } catch (error) {
         console.error('Error fetching visa comparison data:', error);
@@ -1574,10 +1563,17 @@ const CompareVisaScreen = () => {
     return () => {
       isMounted = false;
     };
-  }, [entityId, isoCode, isRTL, selectedPurpose, selectedSpeed]);
+  }, [entityId, isoCode, isRTL, apiLanguage, countryName]);
 
-  // Always show filters; API already filters the data, so we use visaList directly
-  const filteredVisas = visaList;
+  const filteredVisas = visaList.filter(visa => {
+    const purposeMatches =
+      selectedPurpose === 'All' || visa.purposeCode === selectedPurpose;
+    const speedMatches =
+      selectedSpeed === 'All' ||
+      visa.processingCode === selectedSpeed ||
+      visa.processing === selectedSpeed;
+    return purposeMatches && speedMatches;
+  });
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (scrollingFixedRef.current) return;
@@ -1784,7 +1780,7 @@ const CompareVisaScreen = () => {
             </View>
           </View>
 
-          <TouchableOpacity style={styles.cardSelectButton} onPress={() => navigation.goBack()}>
+          <TouchableOpacity style={styles.cardSelectButton} onPress={() => handleVisaSelect(visa)}>
             <Text style={styles.cardSelectButtonText}>{t('select')}</Text>
           </TouchableOpacity>
         </View>
@@ -1794,6 +1790,18 @@ const CompareVisaScreen = () => {
 
   const renderTableView = () => {
     const ROW_HEIGHT = 90;
+    const FIXED_COLUMN_WIDTH = 80;
+    const TABLE_HORIZONTAL_MARGIN = 32;
+    const valueColumnWidth =
+      filteredVisas.length <= 1
+        ? Math.max(
+            140,
+            Dimensions.get('window').width -
+              TABLE_HORIZONTAL_MARGIN -
+              FIXED_COLUMN_WIDTH,
+          )
+        : 140;
+    const valueColumnStyle = { width: valueColumnWidth };
     const rowLabels = [
       '',
       t('stay_duration'),
@@ -1866,6 +1874,7 @@ const CompareVisaScreen = () => {
                     key={visa.skuId || index}
                     style={[
                       styles.tableCell,
+                      valueColumnStyle,
                       { height: ROW_HEIGHT },
                       styles.headerCellData,
                       index === filteredVisas.length - 1 && styles.lastCellTopRight
@@ -1898,9 +1907,10 @@ const CompareVisaScreen = () => {
                   <View style={styles.tableRow}>
                     {filteredVisas.map((visa, index) => (
                       <View
-                        key={visa.skuId || index}
+                        key={visa.skuCode || visa.skuId || index}
                         style={[
                           styles.tableCell,
+                          valueColumnStyle,
                           { height: ROW_HEIGHT },
                           index === filteredVisas.length - 1 && styles.lastCell
                         ]}
@@ -1917,6 +1927,7 @@ const CompareVisaScreen = () => {
                         key={visa.skuId || index}
                         style={[
                           styles.tableCell,
+                          valueColumnStyle,
                           { height: ROW_HEIGHT },
                           index === filteredVisas.length - 1 && styles.lastCell
                         ]}
@@ -1933,6 +1944,7 @@ const CompareVisaScreen = () => {
                         key={visa.skuId || index}
                         style={[
                           styles.tableCell,
+                          valueColumnStyle,
                           { height: ROW_HEIGHT },
                           index === filteredVisas.length - 1 && styles.lastCell
                         ]}
@@ -1949,6 +1961,7 @@ const CompareVisaScreen = () => {
                         key={visa.skuId || index}
                         style={[
                           styles.tableCell,
+                          valueColumnStyle,
                           { height: ROW_HEIGHT },
                           index === filteredVisas.length - 1 && styles.lastCell
                         ]}
@@ -1967,6 +1980,7 @@ const CompareVisaScreen = () => {
                         key={visa.skuId || index}
                         style={[
                           styles.tableCell,
+                          valueColumnStyle,
                           { height: ROW_HEIGHT },
                           index === filteredVisas.length - 1 && styles.lastCell
                         ]}
@@ -1983,6 +1997,7 @@ const CompareVisaScreen = () => {
                         key={visa.skuId || index}
                         style={[
                           styles.tableCell,
+                          valueColumnStyle,
                           { height: ROW_HEIGHT },
                           index === filteredVisas.length - 1 && styles.lastCell
                         ]}
@@ -2005,12 +2020,13 @@ const CompareVisaScreen = () => {
                         key={visa.skuId || index}
                         style={[
                           styles.tableCell,
+                          valueColumnStyle,
                           styles.buttonCell,
                           { height: ROW_HEIGHT },
                             index === filteredVisas.length - 1 && [styles.lastCell]
                         ]}
                       >
-                        <TouchableOpacity style={styles.tableSelectButton} onPress={() => navigation.goBack()}>
+                        <TouchableOpacity style={styles.tableSelectButton} onPress={() => handleVisaSelect(visa)}>
                           <Text style={styles.tableSelectButtonText}>{t('select')}</Text>
                         </TouchableOpacity>
                       </View>
@@ -2059,7 +2075,9 @@ const CompareVisaScreen = () => {
             style={[styles.icon, I18nManager.isRTL && { transform: [{ scaleX: -1 }] }]}
           />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('compare_german_visa')}</Text>
+        <Text style={styles.headerTitle}>
+          {resolvedCountryName ? `Compare ${resolvedCountryName} visa` : t('compare_german_visa')}
+        </Text>
         <View style={styles.viewToggleContainer}>
           <TouchableOpacity
             style={[

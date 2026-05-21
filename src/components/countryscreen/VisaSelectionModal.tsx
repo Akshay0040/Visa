@@ -23,6 +23,7 @@ import {
   toModalSku,
   unwrapSkuDetails,
 } from '../../services/b2cService';
+import type { PdpVisaOption } from '../../services/b2cTypes';
 import { resolveStoredTravellerContext } from '../../utils/travellerContext';
 
 interface VisaOption {
@@ -49,7 +50,11 @@ interface VisaDetails {
   processingTime: string;
   stayValidity?: string;
   skuCode?: string;
+  purposeCode?: string;
   mode?: string;
+  isPrimary?: boolean;
+  inclusions?: string[];
+  exclusions?: string[];
 }
 
 interface SkuResponse {
@@ -62,12 +67,23 @@ interface SkuResponse {
   validity: string;
   entryType: string;
   mode: string;
+  modeLabel?: string;
+  purposeLabel?: string;
+  stayDurationLabel?: string;
+  validityLabel?: string;
+  entryTypeLabel?: string;
+  stayWindowLabel?: string;
+  processingLabel?: string;
+  processingDays?: number;
   skuPricing: number;
   status: string;
   deliveryDate: string;
   stayWindow: string;
   isPrimary: boolean;
+  currencyCode?: string;
   hasPrice?: boolean;
+  inclusions?: string[];
+  exclusions?: string[];
   setToastVisible?: (visible: boolean) => void;
   setToastMessage?: (message: string) => void;
 }
@@ -82,6 +98,7 @@ interface Props {
   countryName: string;
   isoCode2: string;
   entityId?: string;
+  pdpOptions?: PdpVisaOption[];
   setToastVisible: (visible: boolean) => void;
   setToastMessage: (message: string) => void;
 }
@@ -146,6 +163,7 @@ const VisaSelectionModal: React.FC<Props> = ({
   countryName,
   isoCode2,
   entityId,
+  pdpOptions = [],
   setToastVisible,
   setToastMessage,
 }) => {
@@ -218,6 +236,193 @@ const VisaSelectionModal: React.FC<Props> = ({
     return m ? `${m[1]} days within 180 days (rolling)` : w;
   };
 
+  const deliveryDateFromDays = (days?: number) => {
+    if (!days || days <= 0) return undefined;
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    return date.toISOString();
+  };
+
+  const formatSkuPrice = (sku?: Pick<SkuResponse, 'skuPricing' | 'currencyCode' | 'hasPrice'>) => {
+    if (!sku || sku.hasPrice === false || sku.skuPricing <= 0) {
+      return 'Price unavailable';
+    }
+    if (sku.currencyCode === 'INR') {
+      return `₹${sku.skuPricing}`;
+    }
+    return `${sku.currencyCode || ''} ${sku.skuPricing}`.trim();
+  };
+
+  const toSelectionsFromSku = (sku: SkuResponse) => ({
+    purpose: sku.purposeCode,
+    duration: sku.stayDuration,
+    validity: sku.validity,
+    entry: sku.entryType,
+    window: sku.stayWindow,
+    mode: sku.mode,
+  });
+
+  const toVisaDetailsFromSku = (sku: SkuResponse): VisaDetails => {
+    const purpose = sku.purposeLabel || formatPurpose(sku.purposeCode);
+    const stayDuration = sku.stayDurationLabel || formatDuration(sku.stayDuration);
+    const entryType = sku.entryTypeLabel || formatEntry(sku.entryType);
+
+    return {
+      price: formatSkuPrice(sku),
+      visaType: [purpose, stayDuration, entryType].filter(Boolean).join(' • '),
+      getDate: formatDeliveryDate(sku.deliveryDate),
+      validity: sku.validityLabel || formatValidity(sku.validity),
+      processingTime: sku.processingLabel || '3 days',
+      stayValidity: sku.stayWindowLabel || formatStayWindow(sku.stayWindow),
+      skuCode: sku.code,
+      mode: sku.mode,
+      purposeCode: sku.purposeCode,
+      isPrimary: sku.isPrimary,
+      inclusions: sku.inclusions || [],
+      exclusions: sku.exclusions || [],
+    };
+  };
+
+  const findPdpOptionForSku = (sku: SkuResponse) =>
+    pdpOptions.find(
+      option =>
+        (sku.code && option.SkuCode === sku.code) ||
+        (sku.skuId && option.SkuId === sku.skuId),
+    );
+
+  const enrichSkuFromPdpOption = (sku: SkuResponse): SkuResponse => {
+    const option = findPdpOptionForSku(sku);
+    if (!option) return sku;
+
+    const processingDays =
+      option.GetVisaDays ||
+      option.ProcessingMaxDays ||
+      option.ProcessingMinDays ||
+      sku.processingDays;
+
+    return {
+      ...sku,
+      purposeLabel: option.PurposeLabel || sku.purposeLabel,
+      stayDurationLabel: option.StayDurationLabel || sku.stayDurationLabel,
+      validityLabel: option.ValidityLabel || sku.validityLabel,
+      entryTypeLabel: option.EntryTypeLabel || sku.entryTypeLabel,
+      stayWindowLabel: option.StayWindowLabel || sku.stayWindowLabel,
+      modeLabel: option.VisaModeLabel || sku.modeLabel,
+      processingLabel: option.ProcessingLabel || sku.processingLabel,
+      processingDays,
+      skuPricing: option.Price ?? sku.skuPricing,
+      currencyCode: option.CurrencyCode || sku.currencyCode,
+      deliveryDate: deliveryDateFromDays(processingDays) || sku.deliveryDate,
+      inclusions: option.Inclusions || sku.inclusions || [],
+      exclusions: option.Exclusions || sku.exclusions || [],
+    };
+  };
+
+  const selectLowestPricedSku = (skus: SkuResponse[]) => {
+    const pricedSkus = skus.filter(sku => sku.hasPrice !== false && sku.skuPricing > 0);
+    const candidates = pricedSkus.length > 0 ? pricedSkus : skus;
+    return candidates.reduce(
+      (min, sku) => (sku.skuPricing < min.skuPricing ? sku : min),
+      candidates[0],
+    );
+  };
+
+  const applySelectedSku = (sku: SkuResponse) => {
+    const selections = toSelectionsFromSku(sku);
+    setSelectedOptions(selections);
+    setPreviewVisa(toVisaDetailsFromSku(sku));
+    return selections;
+  };
+
+  const findSkuForCurrentVisa = (skus: SkuResponse[]) => {
+    const currentCode = currentVisa?.skuCode?.trim().toLowerCase();
+    if (currentCode) {
+      const matchedByCode = skus.find(
+        sku =>
+          sku.code.toLowerCase() === currentCode ||
+          sku.skuId.toLowerCase() === currentCode,
+      );
+      if (matchedByCode) return matchedByCode;
+    }
+
+    if (currentSelections) {
+      const matchedBySelection = skus.find(sku =>
+        (!currentSelections.purpose || sku.purposeCode === currentSelections.purpose) &&
+        (!currentSelections.duration || sku.stayDuration === currentSelections.duration) &&
+        (!currentSelections.validity || sku.validity === currentSelections.validity) &&
+        (!currentSelections.entry || sku.entryType === currentSelections.entry) &&
+        (!currentSelections.window || sku.stayWindow === currentSelections.window),
+      );
+      if (matchedBySelection) return matchedBySelection;
+    }
+
+    return undefined;
+  };
+
+  const buildAvailableOptions = (skus: SkuResponse[], purposeCode?: string) => {
+    const allOptions = new Set<string>();
+    const scopedSkus = purposeCode
+      ? skus.filter(sku => sku.purposeCode === purposeCode)
+      : skus;
+
+	    scopedSkus.forEach(sku => {
+	      if (sku.purposeCode) allOptions.add(sku.purposeCode);
+	      if (sku.stayDuration) allOptions.add(sku.stayDuration);
+	      if (sku.validity) allOptions.add(sku.validity);
+	      if (sku.entryType) allOptions.add(sku.entryType);
+	      if (sku.stayWindow) allOptions.add(sku.stayWindow);
+	    });
+
+    return allOptions;
+  };
+
+  const matchSkuForSelection = (
+    selection: Record<string, string>,
+    preferredCategoryId?: string,
+  ) => {
+    if (allSkuData.length === 0) return undefined;
+
+    const preferredField = preferredCategoryId
+      ? skuFieldMap[preferredCategoryId]
+      : undefined;
+    const preferredValue = preferredCategoryId
+      ? selection[preferredCategoryId]
+      : undefined;
+
+	    const candidates = allSkuData.filter(sku => {
+	      if (sku.status.toUpperCase() !== 'ACTIVE') return false;
+      if (selection.purpose && sku.purposeCode !== selection.purpose) return false;
+      if (preferredField && preferredValue && sku[preferredField] !== preferredValue) {
+        return false;
+      }
+      return true;
+    });
+
+    let best: { sku: SkuResponse; score: number } | undefined;
+    candidates.forEach(sku => {
+      const score = [
+        ['purpose', sku.purposeCode],
+        ['duration', sku.stayDuration],
+        ['validity', sku.validity],
+        ['entry', sku.entryType],
+        ['window', sku.stayWindow],
+      ].reduce(
+        (total, [key, value]) => total + (selection[key] && selection[key] === value ? 1 : 0),
+        0,
+      );
+
+      if (
+        !best ||
+        score > best.score ||
+        (score === best.score && sku.skuPricing < best.sku.skuPricing)
+      ) {
+        best = { sku, score };
+      }
+    });
+
+    return best?.sku;
+  };
+
   // Fetch initial visa selection data - UPDATED
   const fetchVisaSelection = async () => {
     setLoading(true);
@@ -232,95 +437,32 @@ const VisaSelectionModal: React.FC<Props> = ({
       });
       const details = unwrapSkuDetails(response);
 
-      const activeSkus = (details.Pricing?.Skus || [])
-        .map(sku => toModalSku(sku, details) as SkuResponse)
-        .filter(
-        sku => sku.status === 'ACTIVE',
-      );
-      setAllSkuData(activeSkus);
+	      const activeSkus = (details.Pricing?.Skus || [])
+	        .map(sku => toModalSku(sku, details) as SkuResponse)
+	        .map(enrichSkuFromPdpOption)
+	        .filter(
+	        sku => sku.status.toUpperCase() === 'ACTIVE',
+	      );
+	      setAllSkuData(activeSkus);
 
-      // Find primary SKU
-      const primarySku = activeSkus.find(sku => sku.isPrimary);
+	      const initialSku =
+	        findSkuForCurrentVisa(activeSkus) ||
+	        activeSkus.find(sku => sku.isPrimary) ||
+	        activeSkus[0];
 
-      if (primarySku) {
-        // Set initial selections from primary SKU
-        const initialSelections = {
-          purpose: primarySku.purposeCode,
-          duration: primarySku.stayDuration,
-          validity: primarySku.validity,
-          entry: primarySku.entryType,
-          window: primarySku.stayWindow,
-          mode: primarySku.mode,
-        };
-
-        setSelectedOptions(initialSelections);
-        initialSelectionsRef.current = initialSelections;
-
-        // Update preview visa
-        const visaDetails: VisaDetails = {
-          price: `₹${primarySku.skuPricing}`,
-          visaType: `${formatPurpose(primarySku.purposeCode)} ${
-            primarySku.mode
-          } • ${formatDuration(primarySku.stayDuration)} • ${formatEntry(
-            primarySku.entryType,
-          )}`,
-          getDate: formatDeliveryDate(primarySku.deliveryDate),
-          validity: formatValidity(primarySku.validity),
-          processingTime: '3 days',
-          stayValidity: formatStayWindow(primarySku.stayWindow),
-          skuCode: primarySku.code,
-          mode: primarySku.mode,
-        };
-
-        setPreviewVisa(visaDetails);
-      } else if (activeSkus.length > 0) {
-        // Fallback to first SKU
-        const fallbackSku = activeSkus[0];
-        const fallbackSelections = {
-          purpose: fallbackSku.purposeCode,
-          duration: fallbackSku.stayDuration,
-          validity: fallbackSku.validity,
-          entry: fallbackSku.entryType,
-          window: fallbackSku.stayWindow,
-        };
-        setSelectedOptions(fallbackSelections);
-        initialSelectionsRef.current = fallbackSelections;
-        // ... update preview as needed
-      } else {
-        // No SKUs at all
-        setSelectedOptions({});
+	      if (initialSku) {
+	        const initialSelections = applySelectedSku(initialSku);
+	        initialSelectionsRef.current = initialSelections;
+	      } else {
+	        // No SKUs at all
+	        setSelectedOptions({});
         initialSelectionsRef.current = {};
       }
 
       // Build categories from active SKUs
-      buildCategoriesFromSkus(activeSkus);
+	      buildCategoriesFromSkus(activeSkus);
 
-      // Set available options based on the primary SKU's purposeCode
-      const allOptions = new Set<string>();
-      if (primarySku) {
-        const purposeSpecificSkus = activeSkus.filter(
-          sku => sku.purposeCode === primarySku.purposeCode,
-        );
-
-        purposeSpecificSkus.forEach(sku => {
-          allOptions.add(sku.purposeCode);
-          allOptions.add(sku.stayDuration);
-          allOptions.add(sku.validity);
-          allOptions.add(sku.entryType);
-          allOptions.add(sku.stayWindow);
-        });
-      } else {
-        // Fallback: if no primary SKU, add all options
-        activeSkus.forEach(sku => {
-          allOptions.add(sku.purposeCode);
-          allOptions.add(sku.stayDuration);
-          allOptions.add(sku.validity);
-          allOptions.add(sku.entryType);
-          allOptions.add(sku.stayWindow);
-        });
-      }
-
-      setAvailableOptions(allOptions);
+	      setAvailableOptions(buildAvailableOptions(activeSkus, initialSku?.purposeCode));
     } catch (err: any) {
       console.error('Error fetching visa selection:', err);
       setError(err.message || 'Failed to load visa options');
@@ -331,28 +473,28 @@ const VisaSelectionModal: React.FC<Props> = ({
 
   // Build categories from SKU data
   const buildCategoriesFromSkus = (skus: SkuResponse[]) => {
-    const purposeSet = new Set<string>();
-    const durationSet = new Set<string>();
-    const validitySet = new Set<string>();
-    const entrySet = new Set<string>();
-    const windowSet = new Set<string>();
+    const purposeMap = new Map<string, string>();
+    const durationMap = new Map<string, string>();
+    const validityMap = new Map<string, string>();
+    const entryMap = new Map<string, string>();
+    const windowMap = new Map<string, string>();
 
-    skus.forEach(sku => {
-      purposeSet.add(sku.purposeCode);
-      durationSet.add(sku.stayDuration);
-      validitySet.add(sku.validity);
-      entrySet.add(sku.entryType);
-      windowSet.add(sku.stayWindow);
-    });
+	    skus.forEach(sku => {
+	      if (sku.purposeCode) purposeMap.set(sku.purposeCode, sku.purposeLabel || sku.purposeCode);
+	      if (sku.stayDuration) durationMap.set(sku.stayDuration, sku.stayDurationLabel || sku.stayDuration);
+	      if (sku.validity) validityMap.set(sku.validity, sku.validityLabel || sku.validity);
+	      if (sku.entryType) entryMap.set(sku.entryType, sku.entryTypeLabel || sku.entryType);
+	      if (sku.stayWindow) windowMap.set(sku.stayWindow, sku.stayWindowLabel || sku.stayWindow);
+	    });
 
     const categories: VisaCategory[] = [
       {
         id: 'purpose',
         label: t('visa_purpose'),
         description: categoryDescriptions.purpose,
-        options: Array.from(purposeSet).map((purpose, idx) => ({
+        options: Array.from(purposeMap.entries()).map(([purpose, label], idx) => ({
           id: `purpose-${idx}`,
-          label: purpose,
+          label,
           value: purpose,
           available: true,
         })),
@@ -361,9 +503,9 @@ const VisaSelectionModal: React.FC<Props> = ({
         id: 'duration',
         label: t('stay_duration'),
         description: categoryDescriptions.duration,
-        options: Array.from(durationSet).map((duration, idx) => ({
+        options: Array.from(durationMap.entries()).map(([duration, label], idx) => ({
           id: `duration-${idx}`,
-          label: duration,
+          label,
           value: duration,
           available: true,
         })),
@@ -372,9 +514,9 @@ const VisaSelectionModal: React.FC<Props> = ({
         id: 'validity',
         label: t('validity_period'),
         description: categoryDescriptions.validity,
-        options: Array.from(validitySet).map((validity, idx) => ({
+        options: Array.from(validityMap.entries()).map(([validity, label], idx) => ({
           id: `validity-${idx}`,
-          label: validity,
+          label,
           value: validity,
           available: true,
         })),
@@ -383,9 +525,9 @@ const VisaSelectionModal: React.FC<Props> = ({
         id: 'entry',
         label: t('entry_type'),
         description: categoryDescriptions.entry,
-        options: Array.from(entrySet).map((entry, idx) => ({
+        options: Array.from(entryMap.entries()).map(([entry, label], idx) => ({
           id: `entry-${idx}`,
-          label: entry,
+          label,
           value: entry,
           available: true,
         })),
@@ -394,9 +536,9 @@ const VisaSelectionModal: React.FC<Props> = ({
         id: 'window',
         label: t('stay_window'),
         description: categoryDescriptions.window,
-        options: Array.from(windowSet).map((window, idx) => ({
+        options: Array.from(windowMap.entries()).map(([window, label], idx) => ({
           id: `window-${idx}`,
-          label: window,
+          label,
           value: window,
           available: true,
         })),
@@ -406,58 +548,26 @@ const VisaSelectionModal: React.FC<Props> = ({
     setVisaCategories(categories);
   };
 
-  // Handle option selection
-  const handleOptionSelect = (categoryId: string, optionValue: string) => {
-    if (categoryId === 'purpose') {
-      // Existing code: when purpose changes, auto-select the lowest priced SKU for that purpose
-      const purposeSpecificSkus = allSkuData.filter(
-        sku => sku.purposeCode === optionValue && sku.status === 'ACTIVE',
-      );
-      const newAvailableOptions = new Set<string>();
-      purposeSpecificSkus.forEach(sku => {
-        newAvailableOptions.add(sku.purposeCode);
-        newAvailableOptions.add(sku.stayDuration);
-        newAvailableOptions.add(sku.validity);
-        newAvailableOptions.add(sku.entryType);
-        newAvailableOptions.add(sku.stayWindow);
-      });
-      setAvailableOptions(newAvailableOptions);
+	  // Handle option selection
+	  const handleOptionSelect = (categoryId: string, optionValue: string) => {
+	    if (categoryId === 'purpose') {
+	      const purposeSpecificSkus = allSkuData.filter(
+	        sku =>
+	          sku.purposeCode === optionValue &&
+	          sku.status.toUpperCase() === 'ACTIVE',
+	      );
+	      setAvailableOptions(buildAvailableOptions(allSkuData, optionValue));
 
-      if (purposeSpecificSkus.length > 0) {
-        const minPricingSku = purposeSpecificSkus.reduce(
-          (min, sku) => (sku.skuPricing < min.skuPricing ? sku : min),
-          purposeSpecificSkus[0],
-        );
-        const cheapestSelections = {
-          purpose: minPricingSku.purposeCode,
-          duration: minPricingSku.stayDuration,
-          validity: minPricingSku.validity,
-          entry: minPricingSku.entryType,
-          window: minPricingSku.stayWindow,
-        };
-        setSelectedOptions(cheapestSelections);
-        setPreviewVisa({
-          price: `₹${minPricingSku.skuPricing}`,
-          visaType: `${formatPurpose(minPricingSku.purposeCode)} ${
-            minPricingSku.mode
-          } • ${formatDuration(minPricingSku.stayDuration)} • ${formatEntry(
-            minPricingSku.entryType,
-          )}`,
-          getDate: formatDeliveryDate(minPricingSku.deliveryDate),
-          validity: formatValidity(minPricingSku.validity),
-          processingTime: '3 days',
-          stayValidity: formatStayWindow(minPricingSku.stayWindow),
-          skuCode: minPricingSku.code,
-          mode: minPricingSku.mode,
-        });
-        return;
-      } else {
-        setSelectedOptions({ purpose: optionValue });
-        setPreviewVisa({
-          price: '₹--',
-          visaType: `${optionValue} • Select options`,
-          getDate: 'Select all options',
-          validity: '--',
+	      if (purposeSpecificSkus.length > 0) {
+	        applySelectedSku(selectLowestPricedSku(purposeSpecificSkus));
+	        return;
+	      } else {
+	        setSelectedOptions({ purpose: optionValue });
+	        setPreviewVisa({
+	          price: 'Price unavailable',
+	          visaType: `${optionValue} • Select options`,
+	          getDate: 'Select all options',
+	          validity: '--',
           processingTime: '3 days',
           stayValidity: '--',
           skuCode: '',
@@ -471,49 +581,19 @@ const VisaSelectionModal: React.FC<Props> = ({
     const currentPurpose = selectedOptions.purpose;
     if (!currentPurpose) return; // No purpose yet; can't proceed
 
-    const skuField = skuFieldMap[categoryId];
-    if (!skuField) return; // invalid categoryId, safe exit
+	    const skuField = skuFieldMap[categoryId];
+	    if (!skuField) return; // invalid categoryId, safe exit
 
-    const matchingSkus = allSkuData.filter(
-      sku =>
-        sku.status === 'ACTIVE' &&
-        sku.purposeCode === currentPurpose &&
-        sku[skuField] === optionValue,
-    );
+	    const nextSelection = {
+	      ...selectedOptions,
+	      [categoryId]: optionValue,
+	    };
+	    const matchingSku = matchSkuForSelection(nextSelection, categoryId);
 
-    if (matchingSkus.length > 0) {
-      // Out of these, pick the SKU with the lowest price
-      const minPricingSku = matchingSkus.reduce(
-        (min, sku) => (sku.skuPricing < min.skuPricing ? sku : min),
-        matchingSkus[0],
-      );
-
-      // Use all its option values for new selections
-      const newSelections = {
-        purpose: minPricingSku.purposeCode,
-        duration: minPricingSku.stayDuration,
-        validity: minPricingSku.validity,
-        entry: minPricingSku.entryType,
-        window: minPricingSku.stayWindow,
-      };
-      setSelectedOptions(newSelections);
-
-      setPreviewVisa({
-        price: `₹${minPricingSku.skuPricing}`,
-        visaType: `${formatPurpose(minPricingSku.purposeCode)} ${
-          minPricingSku.mode
-        } • ${formatDuration(minPricingSku.stayDuration)} • ${formatEntry(
-          minPricingSku.entryType,
-        )}`,
-        getDate: formatDeliveryDate(minPricingSku.deliveryDate),
-        validity: formatValidity(minPricingSku.validity),
-        processingTime: '3 days',
-        stayValidity: formatStayWindow(minPricingSku.stayWindow),
-        skuCode: minPricingSku.code,
-        mode: minPricingSku.mode,
-      });
-    }
-  };
+	    if (matchingSku) {
+	      applySelectedSku(matchingSku);
+	    }
+	  };
 
   // Get valid options considering available options from API
   const getValidOptions = (categoryId: string): VisaOption[] => {
@@ -746,10 +826,13 @@ const VisaSelectionModal: React.FC<Props> = ({
           </View>
 
           <View style={styles.selectionTitleContainer}>
-            <Text style={styles.selectionTitle}>
+            <Text style={styles.selectionTitle} numberOfLines={2}>
               {t('select_visa_for')} {countryName}
             </Text>
-            <TouchableOpacity onPress={resetToInitialState}>
+            <TouchableOpacity
+              onPress={resetToInitialState}
+              style={styles.resetButton}
+            >
               <Text style={styles.resetText}>{t('reset')}</Text>
             </TouchableOpacity>
           </View>
@@ -905,6 +988,8 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.PoppinsMedium,
   },
   selectionTitle: {
+    flex: 1,
+    marginRight: ScaleFont(10),
     fontSize: ScaleFont(16),
     fontFamily: Fonts.PoppinsSemiBold,
     color: AppColors.blue_004,
@@ -913,6 +998,9 @@ const styles = StyleSheet.create({
     fontSize: ScaleFont(12),
     fontFamily: Fonts.PoppinsMedium,
     color: AppColors.blue_015,
+  },
+  resetButton: {
+    flexShrink: 0,
   },
   selectionTitleContainer: {
     flexDirection: 'row',

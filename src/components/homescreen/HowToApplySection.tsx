@@ -37,9 +37,13 @@ function resolveIcon(path: string) {
   const map: Record<string, any> = {
     // Legacy paths
     '../assets/favorite_location.webp': Images.favoriteLocationIcon,
+    '../assets/favorite_location.png': Images.favoriteLocationIcon,
     '../assets/bookmark.webp': Images.bookmarkIcon,
+    '../assets/bookmark.png': Images.bookmarkIcon,
     '../assets/pencil.webp': Images.pencilIcon,
+    '../assets/pencil.png': Images.pencilIcon,
     '../assets/option_done.webp': Images.optionDoneIcon,
+    '../assets/option_done.png': Images.optionDoneIcon,
     // API icon names
     'step1.webp': Images.favoriteLocationIcon,
     'step2.webp': Images.bookmarkIcon,
@@ -101,5 +105,4 @@ const styles = StyleSheet.create({
 });
 
 export default HowToApplySection;
-
 
