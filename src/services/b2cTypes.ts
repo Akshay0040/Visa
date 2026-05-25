@@ -435,13 +435,5 @@ export interface VisaListRequest {
 }
 
 export interface VisaDetailsRequest extends VisaListRequest {
-  SkuId?: string;
   SkuCode?: string;
-  EntryCode?: string;
-  PurposeCode?: string;
-  ValidityCode?: string;
-  DurationCode?: string;
-  StayWindowCode?: string;
-  ProcessingCode?: string;
-  VisaModeCode?: string;
 }

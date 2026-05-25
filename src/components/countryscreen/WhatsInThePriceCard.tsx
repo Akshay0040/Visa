@@ -21,8 +21,8 @@ export type PriceListItem = {
 };
 
 type Props = {
-  inclusions?: string[];
-  exclusions?: string[];
+  inclusions?: unknown[];
+  exclusions?: unknown[];
   onPressViewFullList?: () => void;
 };
 
@@ -52,17 +52,68 @@ const DEFAULT_EXCLUDED_ITEMS: PriceListItem[] = [
   },
 ];
 
+const getTextValue = (
+  value: unknown,
+  keys: string[],
+): string | undefined => {
+  if (!value || typeof value !== 'object') return undefined;
+
+  const record = value as Record<string, unknown>;
+  for (const key of keys) {
+    const fieldValue = record[key];
+    if (typeof fieldValue === 'string' && fieldValue.trim()) {
+      return fieldValue.trim();
+    }
+  }
+
+  return undefined;
+};
+
+const toPriceItem = (
+  value: unknown,
+  fallbackDescription: string,
+): PriceListItem | null => {
+  if (typeof value === 'string') {
+    const title = value.trim();
+    return title ? { title, description: fallbackDescription } : null;
+  }
+
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return {
+      title: String(value),
+      description: fallbackDescription,
+    };
+  }
+
+  const title = getTextValue(value, [
+    'title',
+    'Title',
+    'name',
+    'Name',
+    'label',
+    'Label',
+    'text',
+    'Text',
+    'value',
+    'Value',
+  ]);
+  if (!title) return null;
+
+  return {
+    title,
+    description:
+      getTextValue(value, ['description', 'Description', 'subtitle', 'Subtitle']) ||
+      fallbackDescription,
+  };
+};
+
 const toPriceItems = (
-  values: string[] | undefined,
+  values: unknown[] | undefined,
   fallbackDescription: string,
 ) =>
   values
-    ?.map(value => value.trim())
-    .filter(Boolean)
-    .map(title => ({
-      title,
-      description: fallbackDescription,
-    })) || [];
+    ?.map(value => toPriceItem(value, fallbackDescription))
+    .filter((item): item is PriceListItem => item !== null) || [];
 
 const WhatsInThePriceCard: React.FC<Props> = ({
   inclusions,
