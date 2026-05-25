@@ -16,13 +16,14 @@ import {
 import CountryHeader from '../components/countryscreen/CountryHeader';
 import VisaInfoCard from '../components/countryscreen/VisaInfoCard';
 import DocumentsRequiredCard from '../components/countryscreen/DocumentsRequiredCard';
+import MultipleTravelersCalculator from '../components/countryscreen/MultipleTravelersCalculator';
 import SecurityNote from '../components/countryscreen/SecurityNote';
 import ImportantThingsToKnowCard from '../components/countryscreen/ImportantThingsToKnowCard';
 import WhatsInThePriceCard from '../components/countryscreen/WhatsInThePriceCard';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
 import FaqSection from '../components/homescreen/FaqSection';
-import { fetchVisaInfo, VisaInfo } from '../services/visaInfoService';
+import { fetchVisaInfo, FaqItem, VisaInfo } from '../services/visaInfoService';
 import StickyApplyNowBar from '../components/homescreen/StickyApplyNowBar';
 import type { ProcessingOption } from '../components/homescreen/StickyApplyNowBar';
 import HowToGetVisaSection from '../components/homescreen/HowToGetVisaSection';
@@ -50,8 +51,15 @@ import { AppColors } from '../common/Colors';
 import { trackEvent } from '../analytics/tracker';
 import { EventConstants } from '../common/EventsConstant';
 import { useApiLanguage } from '../hooks/useApiLanguage';
-import { resolveStoredTravellerContext } from '../utils/travellerContext';
+import { resolveStoredTravellerContext, TravellerContext } from '../utils/travellerContext';
 import type { PdpAggregateResponse, PdpVisaOption } from '../services/b2cTypes';
+import {
+  buildVisaTitle,
+  formatProcessingDaysLabel,
+  formatProcessingTypeLabel,
+  processingRank,
+  sameVisaExceptProcessing,
+} from '../utils/pdpDisplay';
 
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -61,11 +69,15 @@ type VisaInfoState = {
   visaType: string;
   getDate: string;
   validity: string;
+  validityValue?: string;
   purposeCode: string;
   stayValidity: string;
   isPrimary: boolean;
   skuCode: string;
   mode: string;
+  modeLabel?: string;
+  processingCode?: string;
+  processingLabel?: string;
   inclusions: string[];
   exclusions: string[];
 };
@@ -75,11 +87,15 @@ const EMPTY_VISA_INFO: VisaInfoState = {
   visaType: '',
   getDate: '',
   validity: '',
+  validityValue: '',
   purposeCode: '',
   stayValidity: '',
   isPrimary: false,
   skuCode: '',
   mode: '',
+  modeLabel: '',
+  processingCode: '',
+  processingLabel: '',
   inclusions: [],
   exclusions: [],
 };
@@ -87,18 +103,6 @@ const EMPTY_VISA_INFO: VisaInfoState = {
 const formatPdpAmount = (amount?: number, currencyCode = 'INR') => {
   if (!amount || amount <= 0) return 'Price unavailable';
   return currencyCode === 'INR' ? `₹${amount}` : `${currencyCode} ${amount}`;
-};
-
-const formatProcessingLabel = (option: PdpVisaOption) => {
-  if (option.ProcessingLabel) {
-    return option.ProcessingLabel.replace(/^get\s+in\s+/i, 'get in ');
-  }
-  const days =
-    option.GetVisaDays ||
-    option.ProcessingMaxDays ||
-    option.ProcessingMinDays ||
-    0;
-  return days > 0 ? `get in ${days} days` : '';
 };
 
 const findPdpOptionBySku = (
@@ -147,6 +151,10 @@ const CountryScreen: React.FC = () => {
   const tabWidthsRef = useRef<number[]>([]); // 👈 Store actual tab widths
   const [headerData, setHeaderData] = useState<any>(null);
   const [pdpData, setPdpData] = useState<PdpAggregateResponse | null>(null);
+  const [selectedPdpOption, setSelectedPdpOption] =
+    useState<PdpVisaOption | null>(null);
+  const [travellerContext, setTravellerContext] =
+    useState<TravellerContext | null>(null);
   const [headerLoading, setHeaderLoading] = useState(true);
   const [isFavorite, setIsFavorite] = useState(false);
   const [hideChatbotLauncher, setHideChatbotLauncher] = useState(false);
@@ -162,9 +170,11 @@ const CountryScreen: React.FC = () => {
   const applyPdpOption = useCallback((option?: PdpVisaOption) => {
     if (option) {
       setVisaInfo(toVisaInfoFromPdpOption(option, t));
+      setSelectedPdpOption(option);
       setHasVisaData(true);
     } else {
       setVisaInfo(EMPTY_VISA_INFO);
+      setSelectedPdpOption(null);
       setHasVisaData(false);
     }
   }, [t]);
@@ -245,6 +255,7 @@ const CountryScreen: React.FC = () => {
 	        if (!selectedCountry?.code) {
 	          setHeaderData(toHeaderDataFromPdp(undefined, selectedCountry));
 	          setPdpData(null);
+	          setTravellerContext(null);
 	          setVisaInfo(EMPTY_VISA_INFO);
 	          setHasVisaData(false);
 	          return;
@@ -264,6 +275,7 @@ const CountryScreen: React.FC = () => {
         });
 
         if (mounted) {
+          setTravellerContext(travellerContext);
           setPdpData(pdp);
           setHeaderData(toHeaderDataFromPdp(pdp.Header, selectedCountry));
 
@@ -275,6 +287,7 @@ const CountryScreen: React.FC = () => {
         console.error('Error fetching B2C PDP:', error);
         if (mounted) {
 	          setPdpData(null);
+	          setTravellerContext(null);
 	          setHeaderData(toHeaderDataFromPdp(undefined, selectedCountry));
 	          setVisaInfo(EMPTY_VISA_INFO);
 	          setHasVisaData(false);
@@ -642,10 +655,10 @@ const CountryScreen: React.FC = () => {
   // }
 
   const handleComparePress = async () => {
-    // Extract purposeCode from visaType (format: "PURPOSECODE • DURATION • ENTRY")
-	    const rawPurposeCode = visaInfo.purposeCode || (visaInfo.visaType ? visaInfo.visaType.split(' • ')[0] : undefined);
-	    // Clean purposeCode by removing "visa" suffix if present
-	    const cleanedPurposeCode = rawPurposeCode ? rawPurposeCode.replace(/\s+visa$/i, '').trim() : undefined;
+	    const cleanedPurposeCode =
+	      selectedPdpOption?.PurposeCode ||
+	      visaInfo.purposeCode ||
+	      undefined;
 
 	    await trackEvent(EventConstants.VISA_COMPARE_OPEN, {
 	      sku_id: visaInfo.skuCode || '',
@@ -666,25 +679,49 @@ const CountryScreen: React.FC = () => {
       pdpData?.VisaGroups?.flatMap(group => group.Options || []) || [];
 
     if (pdpOptions.length > 0) {
-      return pdpOptions.map((option, index) => ({
-        id: option.SkuCode || option.SkuId || `pdp-option-${index}`,
-        type:
-          option.ProcessingLabel ||
-          option.DifferentiatorLabel ||
-          option.Title ||
-          option.VisaModeLabel ||
-          t('visa'),
-        price: formatPdpAmount(option.Price, option.CurrencyCode || 'INR'),
-        deliveryTime: formatProcessingLabel(option),
-        icon: null,
-      }));
+      const scopedOptions =
+        selectedPdpOption
+          ? pdpOptions.filter(option =>
+              sameVisaExceptProcessing(selectedPdpOption, option),
+            )
+          : pdpOptions;
+      const sourceOptions =
+        scopedOptions.length > 0
+          ? scopedOptions
+          : selectedPdpOption
+            ? [selectedPdpOption]
+            : pdpOptions;
+
+      return [...sourceOptions]
+        .sort((left, right) => {
+          const leftSelected =
+            selectedPdpOption &&
+            (left.SkuCode === selectedPdpOption.SkuCode ||
+              left.SkuId === selectedPdpOption.SkuId);
+          const rightSelected =
+            selectedPdpOption &&
+            (right.SkuCode === selectedPdpOption.SkuCode ||
+              right.SkuId === selectedPdpOption.SkuId);
+          if (leftSelected && !rightSelected) return -1;
+          if (rightSelected && !leftSelected) return 1;
+          const rankDelta = processingRank(left) - processingRank(right);
+          if (rankDelta !== 0) return rankDelta;
+          return (left.Price || 0) - (right.Price || 0);
+        })
+        .map((option, index) => ({
+          id: option.SkuCode || option.SkuId || `pdp-option-${index}`,
+          type: formatProcessingTypeLabel(option),
+          price: formatPdpAmount(option.Price, option.CurrencyCode || 'INR'),
+          deliveryTime: formatProcessingDaysLabel(option),
+          icon: null,
+        }));
     }
 
     if (visaInfo.skuCode && visaInfo.price) {
       return [
         {
           id: visaInfo.skuCode,
-          type: visaInfo.mode || visaInfo.visaType || t('visa'),
+          type: visaInfo.processingLabel || visaInfo.modeLabel || visaInfo.mode || t('visa'),
           price: visaInfo.price,
           deliveryTime: visaInfo.getDate,
           icon: null,
@@ -693,7 +730,65 @@ const CountryScreen: React.FC = () => {
     }
 
     return [];
-  }, [pdpData, visaInfo, t]);
+  }, [pdpData, selectedPdpOption, visaInfo, t]);
+
+  const faqItems = useMemo<FaqItem[]>(() => {
+    const existingFaqs = ((selectedCountry as any)?.faqs || []) as FaqItem[];
+    if (!selectedPdpOption) return existingFaqs;
+
+    const destination =
+      headerData?.Name || selectedCountry?.name || selectedCountry?.code || t('country');
+    const visaName = buildVisaTitle(selectedPdpOption) || visaInfo.visaType || t('visa');
+    const nationality =
+      travellerContext?.nationalityName ||
+      travellerContext?.nationalityCode ||
+      selectedCountry?.nationality ||
+      'your nationality';
+    const residency =
+      travellerContext?.residencyName ||
+      travellerContext?.residencyCode ||
+      selectedCountry?.residency ||
+      'your residency';
+    const docs =
+      pdpData?.Documents?.Documents?.filter(doc => doc.IsMandatory !== false)
+        .map(doc => doc.Name)
+        .filter(Boolean) || [];
+    const docList =
+      docs.length > 0
+        ? docs.join(', ')
+        : 'the documents listed in the Documents Required section';
+
+    const generatedFaqs: FaqItem[] = [
+      {
+        order: 1,
+        question: `How do I apply for the ${destination} ${visaName}?`,
+        answer: `As a ${nationality} passport holder resident in ${residency}, you can apply for the ${destination} ${visaName} through Musafir. Select the visa, review the requirements, upload the required documents, complete payment, and track the application status in the app.`,
+      },
+      {
+        order: 2,
+        question: `What documents do I need to apply for a ${destination} ${visaName}?`,
+        answer: `For a ${nationality} passport holder resident in ${residency}, the required documents include: ${docList}. The final checklist can change with the selected visa option, so review the Documents Required section before applying.`,
+      },
+    ];
+
+    return [...generatedFaqs, ...existingFaqs];
+  }, [
+    headerData?.Name,
+    pdpData?.Documents,
+    selectedCountry,
+    selectedPdpOption,
+    t,
+    travellerContext,
+    visaInfo.visaType,
+  ]);
+
+  const faqSectionItems = useMemo(
+    () => ({
+      ...(selectedCountry || {}),
+      faqs: faqItems,
+    }),
+    [faqItems, selectedCountry],
+  );
 
   const handleApplyNow = async () => {
     const params = {
@@ -931,6 +1026,14 @@ const CountryScreen: React.FC = () => {
 	                  pdpOptions={pdpData?.VisaGroups?.flatMap(group => group.Options || []) || []}
 	                  countryName={selectedCountry?.name || t('country')}
 	                  onVisaUpdate={(updatedVisa) => {
+                      const updatedPdpOption = findPdpOptionBySku(
+                        pdpData,
+                        updatedVisa.skuCode,
+                      );
+                      if (updatedPdpOption) {
+                        applyPdpOption(updatedPdpOption);
+                        return;
+                      }
 	                    setVisaInfo({
 	                      ...visaInfo,
 	                      ...updatedVisa,
@@ -952,6 +1055,7 @@ const CountryScreen: React.FC = () => {
               ) : (
                 <VisaInfoCardSkeleton />
               )}
+              <MultipleTravelersCalculator option={selectedPdpOption} />
             </View>
 
 	            <View onLayout={handleSectionLayout('whatsInThePrice')}>
@@ -1002,7 +1106,7 @@ const CountryScreen: React.FC = () => {
 
             {/* FAQs */}
             <View onLayout={handleSectionLayout('faq')}>
-              <FaqSectionCountry items={selectedCountry || {}} />
+              <FaqSectionCountry items={faqSectionItems} />
             </View>
           </Animated.View>
         </Animated.ScrollView>
@@ -1019,7 +1123,15 @@ const CountryScreen: React.FC = () => {
 	            onOptionSelect={(option) => {
 	              const pdpOption = findPdpOptionBySku(pdpData, option.id);
 	              if (pdpOption) {
+                    const isSameSelection =
+                      selectedPdpOption?.SkuCode === pdpOption.SkuCode ||
+                      selectedPdpOption?.SkuId === pdpOption.SkuId;
 	                applyPdpOption(pdpOption);
+                    if (!isSameSelection) {
+                      setToastType('info');
+                      setToastMessage(t('requirements_updated_toast'));
+                      setToastVisible(true);
+                    }
 	              }
 	            }}
 	            onApplyNow={handleApplyNow}

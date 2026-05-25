@@ -11,6 +11,7 @@ import { AppColors } from '../../common/Colors';
 import { trackEvent } from '../../analytics/tracker';
 import { EventConstants } from '../../common/EventsConstant';
 import type { PdpVisaOption } from '../../services/b2cTypes';
+import { SUBJECT_TO_IMMIGRATION } from '../../utils/pdpDisplay';
 
 interface VisaDetails {
   price: string;
@@ -252,7 +253,9 @@ const VisaInfoCard: React.FC<Props> = ({
             </View>
 
             <View style={styles.validityBadge}>
-              <Text style={styles.validityText}>{currentVisa.validity}</Text>
+              <Text style={styles.validityText} numberOfLines={2}>
+                {currentVisa.validity || SUBJECT_TO_IMMIGRATION}
+              </Text>
             </View>
           </View>
         </View>
@@ -377,13 +380,14 @@ const styles = StyleSheet.create({
   },
   validityBadge: {
     backgroundColor: AppColors.blue_040,
-    marginLeft: ScaleFont(40),
+    marginLeft: ScaleFont(12),
     borderTopLeftRadius: ScaleFont(20),
     borderBottomLeftRadius: ScaleFont(20),
     paddingLeft: ScaleFont(12),
     paddingRight: ScaleFont(14),
     paddingVertical: ScaleFont(4),
     alignSelf: 'flex-end',
+    maxWidth: ScaleFont(170),
 
   },
   validityText: {

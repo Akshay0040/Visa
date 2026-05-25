@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
     Modal,
     View,
@@ -16,12 +16,14 @@ import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import { useTranslation } from "react-i18next";
 import { AppColors } from "../../common/Colors";
+import { Images } from "../../assets/images";
 
 interface DocumentItem {
     id: string;
     name: string;
     desc: string;
     icon: any;
+    fallbackIcon?: any;
 }
 
 interface Props {
@@ -42,6 +44,17 @@ const DocumentsModal: React.FC<Props> = ({
     };
 
     const { t } = useTranslation();
+
+    const DocumentIcon = ({ item }: { item: DocumentItem }) => {
+        const [hasError, setHasError] = useState(false);
+        return (
+            <Image
+                source={hasError ? item.fallbackIcon || Images.documentModalIcon : item.icon}
+                style={styles.docIcon}
+                onError={() => setHasError(true)}
+            />
+        );
+    };
 
     return (
         <Modal
@@ -80,7 +93,7 @@ const DocumentsModal: React.FC<Props> = ({
                             >
                                 {documents.map((item) => (
                                     <View key={item.id} style={styles.docRow}>
-                                        <Image source={item.icon} style={styles.docIcon} />
+                                        <DocumentIcon item={item} />
                                         <View>
                                             <Text style={styles.docName}>{item.name}</Text>
                                             <Text style={styles.docDesc}>{item.desc}</Text>

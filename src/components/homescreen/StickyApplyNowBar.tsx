@@ -107,10 +107,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
       const selectedFromPdp = selectedOptionId
         ? options.find(option => option.id === selectedOptionId)
         : undefined;
-      const expressVisa = options.find(
-        option => option.id === 'express' || option.type.toLowerCase().includes('express')
-      );
-      const defaultOption = selectedFromPdp || expressVisa || options[0];
+      const defaultOption = selectedFromPdp || options[0];
       if (defaultOption) {
         if (selectedFromPdp && selectedOption !== selectedFromPdp.id) {
           setSelectedOption(selectedFromPdp.id);
@@ -131,10 +128,6 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
   };
 
   const handleApplyNow = () => {
-    if (selectedOption) {
-      const option = options.find(opt => opt.id === selectedOption);
-      if (option) onOptionSelect?.(option);
-    }
     onApplyNow?.();
   };
 
@@ -207,7 +200,6 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
     // If isPrimary is true, show both buttons
     return (
       <View>
-        <Text style={styles.optionDeliveryTime}>{option.deliveryTime}</Text>
         <View style={styles.buttonsRow}>
           <TouchableOpacity
             style={[styles.applyNowButton, styles.applyNowButtonInRow]}
@@ -243,7 +235,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
         <Text style={styles.headerLeftText}>{t('Choose processing speed')}</Text>
         {options.length > 2 && (
           <TouchableOpacity onPress={openModal}>
-            <Text style={styles.headerRightText}>{t('view_all')}</Text>
+            <Text style={styles.headerRightText}>{t('see_more_options')}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -377,7 +369,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
         <Text style={styles.headerLeftText}>{t('Choose processing speed')}</Text>
         {options.length > 2 && (
           <TouchableOpacity onPress={openModal}>
-            <Text style={styles.headerRightText}>{t('view_all')}</Text>
+            <Text style={styles.headerRightText}>{t('see_more_options')}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -589,42 +581,10 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                 <TouchableOpacity
                   key={option.id}
                   activeOpacity={0.8}
-                  onPress={() => {
-                    handleOptionSelect(option);
-
-                    setOptions(prev => {
-                      const expressVisa = prev.find(o =>
-                        o.type.toLowerCase().includes('express'),
-                      );
-
-                      // Filter out duplicates: selected + express visa
-                      const filtered = prev.filter(
-                        o => o.id !== option.id && o.id !== expressVisa?.id,
-                      );
-
-                      // Build new ordered array
-                      let ordered: ProcessingOption[] = [];
-
-                      // If selected is express, still keep it second
-                      if (option.type.toLowerCase().includes('express')) {
-                        // Pick one item to stay first (previous first, or fallback)
-                        const firstOption = filtered[0] || option;
-                        ordered = [
-                          firstOption,
-                          option,
-                          ...filtered.filter(o => o.id !== firstOption.id),
-                        ];
-                      } else {
-                        ordered = [option];
-                        if (expressVisa) ordered.push(expressVisa);
-                        ordered = [...ordered, ...filtered];
-                      }
-
-                      return ordered;
-                    });
-
-                    closeModal();
-                  }}
+                    onPress={() => {
+                      handleOptionSelect(option);
+                      closeModal();
+                    }}
                 >
                   <LinearGradient
                     colors={
@@ -724,34 +684,6 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                     activeOpacity={0.8}
                     onPress={() => {
                       handleOptionSelect(option);
-
-                      setOptions(prev => {
-                        const expressVisa = prev.find(o =>
-                          o.type.toLowerCase().includes('express'),
-                        );
-
-                        const filtered = prev.filter(
-                          o => o.id !== option.id && o.id !== expressVisa?.id,
-                        );
-
-                        let ordered: ProcessingOption[] = [];
-
-                        if (option.type.toLowerCase().includes('express')) {
-                          const firstOption = filtered[0] || option;
-                          ordered = [
-                            firstOption,
-                            option,
-                            ...filtered.filter(o => o.id !== firstOption.id),
-                          ];
-                        } else {
-                          ordered = [option];
-                          if (expressVisa) ordered.push(expressVisa);
-                          ordered = [...ordered, ...filtered];
-                        }
-
-                        return ordered;
-                      });
-
                       closeModal();
                     }}
                   >

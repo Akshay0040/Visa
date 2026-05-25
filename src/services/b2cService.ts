@@ -28,6 +28,16 @@ import type {
   VisaModesResponse,
   VisaPurposeResponse,
 } from './b2cTypes';
+import {
+  buildVisaAttributeLine,
+  formatEntryTypeLabel,
+  formatStayDurationLabel,
+  formatStayWindowLabel,
+  formatValidityBadge,
+  formatValidityValue,
+  formatVisaModeLabel,
+  formatPurposeLabel,
+} from '../utils/pdpDisplay';
 
 type B2CImageLike = {
   Filename?: string;
@@ -517,7 +527,13 @@ export const toDocumentItems = (data?: B2CDocumentsData | PdpDocuments) =>
       doc.Description ||
       (Array.isArray(doc.Notes) ? doc.Notes.join('\n') : doc.Notes) ||
       '',
-    icon: doc.Icon ? { uri: doc.Icon } : undefined,
+    icon: doc.Icon
+      ? {
+          uri: isAbsoluteUrl(doc.Icon)
+            ? doc.Icon
+            : buildAssetUrl(doc.Icon) || doc.Icon,
+        }
+      : undefined,
   })) || [];
 
 export const toHeaderDataFromPdp = (
@@ -652,19 +668,24 @@ export const toVisaInfoFromSku = (
   const commercials = getSkuCommercials(sku, details, fallbackPrice);
   return {
     price: formatAmount(commercials.amount, commercials.currencyCode),
-    visaType: `${sku.Purpose || ''} • ${sku.StayDuration || ''} • ${
-      sku.EntryType || ''
-    }`,
+    visaType: [
+      formatPurposeLabel(undefined, sku.Purpose),
+      formatVisaModeLabel(undefined, sku.VisaMode),
+      formatStayDurationLabel(undefined, sku.StayDuration),
+      formatEntryTypeLabel(undefined, sku.EntryType),
+    ].filter(Boolean).join(' • '),
     getDate: `${t('get_date')} ${new Date(commercials.deliveryDate).toLocaleDateString(
       'en-GB',
       { day: '2-digit', month: 'short', year: 'numeric' },
     )}`,
-    validity: sku.Validity || '',
-    stayValidity: sku.StayWindow || '',
+    validity: formatValidityBadge(undefined, sku.Validity),
+    validityValue: formatValidityValue(undefined, sku.Validity),
+    stayValidity: formatStayWindowLabel(undefined, sku.StayWindow),
     isPrimary: sku.IsPrimary || false,
     purposeCode: sku.Purpose || '',
     skuCode: sku.Code || '',
     mode: sku.VisaMode || '',
+    modeLabel: formatVisaModeLabel(undefined, sku.VisaMode),
     inclusions: sku.Inclusions || [],
     exclusions: sku.Exclusions || [],
   };
@@ -689,23 +710,31 @@ export const toVisaInfoFromPdpOption = (
     option.ProcessingMinDays ||
     0;
   const deliveryDate = getSkuDate(processingDays);
-  const purpose = option.PurposeLabel || option.PurposeCode || '';
-  const stayDuration = option.StayDurationLabel || option.StayDurationCode || '';
-  const entryType = option.EntryTypeLabel || option.EntryTypeCode || '';
+  const validityValue = formatValidityValue(
+    option.ValidityLabel,
+    option.ValidityCode,
+  );
 
   return {
     price: formatAmount(option.Price || 0, option.CurrencyCode || 'INR'),
-    visaType: [purpose, stayDuration, entryType].filter(Boolean).join(' • '),
+    visaType: buildVisaAttributeLine(option),
     getDate: `${t('get_date')} ${new Date(deliveryDate).toLocaleDateString(
       'en-GB',
       { day: '2-digit', month: 'short', year: 'numeric' },
     )}`,
-    validity: option.ValidityLabel || option.ValidityCode || '',
-    stayValidity: option.StayWindowLabel || option.StayWindowCode || '',
+    validity: validityValue ? `Validity: ${validityValue}` : '',
+    validityValue,
+    stayValidity: formatStayWindowLabel(
+      option.StayWindowLabel,
+      option.StayWindowCode,
+    ),
     isPrimary: option.IsPrimary || false,
-    purposeCode: option.PurposeCode || purpose,
+    purposeCode: option.PurposeCode || option.PurposeLabel || '',
     skuCode: option.SkuCode || '',
     mode: option.VisaModeCode || option.VisaModeLabel || '',
+    modeLabel: formatVisaModeLabel(option.VisaModeLabel, option.VisaModeCode),
+    processingCode: option.ProcessingCode || '',
+    processingLabel: option.ProcessingLabel || '',
     inclusions: option.Inclusions || [],
     exclusions: option.Exclusions || [],
   };

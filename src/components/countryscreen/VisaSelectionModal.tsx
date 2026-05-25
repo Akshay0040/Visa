@@ -25,6 +25,17 @@ import {
 } from '../../services/b2cService';
 import type { PdpVisaOption } from '../../services/b2cTypes';
 import { resolveStoredTravellerContext } from '../../utils/travellerContext';
+import {
+  SUBJECT_TO_IMMIGRATION,
+  formatEntryTypeLabel,
+  formatProcessingType,
+  formatPurposeLabel,
+  formatStayDurationLabel,
+  formatStayWindowLabel,
+  formatValidityBadge,
+  formatValidityValue,
+  formatVisaModeLabel,
+} from '../../utils/pdpDisplay';
 
 interface VisaOption {
   id: string;
@@ -55,6 +66,7 @@ interface VisaDetails {
   isPrimary?: boolean;
   inclusions?: string[];
   exclusions?: string[];
+  validityValue?: string;
 }
 
 interface SkuResponse {
@@ -220,22 +232,6 @@ const VisaSelectionModal: React.FC<Props> = ({
     return keys.some(key => current[key] !== initial[key]);
   };
 
-  const formatPurpose = (p: string) => p.replace(/\s*Visa\s*$/i, '').trim();
-  const formatDuration = (d: string) => {
-    const m = d.match(/^(\d+)\s*Days?$/i);
-    return m ? `${m[1]} days stay` : d;
-  };
-  const formatEntry = (e: string) =>
-    e.replace(/\s*Entry\s*$/i, '').trim() + ' entry';
-  const formatValidity = (v: string) => {
-    const m = v.match(/^(\d+)\s*Days?/i);
-    return m ? `${m[1]} days` : v;
-  };
-  const formatStayWindow = (w: string) => {
-    const m = w.match(/^(\d+)\s*Days?$/i);
-    return m ? `${m[1]} days within 180 days (rolling)` : w;
-  };
-
   const deliveryDateFromDays = (days?: number) => {
     if (!days || days <= 0) return undefined;
     const date = new Date();
@@ -263,17 +259,27 @@ const VisaSelectionModal: React.FC<Props> = ({
   });
 
   const toVisaDetailsFromSku = (sku: SkuResponse): VisaDetails => {
-    const purpose = sku.purposeLabel || formatPurpose(sku.purposeCode);
-    const stayDuration = sku.stayDurationLabel || formatDuration(sku.stayDuration);
-    const entryType = sku.entryTypeLabel || formatEntry(sku.entryType);
+    const purpose = formatPurposeLabel(sku.purposeLabel, sku.purposeCode);
+    const mode = formatVisaModeLabel(sku.modeLabel, sku.mode);
+    const stayDuration = formatStayDurationLabel(
+      sku.stayDurationLabel,
+      sku.stayDuration,
+    );
+    const entryType = formatEntryTypeLabel(sku.entryTypeLabel, sku.entryType);
+    const validityValue = formatValidityValue(sku.validityLabel, sku.validity);
 
     return {
       price: formatSkuPrice(sku),
-      visaType: [purpose, stayDuration, entryType].filter(Boolean).join(' • '),
+      visaType: [
+        [purpose, mode].filter(Boolean).join(' '),
+        stayDuration,
+        entryType,
+      ].filter(Boolean).join(' • '),
       getDate: formatDeliveryDate(sku.deliveryDate),
-      validity: sku.validityLabel || formatValidity(sku.validity),
-      processingTime: sku.processingLabel || '3 days',
-      stayValidity: sku.stayWindowLabel || formatStayWindow(sku.stayWindow),
+      validity: formatValidityBadge(sku.validityLabel, sku.validity),
+      validityValue,
+      processingTime: formatProcessingType(sku.processingLabel, undefined) || 'Standard',
+      stayValidity: formatStayWindowLabel(sku.stayWindowLabel, sku.stayWindow),
       skuCode: sku.code,
       mode: sku.mode,
       purposeCode: sku.purposeCode,
@@ -480,11 +486,11 @@ const VisaSelectionModal: React.FC<Props> = ({
     const windowMap = new Map<string, string>();
 
 	    skus.forEach(sku => {
-	      if (sku.purposeCode) purposeMap.set(sku.purposeCode, sku.purposeLabel || sku.purposeCode);
-	      if (sku.stayDuration) durationMap.set(sku.stayDuration, sku.stayDurationLabel || sku.stayDuration);
-	      if (sku.validity) validityMap.set(sku.validity, sku.validityLabel || sku.validity);
-	      if (sku.entryType) entryMap.set(sku.entryType, sku.entryTypeLabel || sku.entryType);
-	      if (sku.stayWindow) windowMap.set(sku.stayWindow, sku.stayWindowLabel || sku.stayWindow);
+	      if (sku.purposeCode) purposeMap.set(sku.purposeCode, formatPurposeLabel(sku.purposeLabel, sku.purposeCode));
+	      if (sku.stayDuration) durationMap.set(sku.stayDuration, formatStayDurationLabel(sku.stayDurationLabel, sku.stayDuration));
+	      if (sku.validity) validityMap.set(sku.validity, formatValidityValue(sku.validityLabel, sku.validity));
+	      if (sku.entryType) entryMap.set(sku.entryType, formatEntryTypeLabel(sku.entryTypeLabel, sku.entryType));
+	      if (sku.stayWindow) windowMap.set(sku.stayWindow, formatStayWindowLabel(sku.stayWindowLabel, sku.stayWindow));
 	    });
 
     const categories: VisaCategory[] = [
@@ -514,12 +520,23 @@ const VisaSelectionModal: React.FC<Props> = ({
         id: 'validity',
         label: t('validity_period'),
         description: categoryDescriptions.validity,
-        options: Array.from(validityMap.entries()).map(([validity, label], idx) => ({
-          id: `validity-${idx}`,
-          label,
-          value: validity,
-          available: true,
-        })),
+        options:
+          validityMap.size > 0
+            ? Array.from(validityMap.entries()).map(([validity, label], idx) => ({
+                id: `validity-${idx}`,
+                label,
+                value: validity,
+                available: true,
+              }))
+            : [
+                {
+                  id: 'validity-subject-to-immigration',
+                  label: SUBJECT_TO_IMMIGRATION,
+                  value: '',
+                  available: false,
+                  disabled: true,
+                },
+              ],
       },
       {
         id: 'entry',
@@ -536,12 +553,23 @@ const VisaSelectionModal: React.FC<Props> = ({
         id: 'window',
         label: t('stay_window'),
         description: categoryDescriptions.window,
-        options: Array.from(windowMap.entries()).map(([window, label], idx) => ({
-          id: `window-${idx}`,
-          label,
-          value: window,
-          available: true,
-        })),
+        options:
+          windowMap.size > 0
+            ? Array.from(windowMap.entries()).map(([window, label], idx) => ({
+                id: `window-${idx}`,
+                label,
+                value: window,
+                available: true,
+              }))
+            : [
+                {
+                  id: 'window-subject-to-immigration',
+                  label: SUBJECT_TO_IMMIGRATION,
+                  value: '',
+                  available: false,
+                  disabled: true,
+                },
+              ],
       },
     ];
 
@@ -729,26 +757,7 @@ const VisaSelectionModal: React.FC<Props> = ({
                   option.disabled && styles.disabledOptionText,
                 ]}
               >
-                {(() => {
-                  const label = option.label;
-                  if (category.id === 'purpose') {
-                    return label.replace(/\s*Visa\s*$/i, '').trim();
-                  } else if (category.id === 'duration') {
-                    const match = label.match(/^(\d+)\s*Days?$/i);
-                    return match ? `Up to ${match[1]} days` : label;
-                  } else if (category.id === 'validity') {
-                    const match = label.match(/^(\d+)\s*Days?/i);
-                    return match ? `${match[1]} days` : label;
-                  } else if (category.id === 'entry') {
-                    return label.replace(/\s*Entry\s*$/i, '').trim();
-                  } else if (category.id === 'window') {
-                    const match = label.match(/^(\d+)\s*Days?\s*Window$/i);
-                    return match
-                      ? `${match[1]} days within 180 days (rolling)`
-                      : label;
-                  }
-                  return label;
-                })()}
+                {option.label}
               </Text>
             </TouchableOpacity>
           ))}
@@ -816,11 +825,13 @@ const VisaSelectionModal: React.FC<Props> = ({
                   />
                   <Text style={styles.getVisaText}>{previewVisa.getDate}</Text>
                 </View>
-                <View style={styles.validityBadge}>
-                  <Text style={styles.validityText}>
-                    {t('visa_validity')}: {previewVisa.validity}
-                  </Text>
-                </View>
+                {!!previewVisa.validity && (
+                  <View style={styles.validityBadge}>
+                    <Text style={styles.validityText}>
+                      {previewVisa.validity}
+                    </Text>
+                  </View>
+                )}
               </View>
             </View>
           </View>

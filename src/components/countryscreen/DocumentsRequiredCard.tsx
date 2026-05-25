@@ -22,11 +22,41 @@ interface DocumentItem {
   name: string;
   desc: string;
   icon: ImageSourcePropType;
+  fallbackIcon: ImageSourcePropType;
 }
 
 type Props = {
   documents?: PdpDocuments;
   onPressViewAllDocuments?: () => void;
+};
+
+const fallbackIconForDocument = (id: string, name: string): ImageSourcePropType => {
+  const value = `${id} ${name}`.toLowerCase();
+  if (value.includes('passport')) return Images.passportIcon;
+  if (value.includes('photo') || value.includes('photograph')) return Images.photographIcon;
+  if (value.includes('bank') || value.includes('finance')) return Images.bankIcon;
+  if (value.includes('insurance')) return Images.insuredIcon;
+  if (value.includes('itinerary') || value.includes('ticket')) return Images.travelDetailsIcon;
+  if (value.includes('form') || value.includes('cover')) return Images.documentTextIcon;
+  if (value.includes('employment')) return Images.userIcon;
+  return Images.documentModalIcon;
+};
+
+const DocumentIcon = ({
+  source,
+  fallback,
+}: {
+  source: ImageSourcePropType;
+  fallback: ImageSourcePropType;
+}) => {
+  const [hasError, setHasError] = useState(false);
+  return (
+    <Image
+      source={hasError ? fallback : source}
+      style={styles.docIcon}
+      onError={() => setHasError(true)}
+    />
+  );
 };
 
 const DocumentsRequiredCard: React.FC<Props> = ({
@@ -44,7 +74,8 @@ const DocumentsRequiredCard: React.FC<Props> = ({
         id: doc.id,
         name: doc.name,
         desc: doc.desc,
-        icon: (doc.icon as ImageSourcePropType | undefined) || Images.documentModalIcon,
+        icon: (doc.icon as ImageSourcePropType | undefined) || fallbackIconForDocument(doc.id, doc.name),
+        fallbackIcon: fallbackIconForDocument(doc.id, doc.name),
       })),
     [pdpDocuments],
   );
@@ -63,7 +94,7 @@ const DocumentsRequiredCard: React.FC<Props> = ({
 
         {displayedDocs.map((item) => (
           <View key={item.id} style={styles.docItem}>
-            <Image source={item.icon} style={styles.docIcon} />
+            <DocumentIcon source={item.icon} fallback={item.fallbackIcon} />
             <View>
               <Text style={styles.docName}>{item.name}</Text>
               <Text style={styles.docDesc}>{item.desc}</Text>

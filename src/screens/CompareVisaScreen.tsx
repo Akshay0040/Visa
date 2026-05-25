@@ -1350,6 +1350,15 @@ import { getVisaPdp } from '../services/b2cService';
 import type { PdpVisaOption } from '../services/b2cTypes';
 import { useApiLanguage } from '../hooks/useApiLanguage';
 import { resolveStoredTravellerContext } from '../utils/travellerContext';
+import {
+  formatEntryTypeLabel,
+  formatProcessingDaysLabel,
+  formatProcessingFeeLabel,
+  formatPurposeLabel,
+  formatStayDurationLabel,
+  formatStayWindowLabel,
+  formatValidityValue,
+} from '../utils/pdpDisplay';
 
 
 // Types
@@ -1421,40 +1430,75 @@ const CompareVisaScreen = () => {
   };
 
   const formatProcessingName = (option: PdpVisaOption) => {
-    const code = option.ProcessingCode || '';
-    if (code.toUpperCase() === 'STD') return 'Standard';
-    if (code.toUpperCase() === 'EXPRS') return 'Express';
-    return option.DifferentiatorLabel || option.ProcessingLabel || code;
+    return formatProcessingFeeLabel(option);
   };
 
   const formatGetInDays = (option: PdpVisaOption) => {
-    if (option.ProcessingLabel) return option.ProcessingLabel;
-    const days =
-      option.GetVisaDays ||
-      option.ProcessingMaxDays ||
-      option.ProcessingMinDays ||
-      0;
-    return days > 0 ? `Get in ${days} days` : '';
+    const label = formatProcessingDaysLabel(option);
+    return label ? label.replace(/^get/, 'Get') : '';
   };
 
-  const optionToVisaItem = (option: PdpVisaOption): VisaItem => ({
-    skuId: option.SkuId || '',
-    skuCode: option.SkuCode || '',
-    title: option.PurposeLabel || option.PurposeCode || '',
-    tag: option.DifferentiatorLabel ? [option.DifferentiatorLabel] : [],
-    stayDuration: option.StayDurationLabel || option.StayDurationCode || '',
-    entryType: option.EntryTypeLabel || option.EntryTypeCode || '',
-    validity: option.ValidityLabel || option.ValidityCode || '',
-    stayWindow: option.StayWindowLabel || option.StayWindowCode || '',
-    getInDays: formatGetInDays(option),
-    totalCost: option.Price || 0,
-    currency: formatCurrencyPrefix(option.CurrencyCode),
-    processing: formatProcessingName(option),
-    processingCode: option.ProcessingCode || option.ProcessingLabel || '',
-    purpose: option.PurposeLabel || option.PurposeCode || '',
-    purposeCode: option.PurposeCode || option.PurposeLabel || '',
-    icon: option.ProcessingCode === 'EXPRS' ? Images.expressIcon : null,
-  });
+  const badgeForOption = (
+    option: PdpVisaOption,
+    options: PdpVisaOption[],
+  ) => {
+    if (options.length <= 1) return undefined;
+    const pricedOptions = options.filter(item => (item.Price || 0) > 0);
+    const cheapest = Math.min(...pricedOptions.map(item => item.Price || 0));
+    const fastest = Math.min(
+      ...options
+        .map(item => item.ProcessingMinDays || item.GetVisaDays)
+        .filter((days): days is number => typeof days === 'number' && days > 0),
+    );
+    const optionDays = option.ProcessingMinDays || option.GetVisaDays;
+
+    if (
+      Number.isFinite(cheapest) &&
+      Number.isFinite(fastest) &&
+      option.Price === cheapest &&
+      optionDays === fastest
+    ) {
+      return 'Best value';
+    }
+    if (Number.isFinite(cheapest) && option.Price === cheapest) {
+      return 'Best price';
+    }
+    if (Number.isFinite(fastest) && optionDays === fastest) {
+      return 'Fastest';
+    }
+    return option.IsPrimary ? 'Popular' : undefined;
+  };
+
+  const optionToVisaItem = (
+    option: PdpVisaOption,
+    options: PdpVisaOption[],
+  ): VisaItem => {
+    const badge = badgeForOption(option, options);
+    const processing = formatProcessingName(option);
+    return {
+      skuId: option.SkuId || '',
+      skuCode: option.SkuCode || '',
+      title: formatPurposeLabel(option.PurposeLabel, option.PurposeCode),
+      tag: badge ? [badge] : [],
+      stayDuration: formatStayDurationLabel(
+        option.StayDurationLabel,
+        option.StayDurationCode,
+      ),
+      entryType: formatEntryTypeLabel(option.EntryTypeLabel, option.EntryTypeCode),
+      validity:
+        formatValidityValue(option.ValidityLabel, option.ValidityCode) ||
+        t('subject_to_immigration_approval'),
+      stayWindow: formatStayWindowLabel(option.StayWindowLabel, option.StayWindowCode),
+      getInDays: formatGetInDays(option),
+      totalCost: option.Price || 0,
+      currency: formatCurrencyPrefix(option.CurrencyCode),
+      processing,
+      processingCode: option.ProcessingCode || option.ProcessingLabel || '',
+      purpose: formatPurposeLabel(option.PurposeLabel, option.PurposeCode),
+      purposeCode: option.PurposeCode || option.PurposeLabel || '',
+      icon: processing.toLowerCase().includes('express') ? Images.expressIcon : null,
+    };
+  };
 
   const handleVisaSelect = (visa: VisaItem) => {
     const destination =
@@ -1489,7 +1533,7 @@ const CompareVisaScreen = () => {
         });
 
         const options = pdp.VisaGroups?.flatMap(group => group.Options || []) || [];
-        const mappedVisas = options.map(optionToVisaItem);
+        const mappedVisas = options.map(option => optionToVisaItem(option, options));
 
         const purposeMap = new Map<string, FilterOption>();
         const speedMap = new Map<string, FilterOption>();
