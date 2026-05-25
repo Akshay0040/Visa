@@ -2,9 +2,34 @@
 
 **Audience:** another mobile engineer picking up B2C wiring on `JETT-VISA-APP`.
 **Goal:** collapse the mobile's redundant `b2cService` calls onto the new single-aggregate `/v1/homepage` endpoint and apply the same SkuChannelPricing-only pricing pattern the web (`JETT-VISA-WEB`) already shipped on 2026-05-13.
-**Branch:** `b2c-week2-mobile-ready` (or branch from it).
+**Branch:** `main-2`.
 **Backend source of truth:** `JETT.VISA.B2C.Api` on `main-2`.
 **Workspace doc:** `/Users/sahilmehra/Musafir-Visa/Visa-b2c/CLAUDE.md` — read the "Homepage Architecture" section first; it has the data-flow diagram.
+
+---
+
+## 2026-05-25 checkpoint
+
+Local `main-2` now contains the following B2C mobile parity commits:
+
+| Commit | Scope |
+|---|---|
+| `9f980f2` | Align mobile commercial defaults with web (`musafir.com` has blank nationality; `in.musafir.com` remains IN/IN). |
+| `ad53578` | Reuse homepage countries for mobile homepage picker surfaces and remove avoidable duplicate country-list fetches. |
+| `fb2ea21` | Update PDP contract types with web-parity fields and add `SkuId?: string` support while preserving list mode. |
+| `db14d43` | Align PDP option rendering and selection with web-derived processing names, SKU selection, documents, FAQs, and terms. |
+| `0ea0999` | Cap included/excluded price preview tiles to two and show "View full list" only when the active tab has more than two items. |
+| `5461ea2` | Remove the inline FAQ "Ask anything" CTA, reduce FAQ spacing, and make sticky processing options horizontally scrollable. |
+
+Known open UI follow-up:
+
+- More destinations can still appear partially behind the sticky apply bar on small mobile viewports. The latest checkpoint added bottom scroll padding, but did not fully resolve the visual overlap. Treat this as still open.
+
+Validation run after `5461ea2`:
+
+- `npx tsc --noEmit --pretty false` passed.
+- `npm test -- --runInBand` passed: 12 suites, 277 tests.
+- Existing Jest warnings remain from unrelated `SafeAreaView` deprecation and `App.tsx` act warnings.
 
 ---
 

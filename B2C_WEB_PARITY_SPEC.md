@@ -5,9 +5,41 @@
 - B2C API contract: `JETT.VISA.B2C.Api/docs/api/homepage.md`, `docs/api/visa-pdp.md`
 - Web reference impl: `JETT-VISA-WEB/src/lib/b2c/homepage.ts`, `src/app/api/b2c/homepage/route.ts`
 - Mobile entry point: `JETT-VISA-APP/src/services/b2cService.ts`, `src/hooks/useHomepage.ts`
-- Last verified: 2026-05-18
+- Last verified: 2026-05-25
 
 This is a concrete diff + migration plan. Each section names a divergence and the exact change required.
+
+---
+
+## 2026-05-25 implementation status on `main-2`
+
+The mobile app has been updated in local commits on top of `main-2` to close the audited B2C parity gaps that were safe to fix without changing backend contracts:
+
+- `b2c: align mobile commercial defaults with web`
+  - `musafir.com` no longer forces default nationality.
+  - `in.musafir.com` keeps IN residency and IN nationality.
+- `b2c: reuse homepage countries for mobile pickers`
+  - Homepage country/nationality/residency picker surfaces now prefer `homepage.Countries`.
+  - Avoidable duplicate B2C country-list fetches were removed from the homepage path.
+- `b2c: update mobile PDP contract types`
+  - PDP types now include web-parity fields such as `Terms`, `Faqs`, appointment fields, `ProcessingName`, and option-level `Terms`/`Faqs`.
+  - `VisaDetailsRequest` supports `SkuId?: string`.
+  - Destination list mode is preserved: fetch all SKUs with `IsoCode2` only, not `SkuId`/`SkuCode`.
+- `b2c: align mobile PDP option rendering with web`
+  - PDP option labels use web-style processing names.
+  - Option selection updates the active SKU by `SkuId`/`SkuCode` and refreshes PDP-derived documents, terms, FAQs, inclusions, exclusions, and hero processing labels.
+  - Mobile no longer shows the fallback "subject to approval" badge where web has no option badge.
+  - Top destination and PDP processing labels preserve web-style ranges such as `4-5 days`.
+- `b2c: cap mobile price list preview`
+  - Included/excluded preview cards show two items for the active tab.
+  - "View full list" appears only when the active tab has more than two items.
+- `b2c: fix mobile PDP sticky overlap`
+  - Removed the PDP FAQ "Ask anything" CTA from the inline FAQ section.
+  - Removed the large FAQ bottom spacer.
+  - Processing-speed cards in the sticky apply bar are horizontally scrollable when more than two matching options are available.
+  - Added extra PDP scroll bottom padding, but the More destinations section can still appear partially behind the sticky apply bar on small mobile viewports. This remains a known UI follow-up.
+
+Pricing inclusions/exclusions and document behavior should continue to follow the web PDP implementation. Do not "fix" mobile away from web unless source code proves a real mismatch.
 
 ---
 
