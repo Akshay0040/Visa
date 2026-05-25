@@ -138,7 +138,11 @@ const VisaModeScreen = () => {
             price: item.StartingPrice || item.Price
                 ? `${item.CurrencyCode || ''} ${item.StartingPrice || item.Price}`.trim()
                 : '',
-            time: item.GetVisaDays ? `${item.GetVisaDays}` : item.Time || '',
+            time: item.GetVisaDays
+                ? `${item.GetVisaDays}`
+                : item.Time === undefined
+                    ? ''
+                    : String(item.Time),
             code: item.IsoCode2 || '',
             continent: item.ContinentCode || '',
             currency: item.CurrencyCode || '',

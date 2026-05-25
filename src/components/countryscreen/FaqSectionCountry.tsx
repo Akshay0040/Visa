@@ -35,6 +35,7 @@ import { EventConstants } from '../../common/EventsConstant';
 type Props = {
   items: {
     code?: string;
+    name?: string;
     faqs?: FaqItem[];
   };
 };
@@ -61,13 +62,16 @@ const FaqSectionCountry: React.FC<Props> = ({ items }) => {
     setExpandedIndex(expandedIndex === index ? null : index);
   };
   const faqItems = items.faqs || [];
+  const destinationName = items.name || items.code || '';
 
   const navigation = useNavigation<NavigationProp>();
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
   const [textWidth, setTextWidth] = useState(0);
   const [buttonLayout, setButtonLayout] = useState({ width: 0, height: 0 });
-  const gradientText = t('ask_anything_about_german_visa');
+  const gradientText = destinationName
+    ? `Ask anything about ${destinationName} visa`
+    : t('ask_anything_about_german_visa');
   const handleButtonLayout = useCallback(
     ({ nativeEvent }: LayoutChangeEvent) => {
       const { width, height } = nativeEvent.layout;

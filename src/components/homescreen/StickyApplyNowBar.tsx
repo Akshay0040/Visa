@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   StyleSheet,
   View,
@@ -94,7 +94,16 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
 
   const safeAreaInsets = useSafeAreaInsets();
 
-  const visibleOptions = options.slice(0, optionsCount);
+  const activeOptionId =
+    selectedOption || selectedOptionId || options[0]?.id || null;
+  const visibleOptions = useMemo(() => {
+    if (options.length <= optionsCount) return options.slice(0, optionsCount);
+
+    const selected =
+      options.find(option => option.id === activeOptionId) || options[0];
+    const other = options.find(option => option.id !== selected?.id);
+    return [selected, other].filter(Boolean) as ProcessingOption[];
+  }, [activeOptionId, options, optionsCount]);
 
   useEffect(() => {
     setOptions(initialOptions);
@@ -248,7 +257,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
           >
             <LinearGradient
               colors={
-                selectedOption === option.id
+                activeOptionId === option.id
                   ? [AppColors.purple_008, AppColors.blue_053]
                   : [AppColors.white_023, AppColors.white_023]
               }
@@ -256,10 +265,10 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
               end={{ x: 1, y: 0 }}
               style={[
                 styles.optionCard,
-                selectedOption === option.id && { padding: ScaleFont(1) },
+                activeOptionId === option.id && { padding: ScaleFont(1) },
               ]}
             >
-              {selectedOption === option.id ? (
+              {activeOptionId === option.id ? (
                 <LinearGradient
                   colors={[AppColors.purple_007, AppColors.blue_052, AppColors.purple_007]}
                   start={{ x: 0, y: 0 }}
@@ -332,7 +341,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
       )}
 
       {/* Show both buttons only if isPrimary is true AND an option is selected */}
-      {selectedOption && hasVisaData && isPrimary && (
+      {activeOptionId && hasVisaData && isPrimary && (
         <View style={styles.buttonsRow}>
           <TouchableOpacity
             style={styles.requestButton}
@@ -355,7 +364,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
           >
             <Text style={styles.proceedButtonText}>
               {t('apply_now_with')}{' '}
-              {options.find(opt => opt.id === selectedOption)?.price}
+              {options.find(opt => opt.id === activeOptionId)?.price}
             </Text>
           </TouchableOpacity>
         </View>
@@ -380,7 +389,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
             activeOpacity={0.8}
             onPress={() => handleOptionSelect(option)}
           >
-            {selectedOption === option.id ? (
+            {activeOptionId === option.id ? (
               <View style={styles.optionCard}>
                 <Svg
                   width="100%"
@@ -525,7 +534,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
       )}
 
       {/* Show both buttons only if isPrimary is true AND an option is selected */}
-      {selectedOption && hasVisaData && isPrimary && (
+      {activeOptionId && hasVisaData && isPrimary && (
         <View style={styles.buttonsRow}>
           <TouchableOpacity
             style={[styles.proceedButton, styles.proceedButtonInRow]}
@@ -536,7 +545,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
           >
             <Text style={styles.proceedButtonText}>
               {t('apply_now_with')}{' '}
-              {options.find(opt => opt.id === selectedOption)?.price}
+              {options.find(opt => opt.id === activeOptionId)?.price}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -588,7 +597,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                 >
                   <LinearGradient
                     colors={
-                      selectedOption === option.id
+                      activeOptionId === option.id
                         ? [AppColors.purple_008, AppColors.blue_053]
                         : [AppColors.white_023, AppColors.white_023]
                     }
@@ -596,10 +605,10 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                     end={{ x: 1, y: 0 }}
                     style={[
                       styles.optionCardModal,
-                      selectedOption === option.id && { padding: ScaleFont(1) },
+                      activeOptionId === option.id && { padding: ScaleFont(1) },
                     ]}
                   >
-                    {selectedOption === option.id ? (
+                    {activeOptionId === option.id ? (
                       <LinearGradient
                         colors={[AppColors.purple_007, AppColors.blue_052, AppColors.purple_007]}
                         start={{ x: 0, y: 0 }}
@@ -687,7 +696,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
                       closeModal();
                     }}
                   >
-                    {selectedOption === option.id ? (
+                    {activeOptionId === option.id ? (
                       <View style={styles.optionCardModal}>
                         <Svg
                           width="100%"
@@ -922,9 +931,8 @@ const styles = StyleSheet.create({
   },
   optionCard: {
     borderRadius: ScaleFont(8),
-    // width: (screenWidth - ScaleFont(75)) / 2,
-    height: 70,
-    // maxHeight:75,
+    width: (screenWidth - ScaleFont(75)) / 2,
+    height: ScaleFont(80),
     position: 'relative',
   },
   optionCardUnselected: {
@@ -956,6 +964,7 @@ const styles = StyleSheet.create({
   optionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
+    minWidth: 0,
   },
   optionType: {
     fontFamily: Fonts.PoppinsRegular,
@@ -963,6 +972,8 @@ const styles = StyleSheet.create({
     color: AppColors.blue_003,
     marginLeft: ScaleFont(8),
     flex: 1,
+    minWidth: 0,
+    flexShrink: 1,
   },
   optionDetails: {
     flexDirection: 'row',
@@ -970,18 +981,22 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginLeft: ScaleFont(22),
     marginTop: ScaleFont(4),
+    minWidth: 0,
   },
   optionPrice: {
     fontFamily: Fonts.PoppinsMedium,
     fontSize: ScaleFont(12),
     color: AppColors.blue_003,
     marginRight: ScaleFont(12),
+    flexShrink: 0,
   },
   optionDeliveryTime: {
     fontFamily: Fonts.PoppinsRegular,
     fontSize: ScaleFont(10),
     color: AppColors.green_002,
-    textAlign: 'center',
+    textAlign: 'right',
+    flex: 1,
+    minWidth: 0,
   },
   seeMoreButton: {
     paddingTop: ScaleFont(10),
@@ -1097,6 +1112,7 @@ const styles = StyleSheet.create({
   optionCardModal: {
     borderRadius: ScaleFont(8),
     width: (screenWidth - ScaleFont(75)) / 2,
+    height: ScaleFont(80),
   },
   // optionCardInner: {
   //   borderRadius: ScaleFont(7),

@@ -19,16 +19,18 @@ import { AppColors } from '../../common/Colors';
 type Props = {
   visible: boolean;
   onClose: () => void;
+  items?: string[];
   onViewAllTerms?: () => void;
 };
 
 const ImportantThingsToKnowModal: React.FC<Props> = ({
   visible,
   onClose,
+  items,
 }) => {
   const { t } = useTranslation();
 
-  const cards = [
+  const fallbackCards = [
     t('important_things_card_1', {
       defaultValue:
         'Decisions are made by the embassy. We assist but cannot influence the final outcome.',
@@ -42,6 +44,7 @@ const ImportantThingsToKnowModal: React.FC<Props> = ({
         'Processing timelines are indicative and may vary due to embassy workload, public holidays, or additional document requests.',
     }),
   ];
+  const cards = items?.length ? items : fallbackCards;
 
   return (
     <Modal

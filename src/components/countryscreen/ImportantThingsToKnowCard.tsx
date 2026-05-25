@@ -8,14 +8,18 @@ import ImportantThingsToKnowModal from './ImportantThingsToKnowModal';
 import { AppColors } from '../../common/Colors';
 
 type Props = {
+  items?: string[];
   onPressViewAllTerms?: () => void;
 };
 
-const ImportantThingsToKnowCard: React.FC<Props> = ({ onPressViewAllTerms }) => {
+const ImportantThingsToKnowCard: React.FC<Props> = ({
+  items,
+  onPressViewAllTerms,
+}) => {
   const { t } = useTranslation();
   const [modalVisible, setModalVisible] = useState(false);
 
-  const cards = [
+  const fallbackCards = [
     t('important_things_card_1', {
       defaultValue:
         'Decisions are made by the embassy. We assist but cannot influence the final outcome.',
@@ -29,6 +33,7 @@ const ImportantThingsToKnowCard: React.FC<Props> = ({ onPressViewAllTerms }) => 
         'Processing timelines are indicative and may vary due to embassy workload, public holidays, or additional document requests.',
     }),
   ];
+  const cards = items?.length ? items : fallbackCards;
 
   return (
     <View style={styles.section}>
@@ -79,6 +84,7 @@ const ImportantThingsToKnowCard: React.FC<Props> = ({ onPressViewAllTerms }) => 
       <ImportantThingsToKnowModal
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
+        items={cards}
         onViewAllTerms={() => {
           setModalVisible(false);
           onPressViewAllTerms?.();
@@ -185,4 +191,3 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
-

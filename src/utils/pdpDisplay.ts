@@ -217,7 +217,15 @@ export const formatProcessingTypeLabel = (option: PdpVisaOption) => {
   return base ? `${base.replace(/\s+visa$/i, '')} visa` : 'Visa';
 };
 
+export const formatProcessingNameLabel = (option: PdpVisaOption) =>
+  clean(option.ProcessingName) ||
+  formatProcessingType(option.DifferentiatorLabel, option.ProcessingCode) ||
+  formatProcessingType(option.ProcessingLabel, option.ProcessingCode) ||
+  formatProcessingType(option.Title, option.ProcessingCode) ||
+  'Standard';
+
 export const formatProcessingFeeLabel = (option: PdpVisaOption) =>
+  clean(option.ProcessingName) ||
   formatProcessingType(option.DifferentiatorLabel, option.ProcessingCode) ||
   formatProcessingType(option.ProcessingLabel, option.ProcessingCode) ||
   formatProcessingType(option.Title, option.ProcessingCode) ||
@@ -232,6 +240,17 @@ export const formatProcessingDaysLabel = (option: PdpVisaOption) => {
   const max = option.GetVisaDays || option.ProcessingMaxDays || min;
   if (min > 0 && max > 0 && min !== max) return `get in ${min}-${max} days`;
   if (max > 0) return `get in ${max} ${plural(max, 'day')}`;
+  return '';
+};
+
+export const formatHeroProcessingLabel = (option?: PdpVisaOption | null) => {
+  if (!option) return '';
+  if (option.ProcessingLabel?.trim()) return option.ProcessingLabel.trim();
+
+  const min = option.ProcessingMinDays || 0;
+  const max = option.GetVisaDays || option.ProcessingMaxDays || min;
+  if (min > 0 && max > 0 && min !== max) return `Get in ${min}-${max} days`;
+  if (max > 0) return `Get in ${max} ${plural(max, 'day')}`;
   return '';
 };
 

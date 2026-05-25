@@ -255,7 +255,7 @@ export interface DestinationSummary {
   Price: number;
   CurrencyCode?: string;
   GetVisaDays?: number;
-  Time?: string;
+  Time?: string | number;
   Unit?: string;
   Skus?: DestinationSkuSummary[];
 }

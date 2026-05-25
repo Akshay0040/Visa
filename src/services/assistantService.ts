@@ -135,7 +135,9 @@ export const buildDiscoveryContext = ({
       VisaModeCodes: d.VisaMode ? [d.VisaMode] : undefined,
       ProcessingLabel: d.GetVisaDays
         ? `${d.GetVisaDays} ${d.Unit || 'days'}`
-        : d.Time || undefined,
+        : d.Time === undefined
+          ? undefined
+          : String(d.Time),
       PriceLabel:
         typeof d.StartingPrice === 'number' && d.StartingPrice > 0
           ? d.CurrencyCode?.trim().toUpperCase() === 'INR'

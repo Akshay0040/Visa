@@ -26,7 +26,6 @@ import {
 import type { PdpVisaOption } from '../../services/b2cTypes';
 import { resolveStoredTravellerContext } from '../../utils/travellerContext';
 import {
-  SUBJECT_TO_IMMIGRATION,
   formatEntryTypeLabel,
   formatProcessingType,
   formatPurposeLabel,
@@ -60,6 +59,7 @@ interface VisaDetails {
   validity: string;
   processingTime: string;
   stayValidity?: string;
+  skuId?: string;
   skuCode?: string;
   purposeCode?: string;
   mode?: string;
@@ -85,6 +85,7 @@ interface SkuResponse {
   validityLabel?: string;
   entryTypeLabel?: string;
   stayWindowLabel?: string;
+  processingName?: string;
   processingLabel?: string;
   processingDays?: number;
   skuPricing: number;
@@ -278,8 +279,12 @@ const VisaSelectionModal: React.FC<Props> = ({
       getDate: formatDeliveryDate(sku.deliveryDate),
       validity: formatValidityBadge(sku.validityLabel, sku.validity),
       validityValue,
-      processingTime: formatProcessingType(sku.processingLabel, undefined) || 'Standard',
+      processingTime:
+        sku.processingName ||
+        formatProcessingType(sku.processingLabel, undefined) ||
+        'Standard',
       stayValidity: formatStayWindowLabel(sku.stayWindowLabel, sku.stayWindow),
+      skuId: sku.skuId,
       skuCode: sku.code,
       mode: sku.mode,
       purposeCode: sku.purposeCode,
@@ -314,6 +319,7 @@ const VisaSelectionModal: React.FC<Props> = ({
       entryTypeLabel: option.EntryTypeLabel || sku.entryTypeLabel,
       stayWindowLabel: option.StayWindowLabel || sku.stayWindowLabel,
       modeLabel: option.VisaModeLabel || sku.modeLabel,
+      processingName: option.ProcessingName || sku.processingName,
       processingLabel: option.ProcessingLabel || sku.processingLabel,
       processingDays,
       skuPricing: option.Price ?? sku.skuPricing,
@@ -341,7 +347,11 @@ const VisaSelectionModal: React.FC<Props> = ({
   };
 
   const findSkuForCurrentVisa = (skus: SkuResponse[]) => {
-    const currentCode = currentVisa?.skuCode?.trim().toLowerCase();
+    const currentCode = (
+      currentVisa?.skuCode ||
+      currentVisa?.skuId ||
+      ''
+    ).trim().toLowerCase();
     if (currentCode) {
       const matchedByCode = skus.find(
         sku =>
@@ -520,23 +530,12 @@ const VisaSelectionModal: React.FC<Props> = ({
         id: 'validity',
         label: t('validity_period'),
         description: categoryDescriptions.validity,
-        options:
-          validityMap.size > 0
-            ? Array.from(validityMap.entries()).map(([validity, label], idx) => ({
-                id: `validity-${idx}`,
-                label,
-                value: validity,
-                available: true,
-              }))
-            : [
-                {
-                  id: 'validity-subject-to-immigration',
-                  label: SUBJECT_TO_IMMIGRATION,
-                  value: '',
-                  available: false,
-                  disabled: true,
-                },
-              ],
+        options: Array.from(validityMap.entries()).map(([validity, label], idx) => ({
+          id: `validity-${idx}`,
+          label,
+          value: validity,
+          available: true,
+        })),
       },
       {
         id: 'entry',
@@ -553,25 +552,14 @@ const VisaSelectionModal: React.FC<Props> = ({
         id: 'window',
         label: t('stay_window'),
         description: categoryDescriptions.window,
-        options:
-          windowMap.size > 0
-            ? Array.from(windowMap.entries()).map(([window, label], idx) => ({
-                id: `window-${idx}`,
-                label,
-                value: window,
-                available: true,
-              }))
-            : [
-                {
-                  id: 'window-subject-to-immigration',
-                  label: SUBJECT_TO_IMMIGRATION,
-                  value: '',
-                  available: false,
-                  disabled: true,
-                },
-              ],
+        options: Array.from(windowMap.entries()).map(([window, label], idx) => ({
+          id: `window-${idx}`,
+          label,
+          value: window,
+          available: true,
+        })),
       },
-    ];
+    ].filter(category => category.options.length > 0);
 
     setVisaCategories(categories);
   };

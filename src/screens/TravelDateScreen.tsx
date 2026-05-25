@@ -60,7 +60,9 @@ const skuProcessingDays = (sku?: DestinationSkuSummary) =>
 const destinationProcessingDays = (destination: DestinationSummary) =>
     firstFiniteNumber(
         destination.GetVisaDays,
-        parseProcessingDaysFromLabel(destination.Time),
+        parseProcessingDaysFromLabel(
+            destination.Time === undefined ? undefined : String(destination.Time),
+        ),
     );
 
 const dayMatchesTravelTab = (days: number | undefined, tabId: string) => {

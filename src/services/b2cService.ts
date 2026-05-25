@@ -13,6 +13,7 @@ import type {
   B2CToken,
   CountryDetailsResponse,
   CountryListResponse,
+  DestinationSummary,
   HomepageAggregateResponse,
   HomepageResponse,
   PdpAggregateResponse,
@@ -445,6 +446,84 @@ export const getVisaPdp = async ({
   return response.Response;
 };
 
+const normalizeProcessingUnit = (
+  unit?: string,
+  count?: number,
+  range = false,
+) => {
+  const normalized = unit?.trim().toLowerCase();
+  const singular = normalized?.startsWith('hour') ? 'hour' : 'day';
+  return range || count !== 1 ? `${singular}s` : singular;
+};
+
+const formatDestinationProcessingDays = (
+  minDays?: number,
+  maxDays?: number,
+) => {
+  if (typeof maxDays !== 'number' || !Number.isFinite(maxDays) || maxDays <= 0) {
+    return '';
+  }
+
+  const hasRange =
+    typeof minDays === 'number' &&
+    Number.isFinite(minDays) &&
+    minDays > 0 &&
+    minDays !== maxDays;
+
+  if (hasRange) return `${minDays}-${maxDays} days`;
+  return `In ${maxDays} ${normalizeProcessingUnit('days', maxDays)}`;
+};
+
+const formatDestinationProcessingValue = (
+  value?: string | number,
+  unit?: string,
+) => {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+
+  const rangeMatch = raw.match(/^(\d+)\s*-\s*(\d+)$/);
+  if (rangeMatch) {
+    return `${rangeMatch[1]}-${rangeMatch[2]} ${normalizeProcessingUnit(
+      unit,
+      Number(rangeMatch[2]),
+      true,
+    )}`;
+  }
+
+  const numericValue = Number(raw);
+  if (Number.isFinite(numericValue) && numericValue > 0) {
+    return `In ${raw} ${normalizeProcessingUnit(unit, numericValue)}`;
+  }
+
+  return raw;
+};
+
+export const formatDestinationProcessingLabel = (
+  destination: Pick<
+    DestinationSummary,
+    'Time' | 'Unit' | 'GetVisaDays' | 'Skus'
+  >,
+) => {
+  const timeLabel = formatDestinationProcessingValue(
+    destination.Time,
+    destination.Unit,
+  );
+  if (timeLabel) return timeLabel;
+
+  const daysLabel = formatDestinationProcessingDays(
+    undefined,
+    destination.GetVisaDays,
+  );
+  if (daysLabel) return daysLabel;
+
+  const primarySku = destination.Skus?.find(sku => sku.IsPrimary) || destination.Skus?.[0];
+  if (primarySku?.ProcessingLabel?.trim()) {
+    return primarySku.ProcessingLabel.trim();
+  }
+
+  return '';
+};
+
 const getContent = <T>(
   item: { Contents?: Record<string, T | undefined> },
   language?: string,
@@ -738,6 +817,7 @@ export const toVisaInfoFromPdpOption = (
     ),
     isPrimary: option.IsPrimary || false,
     purposeCode: option.PurposeCode || option.PurposeLabel || '',
+    skuId: option.SkuId || '',
     skuCode: option.SkuCode || '',
     mode: option.VisaModeCode || option.VisaModeLabel || '',
     modeLabel: formatVisaModeLabel(option.VisaModeLabel, option.VisaModeCode),

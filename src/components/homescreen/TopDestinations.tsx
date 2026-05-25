@@ -9,7 +9,10 @@ import {
 } from 'react-native';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
-import { resolveB2CImageUris } from '../../services/b2cService';
+import {
+  formatDestinationProcessingLabel,
+  resolveB2CImageUris,
+} from '../../services/b2cService';
 import TopDestinationsSkeleton from '../skeletons/TopDestinationsSkeleton';
 import { useTranslation } from 'react-i18next';
 import LinearGradient from 'react-native-linear-gradient';
@@ -140,9 +143,7 @@ const TopDestinationCard = ({
 
           {dest.duration.trim().length > 0 && (
             <View style={styles.durationBadge}>
-              <Text style={styles.duration}>
-                {t('in')} {dest.duration}
-              </Text>
+              <Text style={styles.duration}>{dest.duration}</Text>
             </View>
           )}
         </View>
@@ -173,12 +174,7 @@ const TopDestinations = () => {
       .map((item, index) => {
         const code = item.IsoCode2 || index.toString();
         const price = item.StartingPrice || item.Price || 0;
-        const days =
-          typeof item.GetVisaDays === 'number' ? item.GetVisaDays : 0;
-        const duration =
-          days > 0
-            ? `${days} ${days > 1 ? t('days') : t('day')}`
-            : [item.Time, item.Unit].filter(Boolean).join(' ');
+        const duration = formatDestinationProcessingLabel(item);
         const imageCandidates = resolveB2CImageUris(item.Image, item.Images, code);
 
         return {

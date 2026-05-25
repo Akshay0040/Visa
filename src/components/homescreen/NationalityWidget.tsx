@@ -41,6 +41,7 @@ type ApiCountry = Country & {
   startingPrice?: number;
   visaModeName?: string;
   getVisaDays?: number;
+  processingLabel?: string;
   startsPrefix?: string;
   currencyCode?: string;
   images?: Array<{ filename: string }>;
@@ -51,6 +52,7 @@ import CountrySelectorModal, {
 } from '../../common/CountrySelectorModal';
 import { storeUserData, getUserData } from '../../utils/onBoardStorage';
 import {
+  formatDestinationProcessingLabel,
   resolveB2CImageUri,
   toCountrySelectorItems,
 } from '../../services/b2cService';
@@ -136,10 +138,6 @@ const NationalityWidget: React.FC = () => {
     return `${prefix} ${currency ? `${currency} ` : ''}${price}`;
   };
 
-  const formatVisaDays = (days: number) => {
-    return `${t('in')} ${days} ${t('days')}`;
-  };
-
   const getApiContinentName = (displayName: string): string => {
     const mapping: Record<string, string> = {
       Asia: 'Asia',
@@ -216,6 +214,7 @@ const NationalityWidget: React.FC = () => {
       startingPrice: item.StartingPrice || item.Price || undefined,
       visaModeName: item.VisaType || item.VisaMode || undefined,
       getVisaDays: item.GetVisaDays,
+      processingLabel: formatDestinationProcessingLabel(item),
       startsPrefix: t('starts'),
       currencyCode: item.CurrencyCode,
       images: imageFromDestination(item)
@@ -784,11 +783,9 @@ const NationalityWidget: React.FC = () => {
                                 )}
                             </Animated.View>
                             <Animated.View style={{ opacity: isCentered }}>
-                              {(item as ApiCountry).getVisaDays && (
+                              {(item as ApiCountry).processingLabel && (
                                 <Text style={styles.duration}>
-                                  {formatVisaDays(
-                                    (item as ApiCountry).getVisaDays!,
-                                  )}
+                                  {(item as ApiCountry).processingLabel}
                                 </Text>
                               )}
                             </Animated.View>

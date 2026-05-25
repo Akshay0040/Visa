@@ -11,7 +11,6 @@ import { AppColors } from '../../common/Colors';
 import { trackEvent } from '../../analytics/tracker';
 import { EventConstants } from '../../common/EventsConstant';
 import type { PdpVisaOption } from '../../services/b2cTypes';
-import { SUBJECT_TO_IMMIGRATION } from '../../utils/pdpDisplay';
 
 interface VisaDetails {
   price: string;
@@ -20,6 +19,7 @@ interface VisaDetails {
   validity: string;
   processingTime: string;
   stayValidity?: string;
+  skuId?: string;
   skuCode?: string;
   purposeCode?: string;
   mode?: string;
@@ -34,6 +34,7 @@ interface Props {
   getDate: string;
   validity: string;
   stayValidity: string;
+  skuId?: string;
   skuCode?: string;
   purposeCode?: string;
   mode?: string;
@@ -55,6 +56,7 @@ const VisaInfoCard: React.FC<Props> = ({
   getDate,
   validity,
   stayValidity,
+  skuId,
   skuCode,
   purposeCode,
   mode,
@@ -78,7 +80,8 @@ const VisaInfoCard: React.FC<Props> = ({
 	    getDate,
 	    validity,
 	    stayValidity,
-	    processingTime: '3 days',
+      processingTime: '3 days',
+      skuId,
       skuCode,
       purposeCode,
       mode,
@@ -105,6 +108,7 @@ const VisaInfoCard: React.FC<Props> = ({
       validity,
       stayValidity,
       processingTime: currentVisa.processingTime || '3 days',
+      skuId,
       skuCode,
       purposeCode,
       mode,
@@ -121,6 +125,7 @@ const VisaInfoCard: React.FC<Props> = ({
     validity,
     stayValidity,
     skuCode,
+    skuId,
     purposeCode,
     mode,
     isPrimary,
@@ -130,7 +135,7 @@ const VisaInfoCard: React.FC<Props> = ({
 
 	  const handleEditPress = async () => {
 	    await trackEvent(EventConstants.VISA_CHANGE_OPEN, {
-	      sku_id: currentVisa.skuCode || '',
+	      sku_id: currentVisa.skuCode || currentVisa.skuId || '',
 	      destination: countryName,
 	    });
 	    setModalVisible(true);
@@ -252,11 +257,13 @@ const VisaInfoCard: React.FC<Props> = ({
               <Text style={styles.getVisaText}>{currentVisa.getDate}</Text>
             </View>
 
-            <View style={styles.validityBadge}>
-              <Text style={styles.validityText} numberOfLines={2}>
-                {currentVisa.validity || SUBJECT_TO_IMMIGRATION}
-              </Text>
-            </View>
+            {!!currentVisa.validity && (
+              <View style={styles.validityBadge}>
+                <Text style={styles.validityText} numberOfLines={2}>
+                  {currentVisa.validity}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
       </View>
