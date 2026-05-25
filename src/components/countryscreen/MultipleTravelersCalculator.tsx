@@ -18,6 +18,14 @@ import { buildVisaAttributeLine } from '../../utils/pdpDisplay';
 
 type Props = {
   option?: PdpVisaOption | null;
+  // Optional controlled mode: when `open` is provided the sheet visibility is
+  // driven externally (used by the appointment city sheet's travelers pill).
+  // `showTrigger={false}` hides the built-in "Calculate…" pill so the component
+  // becomes a headless, externally-opened modal. Omitting all three keeps the
+  // original self-contained behavior.
+  open?: boolean;
+  onClose?: () => void;
+  showTrigger?: boolean;
 };
 
 type TravelerRow = {
@@ -103,7 +111,12 @@ const initialCounts = (rows: TravelerRow[]) =>
     return acc;
   }, {});
 
-const MultipleTravelersCalculator: React.FC<Props> = ({ option }) => {
+const MultipleTravelersCalculator: React.FC<Props> = ({
+  option,
+  open,
+  onClose,
+  showTrigger = true,
+}) => {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const rows = useMemo(() => toRows(option), [option]);
@@ -118,6 +131,13 @@ const MultipleTravelersCalculator: React.FC<Props> = ({ option }) => {
   if (!option || rows.length === 0) {
     return null;
   }
+
+  const sheetVisible = open !== undefined ? open : visible;
+  const openSheet = () => setVisible(true);
+  const closeSheet = () => {
+    if (open !== undefined) onClose?.();
+    else setVisible(false);
+  };
 
   const totalAmount = rows.reduce(
     (sum, row) => sum + row.price * (counts[row.id] || 0),
@@ -135,27 +155,29 @@ const MultipleTravelersCalculator: React.FC<Props> = ({ option }) => {
   };
 
   return (
-    <View style={styles.container}>
-      <TouchableOpacity
-        style={styles.cta}
-        activeOpacity={0.85}
-        onPress={() => setVisible(true)}
-      >
-        <Image source={Images.userIcon} style={styles.ctaIcon} resizeMode="contain" />
-        <Text style={styles.ctaText}>Calculate for multiple travelers?</Text>
-      </TouchableOpacity>
+    <View style={showTrigger ? styles.container : undefined}>
+      {showTrigger && (
+        <TouchableOpacity
+          style={styles.cta}
+          activeOpacity={0.85}
+          onPress={openSheet}
+        >
+          <Image source={Images.userIcon} style={styles.ctaIcon} resizeMode="contain" />
+          <Text style={styles.ctaText}>Calculate for multiple travelers?</Text>
+        </TouchableOpacity>
+      )}
 
       <Modal
-        visible={visible}
+        visible={sheetVisible}
         transparent
         animationType="slide"
-        onRequestClose={() => setVisible(false)}
+        onRequestClose={closeSheet}
       >
         <View style={styles.overlay}>
           <TouchableOpacity
             style={styles.scrim}
             activeOpacity={1}
-            onPress={() => setVisible(false)}
+            onPress={closeSheet}
           />
           <View style={styles.sheet}>
             <View style={styles.handle} />
@@ -226,7 +248,7 @@ const MultipleTravelersCalculator: React.FC<Props> = ({ option }) => {
               <TouchableOpacity
                 style={styles.doneButton}
                 activeOpacity={0.85}
-                onPress={() => setVisible(false)}
+                onPress={closeSheet}
               >
                 <Text style={styles.doneText}>{t('got_it')}</Text>
               </TouchableOpacity>
