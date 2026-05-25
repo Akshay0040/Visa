@@ -44,10 +44,20 @@ const AppointmentSlotCard: React.FC<Props> = ({
   const content = (
     <View style={styles.row}>
       <View style={styles.left}>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text
+          style={styles.title}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
+        >
           {slot.Title}
         </Text>
-        <Text style={styles.price} numberOfLines={1}>
+        <Text
+          style={styles.price}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+        >
           {priceLabel}
         </Text>
       </View>
@@ -63,7 +73,7 @@ const AppointmentSlotCard: React.FC<Props> = ({
           <View style={styles.metaItem}>
             <MaterialIcons
               name="event"
-              size={ScaleFont(14)}
+              size={ScaleFont(13)}
               color={AppColors.blue_001}
             />
             <Text style={styles.metaText} numberOfLines={1}>
@@ -74,7 +84,7 @@ const AppointmentSlotCard: React.FC<Props> = ({
             <View style={styles.metaItem}>
               <MaterialIcons
                 name="place"
-                size={ScaleFont(14)}
+                size={ScaleFont(13)}
                 color={AppColors.blue_001}
               />
               <Text style={styles.metaText} numberOfLines={1}>
@@ -137,18 +147,18 @@ const styles = StyleSheet.create({
   },
   left: {
     flexShrink: 1,
-    paddingRight: ScaleFont(12),
+    paddingRight: ScaleFont(8),
     justifyContent: 'center',
     gap: ScaleFont(2),
   },
   title: {
     fontFamily: Fonts.PoppinsMedium,
-    fontSize: ScaleFont(12),
+    fontSize: ScaleFont(11),
     color: AppColors.blue_003,
   },
   price: {
     fontFamily: Fonts.PoppinsSemiBold,
-    fontSize: ScaleFont(18),
+    fontSize: ScaleFont(15),
     color: AppColors.blue_003,
   },
   right: {
@@ -184,7 +194,7 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontFamily: Fonts.PoppinsMedium,
-    fontSize: ScaleFont(12),
+    fontSize: ScaleFont(11),
     color: AppColors.blue_001,
   },
 });
