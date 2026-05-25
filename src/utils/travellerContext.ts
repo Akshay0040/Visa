@@ -179,16 +179,6 @@ const normalizeTravellerContext = (
   residencyName: normalizeName(input?.residencyName),
 });
 
-const hasTravellerContext = (
-  context: Omit<TravellerContext, 'source'>,
-): boolean =>
-  Boolean(
-    context.nationalityCode ||
-      context.nationalityName ||
-      context.residencyCode ||
-      context.residencyName,
-  );
-
 export const resolveTravellerContext = ({
   profileContext,
   storageContext,
@@ -197,25 +187,51 @@ export const resolveTravellerContext = ({
 }: ResolveTravellerContextOptions = {}): TravellerContext => {
   const candidates: Array<{
     source: TravellerContextSource;
-    context?: TravellerContextInput | null;
+    context: Omit<TravellerContext, 'source'>;
   }> = [
-    { source: 'profile', context: profileContext },
-    { source: 'storage', context: storageContext },
-    { source: 'market', context: marketContext },
-    { source: 'default', context: defaultContext },
+    { source: 'profile', context: normalizeTravellerContext(profileContext) },
+    { source: 'storage', context: normalizeTravellerContext(storageContext) },
+    { source: 'market', context: normalizeTravellerContext(marketContext) },
+    { source: 'default', context: normalizeTravellerContext(defaultContext) },
   ];
 
-  for (const candidate of candidates) {
-    const context = normalizeTravellerContext(candidate.context);
-    if (hasTravellerContext(context)) {
-      return {
-        ...context,
-        source: candidate.source,
-      };
-    }
+  // Resolve nationality and residency independently. A higher-priority source
+  // that only knows one dimension (e.g. a market that sets residency but not
+  // nationality) or only carries display names without ISO codes (the country
+  // route params) must not suppress a lower-priority source that supplies the
+  // missing code. The CODE is what B2C reads filter on, so prefer the
+  // highest-priority candidate that has a code; keep that candidate's name and
+  // fall back to the highest-priority name when the code-bearing candidate has
+  // none (so [Nationality]/[Residence] FAQ tokens still interpolate).
+  const pick = (
+    codeKey: 'nationalityCode' | 'residencyCode',
+    nameKey: 'nationalityName' | 'residencyName',
+  ) => {
+    const codeCandidate = candidates.find(c => c.context[codeKey]);
+    const nameCandidate = candidates.find(c => c.context[nameKey]);
+    const chosen = codeCandidate ?? nameCandidate;
+    return {
+      source: chosen?.source,
+      code: codeCandidate?.context[codeKey],
+      name: codeCandidate?.context[nameKey] ?? nameCandidate?.context[nameKey],
+    };
+  };
+
+  const nationality = pick('nationalityCode', 'nationalityName');
+  const residency = pick('residencyCode', 'residencyName');
+
+  const source = nationality.source ?? residency.source;
+  if (!source) {
+    return { source: 'default' };
   }
 
-  return { source: 'default' };
+  return {
+    nationalityCode: nationality.code,
+    nationalityName: nationality.name,
+    residencyCode: residency.code,
+    residencyName: residency.name,
+    source,
+  };
 };
 
 const storedDataToTravellerContextInput = (
