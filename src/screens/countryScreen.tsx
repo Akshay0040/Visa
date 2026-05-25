@@ -22,6 +22,10 @@ import SecurityNote from '../components/countryscreen/SecurityNote';
 import ImportantThingsToKnowCard from '../components/countryscreen/ImportantThingsToKnowCard';
 import MoreDestinationsSection from '../components/countryscreen/MoreDestinationsSection';
 import WhatsInThePriceCard from '../components/countryscreen/WhatsInThePriceCard';
+import AppointmentAvailabilityCard from '../components/countryscreen/AppointmentAvailabilityCard';
+import AppointmentCitySheet from '../components/countryscreen/AppointmentCitySheet';
+import OtherVisaOptionsSection from '../components/countryscreen/OtherVisaOptionsSection';
+import AppointmentStickyBar from '../components/countryscreen/AppointmentStickyBar';
 import { ScaleFont } from '../common/ScaleFonts';
 import { Fonts } from '../common/Fonts';
 import FaqSection from '../components/homescreen/FaqSection';
@@ -54,7 +58,12 @@ import { trackEvent } from '../analytics/tracker';
 import { EventConstants } from '../common/EventsConstant';
 import { useApiLanguage } from '../hooks/useApiLanguage';
 import { resolveStoredTravellerContext, TravellerContext } from '../utils/travellerContext';
-import type { PdpAggregateResponse, PdpFaq, PdpVisaOption } from '../services/b2cTypes';
+import type {
+  PdpAggregateResponse,
+  PdpFaq,
+  PdpOtherVisaOption,
+  PdpVisaOption,
+} from '../services/b2cTypes';
 import {
   buildVisaTitle,
   formatHeroProcessingLabel,
@@ -63,6 +72,7 @@ import {
   processingRank,
   sameVisaExceptProcessing,
 } from '../utils/pdpDisplay';
+import { toAppointmentOptionView } from '../utils/appointmentView';
 
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -196,6 +206,55 @@ const CountryScreen: React.FC = () => {
   const [isNearBottom, setIsNearBottom] = useState(false);
   const [hasVisaData, setHasVisaData] = useState(false);
   const [stickyBarHeight, setStickyBarHeight] = useState(0);
+
+  // --- Appointment availability (mirrors the web PDP appointment surface) ---
+  const [activeSlotId, setActiveSlotId] = useState<string | undefined>(undefined);
+  const [selectedCityId, setSelectedCityId] = useState<string | undefined>(undefined);
+  const [citySheetVisible, setCitySheetVisible] = useState(false);
+  const [travelerCalcOpen, setTravelerCalcOpen] = useState(false);
+
+  const appointment = pdpData?.AppointmentAvailability;
+  const requiresAppointment = Boolean(
+    pdpData?.RequiresAppointment || appointment,
+  );
+  const appointmentSlots = useMemo(
+    () => appointment?.Slots || [],
+    [appointment],
+  );
+  const appointmentFallbackOptions = useMemo(
+    () => pdpData?.VisaGroups?.flatMap(group => group.Options || []) || [],
+    [pdpData],
+  );
+  const activeAppointmentSlot = useMemo(
+    () =>
+      appointmentSlots.find(slot => slot.Id === activeSlotId) ||
+      appointmentSlots.find(slot => slot.IsSelected) ||
+      appointmentSlots[0],
+    [appointmentSlots, activeSlotId],
+  );
+  const activeAppointmentOptionView = useMemo(
+    () => toAppointmentOptionView(selectedPdpOption),
+    [selectedPdpOption],
+  );
+  const navigateToOtherVisaOption = useCallback(
+    (option: PdpOtherVisaOption) => {
+      // push (not navigate) so a fresh PDP slides in, mirroring MoreDestinations.
+      navigation.push('CountryScreen', {
+        selectedCountry: {
+          name: option.CountryName || option.CountryCode2 || '',
+          code: option.CountryCode2 || '',
+          flag: option.Flag || '',
+          nationality: selectedCountry?.nationality || '',
+          residency: selectedCountry?.residency || '',
+          popularCities: [],
+          acronyms: [],
+          continent: '',
+          currency: '',
+        },
+      });
+    },
+    [navigation, selectedCountry],
+  );
 
   // Reserve exactly the sticky bar's measured height so the last scroll content
   // (More destinations) clears a tall multi-processing bar without leaving a big
@@ -1082,7 +1141,31 @@ const CountryScreen: React.FC = () => {
                 </TouchableOpacity>
               </View>
 
-              {visaInfo.price ? (
+              {requiresAppointment && appointment ? (
+                <>
+                  <AppointmentAvailabilityCard
+                    availability={appointment}
+                    activeOption={selectedPdpOption}
+                    fallbackOptions={appointmentFallbackOptions}
+                    activeSlotId={activeAppointmentSlot?.Id}
+                    onSelectSlot={slot => {
+                      setActiveSlotId(slot.Id);
+                      setSelectedCityId(undefined);
+                      setCitySheetVisible(true);
+                    }}
+                    onSelectFallbackOption={opt => applyPdpOption(opt)}
+                    onApply={() => undefined}
+                  />
+                  {(appointment.OtherVisaOptions?.length ?? 0) > 0 && (
+                    <OtherVisaOptionsSection
+                      title={appointment.OtherVisaOptionsTitle}
+                      subtitle={appointment.OtherVisaOptionsSubtitle}
+                      options={appointment.OtherVisaOptions || []}
+                      onSelectOption={navigateToOtherVisaOption}
+                    />
+                  )}
+                </>
+              ) : visaInfo.price ? (
                 <VisaInfoCard
                   price={visaInfo.price}
                   visaType={visaInfo.visaType}
@@ -1130,7 +1213,16 @@ const CountryScreen: React.FC = () => {
               ) : (
                 <VisaInfoCardSkeleton />
               )}
-              <MultipleTravelersCalculator option={selectedPdpOption} />
+              {requiresAppointment && appointment ? (
+                <MultipleTravelersCalculator
+                  option={selectedPdpOption}
+                  open={travelerCalcOpen}
+                  showTrigger={false}
+                  onClose={() => setTravelerCalcOpen(false)}
+                />
+              ) : (
+                <MultipleTravelersCalculator option={selectedPdpOption} />
+              )}
             </View>
 
 	            <View onLayout={handleSectionLayout('whatsInThePrice')}>
@@ -1195,6 +1287,15 @@ const CountryScreen: React.FC = () => {
 
         {/* Sticky Elements */}
         <View style={styles.stickyBarContainer}>
+          {requiresAppointment && appointment ? (
+            appointmentSlots.length > 0 ? (
+              <AppointmentStickyBar
+                hideChatbotLauncher={hideChatbotLauncher}
+                onChooseCity={() => setCitySheetVisible(true)}
+                onMeasureHeight={handleStickyBarMeasure}
+              />
+            ) : null
+          ) : (
 	          <StickyApplyNowBar
 	            hideChatbotLauncher={hideChatbotLauncher}
 	            isPrimary={visaInfo.isPrimary}
@@ -1219,7 +1320,19 @@ const CountryScreen: React.FC = () => {
 	            }}
 	            onApplyNow={handleApplyNow}
 	          />
+          )}
         </View>
+
+        <AppointmentCitySheet
+          visible={citySheetVisible}
+          onClose={() => setCitySheetVisible(false)}
+          slot={activeAppointmentSlot}
+          optionView={activeAppointmentOptionView}
+          selectedCityId={selectedCityId}
+          onSelectCity={(_slotId, cityId) => setSelectedCityId(cityId)}
+          onApply={() => undefined}
+          onCalculateTravelers={() => setTravelerCalcOpen(true)}
+        />
 
         {/* Toast Notification */}
         <CommonToast
