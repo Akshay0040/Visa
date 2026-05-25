@@ -138,6 +138,8 @@ const WhatsInThePriceCard: React.FC<Props> = ({
     pdpExcludedItems.length > 0 ? pdpExcludedItems : DEFAULT_EXCLUDED_ITEMS;
 
   const items = activeTab === 'included' ? includedItems : excludedItems;
+  const visibleItems = items.slice(0, 2);
+  const showViewFullList = items.length > 2;
 
   return (
     <View style={styles.section}>
@@ -188,7 +190,7 @@ const WhatsInThePriceCard: React.FC<Props> = ({
           </View>}
 
           <View style={styles.cards}>
-            {items.map((item, idx) => (
+            {visibleItems.map((item, idx) => (
               <View key={`${activeTab}-${idx}-${item.title}`} style={[styles.infoCard, activeTab === 'excluded' && styles.excludedCard]}>
                 <View style={styles.cardHeader}>
                   <Image
@@ -204,19 +206,21 @@ const WhatsInThePriceCard: React.FC<Props> = ({
           </View>
         </View>
 
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() => {
-            setModalVisible(true);
-            onPressViewFullList?.();
-          }}
-          style={styles.footer}
-        >
-          <View style={styles.footerDivider} />
-          <Text style={styles.footerText}>
-            {t('view_full_list')}
-          </Text>
-        </TouchableOpacity>
+        {showViewFullList && (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => {
+              setModalVisible(true);
+              onPressViewFullList?.();
+            }}
+            style={styles.footer}
+          >
+            <View style={styles.footerDivider} />
+            <Text style={styles.footerText}>
+              {t('view_full_list')}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       <WhatsInThePriceModal
