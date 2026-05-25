@@ -24,8 +24,8 @@ interface VisaDetails {
   purposeCode?: string;
   mode?: string;
   isPrimary?: boolean;
-  inclusions?: string[];
-  exclusions?: string[];
+  inclusions?: unknown[];
+  exclusions?: unknown[];
 }
 
 interface Props {
@@ -38,8 +38,8 @@ interface Props {
   purposeCode?: string;
   mode?: string;
   isPrimary?: boolean;
-  inclusions?: string[];
-  exclusions?: string[];
+  inclusions?: unknown[];
+  exclusions?: unknown[];
   pdpOptions?: PdpVisaOption[];
   onVisaUpdate?: (visa: VisaDetails) => void;
   onShowToast?: () => void;

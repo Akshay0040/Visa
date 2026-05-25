@@ -64,8 +64,8 @@ interface VisaDetails {
   purposeCode?: string;
   mode?: string;
   isPrimary?: boolean;
-  inclusions?: string[];
-  exclusions?: string[];
+  inclusions?: unknown[];
+  exclusions?: unknown[];
   validityValue?: string;
 }
 
@@ -94,8 +94,8 @@ interface SkuResponse {
   isPrimary: boolean;
   currencyCode?: string;
   hasPrice?: boolean;
-  inclusions?: string[];
-  exclusions?: string[];
+  inclusions?: unknown[];
+  exclusions?: unknown[];
   setToastVisible?: (visible: boolean) => void;
   setToastMessage?: (message: string) => void;
 }

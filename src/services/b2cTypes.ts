@@ -340,6 +340,19 @@ export interface PdpTravelerPrice {
   IsRepresentative?: boolean;
 }
 
+export interface PdpFaq {
+  Question?: string;
+  Answer?: string;
+  Category?: string;
+}
+
+export interface PdpPriceItem {
+  Title?: string;
+  Description?: string;
+}
+
+export type PdpPriceItemValue = string | PdpPriceItem;
+
 export interface PdpVisaOption {
   SkuId?: string;
   SkuCode?: string;
@@ -361,12 +374,15 @@ export interface PdpVisaOption {
   StayWindowCode?: string;
   StayWindowLabel?: string;
   ProcessingCode?: string;
+  ProcessingName?: string;
   ProcessingLabel?: string;
   ProcessingMinDays?: number;
   ProcessingMaxDays?: number;
   GetVisaDays?: number;
-  Inclusions?: string[];
-  Exclusions?: string[];
+  Inclusions?: PdpPriceItemValue[];
+  Exclusions?: PdpPriceItemValue[];
+  Terms?: string[];
+  Faqs?: PdpFaq[];
   TravelerPrices?: PdpTravelerPrice[];
 }
 
@@ -415,12 +431,84 @@ export interface PdpSteps {
   Steps?: PdpStep[];
 }
 
+export interface PdpAppointmentCity {
+  Id?: string;
+  Name?: string;
+  DateLabel?: string;
+  AvailabilityLabel?: string;
+  SlotCount?: number;
+  IsPrimary?: boolean;
+}
+
+export interface PdpAppointmentSlot {
+  Id?: string;
+  EntityId?: string;
+  CountryTo?: string;
+  Category?: string;
+  Subcategory?: string;
+  VisaCategory?: string;
+  VacCode?: string;
+  SkuId?: string;
+  SkuCode?: string;
+  SkuTitle?: string;
+  SkuDifferentiatorLabel?: string;
+  SkuPrice?: number;
+  SkuCurrencyCode?: string;
+  SkuPriceLabel?: string;
+  SkuPurposeLabel?: string;
+  SkuStayDurationLabel?: string;
+  SkuValidityLabel?: string;
+  SkuEntryTypeLabel?: string;
+  SkuStayWindowLabel?: string;
+  SkuProcessingLabel?: string;
+  SkuGetVisaDays?: number;
+  CityCount?: number;
+  SlotCount?: number;
+  Cities?: PdpAppointmentCity[];
+  Title?: string;
+  DateLabel?: string;
+  PriceLabel?: string;
+  LocationLabel?: string;
+  AvailabilityLabel?: string;
+  SubtitleLabel?: string;
+  IsSelected?: boolean;
+}
+
+export interface PdpOtherVisaOption {
+  CountryCode2?: string;
+  CountryCode3?: string;
+  CountryName?: string;
+  Flag?: string;
+  AvailabilityLabel?: string;
+  DateLabel?: string;
+  LocationLabel?: string;
+  VisaLabel?: string;
+  EligibilityLabel?: string;
+  Href?: string;
+}
+
+export interface PdpAppointmentAvailability {
+  Title?: string;
+  Subtitle?: string;
+  CityButtonLabel?: string;
+  SeeMoreLabel?: string;
+  EmptyStateLabel?: string;
+  Slots?: PdpAppointmentSlot[];
+  OtherVisaOptionsTitle?: string;
+  OtherVisaOptionsSubtitle?: string;
+  OtherVisaOptions?: PdpOtherVisaOption[];
+}
+
 export interface PdpAggregateResponse {
   Header?: PdpHeader;
   VisaGroups?: PdpVisaGroup[];
   SelectedOptionCode?: string;
   Documents?: PdpDocuments;
   Steps?: PdpSteps;
+  Terms?: string[];
+  Faqs?: PdpFaq[];
+  RequiresAppointment?: boolean;
+  AppointmentAvailability?: PdpAppointmentAvailability;
   Warnings?: string[];
 }
 
@@ -435,5 +523,6 @@ export interface VisaListRequest {
 }
 
 export interface VisaDetailsRequest extends VisaListRequest {
+  SkuId?: string;
   SkuCode?: string;
 }

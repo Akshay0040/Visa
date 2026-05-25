@@ -78,8 +78,8 @@ type VisaInfoState = {
   modeLabel?: string;
   processingCode?: string;
   processingLabel?: string;
-  inclusions: string[];
-  exclusions: string[];
+  inclusions: unknown[];
+  exclusions: unknown[];
 };
 
 const EMPTY_VISA_INFO: VisaInfoState = {
