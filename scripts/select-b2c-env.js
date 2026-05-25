@@ -15,7 +15,6 @@ const domainProfiles = [
   {
     domain: 'musafir.com',
     entityId: '69b8f6acee280d210873034b',
-    defaultNationality: 'AE',
     defaultResidency: 'AE',
   },
   {
@@ -95,7 +94,7 @@ const applyDomainProfile = (profile, requestedDomain) => {
     ...profile,
     domain: domainProfile.domain,
     entityId: domainProfile.entityId,
-    defaultNationality: domainProfile.defaultNationality,
+    defaultNationality: domainProfile.defaultNationality || '',
     defaultResidency: domainProfile.defaultResidency,
   };
 };
@@ -201,7 +200,7 @@ const selectConfig = name => {
   console.log(`Selected B2C ${name} config from ${source}.`);
   if (profile.domain) {
     console.log(
-      `Commercial domain: ${profile.domain} (${profile.defaultNationality}/${profile.defaultResidency}, entity ${profile.entityId})`,
+      `Commercial domain: ${profile.domain} (${profile.defaultNationality || '-'}/${profile.defaultResidency}, entity ${profile.entityId})`,
     );
   }
   console.log('app.json now contains runtime B2C values. Do not commit real secrets.');

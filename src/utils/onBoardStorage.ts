@@ -6,10 +6,21 @@ const NATIONALITY_KEY = 'userNationality';
 const RESIDENCY_KEY = 'userResidency';
 export const USER_DATA_CHANGED_EVENT = 'userDataChanged';
 
-export const storeUserData = async (nationality: Country, residency: Country) => {
+export const storeUserData = async (
+    nationality: Country | null,
+    residency: Country | null,
+) => {
     try {
-        await AsyncStorage.setItem(NATIONALITY_KEY, JSON.stringify(nationality));
-        await AsyncStorage.setItem(RESIDENCY_KEY, JSON.stringify(residency));
+        if (nationality) {
+            await AsyncStorage.setItem(NATIONALITY_KEY, JSON.stringify(nationality));
+        } else {
+            await AsyncStorage.removeItem(NATIONALITY_KEY);
+        }
+        if (residency) {
+            await AsyncStorage.setItem(RESIDENCY_KEY, JSON.stringify(residency));
+        } else {
+            await AsyncStorage.removeItem(RESIDENCY_KEY);
+        }
         DeviceEventEmitter.emit(USER_DATA_CHANGED_EVENT);
     } catch (error) {
     }

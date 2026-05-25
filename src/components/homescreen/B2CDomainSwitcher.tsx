@@ -105,11 +105,11 @@ const B2CDomainSwitcher: React.FC = () => {
       if (persist) {
         await AsyncStorage.setItem(DOMAIN_OVERRIDE_STORAGE_KEY, profile.domain);
       }
-      await clearB2CTokenStorage();
-      await storeUserData(
-        profileCountry(profile.nationality),
-        profileCountry(profile.residency),
-      );
+	      await clearB2CTokenStorage();
+	      await storeUserData(
+	        profile.nationality ? profileCountry(profile.nationality) : null,
+	        profileCountry(profile.residency),
+	      );
       setCurrentDomain(profile.domain);
     } finally {
       setPendingDomain(null);

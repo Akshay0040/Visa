@@ -4,7 +4,7 @@
   "clientSecret": "RRcC8kgYcJtogQIUhwjefU8r2G9gLRXIfFRdkdKYUsjrKXwXNVMgCyG92MotMWhg",
   "assistantBaseUrl": "http://10.0.2.2:5041",
   "language": "en-US",
-  "defaultNationality": "AE",
+  "defaultNationality": "",
   "defaultResidency": "AE",
   "defaultContinent": "Asia",
   "entityId": "69b8f6acee280d210873034b",

@@ -44,7 +44,7 @@ export type B2CRuntimeConfig = {
 export type B2CDomainProfile = {
   domain: string;
   entityId: string;
-  nationality: string;
+  nationality?: string;
   residency: string;
 };
 
@@ -52,7 +52,6 @@ export const B2C_DOMAIN_PROFILES: B2CDomainProfile[] = [
   {
     domain: 'musafir.com',
     entityId: '69b8f6acee280d210873034b',
-    nationality: 'AE',
     residency: 'AE',
   },
   {
@@ -63,9 +62,21 @@ export const B2C_DOMAIN_PROFILES: B2CDomainProfile[] = [
   },
 ];
 
+const normalizeDomain = (domain: string) => {
+  const host = domain
+    .trim()
+    .toLowerCase()
+    .split(',')[0]
+    ?.replace(/^https?:\/\//, '')
+    .split('/')[0]
+    ?.replace(/:\d+$/, '');
+
+  return host?.replace(/^www\./, '');
+};
+
 export const getDomainProfile = (domain?: string) => {
   if (!domain) return undefined;
-  const normalized = domain.trim().toLowerCase();
+  const normalized = normalizeDomain(domain);
   return B2C_DOMAIN_PROFILES.find(profile => profile.domain === normalized);
 };
 
@@ -95,7 +106,7 @@ const normalizeBaseUrl = (url?: string): string | undefined => {
   return url.endsWith('/') ? url : `${url}/`;
 };
 
-export const resolveB2CConfig = ({
+const resolveRawB2CConfig = ({
   runtime = {},
   env = {},
   app = {},
@@ -243,6 +254,26 @@ export const resolveB2CConfig = ({
   ),
 });
 
+const withDomainProfileDefaults = <T extends ReturnType<typeof resolveRawB2CConfig>>(
+  config: T,
+): T => {
+  const profile = getDomainProfile(config.domain);
+  if (!profile) return config;
+
+  return {
+    ...config,
+    defaultNationality: profile.nationality || '',
+    defaultResidency: profile.residency,
+    entityId: profile.entityId,
+    domain: profile.domain,
+    marketDomain: profile.domain,
+  };
+};
+
+export const resolveB2CConfig = (
+  options: Parameters<typeof resolveRawB2CConfig>[0],
+) => withDomainProfileDefaults(resolveRawB2CConfig(options));
+
 export const setB2CRuntimeOverride = (override: B2CRuntimeConfig) => {
   runtimeOverride = {
     ...runtimeOverride,
@@ -282,12 +313,12 @@ export const resetB2CConfigForProfile = (profile: B2CDomainProfile) =>
     B2C_DOMAIN: profile.domain,
     B2C_MARKET_DOMAIN: profile.domain,
     B2C_ENTITY_ID: profile.entityId,
-    B2C_DEFAULT_NATIONALITY: profile.nationality,
+    B2C_DEFAULT_NATIONALITY: profile.nationality || '',
     B2C_DEFAULT_RESIDENCY: profile.residency,
     domain: profile.domain,
     marketDomain: profile.domain,
     entityId: profile.entityId,
-    defaultNationality: profile.nationality,
+    defaultNationality: profile.nationality || '',
     defaultResidency: profile.residency,
   });
 
