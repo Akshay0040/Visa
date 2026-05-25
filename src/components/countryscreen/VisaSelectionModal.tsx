@@ -21,6 +21,7 @@ import { AppColors } from '../../common/Colors';
 import {
   getSkuDetails,
   toModalSku,
+  toModalSkuFromPdpOption,
   unwrapSkuDetails,
 } from '../../services/b2cService';
 import type { PdpVisaOption } from '../../services/b2cTypes';
@@ -34,6 +35,7 @@ import {
   formatValidityBadge,
   formatValidityValue,
   formatVisaModeLabel,
+  isAdultTravelerType,
 } from '../../utils/pdpDisplay';
 
 interface VisaOption {
@@ -445,20 +447,30 @@ const VisaSelectionModal: React.FC<Props> = ({
     setError(null);
 
     try {
-      const travellerContext = await resolveStoredTravellerContext();
-      const response = await getSkuDetails({
-        IsoCode2: isoCode2,
-        Nationality: travellerContext.nationalityCode || '',
-        Residency: travellerContext.residencyCode || '',
-      });
-      const details = unwrapSkuDetails(response);
-
-	      const activeSkus = (details.Pricing?.Skus || [])
-	        .map(sku => toModalSku(sku, details) as SkuResponse)
-	        .map(enrichSkuFromPdpOption)
-	        .filter(
-	        sku => sku.status.toUpperCase() === 'ACTIVE',
-	      );
+      // Single source of truth: derive the selectable SKUs from the PDP
+      // aggregate the PDP screen already fetched (mirrors web's
+      // PdpView.options). No second /v1/visa/sku/details round-trip, and
+      // child/infant fares can never enter selection. Fall back to
+      // /v1/visa/sku/details only when the PDP aggregate carried no options.
+      let activeSkus: SkuResponse[];
+      if (pdpOptions.length > 0) {
+        activeSkus = pdpOptions
+          .map(option => toModalSkuFromPdpOption(option, isoCode2) as SkuResponse)
+          .filter(sku => sku.status.toUpperCase() === 'ACTIVE');
+      } else {
+        const travellerContext = await resolveStoredTravellerContext();
+        const response = await getSkuDetails({
+          IsoCode2: isoCode2,
+          Nationality: travellerContext.nationalityCode || '',
+          Residency: travellerContext.residencyCode || '',
+        });
+        const details = unwrapSkuDetails(response);
+        activeSkus = (details.Pricing?.Skus || [])
+          .filter(sku => isAdultTravelerType(sku.TravelerType))
+          .map(sku => toModalSku(sku, details) as SkuResponse)
+          .map(enrichSkuFromPdpOption)
+          .filter(sku => sku.status.toUpperCase() === 'ACTIVE');
+      }
 	      setAllSkuData(activeSkus);
 
 	      const initialSku =

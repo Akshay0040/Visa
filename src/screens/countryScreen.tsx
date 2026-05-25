@@ -195,6 +195,14 @@ const CountryScreen: React.FC = () => {
   const [isNearAboutSection, setIsNearAboutSection] = useState(true);
   const [isNearBottom, setIsNearBottom] = useState(false);
   const [hasVisaData, setHasVisaData] = useState(false);
+  const [stickyBarHeight, setStickyBarHeight] = useState(0);
+
+  // Reserve exactly the sticky bar's measured height so the last scroll content
+  // (More destinations) clears a tall multi-processing bar without leaving a big
+  // empty gap under a short single-Apply bar.
+  const handleStickyBarMeasure = useCallback((height: number) => {
+    setStickyBarHeight(prev => (Math.abs(prev - height) > 0.5 ? height : prev));
+  }, []);
 
   const applyPdpOption = useCallback((option?: PdpVisaOption) => {
     if (option) {
@@ -1008,7 +1016,14 @@ const CountryScreen: React.FC = () => {
         <Animated.ScrollView
           ref={scrollViewRef}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            {
+              paddingBottom:
+                (stickyBarHeight > 0 ? stickyBarHeight : ScaleFont(180)) +
+                ScaleFont(16),
+            },
+          ]}
           onScroll={handleScroll}
           scrollEventThrottle={8}
           // stickyHeaderIndices={showTabs && !showSubHeaderTitle ? [1] : []}
@@ -1185,6 +1200,7 @@ const CountryScreen: React.FC = () => {
 	            isPrimary={visaInfo.isPrimary}
 	            hasVisaData={hasVisaData}
 	            loading={headerLoading}
+	            onMeasureHeight={handleStickyBarMeasure}
 	            processingOptions={stickyProcessingOptions}
 	            selectedOptionId={visaInfo.skuCode || visaInfo.skuId}
 	            onOptionSelect={(option) => {
@@ -1270,7 +1286,6 @@ const styles = StyleSheet.create({
     borderBottomColor: AppColors.white_016,
   },
   scrollContent: {
-    paddingBottom: ScaleFont(260),
     borderTopLeftRadius: ScaleFont(30),
     borderTopRightRadius: ScaleFont(30),
     // backgroundColor: 'red',

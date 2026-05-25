@@ -316,3 +316,13 @@ export const processingRank = (option: PdpVisaOption) => {
   if (value.includes('instant')) return 2;
   return 3;
 };
+
+// The PDP + processing-speed options represent the adult (ADT) product. The
+// VisaSelectionModal must never pick a child/infant fare as the representative
+// SKU: child fares undercut the adult price and have no matching PDP option, so
+// returning to a multi-processing visa would collapse the processing section and
+// show a wrong (child) price. Treat a missing traveler type as adult.
+export const isAdultTravelerType = (travelerType?: string | null) => {
+  const value = (travelerType || '').trim().toUpperCase();
+  return value === '' || value === 'ADT';
+};

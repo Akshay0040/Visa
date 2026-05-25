@@ -746,6 +746,53 @@ export const toModalSku = (
   };
 };
 
+// Single-source-of-truth mapper for the VisaSelectionModal: builds the same
+// modal SKU shape directly from a PDP aggregate option (the data the PDP screen
+// already fetched), so the modal does not need a second /v1/visa/sku/details
+// call. The PDP aggregate is adult-only and is a complete superset of the
+// adult SKU catalog, which mirrors how the web PDP derives every selector from
+// PdpView.options.
+export const toModalSkuFromPdpOption = (
+  option: PdpVisaOption,
+  isoCode2: string,
+) => {
+  const processingDays =
+    option.GetVisaDays ||
+    option.ProcessingMaxDays ||
+    option.ProcessingMinDays ||
+    0;
+  const amount = option.Price || 0;
+  return {
+    entityId: currentConfig().entityId,
+    skuId: option.SkuId || '',
+    code: option.SkuCode || '',
+    isoCode2: isoCode2 || '',
+    purposeCode: option.PurposeCode || '',
+    stayDuration: option.StayDurationCode || '',
+    validity: option.ValidityCode || '',
+    entryType: option.EntryTypeCode || '',
+    mode: option.VisaModeCode || '',
+    modeLabel: option.VisaModeLabel,
+    purposeLabel: option.PurposeLabel,
+    stayDurationLabel: option.StayDurationLabel,
+    validityLabel: option.ValidityLabel,
+    entryTypeLabel: option.EntryTypeLabel,
+    stayWindowLabel: option.StayWindowLabel,
+    processingName: option.ProcessingName,
+    processingLabel: option.ProcessingLabel,
+    processingDays,
+    skuPricing: amount,
+    currencyCode: option.CurrencyCode || 'INR',
+    hasPrice: amount > 0,
+    status: 'ACTIVE',
+    deliveryDate: getSkuDate(processingDays),
+    stayWindow: option.StayWindowCode || '',
+    isPrimary: option.IsPrimary || false,
+    inclusions: option.Inclusions || [],
+    exclusions: option.Exclusions || [],
+  };
+};
+
 export const toVisaInfoFromSku = (
   sku: B2CVisaSku,
   t: (key: string) => string,

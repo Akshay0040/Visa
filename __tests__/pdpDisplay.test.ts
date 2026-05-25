@@ -7,6 +7,7 @@ import {
   formatStayDurationLabel,
   formatStayWindowLabel,
   formatValidityBadge,
+  isAdultTravelerType,
   sameVisaExceptProcessing,
 } from '../src/utils/pdpDisplay';
 import type { PdpVisaOption } from '../src/services/b2cTypes';
@@ -70,5 +71,17 @@ describe('pdpDisplay', () => {
 
     expect(sameVisaExceptProcessing(standardGermany, expressGermany)).toBe(true);
     expect(sameVisaExceptProcessing(standardGermany, differentEntryType)).toBe(false);
+  });
+
+  it('treats only adult or untyped SKUs as the representative traveler type', () => {
+    // Guards the VisaSelectionModal fix: child/infant fares must never become
+    // the representative SKU (they undercut the adult price and have no PDP
+    // option, which collapsed the processing-speed section on a visa swap).
+    expect(isAdultTravelerType('ADT')).toBe(true);
+    expect(isAdultTravelerType('adt')).toBe(true);
+    expect(isAdultTravelerType('')).toBe(true);
+    expect(isAdultTravelerType(undefined)).toBe(true);
+    expect(isAdultTravelerType('CHD')).toBe(false);
+    expect(isAdultTravelerType('INF')).toBe(false);
   });
 });

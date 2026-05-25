@@ -54,6 +54,7 @@ interface StickyApplyNowBarProps {
   loading?: boolean;
   processingOptions?: ProcessingOption[];
   selectedOptionId?: string;
+  onMeasureHeight?: (height: number) => void;
 }
 
 type StickyApplyNowBarNavigationProp = NativeStackNavigationProp<
@@ -71,6 +72,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
   loading = false,
   processingOptions,
   selectedOptionId,
+  onMeasureHeight,
 }) => {
   const navigation = useNavigation<StickyApplyNowBarNavigationProp>();
 
@@ -866,7 +868,10 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
   // Show skeleton while loading
   if (loading) {
     return (
-      <View style={styles.container}>
+      <View
+        style={styles.container}
+        onLayout={event => onMeasureHeight?.(event.nativeEvent.layout.height)}
+      >
         {hideChatbotLauncher === false && (
           <View
             style={[
@@ -883,7 +888,10 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
   }
 
   return (
-    <View style={styles.container}>
+    <View
+      style={styles.container}
+      onLayout={event => onMeasureHeight?.(event.nativeEvent.layout.height)}
+    >
       {hideChatbotLauncher === false && (
         <View
           style={[
