@@ -20,12 +20,22 @@ AVD_NAME="${AVD_NAME:-musafir-api36}"
 AVD_PACKAGE="${AVD_PACKAGE:-system-images;android-36;google_apis;arm64-v8a}"
 AVD_DEVICE="${AVD_DEVICE:-pixel_9}"
 
-# Positional arg selects which Mongo the local B2C API runs against:
-#   ./dev-mobile.sh            -> Atlas QA (default)
-#   ./dev-mobile.sh hetzner    -> Hetzner mirror (smoke profile)
-#   ./dev-mobile.sh local      -> Mac localhost mongod
-# An explicit MONGO_CONN / MONGO_DB env var still overrides the choice.
+# Positional arg selects the backend the mobile app talks to:
+#   ./dev-mobile.sh            -> local API on this Mac -> Atlas QA (default)
+#   ./dev-mobile.sh local      -> local API -> Mac localhost mongod
+#   ./dev-mobile.sh hetzner    -> local API -> Hetzner mirror (slow; parity only)
+#   ./dev-mobile.sh railway    -> the DEPLOYED Railway API (no local API started)
+# An explicit MONGO_CONN / MONGO_DB env var still overrides the local-API DB.
 DB_TARGET="${1:-qa}"
+
+# Which mobile B2C profile to inject (config/b2c/<env>.json). 'railway' points the
+# app at the deployed Railway API URL (config/b2c/qa.json) and starts no local API.
+B2C_ENV="local"
+if [[ "$DB_TARGET" == "railway" ]]; then
+  B2C_ENV="qa"
+  START_API=0
+  START_ASSISTANT=0
+fi
 
 if [[ "${USE_EXISTING_BACKEND:-0}" == "1" ]]; then
   START_API=0
@@ -154,10 +164,10 @@ fi
 mkdir -p "$APP_DIR/android"
 printf 'sdk.dir=%s\n' "$ANDROID_HOME" > "$APP_DIR/android/local.properties"
 
-echo "Selecting mobile B2C local config for $DOMAIN..."
+echo "Selecting mobile B2C '$B2C_ENV' config for $DOMAIN..."
 (
   cd "$APP_DIR"
-  node scripts/select-b2c-env.js local "$DOMAIN"
+  node scripts/select-b2c-env.js "$B2C_ENV" "$DOMAIN"
 )
 
 if [[ "$START_API" == "1" ]]; then
@@ -244,7 +254,12 @@ METRO_PID=$!
 
 echo
 echo "Waiting for backend readiness..."
-wait_for_http "http://$API_HOST:$API_PORT/health" "B2C API"
+if [[ "$DB_TARGET" == "railway" ]]; then
+  RAILWAY_BASE="$(cd "$APP_DIR" && node -e 'process.stdout.write((require("./app.json").b2c.baseUrl||"").replace(/\/$/,""))')"
+  wait_for_http "${RAILWAY_BASE}/health" "Railway B2C API"
+elif [[ "$START_API" == "1" || "${USE_EXISTING_BACKEND:-0}" == "1" ]]; then
+  wait_for_http "http://$API_HOST:$API_PORT/health" "B2C API"
+fi
 
 if [[ "$START_ASSISTANT" == "1" && -n "${ASSISTANT_PID:-}" ]]; then
   wait_for_http "http://$ASSISTANT_HOST:$ASSISTANT_PORT/health" "assistant API" 45 || true

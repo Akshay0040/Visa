@@ -1,0 +1,59 @@
+name: Build Release APK
+
+# Builds a signed release APK pointed at the Railway B2C API on every push to
+# main-2, and uploads it as a downloadable artifact for testers.
+on:
+  push:
+    branches:
+      - main-2
+  workflow_dispatch: {} # allow manual runs from the Actions tab
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install JS dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Inject Railway B2C config into app.json
+        env:
+          # baseUrl + clientId are not secret; the client secret is.
+          B2C_BASE_URL: https://b2c-api-production.up.railway.app
+          B2C_CLIENT_ID: shiftora-dev
+          B2C_CLIENT_SECRET: ${{ secrets.B2C_CLIENT_SECRET }}
+        run: |
+          if [ -z "$B2C_CLIENT_SECRET" ]; then
+            echo "::error::B2C_CLIENT_SECRET secret not set. Add it in repo Settings → Secrets and variables → Actions so the APK can authenticate against the Railway API."
+            exit 1
+          fi
+          # Env vars take precedence over the (gitignored) profile file; musafir.com
+          # selects the AE market + entity. select-b2c-env writes app.json.b2c.
+          node scripts/select-b2c-env.js qa musafir.com
+
+      - name: Build signed release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: musafir-visa-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
