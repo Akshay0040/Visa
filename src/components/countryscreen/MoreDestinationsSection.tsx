@@ -189,7 +189,11 @@ const MoreDestinationsSection: React.FC<Props> = ({
   if (destinations.length === 0) return null;
 
   const handlePress = (destination: MoreDestination) => {
-    navigation.navigate('CountryScreen', {
+    // push (not navigate): this section renders inside CountryScreen, so
+    // navigate('CountryScreen') would just merge params into the current screen
+    // with no transition and a retained scroll position. push always slides in a
+    // fresh PDP and keeps a working back stack.
+    navigation.push('CountryScreen', {
       selectedCountry: {
         name: destination.country,
         code: destination.code,
