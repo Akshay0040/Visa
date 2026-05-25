@@ -12,7 +12,11 @@ import { useFocusEffect } from '@react-navigation/native';
 import { AppColors } from '../../common/Colors';
 import { Fonts } from '../../common/Fonts';
 import { ScaleFont } from '../../common/ScaleFonts';
-import { getCountrySelectorItems } from '../../services/b2cService';
+import {
+  getCountrySelectorItems,
+  toCountrySelectorItems,
+} from '../../services/b2cService';
+import { selectCountries, useHomepageContext } from '../../hooks/useHomepage';
 import { getUserData, storeUserData } from '../../utils/onBoardStorage';
 import CountrySelectorModal, {
   Country,
@@ -29,6 +33,7 @@ const AddNationalityBanner: React.FC = () => {
   const [residency, setResidency] = useState<Country | null>(null);
   const [countries, setCountries] = useState<Country[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
+  const { data: homepage, loading: homepageLoading } = useHomepageContext();
 
   const syncFromStorage = async () => {
     const stored = await getUserData();
@@ -48,6 +53,13 @@ const AddNationalityBanner: React.FC = () => {
 
   useEffect(() => {
     const fetchCountries = async () => {
+      const homepageCountryItems = toCountrySelectorItems(selectCountries(homepage));
+      if (homepageCountryItems.length > 0) {
+        setCountries(homepageCountryItems);
+        return;
+      }
+      if (homepageLoading || nationality || !residency) return;
+
       try {
         setCountries(await getCountrySelectorItems());
       } catch (error) {
@@ -58,7 +70,7 @@ const AddNationalityBanner: React.FC = () => {
       }
     };
     fetchCountries();
-  }, []);
+  }, [homepage, homepageLoading, nationality, residency]);
 
   if (nationality || !residency) {
     return null;

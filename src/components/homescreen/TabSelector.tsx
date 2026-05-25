@@ -17,8 +17,10 @@ import { Fonts } from '../../common/Fonts';
 import TravelDateSelector from './TravelDateSelector';
 import {
   getCountrySelectorItems,
+  toCountrySelectorItems,
   getVisaModeItems,
 } from '../../services/b2cService';
+import { selectCountries, useHomepageContext } from '../../hooks/useHomepage';
 import SearchDestinationModal from "../homescreen/SearchDestinationModal";
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import Icon from "react-native-vector-icons/MaterialIcons";
@@ -72,18 +74,26 @@ export default function TabSelector() {
   const [countries, setCountries] = useState<Destination[]>([]);
   const [showVisaModal, setShowVisaModal] = useState(false);
   const { t, i18n } = useTranslation();
+  const { data: homepage, loading: homepageLoading } = useHomepageContext();
 
 
 
   // ✅ Extract countries array safely
   // const countries = countryData?.response || [];
 
-  useEffect(() => {
-    const fetchCountries = async () => {
-      setLoading(true);
-      try {
+	  useEffect(() => {
+	    const fetchCountries = async () => {
+	      const homepageCountryItems = toCountrySelectorItems(selectCountries(homepage));
+	      if (homepageCountryItems.length > 0) {
+	        setCountries(homepageCountryItems);
+	        return;
+	      }
+	      if (homepageLoading) return;
 
-        const mappedCountries = await getCountrySelectorItems();
+	      setLoading(true);
+	      try {
+	
+	        const mappedCountries = await getCountrySelectorItems();
         if (mappedCountries.length > 0) {
           setCountries(mappedCountries);
         } else if (__DEV__) {
@@ -98,10 +108,10 @@ export default function TabSelector() {
       } finally {
         setLoading(false);
       }
-    };
-
-    fetchCountries();
-  }, [i18n.language]); // ✅ Re-fetch when language changes
+	    };
+	
+	    fetchCountries();
+	  }, [homepage, homepageLoading, i18n.language]); // ✅ Re-fetch when language changes
 
   useEffect(() => {
     const fetchVisaModes = async () => {

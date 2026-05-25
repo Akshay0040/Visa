@@ -51,12 +51,12 @@ import CountrySelectorModal, {
 } from '../../common/CountrySelectorModal';
 import { storeUserData, getUserData } from '../../utils/onBoardStorage';
 import {
-  getCountries,
   resolveB2CImageUri,
-  toCountrySelectorItem,
+  toCountrySelectorItems,
 } from '../../services/b2cService';
 import type { DestinationSummary } from '../../services/b2cTypes';
 import {
+  selectCountries,
   selectDestinationsByContinent,
   useHomepageContext,
 } from '../../hooks/useHomepage';
@@ -335,27 +335,22 @@ const NationalityWidget: React.FC = () => {
   }));
 
   useEffect(() => {
-    const fetchDropdownCountries = async () => {
-      setLoading(true);
-      try {
-        const result = await getCountries();
-        const mapped = (result.Response || []).map(country => {
-          const item = toCountrySelectorItem(country);
-          return {
-            ...item,
-            flag: item.code ? getFlagUrl(item.code) : item.flag,
-          };
-        });
+    setLoading(homepageLoading);
+    if (homepageLoading) return;
+    if (homepageError) {
+      setDropdownCountries([]);
+      setLoading(false);
+      return;
+    }
 
-        setDropdownCountries(mapped);
-      } catch (error) {
-      } finally {
-        setLoading(false);
-      }
-    };
+    const mapped = toCountrySelectorItems(selectCountries(homepage)).map(item => ({
+      ...item,
+      flag: item.code ? getFlagUrl(item.code) : item.flag,
+    }));
 
-    fetchDropdownCountries();
-  }, [t]);
+    setDropdownCountries(mapped);
+    setLoading(false);
+  }, [homepage, homepageError, homepageLoading]);
 
   // Manual continent list - no need for mock data
   useEffect(() => {

@@ -14,7 +14,8 @@ import { ScaleFont } from "../../common/ScaleFonts";
 import { Fonts } from "../../common/Fonts";
 import CountrySelectorModal, { Country } from "../../common/CountrySelectorModal";
 import { getUserData, storeUserData } from "../../utils/onBoardStorage";
-import { getCountrySelectorItems } from "../../services/b2cService";
+import { getCountrySelectorItems, toCountrySelectorItems } from "../../services/b2cService";
+import { selectCountries, useHomepageContext } from "../../hooks/useHomepage";
 import { useTranslation } from "react-i18next";
 import { Images } from "../../assets/images";
 import { AppColors } from "../../common/Colors";
@@ -34,15 +35,24 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
     const [countries, setCountries] = useState<Country[]>([]);
     const [loading, setLoading] = useState(false);
      const { t } = useTranslation();
+    const { data: homepage, loading: homepageLoading } = useHomepageContext();
 
-    // ✅ Fetch countries from API and match with stored data
-    useEffect(() => {
-        const fetchCountriesAndMatchStored = async () => {
-            setLoading(true);
-            try {
-                const mapped = await getCountrySelectorItems();
-                if (mapped.length > 0) {
-                    setCountries(mapped);
+	    // ✅ Fetch countries from API and match with stored data
+	    useEffect(() => {
+	        if (visible && homepageLoading && selectCountries(homepage).length === 0) {
+	            setLoading(true);
+	            return;
+	        }
+
+	        const fetchCountriesAndMatchStored = async () => {
+	            setLoading(true);
+	            try {
+	                const homepageCountryItems = toCountrySelectorItems(selectCountries(homepage));
+	                const mapped = homepageCountryItems.length > 0
+	                    ? homepageCountryItems
+	                    : await getCountrySelectorItems();
+	                if (mapped.length > 0) {
+	                    setCountries(mapped);
 
                     // ✅ After fetching countries, match stored data with localized names
                     const storedData = await getUserData();
@@ -85,9 +95,9 @@ const NationalityResidencyModal: React.FC<Props> = ({ visible, onClose, onUpdate
                 setLoading(false);
             }
         };
-
-        if (visible) fetchCountriesAndMatchStored(); // ✅ fetch only when modal opens
-    }, [visible]);
+	
+	        if (visible) fetchCountriesAndMatchStored(); // ✅ fetch only when modal opens
+	    }, [homepage, homepageLoading, visible]);
 
     // ✅ Handle country select
     const handleCountrySelect = (country: Country) => {

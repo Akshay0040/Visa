@@ -450,7 +450,12 @@ const getContent = <T>(
   language?: string,
 ) => {
   const resolvedLanguage = normalizeLanguage(language);
-  return item.Contents?.[resolvedLanguage] || item.Contents?.[currentConfig().language];
+  return (
+    item.Contents?.[resolvedLanguage] ||
+    item.Contents?.[currentConfig().language] ||
+    item.Contents?.['en-US'] ||
+    Object.values(item.Contents || {})[0]
+  );
 };
 
 const flagUrl = (isoCode2?: string, fallback?: string) =>
@@ -479,11 +484,14 @@ export const toCountrySelectorItem = (
   };
 };
 
+export const toCountrySelectorItems = (
+  countries: B2CCountry[] = [],
+  language?: string,
+) => countries.map(country => toCountrySelectorItem(country, language));
+
 export const getCountrySelectorItems = async (language?: string) => {
   const response = await getCountries(language);
-  return (response.Response || []).map(country =>
-    toCountrySelectorItem(country, language),
-  );
+  return toCountrySelectorItems(response.Response || [], language);
 };
 
 export const toVisaModeItem = (

@@ -1,9 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { DeviceEventEmitter } from 'react-native';
 import { getUserData, USER_DATA_CHANGED_EVENT } from '../utils/onBoardStorage';
-import ApiService from '../services/ApiService';
 import { useTranslation } from 'react-i18next';
 import { Country } from '../common/CountrySelectorModal';
+import {
+    getCountrySelectorItems,
+    toCountrySelectorItems,
+} from '../services/b2cService';
+import { selectCountries, useHomepageContext } from './useHomepage';
 
 interface LocalizedUserData {
     nationality: Country | null;
@@ -21,6 +25,11 @@ export const useLocalizedUserData = (): LocalizedUserData => {
     const [loading, setLoading] = useState(true);
     const [refreshTick, setRefreshTick] = useState(0);
     const { i18n } = useTranslation();
+    const { data: homepage, loading: homepageLoading } = useHomepageContext();
+    const homepageCountries = useMemo(
+        () => toCountrySelectorItems(selectCountries(homepage)),
+        [homepage],
+    );
 
     useEffect(() => {
         const subscription = DeviceEventEmitter.addListener(
@@ -31,68 +40,50 @@ export const useLocalizedUserData = (): LocalizedUserData => {
     }, []);
 
     useEffect(() => {
+        if (homepageLoading && homepageCountries.length === 0) {
+            setLoading(true);
+            return;
+        }
+
         const fetchLocalizedData = async () => {
             setLoading(true);
             try {
-                // Fetch countries with current language
-                const result: any = await ApiService.request("v1/visa/countries/all", "", "GET");
+                const mapped =
+                    homepageCountries.length > 0
+                        ? homepageCountries
+                        : await getCountrySelectorItems();
+                const storedData = await getUserData();
 
-                if (result?.response && Array.isArray(result.response)) {
-                    const mapped = result.response.map((item: any) => ({
-                        id: item.id || item.isoCode || Math.random().toString(),
-                        nationality: item.nationality || "",
-                        residency: item.residency || "",
-                        flag: item.flag || "",
-                        code: item.isoCode || "",
-                        currency: item.currencyCode || "",
-                        continent: item.continent || "",
-                        popularCities: item.popularCities || [],
-                        acronyms: item.acronyms || [],
-                    }));
-
-                    // Get stored user data
-                    const storedData = await getUserData();
-
-                    // Match stored nationality with localized data by code
-                    if (storedData.nationality && storedData.nationality.code) {
-                        const matchedNationality = mapped.find(
-                            (c: any) => c.code === storedData.nationality!.code
-                        );
-                        if (matchedNationality) {
-                            setNationality({
+                if (storedData.nationality?.code) {
+                    const matchedNationality = mapped.find(
+                        c => c.code === storedData.nationality!.code,
+                    );
+                    setNationality(
+                        matchedNationality
+                            ? {
                                 ...matchedNationality,
-                                name: matchedNationality.nationality, // Use localized nationality name
-                            });
-                        } else {
-                            // Fallback to stored data if not found
-                            setNationality(storedData.nationality);
-                        }
-                    } else {
-                        setNationality(null);
-                    }
-
-                    // Match stored residency with localized data by code
-                    if (storedData.residency && storedData.residency.code) {
-                        const matchedResidency = mapped.find(
-                            (c: any) => c.code === storedData.residency!.code
-                        );
-                        if (matchedResidency) {
-                            setResidency({
-                                ...matchedResidency,
-                                name: matchedResidency.residency, // Use localized residency name
-                            });
-                        } else {
-                            // Fallback to stored data if not found
-                            setResidency(storedData.residency);
-                        }
-                    } else {
-                        setResidency(null);
-                    }
+                                name: matchedNationality.nationality || matchedNationality.name,
+                            }
+                            : storedData.nationality,
+                    );
                 } else {
-                    // Fallback: use stored data directly if API fails
-                    const storedData = await getUserData();
-                    setNationality(storedData.nationality);
-                    setResidency(storedData.residency);
+                    setNationality(null);
+                }
+
+                if (storedData.residency?.code) {
+                    const matchedResidency = mapped.find(
+                        c => c.code === storedData.residency!.code,
+                    );
+                    setResidency(
+                        matchedResidency
+                            ? {
+                                ...matchedResidency,
+                                name: matchedResidency.residency || matchedResidency.name,
+                            }
+                            : storedData.residency,
+                    );
+                } else {
+                    setResidency(null);
                 }
             } catch (error) {
                 // Fallback: use stored data directly on error
@@ -105,7 +96,7 @@ export const useLocalizedUserData = (): LocalizedUserData => {
         };
 
         fetchLocalizedData();
-    }, [i18n.language, refreshTick]); // ✅ Re-fetch when language/traveller context changes
+    }, [i18n.language, refreshTick, homepageCountries, homepageLoading]); // ✅ Re-fetch when language/traveller context changes
 
     return { nationality, residency, loading };
 };

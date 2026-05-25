@@ -9,7 +9,7 @@ import { ScaleFont } from '../../../common/ScaleFonts';
 import { Fonts } from '../../../common/Fonts';
 import CountrySelectorModal from '../../../common/CountrySelectorModal';
 import DatePickerModal from '../../common/DatePickerModal';
-import ApiService from '../../../services/ApiService';
+import { getCountrySelectorItems } from '../../../services/b2cService';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../assets/i18n/i18n';
 import { Images } from '../../../assets/images';
@@ -280,30 +280,14 @@ const ReviewPassportStep: React.FC<Props> = ({
   useEffect(() => {
     const loadCountries = async () => {
       try {
-        const result: any = await ApiService.request(
-          'v1/visa/countries/all',
-          '',
-          'GET',
-        );
-
-        if (result?.response && Array.isArray(result.response)) {
-          const mapped = result.response.map((item: any) => ({
-            id: item.id || item.isoCode || Math.random().toString(),
-            name: item.residency || item.countryName || '',
-            code: item.isoCode || '',
-            flag: item.flag || '',
-            nationality: item.nationality || '',
-            residency: item.residency || '',
-            popularCities: item.popularCities || [],
-            acronyms: item.acronyms || [],
-          }));
-
+        const mapped = await getCountrySelectorItems();
+        if (mapped.length > 0) {
           setCountries(mapped);
         } else {
-          console.warn('⚠️ Invalid countries response:', result);
+          console.warn('Invalid B2C countries response');
         }
       } catch (error) {
-        console.error('❌ Error fetching countries:', error);
+        console.error('Error fetching B2C countries:', error);
       }
     };
 
