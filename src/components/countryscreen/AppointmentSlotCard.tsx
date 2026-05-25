@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { ScaleFont } from '../../common/ScaleFonts';
 import { Fonts } from '../../common/Fonts';
@@ -17,8 +18,14 @@ type Props = {
   onPress: () => void;
 };
 
+// Magenta -> blue gradient used for the selected card border (Figma 15507:15518).
+const SELECTED_BORDER = [AppColors.purple_001, AppColors.blue_001];
+// Subtle light-blue -> white fill behind the selected card.
+const SELECTED_FILL = [AppColors.blue_080, AppColors.white];
+
 // Port of web appointment-slot-card.tsx: a tappable appointment product row
 // (e.g. "Business only ₹2100  ·  4 locations · Earliest on  ·  10 Mar 2026 Abu Dhabi").
+// Selected = gradient border + gradient fill; unselected = flat light-grey fill.
 const AppointmentSlotCard: React.FC<Props> = ({
   slot,
   optionView,
@@ -34,12 +41,8 @@ const AppointmentSlotCard: React.FC<Props> = ({
     .filter(Boolean)
     .join(' · ');
 
-  return (
-    <TouchableOpacity
-      activeOpacity={0.85}
-      onPress={onPress}
-      style={[styles.card, selected ? styles.cardSelected : styles.cardDefault]}
-    >
+  const content = (
+    <View style={styles.row}>
       <View style={styles.left}>
         <Text style={styles.title} numberOfLines={1}>
           {slot.Title}
@@ -81,6 +84,30 @@ const AppointmentSlotCard: React.FC<Props> = ({
           )}
         </View>
       </View>
+    </View>
+  );
+
+  return (
+    <TouchableOpacity activeOpacity={0.85} onPress={onPress}>
+      {selected ? (
+        <LinearGradient
+          colors={SELECTED_BORDER}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.gradientBorder}
+        >
+          <LinearGradient
+            colors={SELECTED_FILL}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={styles.selectedInner}
+          >
+            {content}
+          </LinearGradient>
+        </LinearGradient>
+      ) : (
+        <View style={styles.unselected}>{content}</View>
+      )}
     </TouchableOpacity>
   );
 };
@@ -88,22 +115,25 @@ const AppointmentSlotCard: React.FC<Props> = ({
 export default AppointmentSlotCard;
 
 const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+  gradientBorder: {
     borderRadius: ScaleFont(16),
-    borderWidth: 2,
+    padding: ScaleFont(2),
+  },
+  selectedInner: {
+    borderRadius: ScaleFont(14),
     paddingHorizontal: ScaleFont(14),
     paddingVertical: ScaleFont(12),
   },
-  cardDefault: {
-    borderColor: AppColors.blue_007,
-    backgroundColor: AppColors.white,
+  unselected: {
+    borderRadius: ScaleFont(16),
+    backgroundColor: AppColors.blue_007,
+    paddingHorizontal: ScaleFont(16),
+    paddingVertical: ScaleFont(14),
   },
-  cardSelected: {
-    borderColor: AppColors.purple_001,
-    backgroundColor: AppColors.white_020,
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
   },
   left: {
     flexShrink: 1,

@@ -30,6 +30,7 @@ describe('AppointmentAvailabilityCard', () => {
     const { getByText } = render(
       <AppointmentAvailabilityCard
         availability={withSlots}
+        activeSlotId="s1"
         onSelectSlot={onSelectSlot}
       />,
     );
