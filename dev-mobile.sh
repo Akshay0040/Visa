@@ -20,6 +20,13 @@ AVD_NAME="${AVD_NAME:-musafir-api36}"
 AVD_PACKAGE="${AVD_PACKAGE:-system-images;android-36;google_apis;arm64-v8a}"
 AVD_DEVICE="${AVD_DEVICE:-pixel_9}"
 
+# Positional arg selects which Mongo the local B2C API runs against:
+#   ./dev-mobile.sh            -> Atlas QA (default)
+#   ./dev-mobile.sh hetzner    -> Hetzner mirror (smoke profile)
+#   ./dev-mobile.sh local      -> Mac localhost mongod
+# An explicit MONGO_CONN / MONGO_DB env var still overrides the choice.
+DB_TARGET="${1:-qa}"
+
 if [[ "${USE_EXISTING_BACKEND:-0}" == "1" ]]; then
   START_API=0
   START_ASSISTANT=0
@@ -159,12 +166,28 @@ if [[ "$START_API" == "1" ]]; then
   source "$DB_PROFILES"
   set +a
 
-  MONGO_CONN="${MONGO_CONN:-${ATLAS_CONN:-}}"
-  MONGO_DB="${MONGO_DB:-${ATLAS_DB:-JETT_QA_Visa}}"
+  case "$DB_TARGET" in
+    hetzner|smoke)
+      MONGO_CONN="${MONGO_CONN:-${SMOKE_CONN:-}}"
+      MONGO_DB="${MONGO_DB:-${SMOKE_DB:-JETT_QA_Visa}}"
+      DB_LABEL="Hetzner (smoke)" ;;
+    local)
+      MONGO_CONN="${MONGO_CONN:-${LOCAL_CONN:-}}"
+      MONGO_DB="${MONGO_DB:-${LOCAL_DB:-JETT_QA_Visa}}"
+      DB_LABEL="Mac localhost mongod" ;;
+    qa|atlas)
+      MONGO_CONN="${MONGO_CONN:-${ATLAS_CONN:-}}"
+      MONGO_DB="${MONGO_DB:-${ATLAS_DB:-JETT_QA_Visa}}"
+      DB_LABEL="Atlas QA" ;;
+    *)
+      echo "Unknown DB target '$DB_TARGET' — use: hetzner | qa | local." >&2
+      exit 1 ;;
+  esac
   if [[ -z "$MONGO_CONN" ]]; then
-    echo "No Mongo connection string found. Set MONGO_CONN or ATLAS_CONN in $DB_PROFILES." >&2
+    echo "No Mongo connection string for '$DB_TARGET'. Check $DB_PROFILES (ATLAS_CONN / SMOKE_CONN / LOCAL_CONN)." >&2
     exit 1
   fi
+  echo "B2C API database target: $DB_LABEL (DatabaseName=$MONGO_DB)"
 
   echo "Starting B2C API: http://$API_HOST:$API_PORT"
   (
