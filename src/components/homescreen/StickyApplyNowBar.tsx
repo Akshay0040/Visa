@@ -104,6 +104,8 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
     const other = options.find(option => option.id !== selected?.id);
     return [selected, other].filter(Boolean) as ProcessingOption[];
   }, [activeOptionId, options, optionsCount]);
+  const hasScrollableInlineOptions = options.length > optionsCount;
+  const inlineOptions = hasScrollableInlineOptions ? options : visibleOptions;
 
   useEffect(() => {
     setOptions(initialOptions);
@@ -382,12 +384,27 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
           </TouchableOpacity>
         )}
       </View>
-      <View style={styles.optionsRow}>
-        {visibleOptions.map(option => (
+      <ScrollView
+        horizontal
+        bounces={hasScrollableInlineOptions}
+        scrollEnabled={hasScrollableInlineOptions}
+        showsHorizontalScrollIndicator={false}
+        style={styles.optionsScroll}
+        contentContainerStyle={[
+          styles.optionsScrollContent,
+          !hasScrollableInlineOptions && styles.optionsScrollContentStatic,
+        ]}
+      >
+        {inlineOptions.map((option, index) => (
           <TouchableOpacity
             key={option.id}
             activeOpacity={0.8}
             onPress={() => handleOptionSelect(option)}
+            style={
+              hasScrollableInlineOptions && index < inlineOptions.length - 1
+                ? styles.optionCardTouchableSpacing
+                : undefined
+            }
           >
             {activeOptionId === option.id ? (
               <View style={styles.optionCard}>
@@ -517,7 +534,7 @@ const StickyApplyNowBar: React.FC<StickyApplyNowBarProps> = ({
             )}
           </TouchableOpacity>
         ))}
-      </View>
+      </ScrollView>
 
       {/* Show "Request a call back" button if no visa data or not primary, regardless of selection */}
       {(!hasVisaData || !isPrimary) && (
@@ -928,6 +945,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: '100%',
+  },
+  optionsScroll: {
+    width: '100%',
+  },
+  optionsScrollContent: {
+    paddingRight: ScaleFont(2),
+  },
+  optionsScrollContentStatic: {
+    flexGrow: 1,
+    justifyContent: 'space-between',
+  },
+  optionCardTouchableSpacing: {
+    marginRight: ScaleFont(12),
   },
   optionCard: {
     borderRadius: ScaleFont(8),

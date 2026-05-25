@@ -1,3 +1,4 @@
+// @refresh reset
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import {
   View,
@@ -1269,7 +1270,7 @@ const styles = StyleSheet.create({
     borderBottomColor: AppColors.white_016,
   },
   scrollContent: {
-    paddingBottom: ScaleFont(100),
+    paddingBottom: ScaleFont(260),
     borderTopLeftRadius: ScaleFont(30),
     borderTopRightRadius: ScaleFont(30),
     // backgroundColor: 'red',
