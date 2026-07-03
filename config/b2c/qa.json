@@ -1,0 +1,9 @@
+{
+  "baseUrl": "https://<qa-b2c-host>/api",
+  "clientId": "<qa-client-id>",
+  "clientSecret": "<qa-client-secret>",
+  "assistantBaseUrl": "https://<qa-assistant-host>",
+  "entityId": "69b8f6acee280d210873034b",
+  "domain": "musafir.com",
+  "assetBaseUrl": "https://<qa-web-or-cdn-host>/"
+}
